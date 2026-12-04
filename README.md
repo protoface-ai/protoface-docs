@@ -44,5 +44,6 @@ node --test scripts/sync-supported-models.test.mjs
 Only public, available inference models are included. The generated table
 contains model names, IDs, providers, and types derived from supported inference
 operations. Video with a soundtrack is listed as Video; Audio denotes standalone
-audio, speech, or music operations. Add provider marks
+audio, speech, or music operations. Text denotes subtitle or transcript output.
+Add provider marks
 under `images/providers/<owner>.png` as new providers join the catalog.
