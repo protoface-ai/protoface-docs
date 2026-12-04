@@ -49,6 +49,7 @@ const TYPES = {
   image: "Image",
   video: "Video",
   audio: "Audio",
+  text: "Text",
   "model.3d": "3D",
 };
 const OPERATION_TYPES = {
@@ -111,9 +112,10 @@ export function renderSupportedModels(models, icons = new Set()) {
         throw new Error(`Unknown model output type: ${modality}`);
     }
     const types = [
-      ...new Set(
-        operations.map((operation) => OPERATION_TYPES[operation.split(".")[0]]),
-      ),
+      ...new Set([
+        ...operations.map((operation) => OPERATION_TYPES[operation.split(".")[0]]),
+        ...(model.output_modalities ?? []).filter((modality) => modality === "text"),
+      ]),
     ]
       .map((type) => {
         if (!TYPES[type]) throw new Error(`Unknown model output type: ${type}`);

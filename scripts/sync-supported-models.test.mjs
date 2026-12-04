@@ -97,6 +97,45 @@ test("classifies video soundtracks separately from standalone audio operations",
   assert.match(output, /`example\/mixed`.*\| Audio, Video \|/);
 });
 
+test("includes subtitle outputs alongside Seed Audio inference operations", () => {
+  const output = renderSupportedModels([
+    {
+      ...model,
+      id: "bytedance/seed-audio-1.5",
+      display_name: "Seed Audio 1.5",
+      output_modalities: ["audio", "text", "video"],
+      operations: {
+        "audio.generate": {},
+        "audio.generate.from_image": {},
+        "audio.generate.from_reference": {},
+        "audio.separate": {},
+        "audio.extract": {},
+        "video.translate": {},
+      },
+    },
+  ]);
+  assert.match(output, /`bytedance\/seed-audio-1\.5`.*\| Audio, Text, Video \|/);
+});
+
+test("adds text without classifying video soundtracks as standalone audio", () => {
+  const output = renderSupportedModels([
+    {
+      ...model,
+      id: "example/subtitled-video",
+      output_modalities: ["video", "audio", "text", "text"],
+      operations: { "video.generate": {} },
+    },
+    {
+      ...model,
+      id: "example/mixed-subtitles",
+      output_modalities: ["video", "audio", "text"],
+      operations: { "video.generate": {}, "audio.generate": {} },
+    },
+  ]);
+  assert.match(output, /`example\/subtitled-video`.*\| Text, Video \|/);
+  assert.match(output, /`example\/mixed-subtitles`.*\| Audio, Text, Video \|/);
+});
+
 test("refuses an empty, duplicate, or unknown output catalog", () => {
   assert.throws(
     () => renderSupportedModels([]),
