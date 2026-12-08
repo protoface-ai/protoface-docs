@@ -797,6 +797,31 @@
         "title": "ErrorType",
         "type": "string"
       },
+      "GeneratingModelView": {
+        "additionalProperties": false,
+        "properties": {
+          "model": {
+            "maxLength": 200,
+            "type": "string"
+          },
+          "model_version": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "model"
+        ],
+        "title": "GeneratingModelView",
+        "type": "object"
+      },
       "LiveKitAudioSource": {
         "description": "How the LiveKit worker receives audio from the room.\n\nBoth modes are supported. Use `data_stream` with the LiveKit Agents\nplugin; use `track` for custom integrations that publish a continuous\naudio track directly.",
         "enum": [
@@ -1278,6 +1303,91 @@
           "voice_clone_slots"
         ],
         "title": "PlanView",
+        "type": "object"
+      },
+      "ProvenanceView": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "anyOf": [
+              {
+                "enum": [
+                  "created",
+                  "edited"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ai_generated": {
+            "type": "boolean"
+          },
+          "generated_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "generation_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "model_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "models": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/GeneratingModelView"
+                },
+                "maxItems": 32,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "provider": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "provider",
+          "ai_generated"
+        ],
+        "title": "ProvenanceView",
         "type": "object"
       },
       "QualityTier": {
@@ -3009,6 +3119,51 @@
         "title": "UsageSummary",
         "type": "object"
       },
+      "VerificationView": {
+        "additionalProperties": false,
+        "properties": {
+          "ingredient_status": {
+            "anyOf": [
+              {
+                "enum": [
+                  "present",
+                  "issues"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "provenance": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProvenanceView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "enum": [
+              "verified",
+              "untrusted",
+              "invalid",
+              "expired",
+              "missing",
+              "external"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "VerificationView",
+        "type": "object"
+      },
       "WebSocketTransportConfig": {
         "additionalProperties": false,
         "description": "Reserved \u2014 raw WebSocket transport. **Not yet available.**\n\nListed in the schema so existing clients keep parsing future responses,\nbut `POST /v1/sessions` rejects it today with\n`invalid_request` / `code=transport.unsupported`.",
@@ -3513,6 +3668,7 @@
         ]
       },
       "post": {
+        "description": "Upload a durable asset for use in model runs.\n\nAccepts audio, image, video, JSON, or binary model artifacts up to 100 MiB.\nVideo uploads support MP4 (`video/mp4`, `video/x-m4v`), MOV (`video/quicktime`),\nWebM (`video/webm`), and MKV (`video/x-matroska`, `video/matroska`).",
         "operationId": "upload_asset",
         "requestBody": {
           "content": {
@@ -5738,6 +5894,55 @@
         "summary": "Get usage summary",
         "tags": [
           "usage"
+        ]
+      }
+    },
+    "/v1/verify": {
+      "post": {
+        "description": "Unauthenticated, in-memory checks of files up to 32 MB. Send raw media bytes or JSON containing a public media URL. External manifests are not fetched. Results do not establish the truth of claims or the absence of AI generation.",
+        "operationId": "verify_media",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "url": {
+                    "maxLength": 2048,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "url"
+                ],
+                "type": "object"
+              }
+            },
+            "application/octet-stream": {
+              "schema": {
+                "format": "binary",
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VerificationView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [],
+        "summary": "Check embedded Content Credentials",
+        "tags": [
+          "verification"
         ]
       }
     }
