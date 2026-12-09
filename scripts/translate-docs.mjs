@@ -337,6 +337,37 @@ export function computePageSourceHash(data, body) {
 }
 
 /**
+ * Sync non-translatable Mintlify frontmatter fields (e.g. `icon`, `mode`,
+ * `noindex`) from the English source onto a cached translated page at $0 LLM
+ * cost while preserving translated `title`, `sidebarTitle`, and `description`.
+ */
+export function syncNonTranslatableFrontmatter(
+  enData,
+  cachedData,
+  enKeyOrder = null,
+  cachedKeyOrder = null,
+) {
+  const nextData = { ...enData };
+  nextData.title = cachedData.title;
+  if (
+    typeof enData?.sidebarTitle === "string" &&
+    enData.sidebarTitle.trim() !== ""
+  ) {
+    nextData.sidebarTitle = cachedData.sidebarTitle;
+  } else {
+    delete nextData.sidebarTitle;
+  }
+  nextData.description = cachedData.description;
+
+  const beforeFm = serializeMdxDocument(cachedData, "", cachedKeyOrder);
+  const afterFm = serializeMdxDocument(nextData, "", enKeyOrder);
+  return {
+    changed: beforeFm !== afterFm,
+    data: nextData,
+  };
+}
+
+/**
  * Protect fenced code blocks (` ``` ` / `~~~`) into `__CODE_BLOCK_N__`.
  */
 export function protectCodeBlocks(markdown) {
@@ -2273,6 +2304,7 @@ async function main() {
   const summary = {
     pagesTranslated: 0,
     pagesSkipped: 0,
+    pagesMetadataSynced: 0,
     pagesPruned: 0,
     pagesFailed: 0,
     uiKeysTranslated: 0,
@@ -2337,6 +2369,7 @@ async function main() {
     ? loadEnglishPages(opts.docsRoot, allPageKeys, opts.files)
     : [];
   const pageTasksToTranslate = [];
+  const pageMetadataSyncs = [];
   const orphanFilesToPrune = [];
   const orphanManifestEntries = [];
 
@@ -2368,6 +2401,9 @@ async function main() {
       for (const enPage of enPages) {
         const targetPath = path.join(localeCacheDir, enPage.relPath);
         const cachedMeta = existingPagesManifest[enPage.relPath];
+        const needsSidebarTitle =
+          typeof enPage.data?.sidebarTitle === "string" &&
+          enPage.data.sidebarTitle.trim() !== "";
         if (
           !opts.force &&
           cachedMeta?.sourceHash === enPage.sourceHash &&
@@ -2376,14 +2412,36 @@ async function main() {
           try {
             const existingRaw = fs.readFileSync(targetPath, "utf8");
             const parsed = parseMdxDocument(existingRaw);
+            const hasSidebarOk =
+              !needsSidebarTitle ||
+              (typeof parsed.data.sidebarTitle === "string" &&
+                parsed.data.sidebarTitle.trim() !== "");
             if (
               typeof parsed.data.title === "string" &&
               parsed.data.title.trim() &&
               typeof parsed.data.description === "string" &&
               parsed.data.description.trim() &&
+              hasSidebarOk &&
               parsed.body.trim()
             ) {
-              summary.pagesSkipped += 1;
+              const synced = syncNonTranslatableFrontmatter(
+                enPage.data,
+                parsed.data,
+                enPage.keyOrder,
+                parsed.keyOrder,
+              );
+              if (synced.changed) {
+                pageMetadataSyncs.push({
+                  locale,
+                  relPath: enPage.relPath,
+                  targetPath,
+                  data: synced.data,
+                  keyOrder: enPage.keyOrder,
+                  body: parsed.body,
+                });
+              } else {
+                summary.pagesSkipped += 1;
+              }
               continue;
             }
           } catch {
@@ -2409,13 +2467,14 @@ async function main() {
     uiPlansNeedingApi.length +
     uiPlansNeedingWriteOnly.length +
     pageTasksToTranslate.length +
+    pageMetadataSyncs.length +
     orphanFilesToPrune.length +
     orphanManifestEntries.length;
 
   console.log(
     `Translation plan (model=${model}, locales=${opts.locales.length}, concurrency=${opts.concurrency}): ` +
       `${pageTasksToTranslate.length} page(s) to translate, ${summary.pagesSkipped} skipped, ` +
-      `${orphanFilesToPrune.length} orphan file(s) to prune; ` +
+      `${pageMetadataSyncs.length} metadata sync(s), ${orphanFilesToPrune.length} orphan file(s) to prune; ` +
       `${uiPlansNeedingApi.reduce((acc, p) => acc + Object.keys(p.toTranslate).length, 0)} UI key(s) to translate across ${uiPlansNeedingApi.length} locale(s), ` +
       `${summary.uiKeysSkipped} UI key(s) skipped.`,
   );
@@ -2423,7 +2482,7 @@ async function main() {
   if (readOnly) {
     if (opts.check && totalPendingChanges > 0) {
       console.error(
-        `Check failed: ${totalPendingChanges} translation/prune operation(s) pending.`,
+        `Check failed: ${totalPendingChanges} translation/sync/prune operation(s) pending.`,
       );
       process.exit(1);
     }
@@ -2454,7 +2513,16 @@ async function main() {
     return manifest.locales[locale];
   };
 
-  // 3. Apply zero-cost operations immediately (orphan pruning & write-only UI pruning)
+  // 3. Apply zero-cost operations immediately (metadata syncs, orphan pruning & write-only UI pruning)
+  for (const syncTask of pageMetadataSyncs) {
+    const serialized = serializeMdxDocument(
+      syncTask.data,
+      syncTask.body,
+      syncTask.keyOrder,
+    );
+    writeFileAtomic(syncTask.targetPath, serialized);
+    summary.pagesMetadataSynced += 1;
+  }
   let manifestDirty = false;
   for (const orphan of orphanFilesToPrune) {
     if (fs.existsSync(orphan.fullPath)) {
@@ -2590,7 +2658,7 @@ async function main() {
   console.log("=== Translation Summary ===");
   console.log(
     `Pages:   ${summary.pagesTranslated} translated, ${summary.pagesSkipped} skipped, ` +
-      `${summary.pagesPruned} pruned, ${summary.pagesFailed} failed`,
+      `${summary.pagesMetadataSynced} metadata-synced, ${summary.pagesPruned} pruned, ${summary.pagesFailed} failed`,
   );
   console.log(
     `UI keys: ${summary.uiKeysTranslated} translated, ${summary.uiKeysSkipped} skipped, ` +

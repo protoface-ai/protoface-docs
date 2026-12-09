@@ -30,7 +30,7 @@ concurrency:
 jobs:
   localize-and-deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 35
     steps:
       - name: Checkout master
         uses: actions/checkout@v4
@@ -70,6 +70,7 @@ jobs:
       - name: Translate changed MDX pages and UI labels
         id: translate
         if: ${{ inputs.skip_translate != true }}
+        timeout-minutes: 25
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           INPUT_LOCALES: ${{ inputs.locales }}
@@ -86,7 +87,8 @@ jobs:
           node scripts/translate-docs.mjs "${ARGS[@]}"
 
       - name: Checkpoint valid translations to translations-cache
-        if: always() && !cancelled() && steps.translate.outcome != 'skipped'
+        if: always() && steps.translate.outcome != 'skipped'
+        timeout-minutes: 5
         run: |
           set -euo pipefail
           CACHE_WT="$RUNNER_TEMP/translations-cache-wt"

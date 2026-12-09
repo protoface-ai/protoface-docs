@@ -31,6 +31,7 @@ import {
   rewriteInternalLinks,
   rewriteSnippetImports,
   serializeMdxDocument,
+  syncNonTranslatableFrontmatter,
   writeFileAtomic,
 } from "./translate-docs.mjs";
 
@@ -483,6 +484,20 @@ export function buildMintlifyDeploy({
     ? fs.readFileSync(enSupportedModelsPath, "utf8")
     : null;
 
+  const enPageCache = new Map();
+  const getParsedEnPage = (relPath) => {
+    if (!enPageCache.has(relPath)) {
+      const enPath = path.join(resolvedDocsRoot, relPath);
+      enPageCache.set(
+        relPath,
+        fs.existsSync(enPath)
+          ? parseMdxDocument(fs.readFileSync(enPath, "utf8"))
+          : null,
+      );
+    }
+    return enPageCache.get(relPath);
+  };
+
   let totalCopiedPages = 0;
   let totalLocalizedSnippets = 0;
 
@@ -497,14 +512,24 @@ export function buildMintlifyDeploy({
 
       const raw = fs.readFileSync(srcPath, "utf8");
       const parsed = parseMdxDocument(raw);
+      const enParsed = getParsedEnPage(relPath);
+      const finalData = enParsed
+        ? syncNonTranslatableFrontmatter(
+            enParsed.data,
+            parsed.data,
+            enParsed.keyOrder,
+            parsed.keyOrder,
+          ).data
+        : parsed.data;
+      const finalKeyOrder = enParsed ? enParsed.keyOrder : parsed.keyOrder;
       const rewrittenBody = rewriteSnippetImports(
         rewriteInternalLinks(parsed.body, langDir, includedPageKeys),
         langDir,
       );
       const output = serializeMdxDocument(
-        parsed.data,
+        finalData,
         rewrittenBody,
-        parsed.keyOrder,
+        finalKeyOrder,
       );
       writeFileAtomic(destPath, output);
       totalCopiedPages += 1;
