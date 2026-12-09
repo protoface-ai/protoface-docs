@@ -84,7 +84,7 @@ operations requires `operation` on the request, and omitting it returns
 `error.code: "run.operation_required"`. Naming an operation the model
 does not have returns `error.code: "run.operation_unsupported"`.
 
-## Idempotency
+## Idempotency {#idempotency}
 
 Use an `Idempotency-Key` when a request may be retried. Reusing the key
 with the same body returns the original run. Reusing it with a different

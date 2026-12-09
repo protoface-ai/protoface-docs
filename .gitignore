@@ -1,3 +1,5 @@
 .DS_Store
 .mintlify
 node_modules
+.i18n-cache
+.mintlify-deploy-stage

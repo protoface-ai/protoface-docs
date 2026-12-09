@@ -1,0 +1,31 @@
+name: Validate Docs PR
+
+on:
+  pull_request:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout PR
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run unit tests
+        run: |
+          node --test scripts/sync-supported-models.test.mjs
+          node --test scripts/test-i18n.mjs
+
+      - name: Validate Mintlify docs and links
+        run: |
+          npx --yes mint@latest validate
+          npx --yes mint@latest broken-links
