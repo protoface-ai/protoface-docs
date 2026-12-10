@@ -1,0 +1,169 @@
+name: Deploy Localized Docs
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+    inputs:
+      locales:
+        description: "Optional comma-separated locales (empty = all 18 locales)"
+        required: false
+        default: ""
+      skip_translate:
+        description: "Skip OpenAI translation and rebuild deploy branch from cached translations"
+        type: boolean
+        required: false
+        default: false
+      force_translate:
+        description: "Force retranslation even when SHA-256 content hashes match"
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: deploy-localized-docs
+  cancel-in-progress: false
+
+jobs:
+  localize-and-deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout master
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run unit tests
+        run: |
+          node --test scripts/sync-supported-models.test.mjs
+          node --test scripts/test-i18n.mjs
+
+      - name: Restore durable translation cache (translations-cache branch)
+        run: |
+          set -euo pipefail
+          CACHE_WT="$RUNNER_TEMP/translations-cache-wt"
+          rm -rf "$CACHE_WT" .i18n-cache
+          mkdir -p .i18n-cache
+
+          if git ls-remote --exit-code --heads origin translations-cache >/dev/null 2>&1; then
+            git fetch --depth=1 origin translations-cache:refs/remotes/origin/translations-cache
+            git worktree add -B translations-cache "$CACHE_WT" refs/remotes/origin/translations-cache
+            find "$CACHE_WT" -mindepth 1 -maxdepth 1 ! -name '.git' -exec cp -R {} .i18n-cache/ \;
+            echo "Restored existing translations-cache branch."
+          else
+            git worktree add --detach "$CACHE_WT"
+            git -C "$CACHE_WT" checkout --orphan translations-cache
+            git -C "$CACHE_WT" rm -rf . >/dev/null 2>&1 || true
+            find "$CACHE_WT" -mindepth 1 -maxdepth 1 ! -name '.git' -exec rm -rf {} +
+            echo "No existing translations-cache branch found; initialized fresh orphan cache."
+          fi
+
+      - name: Translate changed MDX pages and UI labels
+        id: translate
+        if: ${{ inputs.skip_translate != true }}
+        timeout-minutes: 25
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          INPUT_LOCALES: ${{ inputs.locales }}
+          INPUT_FORCE_TRANSLATE: ${{ inputs.force_translate }}
+        run: |
+          set -euo pipefail
+          ARGS=(--cache-dir=.i18n-cache --concurrency=20)
+          if [ -n "$INPUT_LOCALES" ]; then
+            ARGS+=("--locales=$INPUT_LOCALES")
+          fi
+          if [ "$INPUT_FORCE_TRANSLATE" = "true" ]; then
+            ARGS+=(--force)
+          fi
+          node scripts/translate-docs.mjs "${ARGS[@]}"
+
+      - name: Checkpoint valid translations to translations-cache
+        if: always() && steps.translate.outcome != 'skipped'
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          CACHE_WT="$RUNNER_TEMP/translations-cache-wt"
+          if [ ! -d "$CACHE_WT" ]; then
+            echo "Cache worktree missing; skipping checkpoint."
+            exit 0
+          fi
+
+          node scripts/sync-translation-cache.mjs \
+            --source=.i18n-cache \
+            --target="$CACHE_WT" \
+            --docs-root="$GITHUB_WORKSPACE"
+
+          if [ -n "$(git -C "$CACHE_WT" status --porcelain)" ]; then
+            git -C "$CACHE_WT" config user.name "github-actions[bot]"
+            git -C "$CACHE_WT" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git -C "$CACHE_WT" add -A
+            git -C "$CACHE_WT" commit -m "chore(i18n): checkpoint translations for ${GITHUB_SHA::7}"
+            git -C "$CACHE_WT" push origin translations-cache
+            echo "Checkpointed updated translations to translations-cache."
+          else
+            echo "No translation cache changes to checkpoint."
+          fi
+
+      - name: Assemble multilingual Mintlify deployment tree
+        env:
+          INPUT_LOCALES: ${{ inputs.locales }}
+        run: |
+          set -euo pipefail
+          DEPLOY_STAGE="$RUNNER_TEMP/mintlify-deploy-stage"
+          rm -rf "$DEPLOY_STAGE"
+          BUILD_ARGS=(
+            --docs-root="$GITHUB_WORKSPACE"
+            --cache-dir=.i18n-cache
+            --out-dir="$DEPLOY_STAGE"
+          )
+          if [ -z "$INPUT_LOCALES" ]; then
+            BUILD_ARGS+=(--require-all)
+          fi
+          node scripts/build-mintlify-deploy.mjs "${BUILD_ARGS[@]}"
+
+      - name: Validate assembled multilingual Mintlify site
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/mintlify-deploy-stage"
+          npx --yes mint@latest validate
+          npx --yes mint@latest broken-links
+
+      - name: Publish validated tree to mintlify-deploy branch
+        run: |
+          set -euo pipefail
+          DEPLOY_STAGE="$RUNNER_TEMP/mintlify-deploy-stage"
+          DEPLOY_WT="$RUNNER_TEMP/mintlify-deploy-wt"
+          rm -rf "$DEPLOY_WT"
+
+          if git ls-remote --exit-code --heads origin mintlify-deploy >/dev/null 2>&1; then
+            git fetch --depth=1 origin mintlify-deploy:refs/remotes/origin/mintlify-deploy
+            git worktree add -B mintlify-deploy "$DEPLOY_WT" refs/remotes/origin/mintlify-deploy
+          else
+            git worktree add --detach "$DEPLOY_WT"
+            git -C "$DEPLOY_WT" checkout --orphan mintlify-deploy
+            git -C "$DEPLOY_WT" rm -rf . >/dev/null 2>&1 || true
+          fi
+
+          # Replace branch working tree cleanly with the validated stage
+          find "$DEPLOY_WT" -mindepth 1 -maxdepth 1 ! -name '.git' -exec rm -rf {} +
+          cp -R "$DEPLOY_STAGE"/. "$DEPLOY_WT"/
+
+          if [ -n "$(git -C "$DEPLOY_WT" status --porcelain)" ]; then
+            git -C "$DEPLOY_WT" config user.name "github-actions[bot]"
+            git -C "$DEPLOY_WT" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git -C "$DEPLOY_WT" add -A
+            git -C "$DEPLOY_WT" commit -m "chore(docs): deploy localized docs for ${GITHUB_SHA::7}"
+            git -C "$DEPLOY_WT" push origin mintlify-deploy
+            echo "Published validated multilingual docs to mintlify-deploy."
+          else
+            echo "mintlify-deploy is already up to date; skipping push."
+          fi

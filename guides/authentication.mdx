@@ -42,7 +42,7 @@ curl https://api.protoface.com/v1/models \
 The `-H` line is required. A bare `GET https://api.protoface.com/v1/models`
 without the header returns `401` with `error.code: "missing_authorization"`.
 
-## Agora
+## Agora {#agora}
 
 Agora Generic Avatar endpoints `POST /v1/agora/session/start` and
 `DELETE /v1/agora/session/stop` use the same full API key in a different
@@ -56,7 +56,7 @@ Send the secret directly as the header value, without a `Bearer` scheme.
 An absent or empty `X-API-Key` returns `401` with
 `error.code: "missing_api_key"`, even if an Authorization header is present.
 
-## Troubleshoot authentication
+## Troubleshoot authentication {#troubleshoot-authentication}
 
 Use the stable `error.code` to choose the next step:
 
@@ -82,7 +82,7 @@ the secret or an unredacted request with support. Include the
 the exact parsing conditions. `error.message` provides readable context,
 but its wording can change.
 
-## Scopes
+## Scopes {#scopes}
 
 A key is either unrestricted, with access to the whole API, or limited to
 named scopes. Generating media needs both scopes below, since creating a

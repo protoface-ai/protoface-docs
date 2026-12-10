@@ -3,39 +3,42 @@ title: "Source images"
 description: "Portrait requirements for a successful avatar build."
 ---
 
-export const Shot = ({ src, alt, verdict }) => (
-  <div
-    style={{
-      aspectRatio: "1 / 1",
-      border: `2px solid ${verdict === "Good" ? "#16a34a" : "#dc2626"}`,
-      borderRadius: "12px",
-      overflow: "hidden",
-      position: "relative"
-    }}
-  >
+export const Shot = ({ src, alt, verdict, good }) => {
+  const isGood = typeof good === "boolean" ? good : verdict === "Good";
+  return (
     <div
       style={{
-        background: verdict === "Good" ? "#16a34a" : "#dc2626",
-        borderRadius: "999px",
-        color: "white",
-        fontSize: "12px",
-        fontWeight: 700,
-        left: "12px",
-        padding: "4px 10px",
-        position: "absolute",
-        top: "12px",
-        zIndex: 1
+        aspectRatio: "1 / 1",
+        border: `2px solid ${isGood ? "#16a34a" : "#dc2626"}`,
+        borderRadius: "12px",
+        overflow: "hidden",
+        position: "relative"
       }}
     >
-      {verdict}
+      <div
+        style={{
+          background: isGood ? "#16a34a" : "#dc2626",
+          borderRadius: "999px",
+          color: "white",
+          fontSize: "12px",
+          fontWeight: 700,
+          left: "12px",
+          padding: "4px 10px",
+          position: "absolute",
+          top: "12px",
+          zIndex: 1
+        }}
+      >
+        {verdict}
+      </div>
+      <img
+        src={src}
+        alt={alt}
+        style={{ display: "block", height: "100%", objectFit: "cover", width: "100%" }}
+      />
     </div>
-    <img
-      src={src}
-      alt={alt}
-      style={{ display: "block", height: "100%", objectFit: "cover", width: "100%" }}
-    />
-  </div>
-);
+  );
+};
 
 An avatar builds from a single still: a real person, an animated or
 generated character, a mascot, or something synthetic. What decides
@@ -65,6 +68,7 @@ the frame.
 <Columns cols={2}>
   <Frame caption="Distinct centered face">
     <Shot
+      good={true}
       verdict="Good"
       src="/images/avatar-source-guide/good.webp"
       alt="Centered forward-facing real portrait with even lighting"
@@ -73,6 +77,7 @@ the frame.
 
   <Frame caption="Distinct stylized face">
     <Shot
+      good={true}
       verdict="Good"
       src="/images/avatar-source-guide/good-animated.png"
       alt="Centered forward-facing animated character with visible eyes, nose, mouth, chin, and forehead"
@@ -81,6 +86,7 @@ the frame.
 
   <Frame caption="Clear face features">
     <Shot
+      good={true}
       verdict="Good"
       src="/images/avatar-source-guide/good-animal.png"
       alt="Centered forward-facing mascot with a clear face-like structure"
@@ -89,6 +95,7 @@ the frame.
 
   <Frame caption="Distinct synthetic face">
     <Shot
+      good={true}
       verdict="Good"
       src="/images/avatar-source-guide/good-synthetic.png"
       alt="Centered forward-facing synthetic character with distinct eyes, nose, mouth, chin, and forehead"
@@ -104,6 +111,7 @@ enough to stop a build.
 <Columns cols={2}>
   <Frame caption="Face cropped or covered">
     <Shot
+      good={false}
       verdict="Avoid"
       src="/images/avatar-source-guide/bad-cropped.webp"
       alt="Cropped portrait with the face partially obscured"
@@ -112,6 +120,7 @@ enough to stop a build.
 
   <Frame caption="Face turned away">
     <Shot
+      good={false}
       verdict="Avoid"
       src="/images/avatar-source-guide/bad-side-profile.jpg"
       alt="Side-profile portrait where the face is turned away"
@@ -120,6 +129,7 @@ enough to stop a build.
 
   <Frame caption="Face in shadow">
     <Shot
+      good={false}
       verdict="Avoid"
       src="/images/avatar-source-guide/bad-harsh-lighting.jpg"
       alt="Portrait with harsh backlighting and deep face shadows"
@@ -128,6 +138,7 @@ enough to stop a build.
 
   <Frame caption="Face too small to read">
     <Shot
+      good={false}
       verdict="Avoid"
       src="/images/avatar-source-guide/bad-animal-full-body.png"
       alt="Full-body animal side view with no distinct front-facing face"
@@ -136,6 +147,7 @@ enough to stop a build.
 
   <Frame caption="No normal face features">
     <Shot
+      good={false}
       verdict="Avoid"
       src="/images/avatar-source-guide/bad-screen-face.png"
       alt="Synthetic character with a screen face and no distinct nose, mouth, chin, or forehead"
@@ -144,6 +156,7 @@ enough to stop a build.
 
   <Frame caption="Multiple unclear faces">
     <Shot
+      good={false}
       verdict="Avoid"
       src="/images/avatar-source-guide/bad-animated-multiple.png"
       alt="Animated image with multiple faces, cropped faces, and covered facial features"

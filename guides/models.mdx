@@ -66,7 +66,7 @@ curl https://api.protoface.com/v1/models/minimax/minimax-h3 \
 Retrieving one model returns the same fields as its list entry.
 `operations` and `request_schemas` define the request.
 
-### Operations
+### Operations {#operations}
 
 `operations` is keyed by operation name. Each declares its media inputs
 as roles, its parameter names, and any dependencies between roles.
@@ -99,7 +99,7 @@ A model with several operations requires `operation` on every request.
 Omitting it returns `error.code: "run.operation_required"` with the valid
 names.
 
-### Request schemas
+### Request schemas {#request-schemas}
 
 `request_schemas` holds the JSON Schema for each operation, covering
 types, enums, defaults, and bounds. `additionalProperties` is `false`, so
@@ -126,7 +126,7 @@ an unrecognized field is rejected rather than ignored.
 Bounds and enums are set per model, and a value outside them returns
 `error.code: "run.parameter_invalid"`, naming the field.
 
-## Metering
+## Metering {#metering}
 
 `pricing` describes how a model meters, not what it charges. `meter` is
 `output_seconds`, which bills by the duration of the output, or
