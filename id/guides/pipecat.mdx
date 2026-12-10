@@ -1,0 +1,91 @@
+---
+title: "Pipecat"
+description: "Tambahkan avatar langsung ke pipeline Pipecat."
+---
+
+Jika agen suara Anda berjalan di Pipecat, `pipecat-protoface` menambahkan avatar Protoface sebagai layanan video. Layanan ini memulai sesi terkelola, menerima ucapan asisten dari pipeline, lalu mengirimkan frame audio dan video yang tersinkronisasi ke transport output Anda.
+
+Protoface mengelola plugin komunitas Pipecat resmi, dan Pipecat mendokumentasikan layanan ini di [docs.pipecat.ai](https://docs.pipecat.ai/api-reference/server/services/video/protoface).
+
+Jika Anda tidak menggunakan Pipecat, Protoface mendukung lebih banyak platform dan SDK. Lihat [Integrasi lainnya](/id/guides/more-integrations).
+
+## Instalasi
+
+```bash
+uv add pipecat-protoface
+```
+
+Instal ekstra Pipecat untuk transport, STT, LLM, TTS, atau model realtime secara terpisah.
+
+## Penggunaan dasar
+
+Buat layanan dengan kunci API dan ID avatar:
+
+```python
+import os
+
+from pipecat_protoface import ProtofaceVideoService
+
+protoface = ProtofaceVideoService(
+    api_key=os.environ["PROTOFACE_API_KEY"],
+    avatar_id=os.environ["PROTOFACE_AVATAR_ID"],
+)
+```
+
+Lalu letakkan setelah TTS dan sebelum `transport.output()`:
+
+```python
+pipeline = Pipeline([
+    transport.input(),
+    stt,
+    context_aggregator.user(),
+    llm,
+    tts,
+    protoface,
+    transport.output(),
+    context_aggregator.assistant(),
+])
+```
+
+Selanjutnya, `protoface` mengirimkan frame audio dan video avatar yang tersinkronisasi ke tahap berikutnya.
+
+## Ucapan realtime ke realtime
+
+Letakkan `protoface` setelah model realtime dan sebelum transport output:
+
+```python
+pipeline = Pipeline([
+    transport.input(),
+    context_aggregator.user(),
+    gemini_live,
+    context_aggregator.assistant(),
+    protoface,
+    transport.output(),
+])
+```
+
+## Konfigurasi
+
+Atur kedua variabel di lingkungan worker Pipecat.
+
+- `PROTOFACE_API_KEY`: Mengautentikasi panggilan ke Protoface.
+- `PROTOFACE_AVATAR_ID`: Avatar yang akan dirender. Mulai dengan `av_stock_001` atau gunakan ID dari `/v1/avatars`.
+
+## Opsi ProtofaceVideoService
+
+| Opsi | Tujuan |
+| --- | --- |
+| `api_key` | Kunci API Protoface. |
+| `avatar_id` | Avatar yang akan dirender. Gunakan ID dari dasbor atau `/v1/avatars`. |
+| `api_url` | URL dasar Protoface API. Nilai default-nya adalah `https://api.protoface.com`. |
+| `max_duration_seconds` | Batas atas opsional untuk sesi Protoface. |
+| `metadata` | JSON milik pelanggan yang dilampirkan ke sesi Protoface. |
+| `settings` | Pengaturan lanjutan untuk buffering dan kesiapan klien. |
+
+## Siklus hidup
+
+`ProtofaceVideoService` membuka sesi saat pipeline dimulai. Sesi beralih melalui status `queued`, `starting`, dan `running`. Ucapan yang dihasilkan sebelum avatar aktif akan disimpan dalam buffer, lalu dialirkan. Menghentikan pipeline akan mengakhiri sesi. Penagihan dibulatkan ke atas per menit; [Kredit dan batas](/id/reference/quotas) menjelaskan batasnya.
+
+## Kompatibilitas
+
+Diuji dengan Pipecat v1.4.0+ dan Python 3.11+. [Kode sumber plugin](https://github.com/protoface-ai/protoface-plugin-pipecat) memuat contoh terbaru dan catatan kompatibilitas.

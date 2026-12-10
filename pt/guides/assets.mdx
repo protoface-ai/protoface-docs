@@ -1,0 +1,73 @@
+---
+title: "Ativos"
+description: "Envie um arquivo uma vez e reutilize-o em várias gerações."
+---
+
+Um ativo é um arquivo que você envia uma vez e depois fornece a qualquer geração usando seu ID `asset_...`.
+
+As execuções concluídas retornam um `asset_id` para cada arquivo de saída, então encadear uma geração à seguinte nunca exige baixar o resultado antes.
+
+## Enviar
+
+`POST /v1/assets` recebe `multipart/form-data` com `file` e `modality`.
+Os envios têm limite de 100 MB e aceitam imagens, áudio, vídeo, JSON e artefatos binários de modelos. `schema_uri` e `duration_ms` são campos opcionais do formulário.
+
+```bash
+curl -X POST https://api.protoface.com/v1/assets \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -F "file=@reference.png;type=image/png" \
+  -F "modality=image"
+```
+
+Em caso de sucesso, retorna `201` e o ID.
+
+```json
+{
+  "id": "asset_...",
+  "object": "asset",
+  "modality": "image",
+  "media_type": "image/png",
+  "status": "ready",
+  "download_url": "https://..."
+}
+```
+
+Uma execução aceita o ID quando `status` estiver como `ready`.
+
+O ID vai no campo que o modelo usa para essa entrada. No exemplo abaixo, MiniMax H3 chama esse campo de `first_frame`.
+
+```bash
+curl -X POST https://api.protoface.com/v1/run/minimax/minimax-h3 \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "prompt": "The ceramic lamp turns slowly under a single studio light.",
+    "duration_seconds": 8,
+    "quality": "768p",
+    "aspect_ratio": "16:9",
+    "first_frame": "asset_..."
+  }'
+```
+
+Os nomes dos campos variam conforme o modelo. `GET /v1/models/{model_id}` os lista.
+
+Os envios falham por três motivos. Um arquivo vazio retorna `error.code: "asset.empty"`. Um arquivo acima do limite de tamanho retorna `error.code: "asset.too_large"`. Um tipo de mídia não compatível com Protoface retorna `error.code: "asset.media_type_unsupported"`.
+
+## Gerenciar ativos
+
+Os ativos são paginados como as execuções, com `limit` e `starting_after`. Recupere um para inspecioná-lo, obtenha os bytes brutos de `/content` ou exclua-o. A exclusão torna o ativo indisponível para execuções futuras e mantém intactos os registros históricos.
+
+```bash
+curl "https://api.protoface.com/v1/assets?limit=20" \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+
+curl https://api.protoface.com/v1/assets/asset_... \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+
+curl https://api.protoface.com/v1/assets/asset_.../content \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -o reference.png
+
+curl -X DELETE https://api.protoface.com/v1/assets/asset_... \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```

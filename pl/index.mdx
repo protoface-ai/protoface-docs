@@ -1,0 +1,86 @@
+---
+title: "Protoface API"
+description: "Najtańsze generatywne modele AI i awatary czasu rzeczywistego dostępne za pośrednictwem jednego API."
+---
+
+<div
+  style={{
+    border: "1px solid rgba(12, 13, 14, 0.10)",
+    borderRadius: "12px",
+    marginBottom: "2rem",
+    marginTop: "0.5rem",
+    overflow: "hidden"
+  }}
+>
+  <img
+    src="/images/home/studio-video-still.webp"
+    alt="Kadr z wygenerowanego wideo Protoface"
+    style={{ display: "block", height: "auto", margin: 0, width: "100%" }}
+  />
+</div>
+
+Protoface to ekonomiczna platforma wnioskowania dla generatywnych mediów, która udostępnia najnowocześniejsze modele do generowania wideo, obrazów, mowy, muzyki, zasobów 3D i awatarów czasu rzeczywistego za pomocą jednego klucza API. Teraz z najtańszym
+[Seedance 2.5 API](/pl/guides/generate-video).
+
+## Wnioskowanie
+
+Wygenerowanie wideo wymaga jednego wywołania, aby rozpocząć zadanie, i jednego, aby pobrać wynik. W poniższym przykładzie Seedance 2.5 generuje ośmiosekundowe wideo w rozdzielczości 720p z zsynchronizowanym dźwiękiem.
+
+```bash
+curl -X POST https://api.protoface.com/v1/run/bytedance/seedance-2.5 \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "operation": "video.generate",
+    "prompt": "A wide shot of a sailboat crossing a quiet bay at sunrise.",
+    "duration": 8,
+    "resolution": "720p",
+    "aspect_ratio": "16:9",
+    "generate_audio": true
+  }'
+```
+
+Żądanie natychmiast zwraca identyfikator zadania, a `GET /v1/runs/{id}` udostępnia plik po zakończeniu zadania.
+
+```json
+{
+  "id": "run_...",
+  "status": "completed",
+  "video": {
+    "url": "https://...",
+    "content_type": "video/mp4",
+    "file_name": "output.mp4"
+  }
+}
+```
+
+Każdy model działa według tego schematu. Zmienia się tylko treść żądania, którą tworzysz na podstawie [wpisu w katalogu](/pl/guides/models) danego modelu. W
+[przewodniku szybkiego startu wnioskowania MiniMax H3](/pl/guides/model-inference) znajdziesz pełny przebieg, a w osobnym przykładzie [konwersję obrazu na wideo](/pl/guides/image-to-video).
+
+## Czas rzeczywisty
+
+Protoface Realtime dodaje awatara czasu rzeczywistego do agenta głosowego, wykorzystując generowane przez niego dźwięki. Obsługuje różne języki i dowolne potoki, zarówno w przypadku konwersji mowy na mowę, jak i oddzielnych komponentów STT, LLM i TTS. Skorzystaj z wtyczki LiveKit lub Pipecat, innej obsługiwanej platformy albo REST API.
+[Przewodnik szybkiego startu w trybie czasu rzeczywistego](/pl/quickstart) pokazuje, jak dodać aktywnego awatara do agenta LiveKit.
+
+## Następne kroki
+
+<Columns cols={2}>
+  <Card title="Szybki start wnioskowania" href="/pl/guides/model-inference" icon="rocket">
+    Wygeneruj wideo MiniMax H3 za pomocą curl, Python lub JavaScript.
+  </Card>
+  <Card title="Katalog modeli" href="/pl/guides/models" icon="layers">
+    Przejrzyj wszystkie modele i zapoznaj się z formatem ich danych wejściowych.
+  </Card>
+  <Card title="Szybki start w trybie czasu rzeczywistego" href="/pl/quickstart" icon="radio">
+    Uruchom agenta LiveKit z aktywnym awatarem.
+  </Card>
+  <Card title="Inne integracje" href="/pl/guides/more-integrations" icon="blocks">
+    Przykładowe projekty dla Pipecat, Agora, Vapi i innych platform.
+  </Card>
+  <Card title="Awatary" href="/pl/guides/avatars" icon="user-round">
+    Twórz awatary i zarządzaj nimi na potrzeby sesji czasu rzeczywistego.
+  </Card>
+  <Card title="Błędy" href="/pl/reference/errors" icon="triangle-alert">
+    Stabilne kody błędów, limity szybkości i ponawianie prób.
+  </Card>
+</Columns>

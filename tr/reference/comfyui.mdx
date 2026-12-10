@@ -1,0 +1,97 @@
+---
+title: "ComfyUI"
+description: "ComfyUI iş akışınızdan Protoface ile görüntü, video ve ses üretin."
+---
+
+Resmî [Protoface uzantısı](https://protoface.com/comfyui), ComfyUI'ye modele özel düğümler ekler.
+Üretim Protoface API üzerinden yapılır; bu nedenle Protoface düğümleri için
+model ağırlıklarını indirmeniz veya yerel bir GPU kullanmanız gerekmez. İstemleri
+ve referans medyayı bağlayın, ardından sonuçları önizleyin, kaydedin veya başka bir
+düğüme aktarın.
+
+**ComfyUI 0.41.0 veya üzeri**, Python **3.10 veya üzeri** ve
+[dashboard](https://app.protoface.com) üzerinden alacağınız bir API anahtarı gerekir. Üretimler,
+Protoface API kredilerinizi aynı [model ücretleriyle](https://protoface.com/pricing) kullanır.
+Uzantıyı yüklemek ücretsizdir.
+
+## ComfyUI Manager ile yükleme
+
+1. ComfyUI'de **Extensions** veya **Manager** bölümünü açın.
+2. **Protoface** için arama yapın ve [Comfy Registry](https://registry.comfy.org/nodes/protoface-nodes) üzerinde
+   **protoface** tarafından yayımlanan **protoface-nodes** paketini yükleyin.
+3. ComfyUI'yi yeniden başlatın ve tarayıcıyı yenileyin.
+4. Sağ alt köşedeki **Protoface** öğesine tıklayın ve API anahtarınızı girin.
+
+Manager paketi göstermiyorsa kataloğunu yenileyin. Git, ZIP,
+Windows portable ve Desktop yükleme yönergeleri için
+[yükleme kılavuzuna](https://github.com/protoface-ai/protoface-comfyui/blob/master/docs/installation.md) bakın.
+
+Anahtar, ComfyUI sunucusunun belleğinde kalır ve dışa aktarılan iş akışlarına
+eklenmez. Sunucuyu yeniden başlattıktan sonra anahtarı tekrar girin. Paylaşılan
+bir sunucuda iş akışlarını çalıştırabilen herkes, yapılandırılmış anahtarı kullanabilir.
+
+## İlk üretiminizi yapın
+
+**Templates → Protoface uzantısı** bölümünü açıp dahil edilen bir iş akışı seçin
+veya Düğüm Ekle bölümünde **Protoface**, **MiniMax H3** ya da **LTX 2.5** gibi bir model adı
+veya **Text to Video** gibi bir görev arayın.
+
+İsteminizi girin, model denetimlerini ayarlayın ve grafiği kuyruğa ekleyin. Yerel
+ görüntü, video ve ses bağlantıları, referans medya kullanmanıza ve sonuçları
+sonraki adıma aktarmanıza olanak tanır. **Protoface Reuse Result Asset**, mevcut
+bir sonucu yeniden yüklemeden başka bir Protoface üretimine aktarır.
+
+[İş akışı kılavuzu](https://github.com/protoface-ai/protoface-comfyui/tree/master/example_workflows)
+dahil edilen video, referans medya, varlığı yeniden kullanma ve kurtarma şablonlarını
+açıklar. Uzantıyı yükledikten sonra model düğümleri aranabilir hale gelir;
+Registry ve Manager araması ise paketin kendisini bulur.
+
+## Yeni üretim isteyin veya bir çalıştırmayı kurtarın
+
+Aynı isteği yeniden kullanmak veya sürdürmek için **generation_id** değerini sabit
+ tutun. Yeni, ücretli bir üretim istemek için değeri artırın. İstemi, model denetimlerini
+veya referans girdilerini değiştirmek de yeni bir istek oluşturur. Üretim kimliği,
+modelin rastgele seed değerinden ayrıdır.
+
+Yürütme kesintiye uğrarsa iş akışını ve üretim kimliğini koruyup yeniden kuyruğa
+ekleyin. **Protoface Resume Run**, başka bir üretim göndermeden mevcut çalıştırmayı
+çalıştırma kimliğiyle alır. Kaydedilmiş işleri kurtarabilmesi için uzantının yerel
+ durum dizinini güncellemeler boyunca koruyun. İptal işlemi en iyi çabadır ve
+ücret iadesini garanti etmez.
+
+## Modelleri ve uzantıyı güncelleyin
+
+Uyumlu yeni modeller veya denetimler için **Protoface → Refresh catalog** öğesine tıklayın,
+ardından ComfyUI'yi yeniden başlatıp tarayıcıyı yenileyin. Bu güncellemeler uzantıyı
+yeniden yüklemeyi gerektirmez. Protoface ayarlarında, yeni bir adaptör gerektiren
+atlanan görevler listelenir; uyumlu görevler yine de yüklenir.
+
+Uzantı güncellemeleri için Manager'ı kullanarak Registry'deki en güncel onaylı
+sürümü yükleyin, ardından yeniden başlatıp sayfayı yenileyin. Yeni bir denetim türü
+veya medya adaptörü, uzantı güncellemesi gerektirebilir. Yüklü kopyalardan yalnızca
+birini tutun.
+
+## Başsız ve barındırılan kullanımlar
+
+Kalıcı veya başsız bir kurulum için ComfyUI'yi başlatmadan önce `PROTOFACE_API_KEY_FILE`
+değişkenini anahtarınızı içeren özel bir dosyanın yoluna ayarlayın. Sunucu ortamında
+`PROTOFACE_API_KEY` değişkenini de ayarlayabilirsiniz. Kimlik bilgilerini iş akışı
+JSON'larının dışında tutun. API biçimli iş akışları, her iş akışı/düğüm için kararlı,
+benzersiz bir `request_scope` gerektirir; bir isteği kurtarırken bu değeri koruyun.
+
+Yerel ComfyUI ve bağımsız özel düğümlere izin veren barındırılan hizmetler bu uzantıyı
+kullanabilir. Desktop kullanıcıları, yükleme kılavuzundaki yönetilen ortam
+yönergelerini izlemelidir. **Comfy Cloud şu anda Protoface uzantısının yüklenmesine
+izin vermiyor** ve Comfy kredileri Protoface API üretimlerinin ücretini karşılamaz.
+
+## Sorun giderme
+
+| Sorun | Kontrol edilecekler |
+| --- | --- |
+| Protoface düğümleri yok | Yeniden başlatıp sayfayı yenileyin, başlangıç günlüğünü kontrol edin ve yalnızca bir kopyanın yüklü olduğunu doğrulayın. |
+| Kimlik doğrulama veya kredi hatası | Yeniden başlattıktan sonra API anahtarınızı tekrar girin ve hesabınızın API kredilerini kontrol edin. |
+| Yeni bir model görünmüyor | Kataloğu yenileyin, yeniden başlatıp sayfayı yenileyin. Atlanan görevler için Protoface ayarlarını kontrol edin. |
+| Bir çalıştırmanın zaman aşımına uğraması | Üretim kimliğini sabit tutup yeniden kuyruğa ekleyin veya çalıştırma kimliğiyle Resume Run'ı kullanın. |
+
+[Tam sorun giderme kılavuzuna](https://github.com/protoface-ai/protoface-comfyui/blob/master/docs/installation.md#troubleshooting) bakın.
+Destek için uzantı sürümünü ve çalıştırma kimliğini paylaşın; API anahtarınızı asla paylaşmayın.

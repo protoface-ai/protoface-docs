@@ -1,0 +1,134 @@
+---
+title: "Mã nhúng"
+description: "Chia sẻ liên kết, iframe và giao diện tùy chỉnh cho các cuộc trò chuyện trực tiếp."
+---
+
+Mã nhúng cho phép khách truy cập trò chuyện với avatar có sẵn, tùy chỉnh hoặc có sẵn. Protoface lưu trữ cuộc trò chuyện, vì vậy bạn không cần xây dựng agent hay đặt API key trên trang, chỉ cần một ID nhúng công khai.
+
+Cả ba tùy chọn đều dùng chung cài đặt, tín dụng và giới hạn.
+
+| Tùy chọn | Chức năng |
+| --- | --- |
+| Liên kết chia sẻ | Mở trang do Protoface lưu trữ để bạn gửi cho bất kỳ ai. |
+| Nhúng iframe | Đặt avatar trên một trang của website bạn. |
+| Giao diện tùy chỉnh | Tích hợp cuộc trò chuyện vào giao diện riêng bằng `protoface-client`. |
+
+## Mã nhúng mặc định
+
+Mọi avatar có sẵn đều có mã nhúng mặc định, được bật trên mọi origin cho đến khi bị hạn chế.
+
+1. Mở **Avatars** trong [bảng điều khiển](https://app.protoface.com).
+2. Chọn avatar có sẵn, sau đó chọn **Embed**.
+3. Tìm mã nhúng mặc định trong **Current Embed**.
+
+Bảng đó dùng để thiết lập lời mở đầu, vị trí, giới hạn cuộc trò chuyện và các hạn chế tên miền. Giọng nói và hướng dẫn nằm trong mục **Avatar Settings** của avatar và áp dụng ở mọi nơi avatar được sử dụng.
+
+## Mã nhúng bổ sung
+
+**New Embed** tạo cấu hình thứ hai cho một trang web, môi trường hoặc chiến dịch khác. Cấu hình này được bật theo mặc định, với các hạn chế tên miền đang tắt.
+
+Để giới hạn, hãy mở **Advanced Options**, bật **Domain Restrictions** và thêm các origin trong **Allowed Website Origins**. Một origin gồm scheme, host và cổng tùy chọn. Đường dẫn, chuỗi truy vấn, fragment và ký tự đại diện sẽ bị từ chối.
+
+| Được chấp nhận | Bị từ chối |
+| --- | --- |
+| `https://acme.com` | `https://acme.com/products` |
+| `https://app.acme.com` | `https://acme.com/*` |
+| `http://localhost:3000` | `*.acme.com` |
+
+Mỗi dòng một origin. Mỗi tên miền và tên miền phụ được tính riêng, vì vậy `https://acme.com` không cho phép `https://www.acme.com`.
+
+Khi tắt giới hạn, mã nhúng hoạt động trên mọi website, rất tiện khi thử nghiệm. Hãy giới hạn mã nhúng trong môi trường production ở các origin bạn thực sự sử dụng.
+
+## Liên kết chia sẻ
+
+Liên kết chia sẻ trong bảng Embed mở một trang do Protoface lưu trữ. Không có gì được thêm vào website của bạn.
+
+## Nhúng iframe
+
+Sao chép **Embed Code** từ bảng điều khiển:
+
+```html
+<protoface-avatar embed-public-id="emb_..."></protoface-avatar>
+<script src="https://app.protoface.com/embed-widget.js" async></script>
+```
+
+Thiết lập **Placement** trước khi sao chép. Vị trí được lưu trong mã nhúng, nên áp dụng ở mọi nơi bạn sử dụng ID đó. **Inline** nằm trong luồng tài liệu. Bốn vị trí góc luôn hiển thị khi khách truy cập cuộn trang.
+
+Mã nhúng inline lấp đầy chiều rộng khả dụng và đoạn mã chứa tỷ lệ khung hình lấy từ ảnh chân dung. Bạn có thể ghi đè một trong hai bằng CSS.
+
+```css
+protoface-avatar {
+  width: min(100%, 720px);
+  aspect-ratio: 16 / 9;
+}
+```
+
+### Sự kiện nhúng
+
+Phần tử `<protoface-avatar>` phát các sự kiện trình duyệt khi cuộc trò chuyện diễn tiến, giúp bạn cập nhật trang của mình. Các sự kiện báo trạng thái chứ không điều khiển trạng thái; mã nhúng vẫn hoạt động dù bạn có lắng nghe hay không.
+
+```html
+<p id="avatar-status">Ready to talk</p>
+
+<script>
+  const avatar = document.querySelector("protoface-avatar");
+  const status = document.querySelector("#avatar-status");
+
+  avatar.addEventListener("protoface-avatar:conversation-started", () => {
+    status.textContent = "Conversation started";
+  });
+
+  avatar.addEventListener("protoface-avatar:ended", () => {
+    status.textContent = "Conversation ended";
+  });
+</script>
+```
+
+Lắng nghe trên phần tử hoặc phần tử cha. `detail` chứa dữ liệu tải trọng.
+
+| Sự kiện | Thời điểm | `detail` hữu ích |
+| --- | --- | --- |
+| `protoface-avatar:config-loaded` | Tải xong cài đặt | `enabled`, `avatarName`, `placement` |
+| `protoface-avatar:consent-changed` | Hộp kiểm đồng ý thay đổi | `checked` |
+| `protoface-avatar:conversation-started` | Cuộc trò chuyện được tạo | `room`, `expiresAt` |
+| `protoface-avatar:live` | Cuộc trò chuyện được kết nối | `room` |
+| `protoface-avatar:transcript` | Khách truy cập hoặc avatar nói (có thể phát nhiều lần) | `role`, `content`, `final` |
+| `protoface-avatar:ended` | Cuộc trò chuyện kết thúc | `reason`, `failed` |
+| `protoface-avatar:error` | Mã nhúng không thể hoàn tất một thao tác | `code`, `message` |
+| `protoface-avatar:closed` | Khách truy cập ẩn mã nhúng ở góc | `reason` |
+| `protoface-avatar:reopened` | Khách truy cập mở lại mã nhúng ở góc | không có |
+
+Trong bản chép lời, `role` là `user` hoặc `agent`, còn `final` là `true` khi phần đó của bản chép lời đã hoàn tất. `room` xác định từng cuộc trò chuyện.
+
+## Giao diện tùy chỉnh
+
+Với `protoface-client`, bạn tự quản lý sự đồng ý, điều khiển, vị trí, bản chép lời, lỗi và trạng thái trong bố cục riêng. Bắt đầu từ [hướng dẫn bắt đầu nhanh về cuộc trò chuyện](https://github.com/protoface-ai/protoface-quickstart-conversations), rồi thay bằng ID công khai trong bảng Embed.
+
+Phần frontend chỉ cần ID đó. Cài đặt mã nhúng và giới hạn tài khoản vẫn được áp dụng ở phía máy chủ.
+
+## Những gì khách truy cập nhìn thấy
+
+Iframe và liên kết chia sẻ hiển thị ảnh chân dung và lời mở đầu, sau đó là các bước đồng ý và cấp quyền dùng micrô. Giao diện tùy chỉnh trình bày các bước tương tự theo thiết kế riêng. Khách truy cập có thể kết thúc cuộc trò chuyện bất cứ lúc nào; giao diện được lưu trữ sẽ giải thích khi mã nhúng bị tắt, đã hết giới hạn hoặc dịch vụ gặp sự cố.
+
+Protoface cung cấp hạ tầng avatar. Bạn chịu trách nhiệm cung cấp thông báo AI phù hợp cho khách truy cập, lấy sự đồng ý bắt buộc và tuân thủ luật hiện hành khi chia sẻ hoặc nhúng avatar.
+
+## Quyền truy cập và giới hạn
+
+Mỗi cuộc trò chuyện tiêu tốn tín dụng của chủ sở hữu mã nhúng và được tính vào giới hạn phiên đồng thời của họ.
+
+| Điều khiển | Tác động |
+| --- | --- |
+| Deactivate | Dừng các cuộc trò chuyện mới, giữ nguyên cài đặt |
+| Regenerate Link | Cấp ID công khai mới, làm hỏng các mã nhúng iframe, giao diện tùy chỉnh và liên kết chia sẻ hiện có |
+| Starts per Hour | Giới hạn số cuộc trò chuyện mới trên mã nhúng |
+| Active per Visitor | Giới hạn số cuộc trò chuyện đồng thời trên mỗi khách truy cập |
+| Max Seconds | Kết thúc cuộc trò chuyện sau thời lượng đã đặt, tối đa 3,600 giây |
+
+## Khắc phục sự cố
+
+| Triệu chứng | Kiểm tra |
+| --- | --- |
+| Avatar không xuất hiện | Mã nhúng đã được bật. Nếu bật giới hạn tên miền, origin của trang nằm trong **Allowed Website Origins**. |
+| Avatar không nghe được khách truy cập | Kiểm tra quyền dùng micrô của trình duyệt cho origin này, sau đó tải lại trang. |
+| Cuộc trò chuyện không bắt đầu | **Starts per Hour**, **Active per Visitor** và số dư tín dụng của tài khoản. |
+| Liên kết cũ trả về 404 | ID công khai đã được tạo lại. Mở **Avatars**, chọn **Embed** rồi sao chép liên kết chia sẻ hoặc mã nhúng hiện tại. |

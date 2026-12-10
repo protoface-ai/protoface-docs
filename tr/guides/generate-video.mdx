@@ -1,0 +1,53 @@
+---
+title: "Video oluşturma"
+description: "Seedance 2.5 ile eşzamanlı ses içeren videolar oluşturun."
+---
+
+Metinden video oluşturma tek bir istektir. Aşağıdaki örnekte Seedance 2.5,
+metin isteminden eşzamanlı ses içeren sekiz saniyelik 720p bir video
+oluşturur.
+
+```bash
+curl -X POST https://api.protoface.com/v1/run/bytedance/seedance-2.5 \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "operation": "video.generate",
+    "prompt": "A wide shot of a sailboat crossing a quiet bay at sunrise.",
+    "duration": 8,
+    "resolution": "720p",
+    "aspect_ratio": "16:9",
+    "generate_audio": true
+  }'
+```
+
+İstek hemen bir çalıştırma kimliği döndürür. `status`, `completed` değerine
+ulaştığında klip `video.url` alanında kullanılabilir.
+
+```bash
+curl https://api.protoface.com/v1/runs/run_... \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+```json
+{
+  "id": "run_...",
+  "status": "completed",
+  "video": {
+    "url": "https://...",
+    "content_type": "video/mp4",
+    "file_name": "output.mp4"
+  }
+}
+```
+
+Daha düşük maliyetli taslaklar için `duration` değerini kısaltın veya
+`resolution` değerini `480p` olarak ayarlayın. Süre ve çözünürlüğe göre
+fiyatlandırma için [güncel model ücretlerine](https://protoface.com/pricing) bakın.
+
+İstek gövdeleri video modelleri arasında taşınabilir değildir. Seedance 2.5,
+`duration` ve `resolution` kullanır; `video.generate` seçmek için
+`operation` alanı gereklidir. MiniMax H3, `duration_seconds` ve `quality`
+kullanır; [çıkarım hızlı başlangıç kılavuzunda](/tr/guides/model-inference)
+tam oluşturma akışı yer alır. Her istek gövdesini kendi
+[istek şemasına](/tr/guides/models#request-schemas) göre oluşturun.

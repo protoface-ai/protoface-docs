@@ -1,0 +1,63 @@
+---
+title: "虚拟形象"
+sidebarTitle: "概览"
+description: "在实时会话中创建、列出和使用虚拟形象。"
+---
+
+每个实时会话都会运行一个虚拟形象。验证会话创建和媒体路由时，可先使用内置虚拟形象
+`av_stock_001`，然后切换为通过控制台或 API 创建的自定义虚拟形象。
+
+创建过程是异步的。上传 PNG 或 JPEG 肖像后，虚拟形象必须达到 `status: "ready"`，会话才能使用它。
+[源图像](/zh/guides/avatar-source-images)中包含创建成功和失败的肖像示例。
+
+## 创建虚拟形象 {#create-an-avatar}
+
+```bash
+curl -X POST https://api.protoface.com/v1/avatars \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -F "image=@portrait.png" \
+  -F "name=Demo Avatar"
+```
+
+肖像中需要有一个清晰可见、面朝前方的人脸或类似人脸的主体。避免严重遮挡、极端裁切、强烈光线和多张人脸。构建失败时，`"failed"` 状态会在 `failure_reason` 中提供失败原因。
+
+## 列出虚拟形象
+
+```bash
+curl https://api.protoface.com/v1/avatars \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+## 获取虚拟形象
+
+```bash
+curl https://api.protoface.com/v1/avatars/av_... \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+轮询此端点，直到 `status` 达到 `ready` 或 `failed`。
+
+## 使用虚拟形象
+
+将已就绪的虚拟形象 ID 传递给 LiveKit 插件：
+
+```python
+from livekit.plugins import protoface
+
+avatar = protoface.AvatarSession(avatar_id="av_stock_001")
+```
+
+虚拟形象会在代理会话启动前启动。启动后，`avatar.session_id` 中保存 Protoface 的 `sess_...` ID，而
+`GET /v1/sessions/{id}` 会返回 `status` 和 `usage`。使用 `await avatar.aclose()` 或 `POST /v1/sessions/{id}/end` 结束会话。
+[LiveKit Agents](/zh/guides/livekit-agents) 中详细介绍了该插件。
+
+不使用插件时，将虚拟形象 ID 作为 `avatar_id` 传递给 `POST /v1/sessions`。请求结构请参阅 [API 参考](/api-reference)。
+
+## 删除虚拟形象
+
+```bash
+curl -X DELETE https://api.protoface.com/v1/avatars/av_... \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+删除自定义虚拟形象会移除其源图像和构建的资源。历史会话和用量记录会保留。内置虚拟形象无法删除。

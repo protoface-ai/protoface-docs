@@ -1,0 +1,91 @@
+---
+title: "Pipecat"
+description: "Добавьте живой аватар в конвейер Pipecat."
+---
+
+Если ваш голосовой агент работает на Pipecat, пакет `pipecat-protoface` добавляет аватар Protoface в качестве видеосервиса. Он запускает размещённую сессию, получает речь ассистента из конвейера и передаёт синхронизированные аудио- и видеокадры в выходной транспорт.
+
+Protoface поддерживает официальный плагин сообщества Pipecat, а Pipecat описывает этот сервис в документации: [docs.pipecat.ai](https://docs.pipecat.ai/api-reference/server/services/video/protoface).
+
+Если вы не используете Pipecat, Protoface поддерживает множество других платформ и SDK. См. [Другие интеграции](/ru/guides/more-integrations).
+
+## Установка
+
+```bash
+uv add pipecat-protoface
+```
+
+Установите дополнительные компоненты Pipecat для используемого транспорта, STT, LLM, TTS или модели реального времени отдельно.
+
+## Базовый пример
+
+Создайте сервис, указав API-ключ и идентификатор аватара:
+
+```python
+import os
+
+from pipecat_protoface import ProtofaceVideoService
+
+protoface = ProtofaceVideoService(
+    api_key=os.environ["PROTOFACE_API_KEY"],
+    avatar_id=os.environ["PROTOFACE_AVATAR_ID"],
+)
+```
+
+Затем разместите его после TTS и перед `transport.output()`:
+
+```python
+pipeline = Pipeline([
+    transport.input(),
+    stt,
+    context_aggregator.user(),
+    llm,
+    tts,
+    protoface,
+    transport.output(),
+    context_aggregator.assistant(),
+])
+```
+
+После этого `protoface` передаёт синхронизированные аудио- и видеокадры аватара по конвейеру.
+
+## Речь в реальном времени
+
+Разместите `protoface` после модели реального времени и перед выходным транспортом:
+
+```python
+pipeline = Pipeline([
+    transport.input(),
+    context_aggregator.user(),
+    gemini_live,
+    context_aggregator.assistant(),
+    protoface,
+    transport.output(),
+])
+```
+
+## Настройка
+
+Задайте обе переменные в окружении рабочего процесса Pipecat.
+
+- `PROTOFACE_API_KEY`: используется для аутентификации запросов к Protoface.
+- `PROTOFACE_AVATAR_ID`: аватар для отображения. Начните с `av_stock_001` или используйте идентификатор из `/v1/avatars`.
+
+## Параметры ProtofaceVideoService
+
+| Параметр | Назначение |
+| --- | --- |
+| `api_key` | API-ключ Protoface. |
+| `avatar_id` | Аватар для отображения. Используйте идентификатор из панели управления или `/v1/avatars`. |
+| `api_url` | Базовый URL Protoface API. По умолчанию — `https://api.protoface.com`. |
+| `max_duration_seconds` | Необязательное ограничение длительности сессии Protoface. |
+| `metadata` | JSON с данными клиента, прикрепляемый к сессии Protoface. |
+| `settings` | Расширенные настройки буферизации и готовности клиента. |
+
+## Жизненный цикл
+
+`ProtofaceVideoService` открывает сессию при запуске конвейера. Сессия проходит состояния `queued`, `starting` и `running`. Речь, созданная до запуска аватара, буферизуется, а затем передаётся потоком. Остановка конвейера завершает сессию. Оплата округляется до минуты; ограничения описаны в разделе [Кредиты и лимиты](/ru/reference/quotas).
+
+## Совместимость
+
+Проверено с Pipecat v1.4.0+ и Python 3.11+. В [исходном коде плагина](https://github.com/protoface-ai/protoface-plugin-pipecat) приведены актуальные примеры и сведения о совместимости.

@@ -1,0 +1,91 @@
+---
+title: "Pipecat"
+description: "Dodaj awatara na żywo do potoku Pipecat."
+---
+
+Jeśli Twój agent głosowy działa w Pipecat, `pipecat-protoface` dodaje awatara Protoface jako usługę wideo. Uruchamia hostowaną sesję, odbiera mowę asystenta z potoku i przekazuje zsynchronizowane klatki audio i wideo do transportu wyjściowego.
+
+Protoface utrzymuje oficjalną wtyczkę społeczności Pipecat, a Pipecat dokumentuje tę usługę na stronie [docs.pipecat.ai](https://docs.pipecat.ai/api-reference/server/services/video/protoface).
+
+Jeśli nie korzystasz z Pipecat, Protoface obsługuje wiele innych platform i SDK. Zobacz [Inne integracje](/pl/guides/more-integrations).
+
+## Instalacja
+
+```bash
+uv add pipecat-protoface
+```
+
+Zainstaluj osobno dodatki Pipecat dla używanego transportu, STT, LLM, TTS lub modelu czasu rzeczywistego.
+
+## Podstawowe użycie
+
+Utwórz usługę, podając klucz API i identyfikator awatara:
+
+```python
+import os
+
+from pipecat_protoface import ProtofaceVideoService
+
+protoface = ProtofaceVideoService(
+    api_key=os.environ["PROTOFACE_API_KEY"],
+    avatar_id=os.environ["PROTOFACE_AVATAR_ID"],
+)
+```
+
+Następnie umieść ją po TTS i przed `transport.output()`:
+
+```python
+pipeline = Pipeline([
+    transport.input(),
+    stt,
+    context_aggregator.user(),
+    llm,
+    tts,
+    protoface,
+    transport.output(),
+    context_aggregator.assistant(),
+])
+```
+
+`protoface` przekazuje następnie zsynchronizowane klatki audio i wideo awatara w dół potoku.
+
+## Mowa w czasie rzeczywistym: od mowy do mowy
+
+Umieść `protoface` po modelu czasu rzeczywistego i przed transportem wyjściowym:
+
+```python
+pipeline = Pipeline([
+    transport.input(),
+    context_aggregator.user(),
+    gemini_live,
+    context_aggregator.assistant(),
+    protoface,
+    transport.output(),
+])
+```
+
+## Konfiguracja
+
+Ustaw obie zmienne w środowisku procesu roboczego Pipecat.
+
+- `PROTOFACE_API_KEY`: uwierzytelnia wywołania Protoface.
+- `PROTOFACE_AVATAR_ID`: awatar do renderowania. Zacznij od `av_stock_001` lub użyj identyfikatora z `/v1/avatars`.
+
+## Opcje ProtofaceVideoService
+
+| Opcja | Przeznaczenie |
+| --- | --- |
+| `api_key` | Klucz API Protoface. |
+| `avatar_id` | Awatar do renderowania. Użyj identyfikatora z panelu lub `/v1/avatars`. |
+| `api_url` | Podstawowy adres URL Protoface API. Domyślnie `https://api.protoface.com`. |
+| `max_duration_seconds` | Opcjonalny górny limit czasu trwania sesji Protoface. |
+| `metadata` | Dane JSON zarządzane przez klienta i dołączane do sesji Protoface. |
+| `settings` | Zaawansowane ustawienia buforowania i gotowości klienta. |
+
+## Cykl życia
+
+`ProtofaceVideoService` otwiera sesję podczas uruchamiania potoku. Sesja przechodzi przez stany `queued`, `starting` i `running`. Mowa wygenerowana przed uruchomieniem awatara jest buforowana, a następnie przesyłana strumieniowo. Zatrzymanie potoku kończy sesję. Rozliczenie jest zaokrąglane w górę do pełnej minuty. Limity opisano w sekcji [Kredyty i limity](/pl/reference/quotas).
+
+## Zgodność
+
+Przetestowano z Pipecat v1.4.0+ i Pythonem 3.11+. W [źródle wtyczki](https://github.com/protoface-ai/protoface-plugin-pipecat) znajdziesz aktualne przykłady i informacje o zgodności.

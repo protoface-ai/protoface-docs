@@ -1,0 +1,156 @@
+---
+title: "Kesalahan"
+description: "Format error, kode stabil, dan perilaku percobaan ulang."
+---
+
+Permintaan yang gagal mengembalikan satu objek `error`. Status HTTP dan
+`error.code` bersifat stabil. `error.message` dapat dibaca manusia dan
+bisa diubah redaksinya kapan saja.
+
+## Format error
+
+```json
+{
+  "error": {
+    "type": "invalid_request",
+    "code": "run.operation_required",
+    "message": "Model 'openai/gpt-image-2' exposes several operations; set 'operation' to one of: image.edit, image.generate.",
+    "param": "operation",
+    "request_id": "req_01HYZ..."
+  }
+}
+```
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `type` | string | Kategori stabil. Tidak selalu berpadanan 1:1 dengan status HTTP. |
+| `code` | string | Subkode stabil (`lower_snake_case` atau bertitik). |
+| `message` | string | Dapat dibaca manusia. Bisa berubah. |
+| `param` | string or null | Field yang bermasalah, dalam bentuk jalur bertitik. |
+| `request_id` | string | `req_...`. Juga tersedia pada `X-Request-Id`. Sertakan saat menghubungi dukungan. |
+
+## Jenis error
+
+| HTTP | `error.type` | When |
+| --- | --- | --- |
+| 400 | `invalid_request` | JSON tidak valid, field hilang atau tidak valid |
+| 401 | `authentication` | Header autentikasi tidak ada atau formatnya salah, atau API key ditolak; lihat [Kode autentikasi](#authentication-codes) |
+| 402 | `quota_exceeded` | Kredit tidak mencukupi, atau penagihan tidak aktif untuk tindakan yang memerlukan kredit |
+| 403 | `permission` | Akun ditangguhkan, atau key ini tidak dapat mengakses resource tersebut |
+| 404 | `not_found` | Resource tidak ada atau tidak terlihat oleh key ini |
+| 409 | `conflict` | `Idempotency-Key` yang sama digunakan dengan body yang berubah, atau terjadi konflik status |
+| 422 | `unprocessable` | Bentuk valid, semantik tidak valid |
+| 429 | `rate_limit` | Batas laju per key |
+| 429 | `quota_exceeded` | Kuota konkurensi atau penggunaan per org |
+| 500 | `internal` | Error server yang tidak terduga |
+| 503 | `service_unavailable` | Kapasitas tidak tersedia atau sedang ada pemeliharaan |
+
+Dua kegagalan menggunakan HTTP `429`, tetapi memerlukan respons yang
+berlawanan. `rate_limit` berarti permintaan Anda terlalu cepat, jadi
+kurangi laju lalu coba lagi. `quota_exceeded` berarti batas sudah penuh;
+menunggu tidak akan membantu sampai proses yang sedang berjalan selesai.
+
+## Kode autentikasi {#authentication-codes}
+
+Kode-kode ini membedakan kegagalan parsing header Bearer dari kegagalan
+pencarian key atau izin:
+
+| `error.code` | HTTP | When |
+| --- | --- | --- |
+| `missing_authorization` | 401 | Pada endpoint Bearer: header Authorization tidak ada, skemanya bukan `Bearer` (tanpa membedakan huruf besar-kecil), token tidak diawali `sk_live_`, atau jumlah karakter setelah awalan tersebut kurang dari 16. Key tidak dicari. |
+| `missing_api_key` | 401 | Header `X-API-Key` tidak ada atau kosong pada endpoint Agora. |
+| `api_key.unknown` | 401 | API key yang diberikan tidak cocok dengan key mana pun. |
+| `api_key.revoked` | 401 | Key telah dicabut. |
+| `api_key.expired` | 401 | Masa berlaku key telah berakhir. |
+| `api_key.environment` | 401 | Key terikat ke lingkungan yang berbeda dari host ini. |
+| `org.suspended` | 403 | Akun ditangguhkan. |
+| `api_key.scope_required` | 403 | Key valid, tetapi tidak memiliki scope yang diperlukan untuk panggilan ini. |
+
+`missing_authorization` adalah kegagalan parsing header, bukan error
+aktivasi akun. Pesannya menjelaskan header yang diharapkan,
+`Authorization: Bearer sk_live_…`. Tetap gunakan `error.code` untuk
+menentukan percabangan; pesan hanya konteks yang mudah dibaca, bukan
+kontrak yang stabil.
+
+Pada endpoint Bearer, pengenal singkat dari dasbor (`sk_live_` ditambah
+empat karakter terakhir) gagal dalam parsing. Agora mencari nilai
+`X-API-Key` secara langsung; nilai yang tidak dikenali, termasuk
+pengenal singkat tersebut, menghasilkan `api_key.unknown`. Gunakan
+rahasia lengkap yang hanya ditampilkan sekali saat dibuat. Lihat
+[Autentikasi](/id/guides/authentication#troubleshoot-authentication)
+untuk mengetahui cara memeriksa header yang dikirim tanpa mengekspos
+rahasia.
+
+## Kode inferensi
+
+| `error.code` | When |
+| --- | --- |
+| `run.operation_required` | Model memiliki beberapa operasi dan `operation` belum ditetapkan |
+| `run.operation_unsupported` | Operasi tersebut tidak tersedia pada model ini |
+| `model.not_available` | Model tidak tersedia atau tidak menerima proses |
+| `run.parameter_invalid` | Field melanggar ketentuan model |
+| `run.field_unsupported` | Skema model tidak mendefinisikan field tersebut |
+| `run.concurrency_exceeded` | Terlalu banyak proses yang mengantre atau berjalan |
+| `run.rate_limited` | Terlalu banyak permintaan proses menggunakan key ini |
+| `insufficient_credit_balance` | Kredit tidak cukup untuk mencadangkan proses (`402`) |
+| `run.not_cancelable` | Pembatalan dilakukan setelah proses selesai |
+| `run.metadata_reserved` | `metadata` menggunakan key `protoface_` |
+| `run.input_role_dependency` | Sebuah field memerlukan field lain yang tidak disertakan |
+| `run.input_role_conflict` | Dua field tidak dapat digunakan bersamaan pada model ini |
+| `asset.not_available` | Input `asset_...` tidak ada, telah dihapus, atau dimiliki org lain |
+| `run.input_url_unreachable` | URL input tidak dapat diambil |
+
+Input divalidasi sebelum role diperiksa, jadi asset yang tidak valid akan
+dilaporkan sebelum kombinasi yang tidak diizinkan. `param` menunjuk ke
+input yang bermasalah dalam bentuk jalur bertitik, seperti `reference.0`
+untuk array.
+
+Generasi yang gagal setelah `202` mencatat kegagalannya pada run, dengan
+`status` bernilai `failed` dan `error` tersedia di `GET /v1/runs/{id}`.
+`/status` mengembalikan respons normal yang menjelaskan run yang gagal,
+bukan error HTTP kedua.
+
+## Kode sesi
+
+| `error.code` | When |
+| --- | --- |
+| `concurrent_sessions` | Terlalu banyak sesi yang berjalan untuk paket Anda (`429`) |
+| `session_start_rate_limited` | Sesi dimulai terlalu cepat (`429`) |
+| `avatar.not_found` | Avatar tersebut tidak ada di akun ini |
+
+## Batas laju dan percobaan ulang
+
+Respons `429` dan `503` dapat menyertakan `Retry-After` dalam detik.
+Tunggu selama jeda tersebut sebelum mencoba lagi. Mengirim run terlalu
+cepat menghasilkan `run.rate_limited`, sedangkan memulai sesi terlalu
+cepat menghasilkan `session_start_rate_limited`. Batas yang penuh akan
+tersedia kembali setelah run aktif selesai; `/status` menampilkan
+statusnya. Pantau run yang mengantre di sana, alih-alih mengirim ulang
+permintaan. Percobaan ulang dengan body yang berubah memerlukan
+`Idempotency-Key` baru.
+
+## Kuota habis
+
+`error.code` menunjukkan resource yang habis. Kredit yang tidak cukup
+menghasilkan `402` dengan `insufficient_credit_balance`. Batas runtime,
+seperti jumlah sesi bersamaan, menghasilkan `429`.
+
+```json
+{
+  "error": {
+    "type": "quota_exceeded",
+    "code": "concurrent_sessions",
+    "message": "Org org_... already has 5 concurrent sessions (max 5).",
+    "param": null,
+    "request_id": "req_..."
+  }
+}
+```
+
+## Insiden
+
+Insiden aktif diumumkan di
+[status.protoface.com](https://status.protoface.com). Jika permintaan
+gagal secara tak terduga dan tidak ada informasi di sana, hubungi
+[dukungan](https://protoface.discourse.group/) dengan menyertakan
+`request_id` dari respons error.

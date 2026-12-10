@@ -1,0 +1,93 @@
+---
+title: "LiveKit Agents"
+description: "Utilisez le plugin d’avatar Protoface dans une application LiveKit Agents."
+---
+
+Si votre agent vocal utilise LiveKit Agents, `livekit-plugins-protoface` est le moyen le plus rapide d’ajouter un avatar. Le plugin démarre une session Protoface et fait rejoindre l’avatar à votre room en tant que participant, puis lui transmet l’audio de votre agent.
+
+LiveKit gère et publie le plugin, et le documente sur [docs.livekit.io](https://docs.livekit.io/agents/models/avatar/plugins/protoface/).
+
+Si vous n’utilisez pas LiveKit, Protoface fonctionne avec de nombreuses autres plateformes et SDK. Consultez [Autres intégrations](/fr/guides/more-integrations).
+
+## Installation
+
+```bash
+pip install livekit-plugins-protoface
+```
+
+## Utilisation de base
+
+Créez un `AvatarSession` et démarrez-le avant `session.start(...)` :
+
+```python
+from livekit.plugins import protoface
+
+avatar = protoface.AvatarSession(avatar_id="av_stock_001")
+await avatar.start(session, room=ctx.room)
+
+await session.start(
+    agent=agent,
+    room=ctx.room,
+)
+```
+
+Une fois démarré, le plugin transmet l’audio de votre agent à l’avatar via un LiveKit DataStream adressé au participant avatar.
+
+## Gestion des jetons
+
+`AvatarSession.start(...)` génère un jeton de room à durée de vie limitée dans le processus de l’agent à partir de votre clé et de votre secret API LiveKit, puis le transmet à Protoface sous la forme de `worker_token`. Votre secret ne quitte jamais le processus de l’agent.
+
+## Configuration
+
+Définissez ces variables dans l’environnement de l’agent.
+
+| Variable | Obligatoire | Utilisation |
+| --- | --- | --- |
+| `PROTOFACE_API_KEY` | oui | Authentifie les appels à Protoface. |
+| `PROTOFACE_API_URL` | non | Remplace `https://api.protoface.com`. |
+| `LIVEKIT_URL` | oui | Serveur LiveKit que l’avatar rejoint. |
+| `LIVEKIT_API_KEY` | oui | Utilisée localement pour générer le jeton de room de l’avatar. |
+| `LIVEKIT_API_SECRET` | oui | Utilisé localement pour générer le jeton de room de l’avatar. Ne l’exposez pas aux clients. |
+
+Vous pouvez aussi les transmettre directement :
+
+```python
+avatar = protoface.AvatarSession(
+    avatar_id="av_stock_001",
+    api_key="sk_live_...",
+)
+
+await avatar.start(
+    session,
+    room=ctx.room,
+    livekit_url="wss://your-project.livekit.cloud",
+    livekit_api_key="...",
+    livekit_api_secret="...",
+)
+```
+
+## Options d’AvatarSession
+
+| Option | Fonction |
+| --- | --- |
+| `avatar_id` | Avatar à afficher. Utilisez un ID du tableau de bord ou de `/v1/avatars`. |
+| `api_key` | Clé API Protoface. Par défaut, utilise `PROTOFACE_API_KEY`. |
+| `api_url` | URL de base de l’API Protoface. Par défaut, utilise `PROTOFACE_API_URL` ou `https://api.protoface.com`. |
+| `avatar_participant_identity` | Identité LiveKit du participant avatar. |
+| `avatar_participant_name` | Nom d’affichage LiveKit du participant avatar. |
+| `max_duration_seconds` | Limite supérieure facultative de la durée de la session Protoface. |
+| `conn_options` | Options de délai d’expiration et de nouvelle tentative de connexion de LiveKit Agents. |
+
+## Session
+
+`avatar.start(...)` crée une session Protoface et place son ID `sess_...` dans `avatar.session_id`. La session passe par les états `queued`, `starting` et `running`. `first_frame_at` est défini lorsque la première image arrive dans la room, et un participant `protoface-avatar-agent` y publie l’audio et la vidéo.
+
+```bash
+curl https://api.protoface.com/v1/sessions/sess_... \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+Une session se termine avec `await avatar.aclose()` ou `POST /v1/sessions/{id}/end`, après `idle_timeout_seconds` sans audio entrant, ou lorsque la durée maximale de votre forfait est atteinte. Le délai d’inactivité est de 30 secondes par défaut et son décompte dépend de l’audio envoyé par votre agent, et non du moment où le visiteur cesse de parler.
+
+La facturation est arrondie à la minute supérieure, et `usage.billable_seconds` est calculé après coup plutôt que mis à jour en temps réel.
+[Crédits et limites](/fr/reference/quotas) décrit les plafonds.

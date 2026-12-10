@@ -1,0 +1,27 @@
+---
+title: "画像をアニメーション化する"
+description: "静止画像を生成クリップの開始フレームとして使用します。"
+---
+
+動画モデルは、指定した静止画像から動画を開始できます。画像は、そのモデルが開始フレームに使用するフィールドに指定します。公開URL、データURI、または `asset_...` IDを使用できます。以下の例では、MiniMax H3はこのフィールドを `first_frame` と呼びます。
+
+```bash
+curl -X POST https://api.protoface.com/v1/run/minimax/minimax-h3 \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "prompt": "The sailboat holds course as morning light fills the bay.",
+    "duration_seconds": 8,
+    "quality": "768p",
+    "aspect_ratio": "16:9",
+    "first_frame": "https://example.com/sailboat.png"
+  }'
+```
+
+実行が完了すると、クリップは `video.url` に出力されます。
+
+[画像を生成する](/ja/guides/generate-image)で生成した静止画像は、その実行の `outputs` にすでに `asset_id` を持っています。ファイルをダウンロードせず、そのまま次の実行に渡せます。
+
+モデルによって、組み合わせ可能な入力は異なります。MiniMax H3では、`last_frame` に `first_frame` が必要です。単独で送信すると、`error.code: "run.input_role_dependency"` が返されます。どちらのフレームも `reference`、`reference_video`、`audio` とは組み合わせられず、これらを同時に送信すると `error.code: "run.input_role_conflict"` が返されます。
+
+多くのモデルでは、アニメーションは別の操作 `video.animate` として提供されます。この操作では静止画像を `image` に指定し、`operation` が必須です。使用するモデルの[カタログ項目](/ja/guides/models#operations)を確認してください。

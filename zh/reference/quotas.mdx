@@ -1,0 +1,84 @@
+---
+title: "额度与限制"
+description: "了解额度预留、并发上限和会话限制。"
+---
+
+API 使用量按额度计费，每个额度价值 $0.01。各模型的费率请参阅
+[protoface.com/pricing](https://www.protoface.com/pricing)。
+
+`GET /v1/billing/plans` 返回已公布的套餐限制，
+`GET /v1/billing/quota` 返回你的账户当前使用情况。
+`balance_credits` 是可用于消费的总额度，`can_start_session`
+则综合考虑该额度和你的并发数。
+
+## 模型推理
+
+生成任务启动时，会从你的余额中预留
+`credit_estimate.maximum_reserved_credits`。任务完成后按该金额扣费，
+任务失败则释放预留额度。
+
+如果在任务启动前取消，会释放预留额度。如果在任务启动后取消，则按预留总额扣费。Protoface 直接拒绝的请求不会预留额度。
+
+### 并发
+
+并发数是指可同时运行的任务数量。你的有效每月自动充值金额决定并发数。
+其他任务会排队，直到有运行中的任务完成。
+
+| 每月自动充值金额 | 并发数 |
+| --- | --- |
+| 关闭，且没有符合条件的付款 | 1 |
+| 关闭，但有符合条件的付款 | 3 |
+| \$100–\$499.99 | 10 |
+| \$500–\$999.99 | 20 |
+| \$1,000–\$1,999.99 | 30 |
+| \$2,000–\$2,999.99 | 40 |
+| \$3,000 | 50 |
+
+如果没有有效的每月自动充值，符合条件的付款是指最近 30 天内未退款的额度购买或已付款发票，或涵盖当前计费周期的已付款发票。
+
+非企业用户最多可有 **5,000 个进行中的请求**（排队和运行中的请求合计）。企业用户的限制另行商定。
+达到进行中请求上限时，系统会返回 `429`，并附带
+`error.code: "run.concurrency_exceeded"`。
+
+每个密钥的任务提交速率另限为每分钟 60 次。超过限制时，系统会返回 `429`，并附带 `error.code: "run.rate_limited"`。
+
+需要更高的限制？[联系我们](https://protoface.com/enterprise?utm_source=docs&utm_medium=referral&utm_campaign=enterprise&utm_content=reference-quotas)。
+
+## 实时会话
+
+套餐会设置每个会话的持续时长，以及（Scale 套餐除外）可同时运行的会话数。每个会话响应都会包含该会话适用的限制。
+
+| 套餐 | 并发会话数 | 会话最长时长 |
+| --- | --- | --- |
+| Free | 1 | 2 minutes |
+| Starter | 2 | 10 minutes |
+| Launch | 10 | 20 minutes |
+| Scale | 不限* | 60 minutes |
+
+*“不限”表示同时运行的会话数没有人为上限。扩容过程和系统技术限制仍然适用，且不限并不意味着保证并发能力。
+
+在设有上限的套餐中，超过并发限制时，系统会返回 `429`，并附带
+`error.type: "quota_exceeded"` 和 `error.code: "concurrent_sessions"`。
+
+所有套餐都会对会话启动速率进行限制，以防止滥用（请参阅下方的创建速率限制）；这只影响扩容速度，不影响并发总额度。如果生产环境频繁触及启动速率限制，请
+[联系我们](https://protoface.com/enterprise?utm_source=docs&utm_medium=referral&utm_campaign=enterprise&utm_content=reference-quotas)，讨论提高启动速率限制。
+
+| 限制项 | 默认值 |
+| --- | --- |
+| 空闲超时 | 30 秒内未收到入站音频，可设置为 1 到 600 |
+| 元数据大小 | 8 KB |
+| 创建速率限制 | 每个组织每分钟 4 次请求 |
+| 幂等窗口 | 24 小时 |
+
+如果你发送 `max_duration_seconds`，Protoface 会采用请求值和套餐限制中较低的一项。
+
+进行初步容量规划时，可将每日活跃用户数除以 250，以估算并发会话数。
+
+## 实时额度
+
+会话时长按分钟向上取整，每分钟消耗一个额度。如果余额为零，创建会话时会返回 `402`，并附带
+`error.code: "insufficient_credit_balance"`。每月免费额度不会结转。购买的额度会结转，且不会过期。
+
+## 元数据键
+
+`metadata` 是由客户管理的 JSON，其中有两类保留键。以 `_avatar.` 开头的会话键由 Protoface 管理，保留供支持团队指定用途。以 `protoface_` 开头的模型运行键会被拒绝。

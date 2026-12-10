@@ -1,0 +1,141 @@
+---
+title: "Realtime hızlı başlangıç"
+sidebarTitle: "Hızlı başlangıç"
+description: "LiveKit agent'ınıza canlı bir avatar ekleyin."
+---
+
+<div
+  style={{
+    border: "1px solid rgba(12, 13, 14, 0.10)",
+    borderRadius: "12px",
+    marginBottom: "2rem",
+    marginTop: "0.5rem",
+    overflow: "hidden"
+  }}
+>
+  <img
+    src="/images/home/welcome-avatar-grid.webp"
+    alt="Protoface avatarları gerçek zamanlı video kutucukları olarak gösteriliyor"
+    style={{ display: "block", height: "auto", margin: 0, width: "100%" }}
+  />
+</div>
+
+Protoface Realtime, bir agent'ın sesini canlı avatar videosuna dönüştürür. Bu
+örnekte Gemini Live kullanılır; aynı avatar akışı, ayrı STT, LLM ve TTS
+bileşenleriyle oluşturulan agent'lar için de geçerlidir. Klonlayıp
+çalıştırabileceğiniz diğer örnekler için
+[quickstart deposuna](https://github.com/protoface-ai/protoface-quickstart) bakın.
+
+## Ön koşullar
+
+- [Authentication](/tr/guides/authentication) bölümünde açıklanan,
+  [app.protoface.com](https://app.protoface.com) adresinden alabileceğiniz bir Protoface API anahtarı.
+- `LIVEKIT_URL`, `LIVEKIT_API_KEY` ve `LIVEKIT_API_SECRET` değerlerine sahip bir LiveKit projesi.
+- Örnek gerçek zamanlı model için `GOOGLE_API_KEY` olarak ayarlanmış bir Google Gemini API anahtarı.
+
+## 1. Yükleme
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install livekit-plugins-protoface livekit-plugins-google python-dotenv
+```
+
+## 2. Ortam değişkenlerini ayarlama
+
+Bir `.env` dosyası oluşturun:
+
+```bash
+LIVEKIT_URL="wss://your-project.livekit.cloud"
+LIVEKIT_API_KEY="..."
+LIVEKIT_API_SECRET="..."
+
+PROTOFACE_API_KEY="sk_live_..."
+PROTOFACE_AVATAR_ID="av_stock_001"
+
+GOOGLE_API_KEY="..."
+```
+
+## 3. Avatarı ekleme
+
+`agent.py` dosyasını oluşturun:
+
+```python
+import os
+
+from dotenv import load_dotenv
+from livekit.agents import (
+    Agent,
+    AgentServer,
+    AgentSession,
+    JobContext,
+    TurnHandlingOptions,
+    cli,
+    room_io,
+)
+from livekit.plugins import google, protoface
+
+load_dotenv()
+
+server = AgentServer()
+AGENT_INSTRUCTIONS = (
+    "You are a friendly AI avatar. "
+    "Keep responses natural, concise, and conversational."
+)
+
+
+@server.rtc_session()
+async def entrypoint(ctx: JobContext):
+    session = AgentSession(
+        llm=google.realtime.RealtimeModel(
+            model=os.getenv("GEMINI_MODEL", "gemini-3.1-flash-live-preview"),
+            voice=os.getenv("GEMINI_VOICE", "Charon"),
+        ),
+        turn_handling=TurnHandlingOptions(
+            interruption={"resume_false_interruption": False},
+        ),
+    )
+
+    avatar = protoface.AvatarSession(
+        avatar_id=os.getenv("PROTOFACE_AVATAR_ID", protoface.DEFAULT_STOCK_AVATAR_ID),
+    )
+    await avatar.start(session, room=ctx.room)
+
+    await session.start(
+        agent=Agent(instructions=AGENT_INSTRUCTIONS),
+        room=ctx.room,
+        # Let Protoface publish the assistant audio.
+        room_options=room_io.RoomOptions(audio_output=False),
+    )
+
+
+if __name__ == "__main__":
+    cli.run_app(server)
+```
+
+## 4. Agent'ı çalıştırma
+
+```bash
+python agent.py start
+```
+
+[Agents Playground](https://agents-playground.livekit.io) sayfasını açın, LiveKit projenize bağlanın, odaya katılın ve agent'la konuşun.
+
+## Beklenen sonuç
+
+- `protoface-avatar-agent` katılımcısı aynı LiveKit odasına katılır.
+- Avatar ses ve video yayınlar.
+- `avatar.session_id`, ilk kare gönderilmeden önce `queued`, `starting` ve `running` aşamalarından geçen `sess_...` kimliğini içerir.
+- Oturum, agent durduğunda veya `await avatar.aclose()` çağrıldığında sona erer.
+
+## Sorun giderme
+
+| Belirti | Kontrol |
+| --- | --- |
+| `Protoface API key is required` | `PROTOFACE_API_KEY` değerini ayarlayın veya `AvatarSession` için `api_key` sağlayın. |
+| `livekit_url, livekit_api_key, and livekit_api_secret must be set` | Üç `LIVEKIT_*` değişkenini ayarlayın veya `avatar.start(...)` çağrısına iletin. |
+| Avatar katılımcısı görünmüyor | Agent'ın Playground ile aynı LiveKit odasına bağlandığını doğrulayın. |
+| Avatar katılıyor ancak sessiz kalıyor | Agent'ın konuşma üretebildiğini ve avatar katılımcısının aynı odaya katıldığını doğrulayın. |
+
+[LiveKit Agents](/tr/guides/livekit-agents), eklenti seçeneklerini, oturum yaşam döngüsünü ve altta kullanılan REST uç noktalarını açıklar.
+[Avatars](/tr/guides/avatars), varsayılan avatarı kendi avatarınızla nasıl değiştireceğinizi gösterir.

@@ -1,0 +1,43 @@
+---
+title: "Tạo video"
+description: "Tạo video bằng Seedance 2.5, bao gồm âm thanh được đồng bộ."
+---
+
+Tạo video từ văn bản bằng một yêu cầu duy nhất. Trong ví dụ bên dưới, Seedance 2.5 tạo video dài tám giây, độ phân giải 720p, có âm thanh được đồng bộ từ lời nhắc văn bản.
+
+```bash
+curl -X POST https://api.protoface.com/v1/run/bytedance/seedance-2.5 \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "operation": "video.generate",
+    "prompt": "A wide shot of a sailboat crossing a quiet bay at sunrise.",
+    "duration": 8,
+    "resolution": "720p",
+    "aspect_ratio": "16:9",
+    "generate_audio": true
+  }'
+```
+
+Yêu cầu trả về ID lượt chạy ngay lập tức. Đoạn video xuất hiện tại `video.url` khi `status` đạt `completed`.
+
+```bash
+curl https://api.protoface.com/v1/runs/run_... \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+```json
+{
+  "id": "run_...",
+  "status": "completed",
+  "video": {
+    "url": "https://...",
+    "content_type": "video/mp4",
+    "file_name": "output.mp4"
+  }
+}
+```
+
+Để tạo bản nháp với chi phí thấp hơn, hãy dùng `duration` ngắn hơn hoặc đặt `resolution` thành `480p`. Xem [giá hiện tại của mô hình](https://protoface.com/pricing) để biết giá theo thời lượng và độ phân giải.
+
+Phần nội dung yêu cầu không thể dùng chung giữa các mô hình video. Seedance 2.5 sử dụng `duration` và `resolution`, đồng thời yêu cầu `operation` để chọn `video.generate`. MiniMax H3 sử dụng `duration_seconds` và `quality`; [hướng dẫn bắt đầu nhanh về suy luận](/vi/guides/model-inference) bao gồm đầy đủ trình tự tạo video. Tạo từng phần nội dung yêu cầu dựa trên [lược đồ yêu cầu](/vi/guides/models#request-schemas).

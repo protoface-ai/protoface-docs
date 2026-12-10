@@ -1,0 +1,144 @@
+---
+title: "Szybki start: Realtime"
+sidebarTitle: "Szybki start"
+description: "Dodaj awatara na żywo do agenta LiveKit."
+---
+
+<div
+  style={{
+    border: "1px solid rgba(12, 13, 14, 0.10)",
+    borderRadius: "12px",
+    marginBottom: "2rem",
+    marginTop: "0.5rem",
+    overflow: "hidden"
+  }}
+>
+  <img
+    src="/images/home/welcome-avatar-grid.webp"
+    alt="Awatary Protoface wyświetlane jako kafelki wideo w czasie rzeczywistym"
+    style={{ display: "block", height: "auto", margin: 0, width: "100%" }}
+  />
+</div>
+
+Protoface Realtime przekształca dźwięk agenta w obraz wideo awatara na żywo. W tym przykładzie używamy Gemini Live, ale ten sam sposób obsługi awatara sprawdza się również w agentach zbudowanych z oddzielnych komponentów STT, LLM i TTS. Więcej przykładów, które możesz sklonować i uruchomić, znajdziesz w
+[repozytorium z przykładami szybkiego startu](https://github.com/protoface-ai/protoface-quickstart).
+
+## Wymagania wstępne
+
+- Klucz API Protoface z serwisu [app.protoface.com](https://app.protoface.com),
+  opisany w sekcji [Uwierzytelnianie](/pl/guides/authentication).
+- Projekt LiveKit ze zmiennymi `LIVEKIT_URL`, `LIVEKIT_API_KEY` i
+  `LIVEKIT_API_SECRET`.
+- Klucz API Google Gemini do przykładowego modelu czasu rzeczywistego, ustawiony jako
+  `GOOGLE_API_KEY`.
+
+## 1. Instalacja
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install livekit-plugins-protoface livekit-plugins-google python-dotenv
+```
+
+## 2. Ustaw zmienne środowiskowe
+
+Utwórz plik `.env`:
+
+```bash
+LIVEKIT_URL="wss://your-project.livekit.cloud"
+LIVEKIT_API_KEY="..."
+LIVEKIT_API_SECRET="..."
+
+PROTOFACE_API_KEY="sk_live_..."
+PROTOFACE_AVATAR_ID="av_stock_001"
+
+GOOGLE_API_KEY="..."
+```
+
+## 3. Dodaj awatara
+
+Utwórz plik `agent.py`:
+
+```python
+import os
+
+from dotenv import load_dotenv
+from livekit.agents import (
+    Agent,
+    AgentServer,
+    AgentSession,
+    JobContext,
+    TurnHandlingOptions,
+    cli,
+    room_io,
+)
+from livekit.plugins import google, protoface
+
+load_dotenv()
+
+server = AgentServer()
+AGENT_INSTRUCTIONS = (
+    "You are a friendly AI avatar. "
+    "Keep responses natural, concise, and conversational."
+)
+
+
+@server.rtc_session()
+async def entrypoint(ctx: JobContext):
+    session = AgentSession(
+        llm=google.realtime.RealtimeModel(
+            model=os.getenv("GEMINI_MODEL", "gemini-3.1-flash-live-preview"),
+            voice=os.getenv("GEMINI_VOICE", "Charon"),
+        ),
+        turn_handling=TurnHandlingOptions(
+            interruption={"resume_false_interruption": False},
+        ),
+    )
+
+    avatar = protoface.AvatarSession(
+        avatar_id=os.getenv("PROTOFACE_AVATAR_ID", protoface.DEFAULT_STOCK_AVATAR_ID),
+    )
+    await avatar.start(session, room=ctx.room)
+
+    await session.start(
+        agent=Agent(instructions=AGENT_INSTRUCTIONS),
+        room=ctx.room,
+        # Let Protoface publish the assistant audio.
+        room_options=room_io.RoomOptions(audio_output=False),
+    )
+
+
+if __name__ == "__main__":
+    cli.run_app(server)
+```
+
+## 4. Uruchom agenta
+
+```bash
+python agent.py start
+```
+
+Otwórz [Agents Playground](https://agents-playground.livekit.io), połącz się
+z projektem LiveKit, dołącz do pokoju i porozmawiaj z agentem.
+
+## Oczekiwany rezultat
+
+- Uczestnik `protoface-avatar-agent` dołącza do tego samego pokoju LiveKit.
+- Awatar publikuje dźwięk i obraz wideo.
+- `avatar.session_id` zawiera identyfikator `sess_...`, a stan sesji zmienia się z
+  `queued` na `starting`, a następnie `running`, zanim pojawi się pierwsza klatka.
+- Sesja kończy się po zatrzymaniu agenta lub po wywołaniu `await avatar.aclose()`.
+
+## Rozwiązywanie problemów
+
+| Objaw | Sprawdź |
+| --- | --- |
+| `Protoface API key is required` | Ustaw `PROTOFACE_API_KEY` lub przekaż `api_key` do `AvatarSession`. |
+| `livekit_url, livekit_api_key, and livekit_api_secret must be set` | Ustaw trzy zmienne `LIVEKIT_*` lub przekaż je do `avatar.start(...)`. |
+| Nie pojawia się uczestnik awatara | Sprawdź, czy agent połączył się z tym samym pokojem LiveKit co Playground. |
+| Awatar dołącza, ale nie wydaje dźwięku | Sprawdź, czy agent może generować mowę i czy uczestnik awatara dołączył do tego samego pokoju. |
+
+W sekcji [LiveKit Agents](/pl/guides/livekit-agents) opisano opcje wtyczki,
+cykl życia sesji i używane przez nią punkty końcowe REST.
+[Awatary](/pl/guides/avatars) pokazują, jak zastąpić domyślnego awatara
+własnym.

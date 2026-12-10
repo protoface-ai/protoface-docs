@@ -1,0 +1,99 @@
+---
+title: "Crediti e limiti"
+description: "Scopri le riserve di crediti, i limiti di concorrenza e i limiti delle sessioni."
+---
+
+L'utilizzo dell'API viene addebitato in crediti del valore di $0.01 ciascuno. Le tariffe per modello sono disponibili su
+[protoface.com/pricing](https://www.protoface.com/pricing).
+
+`GET /v1/billing/plans` restituisce i limiti dei piani pubblicati e
+`GET /v1/billing/quota` indica la situazione del tuo account rispetto a tali limiti.
+`balance_credits` è il totale che puoi spendere e `can_start_session`
+tiene conto di questo valore e della concorrenza.
+
+## Inferenza dei modelli
+
+Una generazione riserva in anticipo dal tuo saldo l'importo indicato da `credit_estimate.maximum_reserved_credits`.
+Una run completata addebita tale importo, mentre una run non riuscita lo rilascia.
+
+Se annulli prima dell'avvio della run, la riserva viene rilasciata. Se annulli dopo
+l'avvio, viene addebitato l'intero importo riservato. Una richiesta rifiutata
+immediatamente da Protoface non comporta alcuna riserva.
+
+### Concorrenza
+
+La concorrenza è il numero massimo di job che possono essere in esecuzione
+simultaneamente. Il tuo importo attivo di Monthly Top Up determina il limite di concorrenza.
+I job aggiuntivi vengono messi in coda finché non termina un job in esecuzione.
+
+| Importo di Monthly Top Up | Concorrenza |
+| --- | --- |
+| Disattivato, senza pagamenti idonei | 1 |
+| Disattivato, con un pagamento idoneo | 3 |
+| \$100–\$499.99 | 10 |
+| \$500–\$999.99 | 20 |
+| \$1,000–\$1,999.99 | 30 |
+| \$2,000–\$2,999.99 | 40 |
+| \$3,000 | 50 |
+
+In assenza di un Monthly Top Up attivo, è considerato idoneo un acquisto di crediti non rimborsato
+o una fattura saldata negli ultimi 30 giorni, oppure una fattura saldata
+relativa al periodo di fatturazione corrente.
+
+Gli utenti non enterprise possono avere al massimo **5,000 richieste in corso**
+(in coda e in esecuzione). I limiti enterprise vengono concordati separatamente.
+Il raggiungimento del limite di richieste in corso restituisce `429` con
+`error.code: "run.concurrency_exceeded"`.
+
+Gli invii di run sono inoltre limitati a 60 al minuto per chiave;
+il superamento del limite restituisce `429` con `error.code: "run.rate_limited"`.
+
+Ti servono limiti più alti? [Contattaci](https://protoface.com/enterprise?utm_source=docs&utm_medium=referral&utm_campaign=enterprise&utm_content=reference-quotas).
+
+## Sessioni Realtime
+
+Il tuo piano determina la durata di ogni sessione e, tranne che con Scale, il numero
+di sessioni simultanee. Ogni risposta di sessione include i limiti effettivi
+applicati a quella sessione.
+
+| Piano | Sessioni simultanee | Durata massima della sessione |
+| --- | --- | --- |
+| Free | 1 | 2 minuti |
+| Starter | 2 | 10 minuti |
+| Launch | 10 | 20 minuti |
+| Scale | Senza limite* | 60 minuti |
+
+*Senza limite significa che non è imposto un tetto artificiale alle sessioni simultanee. Restano validi i limiti tecnici di sistema e di ramp-up; l'assenza di un limite non implica una concorrenza garantita.
+
+Nei piani con limite, il superamento della concorrenza restituisce `429` con
+`error.type: "quota_exceeded"` e `error.code: "concurrent_sessions"`.
+
+L'avvio delle sessioni è soggetto a limiti di frequenza di ramp-up su tutti i piani per prevenire gli abusi (vedi il limite di creazione riportato di seguito); questo influisce solo sulla velocità di ramp-up, non sul budget totale di concorrenza. Se in produzione raggiungi spesso i limiti di ramp-up,
+[contattaci](https://protoface.com/enterprise?utm_source=docs&utm_medium=referral&utm_campaign=enterprise&utm_content=reference-quotas) per valutare limiti di ramp-up
+più alti.
+
+| Limite | Valore predefinito |
+| --- | --- |
+| Timeout di inattività | 30 secondi senza audio in ingresso, configurabile da 1 a 600 |
+| Dimensione dei metadati | 8 KB |
+| Limite di frequenza di creazione | 4 richieste al minuto per organizzazione |
+| Finestra di idempotenza | 24 ore |
+
+Se invii `max_duration_seconds`, Protoface applica il valore minore tra quello
+richiesto e il limite del tuo piano.
+
+Per una prima pianificazione della capacità, dividi gli utenti attivi giornalieri per 250 per stimare
+le sessioni simultanee.
+
+## Crediti Realtime
+
+La durata delle sessioni viene arrotondata per eccesso al minuto più vicino, al costo di un credito al minuto.
+Se il saldo è esaurito, la creazione di una sessione restituisce `402` con
+`error.code: "insufficient_credit_balance"`. I crediti mensili gratuiti non vengono
+riportati al mese successivo. I crediti acquistati vengono riportati senza scadenza.
+
+## Chiavi dei metadati
+
+`metadata` è un JSON gestito dal cliente con due namespace riservati. Le chiavi di sessione
+che iniziano con `_avatar.` sono gestite da Protoface e riservate all'uso indicato dal supporto. Le chiavi delle run dei modelli che iniziano con `protoface_` vengono
+rifiutate.

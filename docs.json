@@ -1,0 +1,2408 @@
+{
+  "$schema": "https://mintlify.com/docs.json",
+  "theme": "mint",
+  "name": "Protoface",
+  "description": "The cheapest generative AI models and realtime avatars behind one API.",
+  "colors": {
+    "primary": "#0c0d0e",
+    "light": "#fcfbfa",
+    "dark": "#0c0d0e"
+  },
+  "appearance": {
+    "default": "light",
+    "strict": false
+  },
+  "logo": {
+    "light": "/images/brand/protoface-logo-light.png",
+    "dark": "/images/brand/protoface-logo-dark.png",
+    "href": "https://protoface.com"
+  },
+  "favicon": {
+    "light": "/images/brand/protoface-mark-ink.png",
+    "dark": "/images/brand/protoface-mark-white.png"
+  },
+  "icons": {
+    "library": "lucide"
+  },
+  "contextual": {
+    "display": "header",
+    "options": [
+      "copy",
+      "chatgpt",
+      "claude",
+      "cursor",
+      "vscode",
+      "download-spec"
+    ]
+  },
+  "navbar": {
+    "links": [
+      {
+        "label": "Support",
+        "href": "https://protoface.discourse.group"
+      }
+    ],
+    "primary": {
+      "type": "button",
+      "label": "Dashboard",
+      "href": "https://app.protoface.com"
+    }
+  },
+  "api": {
+    "openapi": "openapi.json",
+    "playground": {
+      "display": "none"
+    },
+    "url": "full",
+    "examples": {
+      "languages": [
+        "curl",
+        "python",
+        "javascript"
+      ],
+      "defaults": "required",
+      "prefill": true,
+      "autogenerate": true
+    }
+  },
+  "navigation": {
+    "languages": [
+      {
+        "language": "en",
+        "default": true,
+        "global": {
+          "anchors": [
+            {
+              "anchor": "Main Site",
+              "icon": "globe",
+              "href": "https://protoface.com"
+            },
+            {
+              "anchor": "Dashboard",
+              "icon": "layout-dashboard",
+              "href": "https://app.protoface.com"
+            },
+            {
+              "anchor": "Examples",
+              "icon": "github",
+              "href": "https://github.com/protoface-ai/protoface-quickstart"
+            },
+            {
+              "anchor": "Support",
+              "icon": "life-buoy",
+              "href": "https://protoface.discourse.group/"
+            },
+            {
+              "anchor": "Status",
+              "icon": "activity",
+              "href": "https://status.protoface.com"
+            }
+          ]
+        },
+        "tabs": [
+          {
+            "tab": "Docs",
+            "icon": "book-open",
+            "pages": [
+              "index",
+              {
+                "group": "Inference",
+                "pages": [
+                  "guides/model-inference",
+                  {
+                    "group": "Examples",
+                    "expanded": true,
+                    "pages": [
+                      "guides/generate-video",
+                      "guides/generate-image",
+                      "guides/image-to-video"
+                    ]
+                  },
+                  "guides/runs",
+                  "guides/models",
+                  "guides/assets"
+                ]
+              },
+              {
+                "group": "Realtime",
+                "pages": [
+                  "quickstart",
+                  {
+                    "group": "Avatars",
+                    "expanded": true,
+                    "pages": [
+                      "guides/avatars",
+                      "guides/avatar-source-images"
+                    ]
+                  },
+                  "guides/embeds",
+                  {
+                    "group": "Integrations",
+                    "expanded": true,
+                    "pages": [
+                      "guides/livekit-agents",
+                      "guides/pipecat",
+                      "guides/more-integrations"
+                    ]
+                  }
+                ]
+              },
+              {
+                "group": "Account",
+                "pages": [
+                  "reference/quotas",
+                  "guides/usage",
+                  "guides/compliance"
+                ]
+              },
+              {
+                "group": "Reference",
+                "pages": [
+                  "guides/authentication",
+                  "reference/errors",
+                  "reference/comfyui",
+                  "reference/mcp"
+                ]
+              }
+            ]
+          },
+          {
+            "tab": "API Reference",
+            "icon": "square-terminal",
+            "openapi": "openapi.json",
+            "pages": [
+              "api-reference/index",
+              {
+                "group": "Model inference",
+                "pages": [
+                  "GET /v1/models",
+                  "GET /v1/models/{model_id}",
+                  "POST /v1/run/{model_id}",
+                  "GET /v1/runs",
+                  "GET /v1/runs/{run_id}",
+                  "GET /v1/runs/{run_id}/status",
+                  "GET /v1/runs/{run_id}/events",
+                  "POST /v1/runs/{run_id}/cancel",
+                  "DELETE /v1/runs/{run_id}",
+                  "GET /v1/runs/{run_id}/deletion"
+                ]
+              },
+              {
+                "group": "Assets",
+                "pages": [
+                  "POST /v1/assets",
+                  "GET /v1/assets",
+                  "GET /v1/assets/{asset_id}",
+                  "GET /v1/assets/{asset_id}/content",
+                  "DELETE /v1/assets/{asset_id}"
+                ]
+              },
+              {
+                "group": "Avatars",
+                "pages": [
+                  "GET /v1/avatars",
+                  "POST /v1/avatars",
+                  "GET /v1/avatars/{avatar_id}",
+                  "DELETE /v1/avatars/{avatar_id}"
+                ]
+              },
+              {
+                "group": "Realtime sessions",
+                "pages": [
+                  "POST /v1/pipecat/sessions",
+                  "GET /v1/sessions",
+                  "POST /v1/sessions",
+                  "GET /v1/sessions/{session_id}",
+                  "POST /v1/sessions/{session_id}/end"
+                ]
+              },
+              {
+                "group": "Account and platform",
+                "pages": [
+                  "GET /v1/billing/plans",
+                  "GET /v1/billing/quota",
+                  "GET /v1/usage",
+                  "GET /v1/status"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "language": "ar",
+        "navbar": {
+          "links": [
+            {
+              "label": "الدعم",
+              "href": "https://protoface.discourse.group"
+            }
+          ],
+          "primary": {
+            "type": "button",
+            "label": "لوحة التحكم",
+            "href": "https://app.protoface.com"
+          }
+        },
+        "global": {
+          "anchors": [
+            {
+              "anchor": "الموقع الرئيسي",
+              "icon": "globe",
+              "href": "https://protoface.com"
+            },
+            {
+              "anchor": "لوحة التحكم",
+              "icon": "layout-dashboard",
+              "href": "https://app.protoface.com"
+            },
+            {
+              "anchor": "أمثلة",
+              "icon": "github",
+              "href": "https://github.com/protoface-ai/protoface-quickstart"
+            },
+            {
+              "anchor": "الدعم",
+              "icon": "life-buoy",
+              "href": "https://protoface.discourse.group/"
+            },
+            {
+              "anchor": "الحالة",
+              "icon": "activity",
+              "href": "https://status.protoface.com"
+            }
+          ]
+        },
+        "tabs": [
+          {
+            "tab": "التوثيق",
+            "icon": "book-open",
+            "pages": [
+              "ar/index",
+              {
+                "group": "الاستدلال",
+                "pages": [
+                  "ar/guides/model-inference",
+                  {
+                    "group": "أمثلة",
+                    "expanded": true,
+                    "pages": [
+                      "ar/guides/generate-video",
+                      "ar/guides/generate-image",
+                      "ar/guides/image-to-video"
+                    ]
+                  },
+                  "ar/guides/runs",
+                  "ar/guides/models",
+                  "ar/guides/assets"
+                ]
+              },
+              {
+                "group": "الوقت الفعلي",
+                "pages": [
+                  "ar/quickstart",
+                  {
+                    "group": "الأفاتار",
+                    "expanded": true,
+                    "pages": [
+                      "ar/guides/avatars",
+                      "ar/guides/avatar-source-images"
+                    ]
+                  },
+                  "ar/guides/embeds",
+                  {
+                    "group": "التكاملات",
+                    "expanded": true,
+                    "pages": [
+                      "ar/guides/livekit-agents",
+                      "ar/guides/pipecat",
+                      "ar/guides/more-integrations"
+                    ]
+                  }
+                ]
+              },
+              {
+                "group": "الحساب",
+                "pages": [
+                  "ar/reference/quotas",
+                  "ar/guides/usage",
+                  "ar/guides/compliance"
+                ]
+              },
+              {
+                "group": "المرجع",
+                "pages": [
+                  "ar/guides/authentication",
+                  "ar/reference/errors",
+                  "ar/reference/comfyui",
+                  "ar/reference/mcp"
+                ]
+              }
+            ]
+          },
+          {
+            "tab": "مرجع API",
+            "icon": "square-terminal",
+            "href": "/api-reference"
+          }
+        ]
+      },
+      {
+        "language": "de",
+        "navbar": {
+          "links": [
+            {
+              "label": "Support",
+              "href": "https://protoface.discourse.group"
+            }
+          ],
+          "primary": {
+            "type": "button",
+            "label": "Dashboard",
+            "href": "https://app.protoface.com"
+          }
+        },
+        "global": {
+          "anchors": [
+            {
+              "anchor": "Hauptseite",
+              "icon": "globe",
+              "href": "https://protoface.com"
+            },
+            {
+              "anchor": "Dashboard",
+              "icon": "layout-dashboard",
+              "href": "https://app.protoface.com"
+            },
+            {
+              "anchor": "Beispiele",
+              "icon": "github",
+              "href": "https://github.com/protoface-ai/protoface-quickstart"
+            },
+            {
+              "anchor": "Support",
+              "icon": "life-buoy",
+              "href": "https://protoface.discourse.group/"
+            },
+            {
+              "anchor": "Status",
+              "icon": "activity",
+              "href": "https://status.protoface.com"
+            }
+          ]
+        },
+        "tabs": [
+          {
+            "tab": "Dokumentation",
+            "icon": "book-open",
+            "pages": [
+              "de/index",
+              {
+                "group": "Inferenz",
+                "pages": [
+                  "de/guides/model-inference",
+                  {
+                    "group": "Beispiele",
+                    "expanded": true,
+                    "pages": [
+                      "de/guides/generate-video",
+                      "de/guides/generate-image",
+                      "de/guides/image-to-video"
+                    ]
+                  },
+                  "de/guides/runs",
+                  "de/guides/models",
+                  "de/guides/assets"
+                ]
+              },
+              {
+                "group": "Echtzeit",
+                "pages": [
+                  "de/quickstart",
+                  {
+                    "group": "Avatare",
+                    "expanded": true,
+                    "pages": [
+                      "de/guides/avatars",
+                      "de/guides/avatar-source-images"
+                    ]
+                  },
+                  "de/guides/embeds",
+                  {
+                    "group": "Integrationen",
+                    "expanded": true,
+                    "pages": [
+                      "de/guides/livekit-agents",
+                      "de/guides/pipecat",
+                      "de/guides/more-integrations"
+                    ]
+                  }
+                ]
+              },
+              {
+                "group": "Konto",
+                "pages": [
+                  "de/reference/quotas",
+                  "de/guides/usage",
+                  "de/guides/compliance"
+                ]
+              },
+              {
+                "group": "Referenz",
+                "pages": [
+                  "de/guides/authentication",
+                  "de/reference/errors",
+                  "de/reference/comfyui",
+                  "de/reference/mcp"
+                ]
+              }
+            ]
+          },
+          {
+            "tab": "API-Referenz",
+            "icon": "square-terminal",
+            "href": "/api-reference"
+          }
+        ]
+      },
+      {
+        "language": "es",
+        "navbar": {
+          "links": [
+            {
+              "label": "Soporte",
+              "href": "https://protoface.discourse.group"
+            }
+          ],
+          "primary": {
+            "type": "button",
+            "label": "Panel",
+            "href": "https://app.protoface.com"
+          }
+        },
+        "global": {
+          "anchors": [
+            {
+              "anchor": "Sitio principal",
+              "icon": "globe",
+              "href": "https://protoface.com"
+            },
+            {
+              "anchor": "Panel",
+              "icon": "layout-dashboard",
+              "href": "https://app.protoface.com"
+            },
+            {
+              "anchor": "Ejemplos",
+              "icon": "github",
+              "href": "https://github.com/protoface-ai/protoface-quickstart"
+            },
+            {
+              "anchor": "Soporte",
+              "icon": "life-buoy",
+              "href": "https://protoface.discourse.group/"
+            },
+            {
+              "anchor": "Estado",
+              "icon": "activity",
+              "href": "https://status.protoface.com"
+            }
+          ]
+        },
+        "tabs": [
+          {
+            "tab": "Documentación",
+            "icon": "book-open",
+            "pages": [
+              "es/index",
+              {
+                "group": "Inferencia",
+                "pages": [
+                  "es/guides/model-inference",
+                  {
+                    "group": "Ejemplos",
+                    "expanded": true,
+                    "pages": [
+                      "es/guides/generate-video",
+                      "es/guides/generate-image",
+                      "es/guides/image-to-video"
+                    ]
+                  },
+                  "es/guides/runs",
+                  "es/guides/models",
+                  "es/guides/assets"
+                ]
+              },
+              {
+                "group": "Tiempo real",
+                "pages": [
+                  "es/quickstart",
+                  {
+                    "group": "Avatares",
+                    "expanded": true,
+                    "pages": [
+                      "es/guides/avatars",
+                      "es/guides/avatar-source-images"
+                    ]
+                  },
+                  "es/guides/embeds",
+                  {
+                    "group": "Integraciones",
+                    "expanded": true,
+                    "pages": [
+                      "es/guides/livekit-agents",
+                      "es/guides/pipecat",
+                      "es/guides/more-integrations"
+                    ]
+                  }
+                ]
+              },
+              {
+                "group": "Cuenta",
+                "pages": [
+                  "es/reference/quotas",
+                  "es/guides/usage",
+                  "es/guides/compliance"
+                ]
+              },
+              {
+                "group": "Referencia",
+                "pages": [
+                  "es/guides/authentication",
+                  "es/reference/errors",
+                  "es/reference/comfyui",
+                  "es/reference/mcp"
+                ]
+              }
+            ]
+          },
+          {
+            "tab": "Referencia de API",
+            "icon": "square-terminal",
+            "href": "/api-reference"
+          }
+        ]
+      },
+      {
+        "language": "fr",
+        "navbar": {
+          "links": [
+            {
+              "label": "Assistance",
+              "href": "https://protoface.discourse.group"
+            }
+          ],
+          "primary": {
+            "type": "button",
+            "label": "Tableau de bord",
+            "href": "https://app.protoface.com"
+          }
+        },
+        "global": {
+          "anchors": [
+            {
+              "anchor": "Site principal",
+              "icon": "globe",
+              "href": "https://protoface.com"
+            },
+            {
+              "anchor": "Tableau de bord",
+              "icon": "layout-dashboard",
+              "href": "https://app.protoface.com"
+            },
+            {
+              "anchor": "Exemples",
+              "icon": "github",
+              "href": "https://github.com/protoface-ai/protoface-quickstart"
+            },
+            {
+              "anchor": "Assistance",
+              "icon": "life-buoy",
+              "href": "https://protoface.discourse.group/"
+            },
+            {
+              "anchor": "État",
+              "icon": "activity",
+              "href": "https://status.protoface.com"
+            }
+          ]
+        },
+        "tabs": [
+          {
+            "tab": "Documentation",
+            "icon": "book-open",
+            "pages": [
+              "fr/index",
+              {
+                "group": "Inférence",
+                "pages": [
+                  "fr/guides/model-inference",
+                  {
+                    "group": "Exemples",
+                    "expanded": true,
+                    "pages": [
+                      "fr/guides/generate-video",
+                      "fr/guides/generate-image",
+                      "fr/guides/image-to-video"
+                    ]
+                  },
+                  "fr/guides/runs",
+                  "fr/guides/models",
+                  "fr/guides/assets"
+                ]
+              },
+              {
+                "group": "Temps réel",
+                "pages": [
+                  "fr/quickstart",
+                  {
+                    "group": "Avatars",
+                    "expanded": true,
+                    "pages": [
+                      "fr/guides/avatars",
+                      "fr/guides/avatar-source-images"
+                    ]
+                  },
+                  "fr/guides/embeds",
+                  {
+                    "group": "Intégrations",
+                    "expanded": true,
+                    "pages": [
+                      "fr/guides/livekit-agents",
+                      "fr/guides/pipecat",
+                      "fr/guides/more-integrations"
+                    ]
+                  }
+                ]
+              },
+              {
+                "group": "Compte",
+                "pages": [
+                  "fr/reference/quotas",
+                  "fr/guides/usage",
+                  "fr/guides/compliance"
+                ]
+              },
+              {
+                "group": "Référence",
+                "pages": [
+                  "fr/guides/authentication",
+                  "fr/reference/errors",
+                  "fr/reference/comfyui",
+                  "fr/reference/mcp"
+                ]
+              }
+            ]
+          },
+          {
+            "tab": "Référence de l’API",
+            "icon": "square-terminal",
+            "href": "/api-reference"
+          }
+        ]
+      },
+      {
+        "language": "id",
+        "navbar": {
+          "links": [
+            {
+              "label": "Dukungan",
+              "href": "https://protoface.discourse.group"
+            }
+          ],
+          "primary": {
+            "type": "button",
+            "label": "Dasbor",
+            "href": "https://app.protoface.com"
+          }
+        },
+        "global": {
+          "anchors": [
+            {
+              "anchor": "Situs Utama",
+              "icon": "globe",
+              "href": "https://protoface.com"
+            },
+            {
+              "anchor": "Dasbor",
+              "icon": "layout-dashboard",
+              "href": "https://app.protoface.com"
+            },
+            {
+              "anchor": "Contoh",
+              "icon": "github",
+              "href": "https://github.com/protoface-ai/protoface-quickstart"
+            },
+            {
+              "anchor": "Dukungan",
+              "icon": "life-buoy",
+              "href": "https://protoface.discourse.group/"
+            },
+            {
+              "anchor": "Status",
+              "icon": "activity",
+              "href": "https://status.protoface.com"
+            }
+          ]
+        },
+        "tabs": [
+          {
+            "tab": "Dokumentasi",
+            "icon": "book-open",
+            "pages": [
+              "id/index",
+              {
+                "group": "Inferensi",
+                "pages": [
+                  "id/guides/model-inference",
+                  {
+                    "group": "Contoh",
+                    "expanded": true,
+                    "pages": [
+                      "id/guides/generate-video",
+                      "id/guides/generate-image",
+                      "id/guides/image-to-video"
+                    ]
+                  },
+                  "id/guides/runs",
+                  "id/guides/models",
+                  "id/guides/assets"
+                ]
+              },
+              {
+                "group": "Waktu Nyata",
+                "pages": [
+                  "id/quickstart",
+                  {
+                    "group": "Avatar",
+                    "expanded": true,
+                    "pages": [
+                      "id/guides/avatars",
+                      "id/guides/avatar-source-images"
+                    ]
+                  },
+                  "id/guides/embeds",
+                  {
+                    "group": "Integrasi",
+                    "expanded": true,
+                    "pages": [
+                      "id/guides/livekit-agents",
+                      "id/guides/pipecat",
+                      "id/guides/more-integrations"
+                    ]
+                  }
+                ]
+              },
+              {
+                "group": "Akun",
+                "pages": [
+                  "id/reference/quotas",
+                  "id/guides/usage",
+                  "id/guides/compliance"
+                ]
+              },
+              {
+                "group": "Referensi",
+                "pages": [
+                  "id/guides/authentication",
+                  "id/reference/errors",
+                  "id/reference/comfyui",
+                  "id/reference/mcp"
+                ]
+              }
+            ]
+          },
+          {
+            "tab": "Referensi API",
+            "icon": "square-terminal",
+            "href": "/api-reference"
+          }
+        ]
+      },
+      {
+        "language": "it",
+        "navbar": {
+          "links": [
+            {
+              "label": "Assistenza",
+              "href": "https://protoface.discourse.group"
+            }
+          ],
+          "primary": {
+            "type": "button",
+            "label": "Dashboard",
+            "href": "https://app.protoface.com"
+          }
+        },
+        "global": {
+          "anchors": [
+            {
+              "anchor": "Sito principale",
+              "icon": "globe",
+              "href": "https://protoface.com"
+            },
+            {
+              "anchor": "Dashboard",
+              "icon": "layout-dashboard",
+              "href": "https://app.protoface.com"
+            },
+            {
+              "anchor": "Esempi",
+              "icon": "github",
+              "href": "https://github.com/protoface-ai/protoface-quickstart"
+            },
+            {
+              "anchor": "Assistenza",
+              "icon": "life-buoy",
+              "href": "https://protoface.discourse.group/"
+            },
+            {
+              "anchor": "Stato",
+              "icon": "activity",
+              "href": "https://status.protoface.com"
+            }
+          ]
+        },
+        "tabs": [
+          {
+            "tab": "Documentazione",
+            "icon": "book-open",
+            "pages": [
+              "it/index",
+              {
+                "group": "Inferenza",
+                "pages": [
+                  "it/guides/model-inference",
+                  {
+                    "group": "Esempi",
+                    "expanded": true,
+                    "pages": [
+                      "it/guides/generate-video",
+                      "it/guides/generate-image",
+                      "it/guides/image-to-video"
+                    ]
+                  },
+                  "it/guides/runs",
+                  "it/guides/models",
+                  "it/guides/assets"
+                ]
+              },
+              {
+                "group": "In tempo reale",
+                "pages": [
+                  "it/quickstart",
+                  {
+                    "group": "Avatar",
+                    "expanded": true,
+                    "pages": [
+                      "it/guides/avatars",
+                      "it/guides/avatar-source-images"
+                    ]
+                  },
+                  "it/guides/embeds",
+                  {
+                    "group": "Integrazioni",
+                    "expanded": true,
+                    "pages": [
+                      "it/guides/livekit-agents",
+                      "it/guides/pipecat",
+                      "it/guides/more-integrations"
+                    ]
+                  }
+                ]
+              },
+              {
+                "group": "Account",
+                "pages": [
+                  "it/reference/quotas",
+                  "it/guides/usage",
+                  "it/guides/compliance"
+                ]
+              },
+              {
+                "group": "Riferimenti",
+                "pages": [
+                  "it/guides/authentication",
+                  "it/reference/errors",
+                  "it/reference/comfyui",
+                  "it/reference/mcp"
+                ]
+              }
+            ]
+          },
+          {
+            "tab": "Riferimento API",
+            "icon": "square-terminal",
+            "href": "/api-reference"
+          }
+        ]
+      },
+      {
+        "language": "ja",
+        "navbar": {
+          "links": [
+            {
+              "label": "サポート",
+              "href": "https://protoface.discourse.group"
+            }
+          ],
+          "primary": {
+            "type": "button",
+            "label": "ダッシュボード",
+            "href": "https://app.protoface.com"
+          }
+        },
+        "global": {
+          "anchors": [
+            {
+              "anchor": "メインサイト",
+              "icon": "globe",
+              "href": "https://protoface.com"
+            },
+            {
+              "anchor": "ダッシュボード",
+              "icon": "layout-dashboard",
+              "href": "https://app.protoface.com"
+            },
+            {
+              "anchor": "サンプル",
+              "icon": "github",
+              "href": "https://github.com/protoface-ai/protoface-quickstart"
+            },
+            {
+              "anchor": "サポート",
+              "icon": "life-buoy",
+              "href": "https://protoface.discourse.group/"
+            },
+            {
+              "anchor": "ステータス",
+              "icon": "activity",
+              "href": "https://status.protoface.com"
+            }
+          ]
+        },
+        "tabs": [
+          {
+            "tab": "ドキュメント",
+            "icon": "book-open",
+            "pages": [
+              "ja/index",
+              {
+                "group": "推論",
+                "pages": [
+                  "ja/guides/model-inference",
+                  {
+                    "group": "サンプル",
+                    "expanded": true,
+                    "pages": [
+                      "ja/guides/generate-video",
+                      "ja/guides/generate-image",
+                      "ja/guides/image-to-video"
+                    ]
+                  },
+                  "ja/guides/runs",
+                  "ja/guides/models",
+                  "ja/guides/assets"
+                ]
+              },
+              {
+                "group": "リアルタイム",
+                "pages": [
+                  "ja/quickstart",
+                  {
+                    "group": "アバター",
+                    "expanded": true,
+                    "pages": [
+                      "ja/guides/avatars",
+                      "ja/guides/avatar-source-images"
+                    ]
+                  },
+                  "ja/guides/embeds",
+                  {
+                    "group": "インテグレーション",
+                    "expanded": true,
+                    "pages": [
+                      "ja/guides/livekit-agents",
+                      "ja/guides/pipecat",
+                      "ja/guides/more-integrations"
+                    ]
+                  }
+                ]
+              },
+              {
+                "group": "アカウント",
+                "pages": [
+                  "ja/reference/quotas",
+                  "ja/guides/usage",
+                  "ja/guides/compliance"
+                ]
+              },
+              {
+                "group": "リファレンス",
+                "pages": [
+                  "ja/guides/authentication",
+                  "ja/reference/errors",
+                  "ja/reference/comfyui",
+                  "ja/reference/mcp"
+                ]
+              }
+            ]
+          },
+          {
+            "tab": "APIリファレンス",
+            "icon": "square-terminal",
+            "href": "/api-reference"
+          }
+        ]
+      },
+      {
+        "language": "ko",
+        "navbar": {
+          "links": [
+            {
+              "label": "지원",
+              "href": "https://protoface.discourse.group"
+            }
+          ],
+          "primary": {
+            "type": "button",
+            "label": "대시보드",
+            "href": "https://app.protoface.com"
+          }
+        },
+        "global": {
+          "anchors": [
+            {
+              "anchor": "메인 사이트",
+              "icon": "globe",
+              "href": "https://protoface.com"
+            },
+            {
+              "anchor": "대시보드",
+              "icon": "layout-dashboard",
+              "href": "https://app.protoface.com"
+            },
+            {
+              "anchor": "예제",
+              "icon": "github",
+              "href": "https://github.com/protoface-ai/protoface-quickstart"
+            },
+            {
+              "anchor": "지원",
+              "icon": "life-buoy",
+              "href": "https://protoface.discourse.group/"
+            },
+            {
+              "anchor": "상태",
+              "icon": "activity",
+              "href": "https://status.protoface.com"
+            }
+          ]
+        },
+        "tabs": [
+          {
+            "tab": "문서",
+            "icon": "book-open",
+            "pages": [
+              "ko/index",
+              {
+                "group": "추론",
+                "pages": [
+                  "ko/guides/model-inference",
+                  {
+                    "group": "예제",
+                    "expanded": true,
+                    "pages": [
+                      "ko/guides/generate-video",
+                      "ko/guides/generate-image",
+                      "ko/guides/image-to-video"
+                    ]
+                  },
+                  "ko/guides/runs",
+                  "ko/guides/models",
+                  "ko/guides/assets"
+                ]
+              },
+              {
+                "group": "실시간",
+                "pages": [
+                  "ko/quickstart",
+                  {
+                    "group": "아바타",
+                    "expanded": true,
+                    "pages": [
+                      "ko/guides/avatars",
+                      "ko/guides/avatar-source-images"
+                    ]
+                  },
+                  "ko/guides/embeds",
+                  {
+                    "group": "통합",
+                    "expanded": true,
+                    "pages": [
+                      "ko/guides/livekit-agents",
+                      "ko/guides/pipecat",
+                      "ko/guides/more-integrations"
+                    ]
+                  }
+                ]
+              },
+              {
+                "group": "계정",
+                "pages": [
+                  "ko/reference/quotas",
+                  "ko/guides/usage",
+                  "ko/guides/compliance"
+                ]
+              },
+              {
+                "group": "레퍼런스",
+                "pages": [
+                  "ko/guides/authentication",
+                  "ko/reference/errors",
+                  "ko/reference/comfyui",
+                  "ko/reference/mcp"
+                ]
+              }
+            ]
+          },
+          {
+            "tab": "API 레퍼런스",
+            "icon": "square-terminal",
+            "href": "/api-reference"
+          }
+        ]
+      },
+      {
+        "language": "nl",
+        "navbar": {
+          "links": [
+            {
+              "label": "Ondersteuning",
+              "href": "https://protoface.discourse.group"
+            }
+          ],
+          "primary": {
+            "type": "button",
+            "label": "Dashboard",
+            "href": "https://app.protoface.com"
+          }
+        },
+        "global": {
+          "anchors": [
+            {
+              "anchor": "Hoofdpagina",
+              "icon": "globe",
+              "href": "https://protoface.com"
+            },
+            {
+              "anchor": "Dashboard",
+              "icon": "layout-dashboard",
+              "href": "https://app.protoface.com"
+            },
+            {
+              "anchor": "Voorbeelden",
+              "icon": "github",
+              "href": "https://github.com/protoface-ai/protoface-quickstart"
+            },
+            {
+              "anchor": "Ondersteuning",
+              "icon": "life-buoy",
+              "href": "https://protoface.discourse.group/"
+            },
+            {
+              "anchor": "Status",
+              "icon": "activity",
+              "href": "https://status.protoface.com"
+            }
+          ]
+        },
+        "tabs": [
+          {
+            "tab": "Documentatie",
+            "icon": "book-open",
+            "pages": [
+              "nl/index",
+              {
+                "group": "Inferentie",
+                "pages": [
+                  "nl/guides/model-inference",
+                  {
+                    "group": "Voorbeelden",
+                    "expanded": true,
+                    "pages": [
+                      "nl/guides/generate-video",
+                      "nl/guides/generate-image",
+                      "nl/guides/image-to-video"
+                    ]
+                  },
+                  "nl/guides/runs",
+                  "nl/guides/models",
+                  "nl/guides/assets"
+                ]
+              },
+              {
+                "group": "Realtime",
+                "pages": [
+                  "nl/quickstart",
+                  {
+                    "group": "Avatars",
+                    "expanded": true,
+                    "pages": [
+                      "nl/guides/avatars",
+                      "nl/guides/avatar-source-images"
+                    ]
+                  },
+                  "nl/guides/embeds",
+                  {
+                    "group": "Integraties",
+                    "expanded": true,
+                    "pages": [
+                      "nl/guides/livekit-agents",
+                      "nl/guides/pipecat",
+                      "nl/guides/more-integrations"
+                    ]
+                  }
+                ]
+              },
+              {
+                "group": "Account",
+                "pages": [
+                  "nl/reference/quotas",
+                  "nl/guides/usage",
+                  "nl/guides/compliance"
+                ]
+              },
+              {
+                "group": "Referentie",
+                "pages": [
+                  "nl/guides/authentication",
+                  "nl/reference/errors",
+                  "nl/reference/comfyui",
+                  "nl/reference/mcp"
+                ]
+              }
+            ]
+          },
+          {
+            "tab": "API-referentie",
+            "icon": "square-terminal",
+            "href": "/api-reference"
+          }
+        ]
+      },
+      {
+        "language": "pl",
+        "navbar": {
+          "links": [
+            {
+              "label": "Pomoc",
+              "href": "https://protoface.discourse.group"
+            }
+          ],
+          "primary": {
+            "type": "button",
+            "label": "Panel główny",
+            "href": "https://app.protoface.com"
+          }
+        },
+        "global": {
+          "anchors": [
+            {
+              "anchor": "Strona główna",
+              "icon": "globe",
+              "href": "https://protoface.com"
+            },
+            {
+              "anchor": "Panel główny",
+              "icon": "layout-dashboard",
+              "href": "https://app.protoface.com"
+            },
+            {
+              "anchor": "Przykłady",
+              "icon": "github",
+              "href": "https://github.com/protoface-ai/protoface-quickstart"
+            },
+            {
+              "anchor": "Pomoc",
+              "icon": "life-buoy",
+              "href": "https://protoface.discourse.group/"
+            },
+            {
+              "anchor": "Status",
+              "icon": "activity",
+              "href": "https://status.protoface.com"
+            }
+          ]
+        },
+        "tabs": [
+          {
+            "tab": "Dokumentacja",
+            "icon": "book-open",
+            "pages": [
+              "pl/index",
+              {
+                "group": "Inferencja",
+                "pages": [
+                  "pl/guides/model-inference",
+                  {
+                    "group": "Przykłady",
+                    "expanded": true,
+                    "pages": [
+                      "pl/guides/generate-video",
+                      "pl/guides/generate-image",
+                      "pl/guides/image-to-video"
+                    ]
+                  },
+                  "pl/guides/runs",
+                  "pl/guides/models",
+                  "pl/guides/assets"
+                ]
+              },
+              {
+                "group": "Czas rzeczywisty",
+                "pages": [
+                  "pl/quickstart",
+                  {
+                    "group": "Awatary",
+                    "expanded": true,
+                    "pages": [
+                      "pl/guides/avatars",
+                      "pl/guides/avatar-source-images"
+                    ]
+                  },
+                  "pl/guides/embeds",
+                  {
+                    "group": "Integracje",
+                    "expanded": true,
+                    "pages": [
+                      "pl/guides/livekit-agents",
+                      "pl/guides/pipecat",
+                      "pl/guides/more-integrations"
+                    ]
+                  }
+                ]
+              },
+              {
+                "group": "Konto",
+                "pages": [
+                  "pl/reference/quotas",
+                  "pl/guides/usage",
+                  "pl/guides/compliance"
+                ]
+              },
+              {
+                "group": "Dokumentacja referencyjna",
+                "pages": [
+                  "pl/guides/authentication",
+                  "pl/reference/errors",
+                  "pl/reference/comfyui",
+                  "pl/reference/mcp"
+                ]
+              }
+            ]
+          },
+          {
+            "tab": "Dokumentacja API",
+            "icon": "square-terminal",
+            "href": "/api-reference"
+          }
+        ]
+      },
+      {
+        "language": "pt",
+        "navbar": {
+          "links": [
+            {
+              "label": "Suporte",
+              "href": "https://protoface.discourse.group"
+            }
+          ],
+          "primary": {
+            "type": "button",
+            "label": "Painel",
+            "href": "https://app.protoface.com"
+          }
+        },
+        "global": {
+          "anchors": [
+            {
+              "anchor": "Site principal",
+              "icon": "globe",
+              "href": "https://protoface.com"
+            },
+            {
+              "anchor": "Painel",
+              "icon": "layout-dashboard",
+              "href": "https://app.protoface.com"
+            },
+            {
+              "anchor": "Exemplos",
+              "icon": "github",
+              "href": "https://github.com/protoface-ai/protoface-quickstart"
+            },
+            {
+              "anchor": "Suporte",
+              "icon": "life-buoy",
+              "href": "https://protoface.discourse.group/"
+            },
+            {
+              "anchor": "Status",
+              "icon": "activity",
+              "href": "https://status.protoface.com"
+            }
+          ]
+        },
+        "tabs": [
+          {
+            "tab": "Documentação",
+            "icon": "book-open",
+            "pages": [
+              "pt/index",
+              {
+                "group": "Inferência",
+                "pages": [
+                  "pt/guides/model-inference",
+                  {
+                    "group": "Exemplos",
+                    "expanded": true,
+                    "pages": [
+                      "pt/guides/generate-video",
+                      "pt/guides/generate-image",
+                      "pt/guides/image-to-video"
+                    ]
+                  },
+                  "pt/guides/runs",
+                  "pt/guides/models",
+                  "pt/guides/assets"
+                ]
+              },
+              {
+                "group": "Tempo real",
+                "pages": [
+                  "pt/quickstart",
+                  {
+                    "group": "Avatares",
+                    "expanded": true,
+                    "pages": [
+                      "pt/guides/avatars",
+                      "pt/guides/avatar-source-images"
+                    ]
+                  },
+                  "pt/guides/embeds",
+                  {
+                    "group": "Integrações",
+                    "expanded": true,
+                    "pages": [
+                      "pt/guides/livekit-agents",
+                      "pt/guides/pipecat",
+                      "pt/guides/more-integrations"
+                    ]
+                  }
+                ]
+              },
+              {
+                "group": "Conta",
+                "pages": [
+                  "pt/reference/quotas",
+                  "pt/guides/usage",
+                  "pt/guides/compliance"
+                ]
+              },
+              {
+                "group": "Referência",
+                "pages": [
+                  "pt/guides/authentication",
+                  "pt/reference/errors",
+                  "pt/reference/comfyui",
+                  "pt/reference/mcp"
+                ]
+              }
+            ]
+          },
+          {
+            "tab": "Referência da API",
+            "icon": "square-terminal",
+            "href": "/api-reference"
+          }
+        ]
+      },
+      {
+        "language": "ru",
+        "navbar": {
+          "links": [
+            {
+              "label": "Поддержка",
+              "href": "https://protoface.discourse.group"
+            }
+          ],
+          "primary": {
+            "type": "button",
+            "label": "Панель управления",
+            "href": "https://app.protoface.com"
+          }
+        },
+        "global": {
+          "anchors": [
+            {
+              "anchor": "Главный сайт",
+              "icon": "globe",
+              "href": "https://protoface.com"
+            },
+            {
+              "anchor": "Панель управления",
+              "icon": "layout-dashboard",
+              "href": "https://app.protoface.com"
+            },
+            {
+              "anchor": "Примеры",
+              "icon": "github",
+              "href": "https://github.com/protoface-ai/protoface-quickstart"
+            },
+            {
+              "anchor": "Поддержка",
+              "icon": "life-buoy",
+              "href": "https://protoface.discourse.group/"
+            },
+            {
+              "anchor": "Статус",
+              "icon": "activity",
+              "href": "https://status.protoface.com"
+            }
+          ]
+        },
+        "tabs": [
+          {
+            "tab": "Документация",
+            "icon": "book-open",
+            "pages": [
+              "ru/index",
+              {
+                "group": "Инференс",
+                "pages": [
+                  "ru/guides/model-inference",
+                  {
+                    "group": "Примеры",
+                    "expanded": true,
+                    "pages": [
+                      "ru/guides/generate-video",
+                      "ru/guides/generate-image",
+                      "ru/guides/image-to-video"
+                    ]
+                  },
+                  "ru/guides/runs",
+                  "ru/guides/models",
+                  "ru/guides/assets"
+                ]
+              },
+              {
+                "group": "В реальном времени",
+                "pages": [
+                  "ru/quickstart",
+                  {
+                    "group": "Аватары",
+                    "expanded": true,
+                    "pages": [
+                      "ru/guides/avatars",
+                      "ru/guides/avatar-source-images"
+                    ]
+                  },
+                  "ru/guides/embeds",
+                  {
+                    "group": "Интеграции",
+                    "expanded": true,
+                    "pages": [
+                      "ru/guides/livekit-agents",
+                      "ru/guides/pipecat",
+                      "ru/guides/more-integrations"
+                    ]
+                  }
+                ]
+              },
+              {
+                "group": "Аккаунт",
+                "pages": [
+                  "ru/reference/quotas",
+                  "ru/guides/usage",
+                  "ru/guides/compliance"
+                ]
+              },
+              {
+                "group": "Справочник",
+                "pages": [
+                  "ru/guides/authentication",
+                  "ru/reference/errors",
+                  "ru/reference/comfyui",
+                  "ru/reference/mcp"
+                ]
+              }
+            ]
+          },
+          {
+            "tab": "Справочник API",
+            "icon": "square-terminal",
+            "href": "/api-reference"
+          }
+        ]
+      },
+      {
+        "language": "sv",
+        "navbar": {
+          "links": [
+            {
+              "label": "Support",
+              "href": "https://protoface.discourse.group"
+            }
+          ],
+          "primary": {
+            "type": "button",
+            "label": "Instrumentpanel",
+            "href": "https://app.protoface.com"
+          }
+        },
+        "global": {
+          "anchors": [
+            {
+              "anchor": "Huvudwebbplats",
+              "icon": "globe",
+              "href": "https://protoface.com"
+            },
+            {
+              "anchor": "Instrumentpanel",
+              "icon": "layout-dashboard",
+              "href": "https://app.protoface.com"
+            },
+            {
+              "anchor": "Exempel",
+              "icon": "github",
+              "href": "https://github.com/protoface-ai/protoface-quickstart"
+            },
+            {
+              "anchor": "Support",
+              "icon": "life-buoy",
+              "href": "https://protoface.discourse.group/"
+            },
+            {
+              "anchor": "Status",
+              "icon": "activity",
+              "href": "https://status.protoface.com"
+            }
+          ]
+        },
+        "tabs": [
+          {
+            "tab": "Dokumentation",
+            "icon": "book-open",
+            "pages": [
+              "sv/index",
+              {
+                "group": "Inferens",
+                "pages": [
+                  "sv/guides/model-inference",
+                  {
+                    "group": "Exempel",
+                    "expanded": true,
+                    "pages": [
+                      "sv/guides/generate-video",
+                      "sv/guides/generate-image",
+                      "sv/guides/image-to-video"
+                    ]
+                  },
+                  "sv/guides/runs",
+                  "sv/guides/models",
+                  "sv/guides/assets"
+                ]
+              },
+              {
+                "group": "Realtid",
+                "pages": [
+                  "sv/quickstart",
+                  {
+                    "group": "Avatarer",
+                    "expanded": true,
+                    "pages": [
+                      "sv/guides/avatars",
+                      "sv/guides/avatar-source-images"
+                    ]
+                  },
+                  "sv/guides/embeds",
+                  {
+                    "group": "Integrationer",
+                    "expanded": true,
+                    "pages": [
+                      "sv/guides/livekit-agents",
+                      "sv/guides/pipecat",
+                      "sv/guides/more-integrations"
+                    ]
+                  }
+                ]
+              },
+              {
+                "group": "Konto",
+                "pages": [
+                  "sv/reference/quotas",
+                  "sv/guides/usage",
+                  "sv/guides/compliance"
+                ]
+              },
+              {
+                "group": "Referens",
+                "pages": [
+                  "sv/guides/authentication",
+                  "sv/reference/errors",
+                  "sv/reference/comfyui",
+                  "sv/reference/mcp"
+                ]
+              }
+            ]
+          },
+          {
+            "tab": "API-referens",
+            "icon": "square-terminal",
+            "href": "/api-reference"
+          }
+        ]
+      },
+      {
+        "language": "th",
+        "navbar": {
+          "links": [
+            {
+              "label": "การสนับสนุน",
+              "href": "https://protoface.discourse.group"
+            }
+          ],
+          "primary": {
+            "type": "button",
+            "label": "แดชบอร์ด",
+            "href": "https://app.protoface.com"
+          }
+        },
+        "global": {
+          "anchors": [
+            {
+              "anchor": "เว็บไซต์หลัก",
+              "icon": "globe",
+              "href": "https://protoface.com"
+            },
+            {
+              "anchor": "แดชบอร์ด",
+              "icon": "layout-dashboard",
+              "href": "https://app.protoface.com"
+            },
+            {
+              "anchor": "ตัวอย่าง",
+              "icon": "github",
+              "href": "https://github.com/protoface-ai/protoface-quickstart"
+            },
+            {
+              "anchor": "การสนับสนุน",
+              "icon": "life-buoy",
+              "href": "https://protoface.discourse.group/"
+            },
+            {
+              "anchor": "สถานะ",
+              "icon": "activity",
+              "href": "https://status.protoface.com"
+            }
+          ]
+        },
+        "tabs": [
+          {
+            "tab": "เอกสาร",
+            "icon": "book-open",
+            "pages": [
+              "th/index",
+              {
+                "group": "การอนุมาน",
+                "pages": [
+                  "th/guides/model-inference",
+                  {
+                    "group": "ตัวอย่าง",
+                    "expanded": true,
+                    "pages": [
+                      "th/guides/generate-video",
+                      "th/guides/generate-image",
+                      "th/guides/image-to-video"
+                    ]
+                  },
+                  "th/guides/runs",
+                  "th/guides/models",
+                  "th/guides/assets"
+                ]
+              },
+              {
+                "group": "เรียลไทม์",
+                "pages": [
+                  "th/quickstart",
+                  {
+                    "group": "อวตาร",
+                    "expanded": true,
+                    "pages": [
+                      "th/guides/avatars",
+                      "th/guides/avatar-source-images"
+                    ]
+                  },
+                  "th/guides/embeds",
+                  {
+                    "group": "การผสานรวม",
+                    "expanded": true,
+                    "pages": [
+                      "th/guides/livekit-agents",
+                      "th/guides/pipecat",
+                      "th/guides/more-integrations"
+                    ]
+                  }
+                ]
+              },
+              {
+                "group": "บัญชี",
+                "pages": [
+                  "th/reference/quotas",
+                  "th/guides/usage",
+                  "th/guides/compliance"
+                ]
+              },
+              {
+                "group": "ข้อมูลอ้างอิง",
+                "pages": [
+                  "th/guides/authentication",
+                  "th/reference/errors",
+                  "th/reference/comfyui",
+                  "th/reference/mcp"
+                ]
+              }
+            ]
+          },
+          {
+            "tab": "ข้อมูลอ้างอิง API",
+            "icon": "square-terminal",
+            "href": "/api-reference"
+          }
+        ]
+      },
+      {
+        "language": "tr",
+        "navbar": {
+          "links": [
+            {
+              "label": "Destek",
+              "href": "https://protoface.discourse.group"
+            }
+          ],
+          "primary": {
+            "type": "button",
+            "label": "Kontrol paneli",
+            "href": "https://app.protoface.com"
+          }
+        },
+        "global": {
+          "anchors": [
+            {
+              "anchor": "Ana site",
+              "icon": "globe",
+              "href": "https://protoface.com"
+            },
+            {
+              "anchor": "Kontrol paneli",
+              "icon": "layout-dashboard",
+              "href": "https://app.protoface.com"
+            },
+            {
+              "anchor": "Örnekler",
+              "icon": "github",
+              "href": "https://github.com/protoface-ai/protoface-quickstart"
+            },
+            {
+              "anchor": "Destek",
+              "icon": "life-buoy",
+              "href": "https://protoface.discourse.group/"
+            },
+            {
+              "anchor": "Durum",
+              "icon": "activity",
+              "href": "https://status.protoface.com"
+            }
+          ]
+        },
+        "tabs": [
+          {
+            "tab": "Belgeler",
+            "icon": "book-open",
+            "pages": [
+              "tr/index",
+              {
+                "group": "Çıkarım",
+                "pages": [
+                  "tr/guides/model-inference",
+                  {
+                    "group": "Örnekler",
+                    "expanded": true,
+                    "pages": [
+                      "tr/guides/generate-video",
+                      "tr/guides/generate-image",
+                      "tr/guides/image-to-video"
+                    ]
+                  },
+                  "tr/guides/runs",
+                  "tr/guides/models",
+                  "tr/guides/assets"
+                ]
+              },
+              {
+                "group": "Gerçek zamanlı",
+                "pages": [
+                  "tr/quickstart",
+                  {
+                    "group": "Avatarlar",
+                    "expanded": true,
+                    "pages": [
+                      "tr/guides/avatars",
+                      "tr/guides/avatar-source-images"
+                    ]
+                  },
+                  "tr/guides/embeds",
+                  {
+                    "group": "Entegrasyonlar",
+                    "expanded": true,
+                    "pages": [
+                      "tr/guides/livekit-agents",
+                      "tr/guides/pipecat",
+                      "tr/guides/more-integrations"
+                    ]
+                  }
+                ]
+              },
+              {
+                "group": "Hesap",
+                "pages": [
+                  "tr/reference/quotas",
+                  "tr/guides/usage",
+                  "tr/guides/compliance"
+                ]
+              },
+              {
+                "group": "Başvuru",
+                "pages": [
+                  "tr/guides/authentication",
+                  "tr/reference/errors",
+                  "tr/reference/comfyui",
+                  "tr/reference/mcp"
+                ]
+              }
+            ]
+          },
+          {
+            "tab": "API başvurusu",
+            "icon": "square-terminal",
+            "href": "/api-reference"
+          }
+        ]
+      },
+      {
+        "language": "vi",
+        "navbar": {
+          "links": [
+            {
+              "label": "Hỗ trợ",
+              "href": "https://protoface.discourse.group"
+            }
+          ],
+          "primary": {
+            "type": "button",
+            "label": "Bảng điều khiển",
+            "href": "https://app.protoface.com"
+          }
+        },
+        "global": {
+          "anchors": [
+            {
+              "anchor": "Trang chính",
+              "icon": "globe",
+              "href": "https://protoface.com"
+            },
+            {
+              "anchor": "Bảng điều khiển",
+              "icon": "layout-dashboard",
+              "href": "https://app.protoface.com"
+            },
+            {
+              "anchor": "Ví dụ",
+              "icon": "github",
+              "href": "https://github.com/protoface-ai/protoface-quickstart"
+            },
+            {
+              "anchor": "Hỗ trợ",
+              "icon": "life-buoy",
+              "href": "https://protoface.discourse.group/"
+            },
+            {
+              "anchor": "Trạng thái",
+              "icon": "activity",
+              "href": "https://status.protoface.com"
+            }
+          ]
+        },
+        "tabs": [
+          {
+            "tab": "Tài liệu",
+            "icon": "book-open",
+            "pages": [
+              "vi/index",
+              {
+                "group": "Suy luận",
+                "pages": [
+                  "vi/guides/model-inference",
+                  {
+                    "group": "Ví dụ",
+                    "expanded": true,
+                    "pages": [
+                      "vi/guides/generate-video",
+                      "vi/guides/generate-image",
+                      "vi/guides/image-to-video"
+                    ]
+                  },
+                  "vi/guides/runs",
+                  "vi/guides/models",
+                  "vi/guides/assets"
+                ]
+              },
+              {
+                "group": "Thời gian thực",
+                "pages": [
+                  "vi/quickstart",
+                  {
+                    "group": "Avatar",
+                    "expanded": true,
+                    "pages": [
+                      "vi/guides/avatars",
+                      "vi/guides/avatar-source-images"
+                    ]
+                  },
+                  "vi/guides/embeds",
+                  {
+                    "group": "Tích hợp",
+                    "expanded": true,
+                    "pages": [
+                      "vi/guides/livekit-agents",
+                      "vi/guides/pipecat",
+                      "vi/guides/more-integrations"
+                    ]
+                  }
+                ]
+              },
+              {
+                "group": "Tài khoản",
+                "pages": [
+                  "vi/reference/quotas",
+                  "vi/guides/usage",
+                  "vi/guides/compliance"
+                ]
+              },
+              {
+                "group": "Tham khảo",
+                "pages": [
+                  "vi/guides/authentication",
+                  "vi/reference/errors",
+                  "vi/reference/comfyui",
+                  "vi/reference/mcp"
+                ]
+              }
+            ]
+          },
+          {
+            "tab": "Tài liệu tham khảo API",
+            "icon": "square-terminal",
+            "href": "/api-reference"
+          }
+        ]
+      },
+      {
+        "language": "zh",
+        "navbar": {
+          "links": [
+            {
+              "label": "支持",
+              "href": "https://protoface.discourse.group"
+            }
+          ],
+          "primary": {
+            "type": "button",
+            "label": "控制台",
+            "href": "https://app.protoface.com"
+          }
+        },
+        "global": {
+          "anchors": [
+            {
+              "anchor": "主站",
+              "icon": "globe",
+              "href": "https://protoface.com"
+            },
+            {
+              "anchor": "控制台",
+              "icon": "layout-dashboard",
+              "href": "https://app.protoface.com"
+            },
+            {
+              "anchor": "示例",
+              "icon": "github",
+              "href": "https://github.com/protoface-ai/protoface-quickstart"
+            },
+            {
+              "anchor": "支持",
+              "icon": "life-buoy",
+              "href": "https://protoface.discourse.group/"
+            },
+            {
+              "anchor": "状态",
+              "icon": "activity",
+              "href": "https://status.protoface.com"
+            }
+          ]
+        },
+        "tabs": [
+          {
+            "tab": "文档",
+            "icon": "book-open",
+            "pages": [
+              "zh/index",
+              {
+                "group": "推理",
+                "pages": [
+                  "zh/guides/model-inference",
+                  {
+                    "group": "示例",
+                    "expanded": true,
+                    "pages": [
+                      "zh/guides/generate-video",
+                      "zh/guides/generate-image",
+                      "zh/guides/image-to-video"
+                    ]
+                  },
+                  "zh/guides/runs",
+                  "zh/guides/models",
+                  "zh/guides/assets"
+                ]
+              },
+              {
+                "group": "实时",
+                "pages": [
+                  "zh/quickstart",
+                  {
+                    "group": "虚拟形象",
+                    "expanded": true,
+                    "pages": [
+                      "zh/guides/avatars",
+                      "zh/guides/avatar-source-images"
+                    ]
+                  },
+                  "zh/guides/embeds",
+                  {
+                    "group": "集成",
+                    "expanded": true,
+                    "pages": [
+                      "zh/guides/livekit-agents",
+                      "zh/guides/pipecat",
+                      "zh/guides/more-integrations"
+                    ]
+                  }
+                ]
+              },
+              {
+                "group": "账户",
+                "pages": [
+                  "zh/reference/quotas",
+                  "zh/guides/usage",
+                  "zh/guides/compliance"
+                ]
+              },
+              {
+                "group": "参考",
+                "pages": [
+                  "zh/guides/authentication",
+                  "zh/reference/errors",
+                  "zh/reference/comfyui",
+                  "zh/reference/mcp"
+                ]
+              }
+            ]
+          },
+          {
+            "tab": "API 参考",
+            "icon": "square-terminal",
+            "href": "/api-reference"
+          }
+        ]
+      },
+      {
+        "language": "zh-TW",
+        "navbar": {
+          "links": [
+            {
+              "label": "支援",
+              "href": "https://protoface.discourse.group"
+            }
+          ],
+          "primary": {
+            "type": "button",
+            "label": "儀表板",
+            "href": "https://app.protoface.com"
+          }
+        },
+        "global": {
+          "anchors": [
+            {
+              "anchor": "主網站",
+              "icon": "globe",
+              "href": "https://protoface.com"
+            },
+            {
+              "anchor": "儀表板",
+              "icon": "layout-dashboard",
+              "href": "https://app.protoface.com"
+            },
+            {
+              "anchor": "範例",
+              "icon": "github",
+              "href": "https://github.com/protoface-ai/protoface-quickstart"
+            },
+            {
+              "anchor": "支援",
+              "icon": "life-buoy",
+              "href": "https://protoface.discourse.group/"
+            },
+            {
+              "anchor": "狀態",
+              "icon": "activity",
+              "href": "https://status.protoface.com"
+            }
+          ]
+        },
+        "tabs": [
+          {
+            "tab": "文件",
+            "icon": "book-open",
+            "pages": [
+              "zh-tw/index",
+              {
+                "group": "推論",
+                "pages": [
+                  "zh-tw/guides/model-inference",
+                  {
+                    "group": "範例",
+                    "expanded": true,
+                    "pages": [
+                      "zh-tw/guides/generate-video",
+                      "zh-tw/guides/generate-image",
+                      "zh-tw/guides/image-to-video"
+                    ]
+                  },
+                  "zh-tw/guides/runs",
+                  "zh-tw/guides/models",
+                  "zh-tw/guides/assets"
+                ]
+              },
+              {
+                "group": "即時",
+                "pages": [
+                  "zh-tw/quickstart",
+                  {
+                    "group": "虛擬人像",
+                    "expanded": true,
+                    "pages": [
+                      "zh-tw/guides/avatars",
+                      "zh-tw/guides/avatar-source-images"
+                    ]
+                  },
+                  "zh-tw/guides/embeds",
+                  {
+                    "group": "整合",
+                    "expanded": true,
+                    "pages": [
+                      "zh-tw/guides/livekit-agents",
+                      "zh-tw/guides/pipecat",
+                      "zh-tw/guides/more-integrations"
+                    ]
+                  }
+                ]
+              },
+              {
+                "group": "帳戶",
+                "pages": [
+                  "zh-tw/reference/quotas",
+                  "zh-tw/guides/usage",
+                  "zh-tw/guides/compliance"
+                ]
+              },
+              {
+                "group": "參考資料",
+                "pages": [
+                  "zh-tw/guides/authentication",
+                  "zh-tw/reference/errors",
+                  "zh-tw/reference/comfyui",
+                  "zh-tw/reference/mcp"
+                ]
+              }
+            ]
+          },
+          {
+            "tab": "API 參考",
+            "icon": "square-terminal",
+            "href": "/api-reference"
+          }
+        ]
+      }
+    ]
+  },
+  "redirects": [
+    {
+      "source": "/guides/what-you-can-generate",
+      "destination": "/guides/models"
+    },
+    {
+      "source": "/guides/sessions",
+      "destination": "/guides/livekit-agents"
+    },
+    {
+      "source": "/concepts/transports",
+      "destination": "/guides/livekit-agents"
+    },
+    {
+      "source": "/concepts/architecture",
+      "destination": "/"
+    },
+    {
+      "source": "/guides/libraries",
+      "destination": "/guides/more-integrations"
+    },
+    {
+      "source": "/guides/video-generation",
+      "destination": "/guides/model-inference"
+    },
+    {
+      "source": "/guides/videos",
+      "destination": "/guides/model-inference"
+    },
+    {
+      "source": "/api-reference/videos/generate-a-video",
+      "destination": "/guides/model-inference"
+    },
+    {
+      "source": "/reference/limits",
+      "destination": "/reference/quotas"
+    },
+    {
+      "source": "/reference/known-limitations",
+      "destination": "/reference/errors"
+    },
+    {
+      "source": "/reference/known-issues",
+      "destination": "/reference/errors"
+    },
+    {
+      "source": "/guides/agents",
+      "destination": "/"
+    }
+  ]
+}

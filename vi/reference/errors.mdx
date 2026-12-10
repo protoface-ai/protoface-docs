@@ -1,0 +1,152 @@
+---
+title: "Lỗi"
+description: "Tìm hiểu cấu trúc lỗi, mã ổn định và cách thử lại khi yêu cầu thất bại."
+---
+
+Yêu cầu thất bại sẽ trả về một đối tượng `error`. Mã trạng thái HTTP và
+`error.code` ổn định. `error.message` dễ đọc và có thể được diễn đạt lại
+bất cứ lúc nào.
+
+## Cấu trúc lỗi
+
+```json
+{
+  "error": {
+    "type": "invalid_request",
+    "code": "run.operation_required",
+    "message": "Model 'openai/gpt-image-2' exposes several operations; set 'operation' to one of: image.edit, image.generate.",
+    "param": "operation",
+    "request_id": "req_01HYZ..."
+  }
+}
+```
+
+| Trường | Kiểu | Ghi chú |
+| --- | --- | --- |
+| `type` | string | Danh mục ổn định. Không phải lúc nào cũng tương ứng 1:1 với mã trạng thái HTTP. |
+| `code` | string | Mã phụ ổn định (`lower_snake_case` hoặc dạng có dấu chấm). |
+| `message` | string | Dễ đọc. Có thể thay đổi. |
+| `param` | string hoặc null | Trường gây lỗi, dưới dạng đường dẫn phân cấp bằng dấu chấm. |
+| `request_id` | string | `req_...`. Cũng có trong `X-Request-Id`. Hãy gửi mã này khi liên hệ bộ phận hỗ trợ. |
+
+## Loại lỗi
+
+| HTTP | `error.type` | Khi nào |
+| --- | --- | --- |
+| 400 | `invalid_request` | JSON không hợp lệ, thiếu trường hoặc trường không hợp lệ |
+| 401 | `authentication` | Thiếu hoặc sai định dạng tiêu đề xác thực, hoặc API key bị từ chối; xem [Mã xác thực](#authentication-codes) |
+| 402 | `quota_exceeded` | Không đủ credit hoặc thanh toán không hoạt động đối với thao tác cần credit |
+| 403 | `permission` | Tài khoản bị tạm ngưng hoặc key này không thể truy cập tài nguyên |
+| 404 | `not_found` | Tài nguyên không tồn tại hoặc key này không thể xem được |
+| 409 | `conflict` | Cùng `Idempotency-Key` nhưng nội dung yêu cầu đã thay đổi, hoặc xảy ra xung đột trạng thái |
+| 422 | `unprocessable` | Cấu trúc hợp lệ nhưng ngữ nghĩa không hợp lệ |
+| 429 | `rate_limit` | Giới hạn tốc độ theo từng key |
+| 429 | `quota_exceeded` | Giới hạn đồng thời hoặc hạn mức sử dụng theo tổ chức |
+| 500 | `internal` | Lỗi máy chủ không mong muốn |
+| 503 | `service_unavailable` | Không đủ năng lực xử lý hoặc đang bảo trì |
+
+Hai lỗi cùng dùng HTTP `429` nhưng cần cách xử lý trái ngược nhau. Lỗi
+`rate_limit` nghĩa là bạn gửi yêu cầu quá nhanh, vì vậy hãy chờ rồi thử lại.
+Lỗi `quota_exceeded` nghĩa là đã chạm mức giới hạn; chờ sẽ không giúp ích
+cho đến khi một tác vụ đang chạy hoàn tất.
+
+## Mã xác thực {#authentication-codes}
+
+Các mã này phân biệt lỗi phân tích cú pháp tiêu đề Bearer với lỗi tra cứu
+key hoặc lỗi quyền:
+
+| `error.code` | HTTP | Khi nào |
+| --- | --- | --- |
+| `missing_authorization` | 401 | Trên các endpoint Bearer: thiếu tiêu đề Authorization, scheme không phải `Bearer` (không phân biệt chữ hoa chữ thường), token không bắt đầu bằng `sk_live_` hoặc có dưới 16 ký tự sau tiền tố đó. Hệ thống chưa tra cứu key. |
+| `missing_api_key` | 401 | Thiếu hoặc để trống tiêu đề `X-API-Key` trên endpoint Agora. |
+| `api_key.unknown` | 401 | API key được cung cấp không khớp với key nào. |
+| `api_key.revoked` | 401 | Key đã bị thu hồi. |
+| `api_key.expired` | 401 | Key đã hết hạn. |
+| `api_key.environment` | 401 | Key được liên kết với môi trường khác với môi trường của máy chủ này. |
+| `org.suspended` | 403 | Tài khoản bị tạm ngưng. |
+| `api_key.scope_required` | 403 | Key hợp lệ nhưng thiếu scope mà lời gọi này yêu cầu. |
+
+`missing_authorization` là lỗi phân tích cú pháp tiêu đề, không phải lỗi
+kích hoạt tài khoản. Thông báo mô tả tiêu đề được yêu cầu:
+`Authorization: Bearer sk_live_…`. Hãy tiếp tục phân nhánh theo
+`error.code`; thông báo chỉ cung cấp ngữ cảnh dễ đọc, không phải một phần
+của hợp đồng ổn định.
+
+Trên các endpoint Bearer, mã định danh ngắn trong bảng điều khiển
+(`sk_live_` cộng với bốn ký tự cuối) sẽ không qua bước phân tích cú pháp.
+Agora tra cứu trực tiếp giá trị `X-API-Key`; giá trị không được nhận diện,
+kể cả mã định danh ngắn, sẽ trả về `api_key.unknown`. Hãy dùng secret đầy
+đủ chỉ hiển thị một lần khi tạo key. Xem [Xác thực](/vi/guides/authentication#troubleshoot-authentication)
+để biết cách kiểm tra tiêu đề gửi đi mà không làm lộ secret.
+
+## Mã suy luận
+
+| `error.code` | Khi nào |
+| --- | --- |
+| `run.operation_required` | Model có nhiều thao tác nhưng chưa đặt `operation` |
+| `run.operation_unsupported` | Model này không hỗ trợ thao tác đó |
+| `model.not_available` | Model bị thiếu hoặc không nhận lượt chạy |
+| `run.parameter_invalid` | Một trường không đáp ứng hợp đồng của model |
+| `run.field_unsupported` | Schema của model không định nghĩa trường này |
+| `run.concurrency_exceeded` | Có quá nhiều lượt chạy đang xếp hàng hoặc đang chạy |
+| `run.rate_limited` | Có quá nhiều yêu cầu chạy trên key này |
+| `insufficient_credit_balance` | Không đủ credit để giữ chỗ cho lượt chạy (`402`) |
+| `run.not_cancelable` | Hủy sau khi lượt chạy đã hoàn tất |
+| `run.metadata_reserved` | `metadata` sử dụng key `protoface_` |
+| `run.input_role_dependency` | Một trường yêu cầu trường khác nhưng trường đó bị bỏ qua |
+| `run.input_role_conflict` | Không thể kết hợp hai trường trên model này |
+| `asset.not_available` | Đầu vào `asset_...` bị thiếu, đã xóa hoặc thuộc sở hữu của tổ chức khác |
+| `run.input_url_unreachable` | Không thể tải URL đầu vào |
+
+Đầu vào được phân giải trước khi kiểm tra vai trò, vì vậy lỗi asset sẽ được
+báo trước tổ hợp không hợp lệ. `param` trỏ đến đầu vào gây lỗi dưới dạng
+đường dẫn phân cấp bằng dấu chấm; với mảng, ví dụ là `reference.0`.
+
+Lượt tạo nội dung thất bại sau phản hồi `202` sẽ ghi nhận lỗi trên lượt
+chạy, trong đó `status` là `failed` và `error` xuất hiện trên
+`GET /v1/runs/{id}`. `/status` trả về phản hồi thông thường mô tả lượt
+chạy thất bại, không phải một lỗi HTTP thứ hai.
+
+## Mã phiên
+
+| `error.code` | Khi nào |
+| --- | --- |
+| `concurrent_sessions` | Có quá nhiều phiên đang chạy theo gói của bạn (`429`) |
+| `session_start_rate_limited` | Khởi chạy phiên quá nhanh (`429`) |
+| `avatar.not_found` | Không có avatar như vậy trong tài khoản này |
+
+## Giới hạn tốc độ và thử lại
+
+Phản hồi `429` và `503` có thể bao gồm `Retry-After` tính bằng giây. Hãy
+chờ khoảng thời gian đó trước khi thử lại. Gửi lượt chạy quá nhanh sẽ trả
+về `run.rate_limited`; khởi chạy phiên quá nhanh sẽ trả về
+`session_start_rate_limited`. Giới hạn sẽ được giải phóng khi một lượt chạy
+đang hoạt động hoàn tất; `/status` theo dõi trạng thái này. Hãy theo dõi
+các lượt chạy đang xếp hàng tại đó thay vì gửi lại. Nếu nội dung yêu cầu
+thay đổi, lần thử lại cần một `Idempotency-Key` mới.
+
+## Hết hạn mức
+
+`error.code` cho biết tài nguyên nào đã cạn. Hết credit sẽ trả về `402` với
+`insufficient_credit_balance`. Các giới hạn thời gian chạy, chẳng hạn số
+phiên đồng thời, sẽ trả về `429`.
+
+```json
+{
+  "error": {
+    "type": "quota_exceeded",
+    "code": "concurrent_sessions",
+    "message": "Org org_... already has 5 concurrent sessions (max 5).",
+    "param": null,
+    "request_id": "req_..."
+  }
+}
+```
+
+## Sự cố
+
+Các sự cố đang diễn ra được đăng tại
+[status.protoface.com](https://status.protoface.com). Nếu yêu cầu thất bại
+bất ngờ và không có thông tin nào được đăng tại đó, hãy liên hệ
+[bộ phận hỗ trợ](https://protoface.discourse.group/) và gửi `request_id`
+trong phản hồi lỗi.

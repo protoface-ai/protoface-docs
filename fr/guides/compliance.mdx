@@ -1,0 +1,28 @@
+---
+title: "Conformité"
+description: "Contrôlez la conservation et la suppression des données dans les comptes Enterprise."
+---
+
+<Info>
+  Tout ce qui figure sur cette page s’applique uniquement aux comptes Enterprise.
+</Info>
+
+## Conservation personnalisée des données
+
+Dans le tableau de bord, ouvrez **Settings → Enterprise** et définissez la **durée de conservation des données (jours)**. Ce paramètre détermine le nombre de jours pendant lesquels les données des appels de modèle sont conservées pour les nouvelles exécutions de l’API. Effacez la valeur pour désactiver la suppression automatique.
+
+### Realtime
+
+Ces paramètres de conservation des appels de modèle ne s’appliquent pas à l’API Realtime.
+
+## Conservation zéro des données
+
+L’[API de suppression](/api-reference/runs/delete-a-runs-content)
+vous permet de supprimer les prompts, le contenu des requêtes et les ressources générées d’une exécution.
+Récupérez les résultats dont vous avez besoin, puis demandez leur suppression dès que la génération est terminée afin de réduire au minimum la conservation du contenu des appels de modèle. Vérifiez le reçu de suppression pour confirmer que l’opération est terminée. Les ressources d’entrée stockées ou partagées séparément peuvent nécessiter une suppression distincte.
+
+Les données de facturation et les journaux d’audit des suppressions sont conservés après la suppression du contenu de l’exécution.
+
+### Realtime
+
+Les conversations intégrées à notre API Realtime ne conservent pas l’audio des clients et n’utilisent pas cet audio à des fins d’entraînement.

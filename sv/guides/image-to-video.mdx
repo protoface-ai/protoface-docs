@@ -1,0 +1,27 @@
+---
+title: "Animera en bild"
+description: "Använd en stillbild som första bildruta i ett genererat klipp."
+---
+
+En videomodell kan börja från en stillbild som du tillhandahåller. Bilden anges i det fält som modellen använder för en första bildruta, som en offentlig URL, en data-URI eller ett `asset_...`-ID. I exemplet nedan kallar MiniMax H3 det fältet `first_frame`.
+
+```bash
+curl -X POST https://api.protoface.com/v1/run/minimax/minimax-h3 \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "prompt": "The sailboat holds course as morning light fills the bay.",
+    "duration_seconds": 8,
+    "quality": "768p",
+    "aspect_ratio": "16:9",
+    "first_frame": "https://example.com/sailboat.png"
+  }'
+```
+
+Klippet finns på `video.url` när körningen är klar.
+
+En stillbild från [Generera en bild](/sv/guides/generate-image) har redan ett `asset_id` i körningens `outputs`. Skicka det direkt till nästa körning i stället för att ladda ned filen.
+
+Modeller begränsar vilka indata som kan kombineras. I MiniMax H3 kräver `last_frame` `first_frame`, och om du skickar det separat returneras `error.code: "run.input_role_dependency"`. Inget av bildrutefälten kan kombineras med `reference`, `reference_video` eller `audio`, och om du skickar dem tillsammans returneras `error.code: "run.input_role_conflict"`.
+
+Många modeller erbjuder animering som en separat åtgärd, `video.animate`, som tar stillbilden i `image` och kräver `operation`. Kontrollera [katalogposten](/sv/guides/models#operations) för modellen du anropar.

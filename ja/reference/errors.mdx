@@ -1,0 +1,140 @@
+---
+title: "エラー"
+description: "エラー形式、安定したコード、再試行の動作について説明します。"
+---
+
+リクエストが失敗すると、単一の `error` オブジェクトが返されます。HTTP ステータスと
+`error.code` は安定しています。`error.message` は人間が読める形式で、いつでも
+文言が変更される可能性があります。
+
+## エラー形式
+
+```json
+{
+  "error": {
+    "type": "invalid_request",
+    "code": "run.operation_required",
+    "message": "Model 'openai/gpt-image-2' exposes several operations; set 'operation' to one of: image.edit, image.generate.",
+    "param": "operation",
+    "request_id": "req_01HYZ..."
+  }
+}
+```
+
+| フィールド | 型 | 説明 |
+| --- | --- | --- |
+| `type` | string | 安定したカテゴリ。HTTP ステータスと常に 1 対 1 で対応するわけではありません。 |
+| `code` | string | 安定したサブコード（`lower_snake_case` またはドット区切り）。 |
+| `message` | string | 人間が読める説明。変更される可能性があります。 |
+| `param` | string or null | 問題のあるフィールドをドットパスで示します。 |
+| `request_id` | string | `req_...`。`X-Request-Id` にも含まれます。サポートへの問い合わせ時に含めてください。 |
+
+## エラータイプ
+
+| HTTP | `error.type` | 発生条件 |
+| --- | --- | --- |
+| 400 | `invalid_request` | JSON の形式不正、またはフィールドの欠落・無効 |
+| 401 | `authentication` | 認証ヘッダーの欠落や形式不正、または API キーが拒否された場合。[認証コード](#authentication-codes)を参照してください |
+| 402 | `quota_exceeded` | クレジット不足、またはクレジットが必要な操作で課金が無効 |
+| 403 | `permission` | アカウントが停止中、またはこのキーにリソースへのアクセス権がない |
+| 404 | `not_found` | リソースが存在しないか、このキーからは見えない |
+| 409 | `conflict` | 同じ `Idempotency-Key` で本文が変更された場合、または状態が競合した場合 |
+| 422 | `unprocessable` | 形式は有効だが、意味的に無効 |
+| 429 | `rate_limit` | キーごとのレート制限 |
+| 429 | `quota_exceeded` | 組織ごとの同時実行数または使用量の上限 |
+| 500 | `internal` | 予期しないサーバーエラー |
+| 503 | `service_unavailable` | 容量不足、またはメンテナンス中 |
+
+HTTP `429` を返すエラーは 2 種類あり、必要な対応は逆です。
+`rate_limit` はリクエスト頻度が高すぎることを示すため、間隔を空けて再試行してください。
+`quota_exceeded` は上限に達したことを示します。実行中の処理が完了するまでは、間隔を空けても解消しません。
+
+## 認証コード {#authentication-codes}
+
+これらのコードにより、Bearer ヘッダーの解析失敗と、キーの検索または権限の失敗を区別できます。
+
+| `error.code` | HTTP | 発生条件 |
+| --- | --- | --- |
+| `missing_authorization` | 401 | Bearer エンドポイントで Authorization ヘッダーがない、スキームが `Bearer` ではない（大文字・小文字は区別しません）、トークンが `sk_live_` で始まらない、またはそのプレフィックスの後が 16 文字未満の場合。キーの検索は行われていません。 |
+| `missing_api_key` | 401 | Agora エンドポイントで `X-API-Key` ヘッダーがない、または空の場合。 |
+| `api_key.unknown` | 401 | 指定された API キーがどのキーとも一致しなかった場合。 |
+| `api_key.revoked` | 401 | キーが失効しています。 |
+| `api_key.expired` | 401 | キーの有効期限が切れています。 |
+| `api_key.environment` | 401 | キーが、このホストとは異なる環境に紐付けられています。 |
+| `org.suspended` | 403 | アカウントが停止されています。 |
+| `api_key.scope_required` | 403 | キーは有効ですが、この呼び出しに必要なスコープがありません。 |
+
+`missing_authorization` はヘッダーの解析失敗であり、アカウントの有効化エラーではありません。
+メッセージには、想定されるヘッダー `Authorization: Bearer sk_live_…` が記載されます。
+分岐には常に `error.code` を使用してください。メッセージは読みやすい補足情報であり、安定した契約ではありません。
+
+Bearer エンドポイントでは、ダッシュボードに表示される短縮識別子（`sk_live_` と末尾 4 文字）は解析に失敗します。
+Agora は `X-API-Key` の値を直接検索するため、短縮識別子を含め、認識されない値には `api_key.unknown` を返します。
+作成時に一度だけ表示される完全なシークレットを使用してください。
+シークレットを公開せずに送信ヘッダーを確認する方法は、[認証](/ja/guides/authentication#troubleshoot-authentication)を参照してください。
+
+## 推論コード
+
+| `error.code` | 発生条件 |
+| --- | --- |
+| `run.operation_required` | モデルに複数の操作があり、`operation` が設定されていない |
+| `run.operation_unsupported` | その操作はこのモデルでサポートされていない |
+| `model.not_available` | モデルが存在しない、または実行を受け付けていない |
+| `run.parameter_invalid` | フィールドがモデルの仕様に適合していない |
+| `run.field_unsupported` | モデルのスキーマで定義されていないフィールド |
+| `run.concurrency_exceeded` | キュー内または実行中の実行数が多すぎる |
+| `run.rate_limited` | このキーでの実行リクエストが多すぎる |
+| `insufficient_credit_balance` | 実行を予約するためのクレジットが不足している（`402`） |
+| `run.not_cancelable` | 実行が完了した後にキャンセルした場合 |
+| `run.metadata_reserved` | `metadata` で `protoface_` キーが使用された |
+| `run.input_role_dependency` | あるフィールドに必要な別のフィールドが省略されている |
+| `run.input_role_conflict` | このモデルでは 2 つのフィールドを組み合わせられない |
+| `asset.not_available` | `asset_...` 入力が存在しない、削除済み、または別の組織に所有されている |
+| `run.input_url_unreachable` | 入力 URL を取得できなかった |
+
+入力はロールの検証より先に解決されるため、不正なアセットは不正な組み合わせより先に報告されます。
+`param` は問題のある入力をドットパスで示します。配列の場合は `reference.0` のようになります。
+
+`202` の後に生成が失敗した場合、失敗は実行に記録され、`status` は `failed` になります。
+`GET /v1/runs/{id}` で `error` を確認できます。
+`/status` は失敗した実行について説明する通常のレスポンスを返し、2 つ目の HTTP エラーは返しません。
+
+## セッションコード
+
+| `error.code` | 発生条件 |
+| --- | --- |
+| `concurrent_sessions` | プランの上限を超えるセッションが実行中（`429`） |
+| `session_start_rate_limited` | セッションの開始頻度が高すぎる（`429`） |
+| `avatar.not_found` | このアカウントに該当するアバターがない |
+
+## レート制限と再試行
+
+`429` および `503` のレスポンスには、秒単位の `Retry-After` が含まれる場合があります。
+再試行する前に、その時間だけ待ってください。実行を短時間に立て続けに送信すると
+`run.rate_limited` が返され、セッションを短時間に立て続けに開始すると
+`session_start_rate_limited` が返されます。上限は実行中の処理が完了すると解除され、その状況は `/status` で確認できます。
+実行を再送信せず、キュー内の実行をそこで監視してください。本文を変更して再試行する場合は、新しい
+`Idempotency-Key` が必要です。
+
+## クォータ超過
+
+`error.code` は、上限に達したリソースを示します。クレジット不足の場合は `insufficient_credit_balance` と `402` が返されます。
+同時セッション数などの実行時上限の場合は `429` が返されます。
+
+```json
+{
+  "error": {
+    "type": "quota_exceeded",
+    "code": "concurrent_sessions",
+    "message": "Org org_... already has 5 concurrent sessions (max 5).",
+    "param": null,
+    "request_id": "req_..."
+  }
+}
+```
+
+## インシデント
+
+進行中のインシデントは
+[status.protoface.com](https://status.protoface.com) に掲載されます。リクエストが予期せず失敗し、そこに情報がない場合は、エラーレスポンスの `request_id` を添えて
+[support](https://protoface.discourse.group/) にお問い合わせください。

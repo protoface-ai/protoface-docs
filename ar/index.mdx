@@ -1,0 +1,95 @@
+---
+title: "Protoface API"
+description: "نماذج الذكاء الاصطناعي التوليدي الأقل تكلفة والصور الرمزية الآنية، كلّها عبر واجهة API واحدة."
+---
+
+<div
+  style={{
+    border: "1px solid rgba(12, 13, 14, 0.10)",
+    borderRadius: "12px",
+    marginBottom: "2rem",
+    marginTop: "0.5rem",
+    overflow: "hidden"
+  }}
+>
+  <img
+    src="/images/home/studio-video-still.webp"
+    alt="لقطة ثابتة من فيديو مُنشأ بواسطة Protoface"
+    style={{ display: "block", height: "auto", margin: 0, width: "100%" }}
+  />
+</div>
+
+Protoface منصة فعّالة من حيث التكلفة للاستدلال على الوسائط التوليدية، تشغّل
+أحدث النماذج للفيديو والصور والكلام والموسيقى والأصول ثلاثية الأبعاد والصور
+الرمزية الآنية، وكلها باستخدام مفتاح API واحد. والآن، مع أرخص
+[واجهة Seedance 2.5 API](/ar/guides/generate-video).
+
+## الاستدلال
+
+يتطلب إنشاء فيديو استدعاءً واحدًا لبدء العملية وآخر لجلب
+النتيجة. في المثال أدناه، يُنشئ Seedance 2.5 فيديو مدته ثماني ثوانٍ
+بدقة 720p مع صوت متزامن.
+
+```bash
+curl -X POST https://api.protoface.com/v1/run/bytedance/seedance-2.5 \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "operation": "video.generate",
+    "prompt": "A wide shot of a sailboat crossing a quiet bay at sunrise.",
+    "duration": 8,
+    "resolution": "720p",
+    "aspect_ratio": "16:9",
+    "generate_audio": true
+  }'
+```
+
+يُعيد الطلب معرّف تشغيل فورًا، ويُرفق `GET /v1/runs/{id}` الملف
+بعد اكتمال التشغيل.
+
+```json
+{
+  "id": "run_...",
+  "status": "completed",
+  "video": {
+    "url": "https://...",
+    "content_type": "video/mp4",
+    "file_name": "output.mp4"
+  }
+}
+```
+
+تتبع جميع النماذج هذا النمط. يتغير نص الطلب فقط، ويمكنك إعداده
+من [إدخال النموذج في الفهرس](/ar/guides/models). ينفّذ [البدء السريع لاستدلال MiniMax H3](/ar/guides/model-inference)
+التسلسل كاملًا، مع [مثال منفصل لتحويل الصور إلى فيديو](/ar/guides/image-to-video).
+
+## آني
+
+يضيف Protoface Realtime وجهًا آنيًا إلى وكيلك الصوتي، اعتمادًا على
+الصوت الذي ينتجه بالفعل. وهو يعمل بمختلف اللغات ومع أي
+مسار معالجة، سواء أكان تحويل الكلام إلى كلام أم استخدام STT وLLM وTTS منفصلة. استخدم
+إضافة LiveKit أو Pipecat، أو منصة أخرى مدعومة، أو REST API.
+يضيف [البدء السريع للميزات الآنية](/ar/quickstart) صورة رمزية مباشرة إلى وكيل LiveKit.
+
+## الخطوات التالية
+
+<Columns cols={2}>
+  <Card title="البدء السريع للاستدلال" href="/ar/guides/model-inference" icon="rocket">
+    أنشئ فيديو باستخدام MiniMax H3 عبر curl أو Python أو JavaScript.
+  </Card>
+  <Card title="فهرس النماذج" href="/ar/guides/models" icon="layers">
+    تصفّح جميع النماذج واطّلع على مواصفات مدخلات كل منها.
+  </Card>
+  <Card title="البدء السريع للميزات الآنية" href="/ar/quickstart" icon="radio">
+    شغّل وكيل LiveKit مع صورة رمزية مباشرة.
+  </Card>
+  <Card title="عمليات تكامل أخرى" href="/ar/guides/more-integrations" icon="blocks">
+    مشاريع بدء سريعة لـ Pipecat وAgora وVapi وغيرها.
+  </Card>
+  <Card title="الصور الرمزية" href="/ar/guides/avatars" icon="user-round">
+    أنشئ صورًا رمزية وأدِرها للجلسات الآنية.
+  </Card>
+  <Card title="الأخطاء" href="/ar/reference/errors" icon="triangle-alert">
+    رموز أخطاء ثابتة وحدود المعدل وإعادة المحاولة.
+  </Card>
+</Columns>

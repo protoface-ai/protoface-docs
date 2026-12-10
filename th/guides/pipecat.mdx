@@ -1,0 +1,92 @@
+---
+title: "Pipecat"
+description: "เพิ่มอวตารแบบเรียลไทม์ลงในไปป์ไลน์ Pipecat ของคุณ"
+---
+
+หากเอเจนต์เสียงของคุณทำงานบน Pipecat แพ็กเกจ `pipecat-protoface` จะเพิ่มอวตาร Protoface เป็นบริการวิดีโอ โดยเริ่มเซสชันที่โฮสต์ไว้ รับเสียงพูดจากผู้ช่วยในไปป์ไลน์ แล้วส่งเฟรมเสียงและวิดีโอที่ซิงโครไนซ์กันไปยังทรานสปอร์ตเอาต์พุต
+
+Protoface ดูแลปลั๊กอินชุมชน Pipecat อย่างเป็นทางการ และ Pipecat มีเอกสารเกี่ยวกับบริการนี้ที่
+[docs.pipecat.ai](https://docs.pipecat.ai/api-reference/server/services/video/protoface).
+
+หากคุณไม่ได้ใช้ Pipecat, Protoface ก็รองรับแพลตฟอร์มและ SDK อีกมากมาย ดูที่ [การผสานรวมอื่น ๆ](/th/guides/more-integrations)
+
+## ติดตั้ง
+
+```bash
+uv add pipecat-protoface
+```
+
+ติดตั้งส่วนเสริม Pipecat สำหรับทรานสปอร์ต, STT, LLM, TTS หรือโมเดลเรียลไทม์แยกต่างหาก
+
+## การใช้งานเบื้องต้น
+
+สร้างบริการด้วยคีย์ API และ ID อวตาร:
+
+```python
+import os
+
+from pipecat_protoface import ProtofaceVideoService
+
+protoface = ProtofaceVideoService(
+    api_key=os.environ["PROTOFACE_API_KEY"],
+    avatar_id=os.environ["PROTOFACE_AVATAR_ID"],
+)
+```
+
+จากนั้นวางบริการนี้หลัง TTS และก่อน `transport.output()`:
+
+```python
+pipeline = Pipeline([
+    transport.input(),
+    stt,
+    context_aggregator.user(),
+    llm,
+    tts,
+    protoface,
+    transport.output(),
+    context_aggregator.assistant(),
+])
+```
+
+จากนั้น `protoface` จะส่งเฟรมเสียงและวิดีโอของอวตารที่ซิงโครไนซ์กันไปยังขั้นตอนถัดไป
+
+## การแปลงเสียงพูดเป็นเสียงพูดแบบเรียลไทม์
+
+วาง `protoface` ไว้หลังโมเดลเรียลไทม์และก่อนทรานสปอร์ตเอาต์พุต:
+
+```python
+pipeline = Pipeline([
+    transport.input(),
+    context_aggregator.user(),
+    gemini_live,
+    context_aggregator.assistant(),
+    protoface,
+    transport.output(),
+])
+```
+
+## การกำหนดค่า
+
+กำหนดตัวแปรทั้งสองในสภาพแวดล้อมของ Pipecat worker
+
+- `PROTOFACE_API_KEY`: ใช้ยืนยันการเรียกใช้ Protoface
+- `PROTOFACE_AVATAR_ID`: อวตารที่ต้องการเรนเดอร์ เริ่มต้นด้วย `av_stock_001` หรือใช้ ID จาก `/v1/avatars`
+
+## ตัวเลือก ProtofaceVideoService
+
+| ตัวเลือก | วัตถุประสงค์ |
+| --- | --- |
+| `api_key` | คีย์ API ของ Protoface |
+| `avatar_id` | อวตารที่ต้องการเรนเดอร์ ใช้ ID จากแดชบอร์ดหรือ `/v1/avatars` |
+| `api_url` | URL พื้นฐานของ Protoface API ค่าเริ่มต้นคือ `https://api.protoface.com` |
+| `max_duration_seconds` | ขีดจำกัดสูงสุดของระยะเวลาเซสชัน Protoface ซึ่งเป็นตัวเลือกเสริม |
+| `metadata` | JSON ที่ลูกค้าเป็นผู้กำหนดและแนบไปกับเซสชัน Protoface |
+| `settings` | การตั้งค่าขั้นสูงสำหรับการบัฟเฟอร์และความพร้อมของไคลเอนต์ |
+
+## วงจรการทำงาน
+
+`ProtofaceVideoService` เปิดเซสชันเมื่อไปป์ไลน์เริ่มทำงาน เซสชันจะเปลี่ยนสถานะผ่าน `queued`, `starting` และ `running` เสียงพูดที่สร้างขึ้นก่อนอวตารพร้อมใช้งานจะถูกบัฟเฟอร์ แล้วจึงสตรีม เมื่อหยุดไปป์ไลน์ เซสชันจะสิ้นสุด การเรียกเก็บเงินจะปัดขึ้นเป็นนาที และ[เครดิตและขีดจำกัด](/th/reference/quotas)อธิบายขีดจำกัดต่าง ๆ
+
+## ความเข้ากันได้
+
+ทดสอบกับ Pipecat v1.4.0+ และ Python 3.11+ ดูตัวอย่างและหมายเหตุความเข้ากันได้ล่าสุดได้ที่[ซอร์สปลั๊กอิน](https://github.com/protoface-ai/protoface-plugin-pipecat).

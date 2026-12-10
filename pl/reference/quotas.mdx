@@ -1,0 +1,98 @@
+---
+title: "Kredyty i limity"
+description: "Zasady rezerwacji kredytów, limity współbieżności i ograniczenia czasu trwania sesji."
+---
+
+Korzystanie z API jest rozliczane w kredytach o wartości $0.01 każdy. Stawki dla poszczególnych modeli znajdziesz na stronie
+[cennika](https://www.protoface.com/pricing).
+
+`GET /v1/billing/plans` zwraca opublikowane limity planów, a
+`GET /v1/billing/quota` pokazuje, jak Twoje konto wypada na ich tle.
+`balance_credits` to dostępne saldo, a `can_start_session`
+uwzględnia saldo i współbieżność.
+
+## Wnioskowanie modelu
+
+Generowanie z góry rezerwuje `credit_estimate.maximum_reserved_credits`
+z Twojego salda. Za ukończone uruchomienie pobierana jest ta kwota, a
+w przypadku niepowodzenia rezerwacja jest zwalniana.
+
+Anulowanie przed rozpoczęciem uruchomienia zwalnia rezerwację. Anulowanie po
+jego rozpoczęciu powoduje pobranie pełnej zarezerwowanej kwoty. Żądanie
+odrzucone bezpośrednio przez Protoface nie powoduje rezerwacji.
+
+### Współbieżność
+
+Współbieżność to maksymalna liczba zadań, które mogą być uruchomione
+jednocześnie. Jej limit zależy od aktywnej kwoty Monthly Top Up.
+Dodatkowe zadania są umieszczane w kolejce do zakończenia jednego z uruchomionych zadań.
+
+| Kwota Monthly Top Up | Współbieżność |
+| --- | --- |
+| Wyłączone, bez kwalifikującej się płatności | 1 |
+| Wyłączone, z kwalifikującą się płatnością | 3 |
+| \$100–\$499.99 | 10 |
+| \$500–\$999.99 | 20 |
+| \$1,000–\$1,999.99 | 30 |
+| \$2,000–\$2,999.99 | 40 |
+| \$3,000 | 50 |
+
+Gdy Monthly Top Up jest nieaktywne, kwalifikującą się płatnością jest
+niezwrócony zakup kredytów lub opłacona faktura z ostatnich 30 dni albo opłacona faktura
+obejmująca bieżący okres rozliczeniowy.
+
+Użytkownicy spoza planu Enterprise mogą mieć maksymalnie **5,000 żądań w toku**
+(łącznie oczekujących i uruchomionych). Limity dla Enterprise są ustalane osobno.
+Osiągnięcie limitu żądań w toku zwraca `429` z
+`error.code: "run.concurrency_exceeded"`.
+
+Liczba zgłoszeń uruchomień jest dodatkowo ograniczona do 60 na minutę na klucz,
+a przekroczenie limitu zwraca `429` z `error.code: "run.rate_limited"`.
+
+Potrzebujesz wyższych limitów? [Skontaktuj się z nami](https://protoface.com/enterprise?utm_source=docs&utm_medium=referral&utm_campaign=enterprise&utm_content=reference-quotas).
+
+## Sesje Realtime
+
+Plan określa czas trwania każdej sesji oraz — z wyjątkiem planu Scale —
+liczbę sesji, które można uruchomić jednocześnie. Odpowiedź każdej sesji zawiera
+obowiązujące dla niej limity.
+
+| Plan | Sesje jednoczesne | Maksymalny czas trwania sesji |
+| --- | --- | --- |
+| Free | 1 | 2 minuty |
+| Starter | 2 | 10 minut |
+| Launch | 10 | 20 minut |
+| Scale | Bez limitu* | 60 minut |
+
+*Brak limitu oznacza, że nie ma sztucznego ograniczenia liczby jednoczesnych sesji. Nadal obowiązują ograniczenia związane z rozruchem i możliwościami technicznymi systemu; brak limitu nie oznacza gwarantowanej współbieżności.
+
+W planach z limitem przekroczenie liczby sesji zwraca `429` z
+`error.type: "quota_exceeded"` i `error.code: "concurrent_sessions"`.
+
+Rozpoczynanie sesji podlega ograniczeniu tempa rozruchu we wszystkich planach, aby zapobiegać nadużyciom (zob. limit tempa tworzenia poniżej); wpływa to wyłącznie na szybkość zwiększania obciążenia, a nie na łączny limit współbieżności. Jeśli w środowisku produkcyjnym często napotykasz limity rozruchu,
+[skontaktuj się z nami](https://protoface.com/enterprise?utm_source=docs&utm_medium=referral&utm_campaign=enterprise&utm_content=reference-quotas), aby omówić ich podwyższenie.
+
+| Limit | Wartość domyślna |
+| --- | --- |
+| Limit czasu bezczynności | 30 sekund bez przychodzącego dźwięku, można ustawić od 1 do 600 |
+| Rozmiar metadanych | 8 KB |
+| Limit tempa tworzenia | 4 żądania na minutę na organizację |
+| Okno idempotencji | 24 godziny |
+
+Jeśli prześlesz `max_duration_seconds`, Protoface zastosuje niższą z wartości: podaną w żądaniu lub limit planu.
+
+Do wstępnego planowania pojemności podziel liczbę dziennych aktywnych użytkowników przez 250, aby oszacować liczbę jednoczesnych sesji.
+
+## Kredyty Realtime
+
+Czas sesji jest zaokrąglany w górę do najbliższej minuty; koszt wynosi jeden kredyt za minutę.
+Jeśli saldo jest puste, utworzenie sesji zwraca `402` z
+`error.code: "insufficient_credit_balance"`. Bezpłatne kredyty miesięczne nie
+przechodzą na kolejny okres. Zakupione kredyty przechodzą na kolejny okres i nie wygasają.
+
+## Klucze metadanych
+
+`metadata` to należący do klienta obiekt JSON z dwoma zarezerwowanymi zakresami. Klucze sesji
+zaczynające się od `_avatar.` są zarządzane przez Protoface i zarezerwowane do
+użytku wskazanego przez zespół pomocy technicznej. Klucze uruchomień modeli zaczynające się od `protoface_` są
+odrzucane.

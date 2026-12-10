@@ -1,0 +1,138 @@
+---
+title: "嵌入"
+description: "分享連結、iframe 與自訂介面，讓訪客參與即時對話。"
+---
+
+嵌入功能讓訪客與已就緒的自訂或現成虛擬人交談。對話由 Protoface
+代管，因此您不必建置代理程式，網頁上也不需要 API 金鑰，只需使用公開的嵌入 ID。
+
+三種方式共用相同的設定、點數與限制。
+
+| 方式 | 功能 |
+| --- | --- |
+| 分享連結 | 開啟由 Protoface 代管的頁面，您可以分享給任何人。 |
+| iframe 嵌入 | 將虛擬人放到您網站的頁面上。 |
+| 自訂介面 | 使用 `protoface-client`，在您自己的介面中呈現對話。 |
+
+## 預設嵌入
+
+每個已就緒的虛擬人都有預設嵌入，除非受到限制，否則任何來源都能使用。
+
+1. 在[控制台](https://app.protoface.com)中開啟 **Avatars**。
+2. 選取已就緒的虛擬人，再選擇 **Embed**。
+3. 在 **Current Embed** 下方找到預設嵌入。
+
+此面板可設定開場白、位置、對話限制與網域限制。語音和指示位於虛擬人的 **Avatar
+Settings** 中，並會套用至所有使用此虛擬人的地方。
+
+## 額外嵌入
+
+**New Embed** 可為其他網站、環境或活動建立第二組設定。新設定預設為啟用，且不限制網域。
+
+若要限制網域，請開啟 **Advanced Options**，啟用 **Domain
+Restrictions**，並在 **Allowed Website Origins** 下新增來源。來源由通訊協定、主機名稱及選填連接埠組成。不接受路徑、查詢字串、片段或萬用字元。
+
+| 接受 | 拒絕 |
+| --- | --- |
+| `https://acme.com` | `https://acme.com/products` |
+| `https://app.acme.com` | `https://acme.com/*` |
+| `http://localhost:3000` | `*.acme.com` |
+
+每行填入一個來源。每個網域和子網域都必須分別列出，因此
+`https://acme.com` 不會允許 `https://www.acme.com`。
+
+關閉限制時，嵌入可在任何網站上使用，方便測試。正式環境的嵌入應限制為您實際使用的來源。
+
+## 分享連結
+
+Embed 面板中的分享連結會開啟由 Protoface 代管的頁面。您的網站不會新增任何內容。
+
+## iframe 嵌入
+
+從面板複製 **Embed Code**：
+
+```html
+<protoface-avatar embed-public-id="emb_..."></protoface-avatar>
+<script src="https://app.protoface.com/embed-widget.js" async></script>
+```
+
+複製前請設定 **Placement**。位置會儲存在嵌入設定中，因此在任何使用該 ID 的地方都會套用。**Inline** 會依文件流程排列。四個角落位置則會在訪客捲動頁面時保持可見。
+
+行內嵌入會填滿可用寬度，而程式碼片段會採用肖像圖片的長寬比。您可以使用 CSS 覆寫其中任一項。
+
+```css
+protoface-avatar {
+  width: min(100%, 720px);
+  aspect-ratio: 16 / 9;
+}
+```
+
+### 嵌入事件
+
+`<protoface-avatar>` 元素會在對話進行時發送瀏覽器事件，您可以據此更新自己的頁面。這些事件回報狀態，但不會控制狀態；無論您是否監聽事件，嵌入都能正常運作。
+
+```html
+<p id="avatar-status">Ready to talk</p>
+
+<script>
+  const avatar = document.querySelector("protoface-avatar");
+  const status = document.querySelector("#avatar-status");
+
+  avatar.addEventListener("protoface-avatar:conversation-started", () => {
+    status.textContent = "Conversation started";
+  });
+
+  avatar.addEventListener("protoface-avatar:ended", () => {
+    status.textContent = "Conversation ended";
+  });
+</script>
+```
+
+您可以在元素或其父元素上監聽事件。`detail` 會包含事件資料。
+
+| 事件 | 觸發時機 | 有用的 `detail` 欄位 |
+| --- | --- | --- |
+| `protoface-avatar:config-loaded` | 設定載入完成 | `enabled`、`avatarName`、`placement` |
+| `protoface-avatar:consent-changed` | 同意核取方塊狀態變更 | `checked` |
+| `protoface-avatar:conversation-started` | 對話建立完成 | `room`、`expiresAt` |
+| `protoface-avatar:live` | 對話已連線 | `room` |
+| `protoface-avatar:transcript` | 訪客或虛擬人發話（可能觸發多次） | `role`、`content`、`final` |
+| `protoface-avatar:ended` | 對話結束 | `reason`、`failed` |
+| `protoface-avatar:error` | 嵌入無法完成某項操作 | `code`、`message` |
+| `protoface-avatar:closed` | 訪客隱藏角落嵌入 | `reason` |
+| `protoface-avatar:reopened` | 訪客重新開啟角落嵌入 | 無 |
+
+在逐字稿事件中，`role` 可能是 `user` 或 `agent`；當該段逐字稿完成時，`final` 會是 `true`。`room` 用來識別個別對話。
+
+## 自訂介面
+
+使用 `protoface-client`，您可以在自己的版面中管理同意、控制項、位置、逐字稿、錯誤與狀態。請從[對話快速入門指南](https://github.com/protoface-ai/protoface-quickstart-conversations)開始，並換成 Embed 面板中的公開 ID。
+
+前端除了該 ID 之外不需要其他資訊。嵌入設定與帳戶限制仍會在伺服器端套用。
+
+## 訪客會看到什麼
+
+iframe 與分享連結會先顯示肖像和開場白，接著要求同意並取得麥克風存取權。自訂介面則會以自己的設計呈現相同步驟。訪客可隨時結束對話；代管介面也會說明嵌入已停用、限制已用盡或服務中斷等情況。
+
+Protoface 提供虛擬人基礎架構。分享或嵌入虛擬人時，您有責任向訪客適當揭露 AI 資訊、取得必要同意，並遵守適用法律。
+
+## 存取權與限制
+
+每次對話都會扣除嵌入擁有者的點數，並計入其並行工作階段上限。
+
+| 控制項 | 效果 |
+| --- | --- |
+| Deactivate | 停止建立新對話，並保留設定 |
+| Regenerate Link | 產生新的公開 ID，使現有 iframe 嵌入、自訂介面與分享連結失效 |
+| Starts per Hour | 限制此嵌入每小時可建立的新對話數 |
+| Active per Visitor | 限制每位訪客可同時進行的對話數 |
+| Max Seconds | 在設定的時間後結束對話，最長為 3,600 秒 |
+
+## 疑難排解
+
+| 現象 | 檢查項目 |
+| --- | --- |
+| 虛擬人沒有出現 | 確認嵌入已啟用。若已啟用網域限制，請確認頁面來源列於 **Allowed Website Origins**。 |
+| 虛擬人聽不到訪客說話 | 確認瀏覽器已授予此來源麥克風權限，然後重新載入頁面。 |
+| 對話無法開始 | 檢查 **Starts per Hour**、**Active per Visitor** 與帳戶點數餘額。 |
+| 舊連結顯示 404 | 公開 ID 已重新產生。請開啟 **Avatars**，選取 **Embed**，並複製目前的分享連結或嵌入程式碼。 |

@@ -1,0 +1,184 @@
+---
+title: "來源圖片"
+description: "了解成功建立虛擬人像所需的肖像圖片條件，包括臉部特徵、構圖與光線要求。"
+---
+
+export const Shot = ({ src, alt, verdict, good }) => {
+  const isGood = typeof good === "boolean" ? good : verdict === "Good";
+  return (
+    <div
+      style={{
+        aspectRatio: "1 / 1",
+        border: `2px solid ${isGood ? "#16a34a" : "#dc2626"}`,
+        borderRadius: "12px",
+        overflow: "hidden",
+        position: "relative"
+      }}
+    >
+      <div
+        style={{
+          background: isGood ? "#16a34a" : "#dc2626",
+          borderRadius: "999px",
+          color: "white",
+          fontSize: "12px",
+          fontWeight: 700,
+          left: "12px",
+          padding: "4px 10px",
+          position: "absolute",
+          top: "12px",
+          zIndex: 1
+        }}
+      >
+        {verdict}
+      </div>
+      <img
+        src={src}
+        alt={alt}
+        style={{ display: "block", height: "100%", objectFit: "cover", width: "100%" }}
+      />
+    </div>
+  );
+};
+
+虛擬人像可由單張靜態圖片建立：真人、動畫或生成角色、吉祥物，或合成角色。能否成功建立，關鍵不在於是否寫實，而在於臉部偵測能否找到完整的五官。
+
+## 條件
+
+請上傳符合以下所有條件的 PNG 或 JPEG 圖片。
+
+- 畫面中只有一張臉，不受其他事物干擾。
+- 臉部或類似臉部的結構正面朝向鏡頭，且雙眼清晰可見。
+- 鼻子或鼻樑輪廓清晰，嘴巴、下巴、臉頰與額頭可見。
+- 臉部夠大，便於辨識，頭部四周留有空間，沒有遭到裁切。
+- 臉部光線均勻。
+- 圖片乾淨，沒有 UI、貼圖、文字或浮水印覆蓋臉部。
+
+風格化角色、吉祥物與合成角色也適用相同條件：雙眼、鼻子區域、嘴巴、下巴或下顎，以及位於畫面中央附近的頭部。
+
+## 符合條件的範例
+
+<Columns cols={2}>
+  <Frame caption="五官清晰、位於中央的臉部">
+    <Shot
+      good={true}
+      verdict="良好"
+      src="/images/avatar-source-guide/good.webp"
+      alt="置中、正面朝向鏡頭、光線均勻的真人肖像"
+    />
+  </Frame>
+
+  <Frame caption="五官清晰的風格化臉部">
+    <Shot
+      good={true}
+      verdict="良好"
+      src="/images/avatar-source-guide/good-animated.png"
+      alt="置中、正面朝向鏡頭的動畫角色，雙眼、鼻子、嘴巴、下巴與額頭清晰可見"
+    />
+  </Frame>
+
+  <Frame caption="臉部特徵清晰">
+    <Shot
+      good={true}
+      verdict="良好"
+      src="/images/avatar-source-guide/good-animal.png"
+      alt="置中、正面朝向鏡頭，具有清晰類臉部結構的吉祥物"
+    />
+  </Frame>
+
+  <Frame caption="五官清晰的合成臉部">
+    <Shot
+      good={true}
+      verdict="良好"
+      src="/images/avatar-source-guide/good-synthetic.png"
+      alt="置中、正面朝向鏡頭的合成角色，雙眼、鼻子、嘴巴、下巴與額頭清晰可見"
+    />
+  </Frame>
+</Columns>
+
+## 不符合條件的範例
+
+以下圖片各自以不同方式遮蔽臉部，其中任何一種情況都足以導致建立失敗。
+
+<Columns cols={2}>
+  <Frame caption="臉部遭裁切或遮擋">
+    <Shot
+      good={false}
+      verdict="避免使用"
+      src="/images/avatar-source-guide/bad-cropped.webp"
+      alt="臉部部分遭遮擋的裁切肖像"
+    />
+  </Frame>
+
+  <Frame caption="臉部轉向別處">
+    <Shot
+      good={false}
+      verdict="避免使用"
+      src="/images/avatar-source-guide/bad-side-profile.jpg"
+      alt="臉部轉向別處的側面肖像"
+    />
+  </Frame>
+
+  <Frame caption="臉部處於陰影中">
+    <Shot
+      good={false}
+      verdict="避免使用"
+      src="/images/avatar-source-guide/bad-harsh-lighting.jpg"
+      alt="逆光強烈、臉部陰影深重的肖像"
+    />
+  </Frame>
+
+  <Frame caption="臉部太小而難以辨識">
+    <Shot
+      good={false}
+      verdict="避免使用"
+      src="/images/avatar-source-guide/bad-animal-full-body.png"
+      alt="動物全身側面照，沒有清晰正面的臉部"
+    />
+  </Frame>
+
+  <Frame caption="缺少常見臉部特徵">
+    <Shot
+      good={false}
+      verdict="避免使用"
+      src="/images/avatar-source-guide/bad-screen-face.png"
+      alt="只有螢幕臉部的合成角色，沒有清晰的鼻子、嘴巴、下巴或額頭"
+    />
+  </Frame>
+
+  <Frame caption="多張臉部不清晰">
+    <Shot
+      good={false}
+      verdict="避免使用"
+      src="/images/avatar-source-guide/bad-animated-multiple.png"
+      alt="包含多張臉部、遭裁切的臉部及被遮蔽五官的動畫圖片"
+    />
+  </Frame>
+</Columns>
+
+## 依主體類型選擇
+
+不同類型的主體，符合上述條件的方式也各不相同。
+
+### 真人
+
+使用頭部與肩膀入鏡的肖像，讓人物位於中央並面向鏡頭。雙眼、鼻子、嘴巴、下巴與額頭都應清晰可見；表情自然或略帶微笑的效果最佳。避免使用墨鏡、口罩、手遮臉、頭髮大量遮住眼睛、強烈逆光、動態模糊或裁切過緊的圖片。
+
+### 動畫或生成角色
+
+動畫與 AI 生成角色若採用肖像照的構圖，通常效果良好。畫面中只放一個角色，讓角色正面朝向鏡頭並位於中央，雙眼、鼻子、嘴巴、下巴、額頭與對稱的頭部輪廓都應清晰可見。避免使用動作場景、人群畫面、局部臉部、誇張的拍攝角度，以及遮住臉部的道具。
+
+### 動物或吉祥物角色
+
+動物與吉祥物虛擬人像適合採用類似人像的吉祥物肖像，而非一般寵物照。角色應正面朝向鏡頭，並具有清晰可見的大眼睛、位於中央的口鼻或鼻子、清晰的嘴巴、臉頰、下巴或下顎輪廓，以及頭部與肩膀入鏡的構圖。避免使用動物全身照、側面照、臉部太小的圖片、戶外雜亂背景，以及嘴裡叼著玩具的寵物照。
+
+### 合成角色
+
+合成角色採用類似人類或吉祥物的臉部配置時效果最佳。角色應有兩隻清晰可見的眼睛、鼻樑或類似鼻子的輪廓、嘴巴、下巴、額頭，以及對稱的頭部輪廓。避免使用只有螢幕顯示臉部的角色、黑色面罩、沒有可見臉部結構的頭盔、反光面罩，以及抽象頭部。
+
+## 建立失敗時
+
+若虛擬人像的 `status: "failed"`，`failure_reason` 會說明原因。如果系統未偵測到臉部，通常應改用臉部結構更清晰、正面朝向鏡頭的圖片，而非更換主體。
+
+對於風格化、吉祥物與合成角色，請讓每次嘗試都更接近肖像構圖：雙眼、鼻子區域、嘴巴、下巴與額頭清晰可見，且臉部不受遮擋或其他事物干擾。
+
+符合條件後，請使用[建立虛擬人像](/zh-tw/guides/avatars#create-an-avatar)上傳圖片。

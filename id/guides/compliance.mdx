@@ -1,0 +1,34 @@
+---
+title: "Kepatuhan"
+description: "Kontrol retensi dan penghapusan data untuk akun enterprise."
+---
+
+<Info>
+  Semua informasi di halaman ini hanya berlaku untuk akun enterprise.
+</Info>
+
+## Retensi Data Kustom
+
+Di dasbor, buka **Settings → Enterprise**, lalu atur **Periode retensi data
+(hari)**. Pengaturan ini menentukan jumlah hari data panggilan model disimpan
+untuk eksekusi API baru. Kosongkan nilainya untuk menonaktifkan penghapusan otomatis.
+
+### Realtime
+
+Kontrol retensi panggilan model ini tidak berlaku untuk Realtime API.
+
+## Retensi Data Nol
+
+[Deletion API](/api-reference/runs/delete-a-runs-content)
+memungkinkan Anda menghapus prompt, konten permintaan, dan aset yang dihasilkan dari suatu run.
+Ambil output yang Anda perlukan, lalu minta penghapusan segera setelah generasi
+selesai untuk meminimalkan retensi konten panggilan model. Periksa tanda terima penghapusan
+untuk mengonfirmasi penyelesaian. Aset input yang disimpan atau dibagikan secara terpisah
+mungkin perlu dihapus secara terpisah.
+
+Catatan penagihan dan audit penghapusan tetap ada setelah konten run dihapus.
+
+### Realtime
+
+Percakapan yang terintegrasi dengan Realtime API kami tidak menyimpan audio pelanggan
+atau menggunakan audio pelanggan untuk pelatihan.

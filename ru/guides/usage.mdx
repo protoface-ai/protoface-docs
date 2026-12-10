@@ -1,0 +1,46 @@
+---
+title: "Использование"
+description: "Просматривайте расходы аккаунта по дням, операциям и источникам."
+---
+
+`GET /v1/usage` возвращает общие расходы аккаунта за месяц или произвольный
+период, учитывая только завершённые операции. Данные обновляются с задержкой и не
+отражают активные сеансы, поэтому не используйте этот endpoint для управления
+сеансами в реальном времени. Чтобы получить данные об отдельном запущенном сеансе,
+проверьте поле `usage` в объекте сеанса.
+
+## Текущий месяц
+
+```bash
+curl "https://api.protoface.com/v1/usage?period=current_month" \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+Параметр `period` принимает значения `current_month` или `previous_month`. Его нельзя
+указывать вместе с `period_start` и `period_end`.
+
+| Поле | Значение |
+| --- | --- |
+| `period_start` / `period_end` | Период, за который приведены итоги |
+| `credits_charged` | Списанные за период кредиты |
+| `by_operation` | Кредиты по оплачиваемым операциям, например `video.general` |
+| `by_billing_surface` | Кредиты по источникам, например `api` и `studio` |
+| `daily_credits_by_billing_surface` | Те же данные по источникам за каждый календарный день |
+| `by_quality` | Кредиты по уровням качества |
+| `recent_charges` | Отдельные списания, из которых складываются итоги |
+| `billable_seconds` / `sessions` | Длительность и количество сеансов Realtime |
+| `by_speech_billing_mode` | Кредиты Realtime по режимам тарификации речи |
+| `by_embed` | Кредиты Realtime по встраиваниям |
+
+Дневные интервалы рассчитываются по UTC, если не указать `time_zone` с именем часового
+пояса IANA, например `America/Los_Angeles`.
+
+## Произвольный период
+
+```bash
+curl "https://api.protoface.com/v1/usage?period_start=2026-06-01T00:00:00Z&period_end=2026-07-01T00:00:00Z" \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+Обе границы задаются в формате ISO-8601 UTC. `period_start` включается в период,
+а `period_end` — нет.

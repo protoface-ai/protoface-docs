@@ -1,0 +1,34 @@
+---
+title: "Zgodność"
+description: "Kontrola przechowywania i usuwania danych w planach Enterprise."
+---
+
+<Info>
+  Wszystkie informacje na tej stronie dotyczą wyłącznie kont Enterprise.
+</Info>
+
+## Niestandardowy okres przechowywania danych
+
+W panelu otwórz **Settings → Enterprise** i ustaw **Data retention
+period (days)**. Określa to liczbę dni, przez które dane wywołań modeli są
+przechowywane dla nowych żądań API. Wyczyść tę wartość, aby wyłączyć automatyczne usuwanie.
+
+### Realtime
+
+Te ustawienia przechowywania danych wywołań modeli nie dotyczą Realtime API.
+
+## Usuwanie danych bez okresu przechowywania
+
+[Deletion API](/api-reference/runs/delete-a-runs-content)
+umożliwia usunięcie promptów, treści żądania i wygenerowanych zasobów danego uruchomienia.
+Pobierz potrzebne wyniki, a następnie zażądaj usunięcia zaraz po zakończeniu generowania,
+aby ograniczyć czas przechowywania treści wywołań modeli. Sprawdź potwierdzenie usunięcia,
+aby upewnić się, że proces został zakończony. Zasoby wejściowe przechowywane lub udostępniane
+osobno mogą wymagać oddzielnego usunięcia.
+
+Rejestry rozliczeń i audytu usunięć pozostają po usunięciu treści uruchomienia.
+
+### Realtime
+
+Konwersacje zintegrowane z naszym Realtime API nie przechowują dźwięku klientów
+ani nie wykorzystują go do trenowania.

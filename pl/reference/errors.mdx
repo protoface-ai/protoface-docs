@@ -1,0 +1,152 @@
+---
+title: "Błędy"
+description: "Format błędów, stabilne kody i zasady ponawiania żądań."
+---
+
+Nieudane żądanie zwraca pojedynczy obiekt `error`. Kod HTTP i
+`error.code` są stabilne. `error.message` jest czytelny dla człowieka i
+może zostać zmieniony w dowolnym momencie.
+
+## Format błędu
+
+```json
+{
+  "error": {
+    "type": "invalid_request",
+    "code": "run.operation_required",
+    "message": "Model 'openai/gpt-image-2' exposes several operations; set 'operation' to one of: image.edit, image.generate.",
+    "param": "operation",
+    "request_id": "req_01HYZ..."
+  }
+}
+```
+
+| Pole | Typ | Uwagi |
+| --- | --- | --- |
+| `type` | string | Stabilna kategoria. Nie zawsze odpowiada kodowi HTTP w stosunku 1:1. |
+| `code` | string | Stabilny podkod (`lower_snake_case` lub z kropkami). |
+| `message` | string | Czytelny dla człowieka. Może się zmieniać. |
+| `param` | string lub null | Błędne pole zapisane jako ścieżka z kropkami. |
+| `request_id` | string | `req_...`. Jest też w nagłówku `X-Request-Id`. Podaj go, kontaktując się z pomocą techniczną. |
+
+## Typy błędów
+
+| HTTP | `error.type` | Kiedy |
+| --- | --- | --- |
+| 400 | `invalid_request` | Niepoprawny JSON, brakujące lub nieprawidłowe pole |
+| 401 | `authentication` | Brakujący lub nieprawidłowo sformatowany nagłówek uwierzytelniania albo odrzucony klucz API; zobacz [Kody uwierzytelniania](#authentication-codes) |
+| 402 | `quota_exceeded` | Za mało środków lub nieaktywne rozliczenia dla działania wymagającego środków |
+| 403 | `permission` | Konto jest zawieszone albo ten klucz nie ma dostępu do zasobu |
+| 404 | `not_found` | Zasób nie istnieje lub nie jest widoczny dla tego klucza |
+| 409 | `conflict` | Ten sam `Idempotency-Key` z inną treścią żądania albo konflikt stanu |
+| 422 | `unprocessable` | Poprawny format, nieprawidłowa semantyka |
+| 429 | `rate_limit` | Limit żądań dla klucza |
+| 429 | `quota_exceeded` | Limit równoczesności lub wykorzystania dla organizacji |
+| 500 | `internal` | Nieoczekiwany błąd serwera |
+| 503 | `service_unavailable` | Brak dostępnych zasobów lub prace konserwacyjne |
+
+Dwa błędy zwracają HTTP `429` i wymagają przeciwnych działań. `rate_limit`
+oznacza, że żądania są wysyłane zbyt szybko, więc należy odczekać i ponowić
+próbę. `quota_exceeded` oznacza osiągnięcie limitu; odczekanie nie pomoże,
+dopóki nie zakończy się już działające zadanie.
+
+## Kody uwierzytelniania {#authentication-codes}
+
+Te kody odróżniają błąd analizy nagłówka Bearer od błędu wyszukania klucza
+lub uprawnień:
+
+| `error.code` | HTTP | Kiedy |
+| --- | --- | --- |
+| `missing_authorization` | 401 | Na endpointach Bearer: brak nagłówka Authorization, schemat inny niż `Bearer` (bez rozróżniania wielkości liter), token nie zaczyna się od `sk_live_` albo po tym prefiksie ma mniej niż 16 znaków. Klucz nie został wyszukany. |
+| `missing_api_key` | 401 | Brak nagłówka `X-API-Key` lub jego wartość jest pusta na endpoincie Agora. |
+| `api_key.unknown` | 401 | Podany klucz API nie pasuje do żadnego klucza. |
+| `api_key.revoked` | 401 | Klucz został unieważniony. |
+| `api_key.expired` | 401 | Klucz utracił ważność. |
+| `api_key.environment` | 401 | Klucz jest przypisany do innego środowiska niż ten host. |
+| `org.suspended` | 403 | Konto jest zawieszone. |
+| `api_key.scope_required` | 403 | Klucz jest prawidłowy, ale nie ma zakresu wymaganego przez to wywołanie. |
+
+`missing_authorization` oznacza błąd analizy nagłówka, a nie błąd aktywacji
+konta. Komunikat opisuje oczekiwany nagłówek:
+`Authorization: Bearer sk_live_…`. Rozgałęziaj logikę na podstawie
+`error.code`; komunikat to czytelny kontekst, a nie stabilny kontrakt.
+
+Na endpointach Bearer krótki identyfikator z panelu (`sk_live_` i cztery
+ostatnie znaki) nie przechodzi analizy. Agora bezpośrednio wyszukuje
+wartość `X-API-Key`; nierozpoznana wartość, w tym krótki identyfikator,
+zwraca `api_key.unknown`. Użyj pełnego sekretu, który jest wyświetlany
+jednorazowo podczas tworzenia. Zobacz [Uwierzytelnianie](/pl/guides/authentication#troubleshoot-authentication),
+aby sprawdzić wysyłany nagłówek bez ujawniania sekretu.
+
+## Kody wnioskowania
+
+| `error.code` | Kiedy |
+| --- | --- |
+| `run.operation_required` | Model obsługuje kilka operacji, ale nie ustawiono `operation` |
+| `run.operation_unsupported` | Ten model nie obsługuje tej operacji |
+| `model.not_available` | Brak modelu lub model nie przyjmuje zadań |
+| `run.parameter_invalid` | Pole nie spełnia wymagań modelu |
+| `run.field_unsupported` | Schemat modelu nie definiuje tego pola |
+| `run.concurrency_exceeded` | Zbyt wiele zadań w kolejce lub w trakcie działania |
+| `run.rate_limited` | Zbyt wiele żądań uruchomienia wysłanych przy użyciu tego klucza |
+| `insufficient_credit_balance` | Za mało środków, aby zarezerwować zadanie (`402`) |
+| `run.not_cancelable` | Próba anulowania po zakończeniu zadania |
+| `run.metadata_reserved` | W `metadata` użyto klucza `protoface_` |
+| `run.input_role_dependency` | Pole wymaga innego pola, którego nie podano |
+| `run.input_role_conflict` | Tych dwóch pól nie można łączyć w tym modelu |
+| `asset.not_available` | Brakuje wejścia `asset_...`, zostało usunięte lub należy do innej organizacji |
+| `run.input_url_unreachable` | Nie udało się pobrać danych spod adresu URL wejścia |
+
+Dane wejściowe są rozwiązywane przed sprawdzeniem ról, dlatego błąd
+zasobu zostanie zgłoszony przed niedozwoloną kombinacją. `param` wskazuje
+nieprawidłowe wejście jako ścieżkę z kropkami, na przykład `reference.0`
+w przypadku tablic.
+
+Jeśli generowanie zakończy się błędem po odpowiedzi `202`, błąd zostanie
+zapisany w zadaniu: jego `status` będzie mieć wartość `failed`, a `error`
+będzie dostępne pod `GET /v1/runs/{id}`. `/status` zwraca zwykłą odpowiedź
+opisującą nieudane zadanie, a nie drugi błąd HTTP.
+
+## Kody sesji
+
+| `error.code` | Kiedy |
+| --- | --- |
+| `concurrent_sessions` | Zbyt wiele aktywnych sesji w ramach planu (`429`) |
+| `session_start_rate_limited` | Sesje są uruchamiane zbyt szybko (`429`) |
+| `avatar.not_found` | Na tym koncie nie ma takiego awatara |
+
+## Limity żądań i ponawianie prób
+
+Odpowiedzi `429` i `503` mogą zawierać `Retry-After` w sekundach. Przed
+ponowieniem żądania odczekaj wskazany czas. Zbyt szybkie wysyłanie zadań
+zwraca `run.rate_limited`, a zbyt szybkie uruchamianie sesji —
+`session_start_rate_limited`. Limit zostaje zwolniony po zakończeniu
+aktywnego zadania; monitoruje to `/status`. Zamiast ponownie wysyłać
+zadania, monitoruj tam te oczekujące w kolejce. Ponowienie żądania ze
+zmienioną treścią wymaga nowego `Idempotency-Key`.
+
+## Wyczerpanie limitu
+
+`error.code` wskazuje zasób, którego limit został wyczerpany. Brak środków
+zwraca `402` z kodem `insufficient_credit_balance`. Limity zasobów
+wykonawczych, takie jak liczba równoczesnych sesji, zwracają `429`.
+
+```json
+{
+  "error": {
+    "type": "quota_exceeded",
+    "code": "concurrent_sessions",
+    "message": "Org org_... already has 5 concurrent sessions (max 5).",
+    "param": null,
+    "request_id": "req_..."
+  }
+}
+```
+
+## Incydenty
+
+Aktywne incydenty są publikowane na stronie
+[status.protoface.com](https://status.protoface.com). Jeśli żądanie
+nieoczekiwanie zakończy się błędem, a nie ma go na tej stronie, skontaktuj
+się z [pomocą techniczną](https://protoface.discourse.group/) i podaj
+`request_id` z odpowiedzi błędu.

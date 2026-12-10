@@ -1,0 +1,178 @@
+---
+title: "Máy chủ MCP"
+description: "Tạo nội dung đa phương tiện từ Codex, Claude Code hoặc Cursor bằng MCP server của Protoface."
+---
+
+`protoface-mcp` là MCP server dành cho API tạo nội dung đa phương tiện. Server chạy trên
+máy của bạn thông qua `uvx` và xác thực bằng API key. Server hỗ trợ
+models, runs và assets. Không bao gồm phiên Realtime và avatar.
+
+Bạn cần [uv](https://docs.astral.sh/uv/) và một key từ
+[dashboard](https://app.protoface.com). Xuất secret đầy đủ được hiển thị khi tạo key,
+thay vì mã định danh rút gọn trong danh sách key:
+
+```bash
+export PROTOFACE_API_KEY="sk_live_..."
+```
+
+## Cài đặt
+
+Dán nội dung này vào agent để agent tự cài đặt:
+
+```text
+Install the Protoface MCP server. It is a stdio server: the command is
+`uvx protoface-mcp@latest` and it needs the environment variable PROTOFACE_API_KEY,
+which is already set in my shell. Register it under the name "protoface"
+at user scope, then call its list_models tool to confirm it works.
+```
+
+Hoặc chạy một lệnh:
+
+<CodeGroup>
+
+```bash Codex
+codex mcp add protoface --env PROTOFACE_API_KEY="$PROTOFACE_API_KEY" -- uvx protoface-mcp@latest
+```
+
+```bash Claude Code
+claude mcp add --scope user --env PROTOFACE_API_KEY="$PROTOFACE_API_KEY" protoface -- uvx protoface-mcp@latest
+```
+
+```json Cursor
+// ~/.cursor/mcp.json
+{
+  "mcpServers": {
+    "protoface": {
+      "command": "uvx",
+      "args": ["protoface-mcp@latest"],
+      "env": { "PROTOFACE_API_KEY": "${env:PROTOFACE_API_KEY}" }
+    }
+  }
+}
+```
+
+</CodeGroup>
+
+`@latest` kiểm tra phiên bản mới nhất đã phát hành mỗi khi MCP server
+khởi động. Nếu đã thiết lập, hãy đổi đối số lệnh từ
+`protoface-mcp` thành `protoface-mcp@latest`, rồi khởi động lại kết nối MCP.
+
+Khởi động lại agent, sau đó yêu cầu:
+
+```text
+List the Protoface models and my credit balance.
+```
+
+## Thêm skill
+
+Server cung cấp các công cụ. Skill dưới đây hướng dẫn agent thứ tự gọi
+các công cụ và dùng chung một tệp cho mọi client. Lưu tệp này dưới tên
+`SKILL.md`:
+
+| Client | Đường dẫn |
+| --- | --- |
+| Codex | `~/.agents/skills/protoface-media/SKILL.md` |
+| Claude Code | `~/.claude/skills/protoface-media/SKILL.md` |
+| Cursor | `.cursor/skills/protoface-media/SKILL.md` trong dự án |
+
+```markdown
+---
+name: protoface-media
+description: Generate images, video, and audio with Protoface models. Use when the user wants to create media, check generation status, download results, or manage generation assets and spend.
+---
+
+# Protoface media generation
+
+Requires the `protoface` MCP server and a `PROTOFACE_API_KEY`. If the tools
+are missing, point the user to https://docs.protoface.com/reference/mcp.
+
+## Generating
+
+Every model has its own input schema. Do not guess a payload.
+
+1. `list_models`, then `get_model` on the one you want. Read
+   `request_schemas` (one JSON schema per operation), `operations`, and
+   `pricing`. If a model has several operations, ask which one.
+2. If the payload needs files, `upload_asset` each one first and reference
+   the returned asset ids.
+3. `get_quota_limits` before anything large. State the expected cost.
+4. `submit_run` with a payload that matches the schema. On any retry, reuse
+   the same `idempotency_key` so the run is not charged twice.
+5. Poll `get_run_status` every few seconds until the status is terminal.
+   It is cheaper than `get_run`. `list_run_events` with `after` shows
+   progress on long runs.
+6. `get_run` for `outputs[]`. Each entry has `type`: `asset` (a `file.url`
+   and an `asset_id`), `text`, or `data`. `download_asset` writes an asset
+   to disk.
+
+## Statuses
+
+`queued` (see `queue_position`) and `running` (see `progress`, 0–100) are
+in flight. `completed`, `failed` (see `error`), and `canceled` are final.
+Do not poll a final run.
+
+## Errors
+
+Tool errors start with a stable code in brackets, such as
+`[quota.exceeded]`. Branch on the code. On auth errors ask the user to
+check the configured full secret in `PROTOFACE_API_KEY`.
+`[missing_authorization]` means the Bearer header did not parse, before
+key lookup; check the MCP process's environment and saved configuration,
+then restart the client. Other auth failures have separate codes at
+https://docs.protoface.com/reference/errors#authentication-codes.
+On quota errors report `get_quota_limits` and stop.
+
+## Scope
+
+Media generation only. Realtime sessions, avatars, and embeds are separate
+APIs; send the user to https://docs.protoface.com rather than improvising.
+```
+
+## Prompt mẫu
+
+```text
+Generate an 8-second video of a sailboat crossing a quiet bay at sunrise.
+```
+
+```text
+Find the cheapest image model and generate a 1024x1024 lighthouse with it.
+```
+
+```text
+Download the outputs of my most recent run to ./outputs/.
+```
+
+```text
+How many credits do I have left, and what did I spend this month?
+```
+
+## Công cụ
+
+| Nhóm | Công cụ |
+| --- | --- |
+| Runs | `submit_run`, `get_run_status`, `get_run`, `cancel_run`, `list_runs`, `list_run_events` |
+| Models | `list_models`, `get_model` |
+| Assets | `upload_asset`, `list_assets`, `get_asset`, `download_asset`, `delete_asset` |
+| Tài khoản | `get_usage_summary`, `list_billing_plans`, `get_quota_limits`, `get_status` |
+
+Mỗi công cụ tương ứng với một endpoint trong [Tài liệu tham khảo API](/api-reference/index).
+`submit_run` giữ khoản tín dụng ước tính khi run được chấp nhận. Nếu yêu cầu hủy
+dến sau khi run bắt đầu, phần công việc đã thực hiện sẽ không được hoàn tín dụng.
+Tệp tải lên bị giới hạn ở 100 MB mỗi tệp.
+
+## Khắc phục sự cố
+
+| Sự cố | Cách khắc phục |
+| --- | --- |
+| `PROTOFACE_API_KEY is not set` | Xuất key trong shell khởi chạy agent, rồi khởi động lại agent. |
+| `[missing_authorization]` | Tiến trình client không gửi secret Bearer hợp lệ để phân tích. Xuất key đầy đủ trong shell khởi chạy agent. Nếu đăng ký MCP đã lưu key bằng `--env`, hãy cập nhật cả giá trị đó, rồi khởi động lại agent. Xem [Xác thực](/vi/guides/authentication#troubleshoot-authentication). |
+| `[api_key.unknown]` | Token đã vượt qua bước phân tích header nhưng không khớp với key nào. Kiểm tra secret đầy đủ đã lưu và giá trị key trong cấu hình MCP. |
+| `[api_key.revoked]` | Key đã bị thu hồi. Cấu hình một key đang hoạt động từ [dashboard](https://app.protoface.com), rồi khởi động lại agent. |
+| `[api_key.expired]` | Cấu hình một key chưa hết hạn, rồi khởi động lại agent. |
+| `[api_key.environment]` | Dùng key từ dashboard với `https://api.protoface.com`. Kiểm tra mọi giá trị ghi đè `PROTOFACE_BASE_URL`. |
+| `[org.suspended]` | Tài khoản đã bị đình chỉ. |
+| `[api_key.scope_required]` | Key cần có `runs:read` và `runs:write`. Xem [Xác thực](/vi/guides/authentication). |
+| `[model.not_found]` | Gọi `list_models`; ID phải khớp chính xác và danh mục model có thể thay đổi. |
+| `[connection_error]` | Sự cố mạng giữa máy của bạn và API. Kiểm tra [trạng thái](https://status.protoface.com). |
+| Run vẫn ở trạng thái `queued` | `queue_position` cho biết số run đang chờ phía trước. Tiếp tục polling; không gửi lại yêu cầu. |
+| `[code]` khác | Xem [Mã xác thực](/vi/reference/errors#authentication-codes) để biết lỗi xác thực và [Lỗi](/vi/reference/errors) để biết các mã khác đã được tài liệu hóa. |

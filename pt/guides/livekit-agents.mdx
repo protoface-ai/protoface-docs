@@ -1,0 +1,93 @@
+---
+title: "LiveKit Agents"
+description: "Use o plugin de avatar Protoface em um aplicativo LiveKit Agents."
+---
+
+Se seu agente de voz usa LiveKit Agents, `livekit-plugins-protoface` é a maneira mais rápida de adicionar um avatar. Ele inicia uma sessão Protoface e conecta o avatar à sua sala como participante; em seguida, transmite o áudio do agente para ele.
+
+O plugin é mantido e publicado pelo LiveKit, que também o documenta em [docs.livekit.io](https://docs.livekit.io/agents/models/avatar/plugins/protoface/).
+
+Se você não usa LiveKit, o Protoface funciona com muitas outras plataformas e SDKs. Consulte [Outras integrações](/pt/guides/more-integrations).
+
+## Instalação
+
+```bash
+pip install livekit-plugins-protoface
+```
+
+## Uso básico
+
+Crie um `AvatarSession` e inicie-o antes de `session.start(...)`:
+
+```python
+from livekit.plugins import protoface
+
+avatar = protoface.AvatarSession(avatar_id="av_stock_001")
+await avatar.start(session, room=ctx.room)
+
+await session.start(
+    agent=agent,
+    room=ctx.room,
+)
+```
+
+Depois de iniciado, o plugin encaminha o áudio do agente por um LiveKit DataStream direcionado ao participante avatar.
+
+## Gerenciamento de tokens
+
+`AvatarSession.start(...)` gera um token de sala de curta duração no processo do agente, usando a chave e o segredo da API do LiveKit, e o envia ao Protoface como `worker_token`. Seu segredo nunca sai do processo do agente.
+
+## Configuração
+
+Defina estas variáveis no ambiente do agente.
+
+| Variável | Obrigatório | Uso |
+| --- | --- | --- |
+| `PROTOFACE_API_KEY` | sim | Autentica chamadas ao Protoface. |
+| `PROTOFACE_API_URL` | não | Substitui `https://api.protoface.com`. |
+| `LIVEKIT_URL` | sim | O servidor LiveKit ao qual o avatar se conecta. |
+| `LIVEKIT_API_KEY` | sim | Usada localmente para gerar o token da sala do avatar. |
+| `LIVEKIT_API_SECRET` | sim | Usada localmente para gerar o token da sala do avatar. Não a exponha aos clientes. |
+
+Ou passe-as diretamente:
+
+```python
+avatar = protoface.AvatarSession(
+    avatar_id="av_stock_001",
+    api_key="sk_live_...",
+)
+
+await avatar.start(
+    session,
+    room=ctx.room,
+    livekit_url="wss://your-project.livekit.cloud",
+    livekit_api_key="...",
+    livekit_api_secret="...",
+)
+```
+
+## Opções de AvatarSession
+
+| Opção | Finalidade |
+| --- | --- |
+| `avatar_id` | Avatar a ser renderizado. Use um ID do painel ou de `/v1/avatars`. |
+| `api_key` | Chave da API Protoface. O padrão é `PROTOFACE_API_KEY`. |
+| `api_url` | URL base da API Protoface. O padrão é `PROTOFACE_API_URL` ou `https://api.protoface.com`. |
+| `avatar_participant_identity` | Identidade LiveKit do participante avatar. |
+| `avatar_participant_name` | Nome de exibição LiveKit do participante avatar. |
+| `max_duration_seconds` | Limite superior opcional para a sessão Protoface. |
+| `conn_options` | Opções de tempo limite de conexão e novas tentativas do LiveKit Agents. |
+
+## Sessão
+
+`avatar.start(...)` cria uma sessão Protoface e atribui seu ID `sess_...` a `avatar.session_id`. A sessão passa pelos estados `queued`, `starting` e `running`. `first_frame_at` é definido quando o primeiro quadro chega à sala, e um participante `protoface-avatar-agent` publica áudio e vídeo nela.
+
+```bash
+curl https://api.protoface.com/v1/sessions/sess_... \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+A sessão termina com `await avatar.aclose()` ou `POST /v1/sessions/{id}/end`, após `idle_timeout_seconds` sem áudio de entrada ou ao atingir o limite de duração do seu plano. O padrão de inatividade é 30 segundos, e o temporizador acompanha o áudio enviado pelo agente, não o momento em que o visitante para de falar.
+
+A cobrança é arredondada para cima por minuto, e `usage.billable_seconds` é consolidado posteriormente, em vez de ser atualizado em tempo real.
+[Créditos e limites](/pt/reference/quotas) explica os limites.

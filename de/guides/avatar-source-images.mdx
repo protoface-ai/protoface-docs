@@ -1,0 +1,184 @@
+---
+title: "Quellbilder"
+description: "Anforderungen an Porträts für die erfolgreiche Erstellung eines Avatars."
+---
+
+export const Shot = ({ src, alt, verdict, good }) => {
+  const isGood = typeof good === "boolean" ? good : verdict === "Good";
+  return (
+    <div
+      style={{
+        aspectRatio: "1 / 1",
+        border: `2px solid ${isGood ? "#16a34a" : "#dc2626"}`,
+        borderRadius: "12px",
+        overflow: "hidden",
+        position: "relative"
+      }}
+    >
+      <div
+        style={{
+          background: isGood ? "#16a34a" : "#dc2626",
+          borderRadius: "999px",
+          color: "white",
+          fontSize: "12px",
+          fontWeight: 700,
+          left: "12px",
+          padding: "4px 10px",
+          position: "absolute",
+          top: "12px",
+          zIndex: 1
+        }}
+      >
+        {verdict}
+      </div>
+      <img
+        src={src}
+        alt={alt}
+        style={{ display: "block", height: "100%", objectFit: "cover", width: "100%" }}
+      />
+    </div>
+  );
+};
+
+Ein Avatar wird aus einem einzelnen Standbild erstellt: einer echten Person, einer animierten oder generierten Figur, einem Maskottchen oder einem synthetischen Wesen. Entscheidend für den Erfolg ist nicht der Realismus, sondern ob die Gesichtserkennung alle erforderlichen Merkmale finden kann.
+
+## Anforderungen
+
+Laden Sie ein PNG- oder JPEG-Bild hoch, das alle folgenden Kriterien erfüllt.
+
+- Ein Gesicht im Bild, ohne andere Elemente, die davon ablenken.
+- Ein Gesicht oder eine gesichtsähnliche Struktur, die direkt in die Kamera blickt, mit beiden sichtbaren Augen.
+- Eine klar erkennbare Nase oder ein Nasenrücken sowie ein sichtbarer Mund, ein Kinn, Wangen und eine Stirn.
+- Ein ausreichend großes Gesicht, das gut zu erkennen ist, und genügend Platz um den Kopf, damit nichts abgeschnitten wird.
+- Gleichmäßige Ausleuchtung des Gesichts.
+- Ein sauberes Bild ohne darüberliegende Benutzeroberfläche, Sticker, Text oder Wasserzeichen.
+
+Stilisierte, als Maskottchen gestaltete und synthetische Figuren erfüllen dieselben Kriterien: zwei Augen, ein Nasenbereich, ein Mund, ein Kinn oder Kiefer und ein Kopf nahe der Bildmitte.
+
+## Geeignete Bilder
+
+<Columns cols={2}>
+  <Frame caption="Klares, mittig ausgerichtetes Gesicht">
+    <Shot
+      good={true}
+      verdict="Gut"
+      src="/images/avatar-source-guide/good.webp"
+      alt="Mittig ausgerichtetes Porträt einer nach vorn blickenden Person bei gleichmäßiger Ausleuchtung"
+    />
+  </Frame>
+
+  <Frame caption="Klares stilisiertes Gesicht">
+    <Shot
+      good={true}
+      verdict="Gut"
+      src="/images/avatar-source-guide/good-animated.png"
+      alt="Mittig ausgerichtete, nach vorn blickende animierte Figur mit sichtbaren Augen, Nase, Mund, Kinn und Stirn"
+    />
+  </Frame>
+
+  <Frame caption="Deutlich erkennbare Gesichtsmerkmale">
+    <Shot
+      good={true}
+      verdict="Gut"
+      src="/images/avatar-source-guide/good-animal.png"
+      alt="Mittig ausgerichtetes, nach vorn blickendes Maskottchen mit klar erkennbarer gesichtsähnlicher Struktur"
+    />
+  </Frame>
+
+  <Frame caption="Klares synthetisches Gesicht">
+    <Shot
+      good={true}
+      verdict="Gut"
+      src="/images/avatar-source-guide/good-synthetic.png"
+      alt="Mittig ausgerichtete, nach vorn blickende synthetische Figur mit klar erkennbaren Augen, Nase, Mund, Kinn und Stirn"
+    />
+  </Frame>
+</Columns>
+
+## Ungeeignete Bilder
+
+Bei jedem dieser Beispiele ist das Gesicht auf andere Weise nicht klar zu erkennen. Jeder einzelne dieser Mängel reicht aus, damit die Erstellung fehlschlägt.
+
+<Columns cols={2}>
+  <Frame caption="Gesicht abgeschnitten oder verdeckt">
+    <Shot
+      good={false}
+      verdict="Vermeiden"
+      src="/images/avatar-source-guide/bad-cropped.webp"
+      alt="Beschnittenes Porträt mit teilweise verdecktem Gesicht"
+    />
+  </Frame>
+
+  <Frame caption="Gesicht abgewandt">
+    <Shot
+      good={false}
+      verdict="Vermeiden"
+      src="/images/avatar-source-guide/bad-side-profile.jpg"
+      alt="Porträt im Seitenprofil, bei dem das Gesicht abgewandt ist"
+    />
+  </Frame>
+
+  <Frame caption="Gesicht im Schatten">
+    <Shot
+      good={false}
+      verdict="Vermeiden"
+      src="/images/avatar-source-guide/bad-harsh-lighting.jpg"
+      alt="Porträt mit starker Gegenbeleuchtung und tiefen Schatten im Gesicht"
+    />
+  </Frame>
+
+  <Frame caption="Gesicht zu klein, um es zu erkennen">
+    <Shot
+      good={false}
+      verdict="Vermeiden"
+      src="/images/avatar-source-guide/bad-animal-full-body.png"
+      alt="Tier in Seitenansicht und in voller Größe, ohne klar erkennbares, nach vorn gerichtetes Gesicht"
+    />
+  </Frame>
+
+  <Frame caption="Keine üblichen Gesichtsmerkmale">
+    <Shot
+      good={false}
+      verdict="Vermeiden"
+      src="/images/avatar-source-guide/bad-screen-face.png"
+      alt="Synthetische Figur mit einem Bildschirm als Gesicht und ohne klar erkennbare Nase, Mund, Kinn oder Stirn"
+    />
+  </Frame>
+
+  <Frame caption="Mehrere undeutliche Gesichter">
+    <Shot
+      good={false}
+      verdict="Vermeiden"
+      src="/images/avatar-source-guide/bad-animated-multiple.png"
+      alt="Animiertes Bild mit mehreren Gesichtern, abgeschnittenen Gesichtern und verdeckten Gesichtszügen"
+    />
+  </Frame>
+</Columns>
+
+## Nach Motiv
+
+Die Anforderungen lassen sich je nach Motiv unterschiedlich erfüllen.
+
+### Echte Personen
+
+Verwenden Sie ein Porträt von Kopf und Schultern, auf dem die Person mittig ausgerichtet ist und nach vorn blickt. Augen, Nase, Mund, Kinn und Stirn sollten alle sichtbar sein. Ein neutraler oder leicht lächelnder Gesichtsausdruck eignet sich am besten. Vermeiden Sie Sonnenbrillen, Masken, Hände im Gesicht, Haare, die die Augen stark bedecken, starke Gegenbeleuchtung, Bewegungsunschärfe und enge Bildausschnitte.
+
+### Animierte oder generierte Figuren
+
+Animierte und KI-generierte Figuren eignen sich gut, wenn sie wie für ein Porträtfoto angeordnet sind. Verwenden Sie eine einzelne, mittig ausgerichtete Figur, die nach vorn blickt und klare Augen, eine Nase, einen Mund, ein Kinn, eine Stirn und eine symmetrische Kopfform hat. Vermeiden Sie Actionszenen, Gruppenaufnahmen, teilweise sichtbare Gesichter, dramatische Kamerawinkel und Requisiten, die das Gesicht verdecken.
+
+### Tier- oder Maskottchenfiguren
+
+Tier- und Maskottchen-Avatare eignen sich am besten als menschenähnliches Maskottchenporträt und weniger als gewöhnliches Haustierfoto. Verwenden Sie eine nach vorn blickende Figur mit großen sichtbaren Augen, einer mittigen Schnauze oder Nase, einem klar erkennbaren Mund und Wangen, einer Kinn- oder Kieferpartie sowie einem Bildausschnitt von Kopf und Schultern. Vermeiden Sie Ganzkörperaufnahmen von Tieren, Seitenansichten, sehr kleine Gesichter, unruhige Außenbereiche im Hintergrund und Haustiere, die Spielzeug im Maul halten.
+
+### Synthetische Figuren
+
+Synthetische Figuren eignen sich am besten mit einer menschen- oder maskottchenähnlichen Gesichtsstruktur. Verwenden Sie eine Figur mit zwei sichtbaren Augen, einem Nasenrücken oder einer nasenähnlichen Form, einem Mund, einem Kinn, einer Stirn und einem symmetrischen Kopf. Vermeiden Sie Gesichter, die nur auf Bildschirmen erscheinen, schwarze Visiere, Helme ohne sichtbare Gesichtsstruktur, reflektierende Masken und abstrakte Köpfe.
+
+## Wenn die Erstellung fehlschlägt
+
+Bei einem Avatar mit `status: "failed"` ist der Grund unter `failure_reason` angegeben. Wenn kein Gesicht erkannt wurde, hilft meist eine klarere, nach vorn blickende Vorlage mit deutlicheren Gesichtsmerkmalen – nicht ein anderes Motiv.
+
+Gestalten Sie bei stilisierten, als Maskottchen angelegten und synthetischen Figuren jeden neuen Versuch stärker wie ein Porträt: mit sichtbaren Augen, einem Nasenbereich, einem Mund, einem Kinn und einer Stirn, ohne dass etwas das Gesicht verdeckt oder davon ablenkt.
+
+Wenn ein Bild geeignet ist, laden Sie es über [Avatar erstellen](/de/guides/avatars#create-an-avatar) hoch.

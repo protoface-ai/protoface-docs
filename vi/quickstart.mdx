@@ -1,0 +1,144 @@
+---
+title: "Bắt đầu nhanh với Realtime"
+sidebarTitle: "Bắt đầu nhanh"
+description: "Thêm avatar trực tiếp vào tác nhân LiveKit."
+---
+
+<div
+  style={{
+    border: "1px solid rgba(12, 13, 14, 0.10)",
+    borderRadius: "12px",
+    marginBottom: "2rem",
+    marginTop: "0.5rem",
+    overflow: "hidden"
+  }}
+>
+  <img
+    src="/images/home/welcome-avatar-grid.webp"
+    alt="Các avatar Protoface hiển thị dưới dạng ô video thời gian thực"
+    style={{ display: "block", height: "auto", margin: 0, width: "100%" }}
+  />
+</div>
+
+Protoface Realtime chuyển âm thanh của tác nhân thành video avatar trực tiếp. Mẫu này sử dụng Gemini Live; quy trình avatar tương tự cũng áp dụng cho các tác nhân được xây dựng từ những thành phần STT, LLM và TTS riêng biệt. Để xem thêm các ví dụ có thể sao chép và chạy, hãy xem
+[repo quickstart](https://github.com/protoface-ai/protoface-quickstart).
+
+## Điều kiện tiên quyết
+
+- Khóa API Protoface từ [app.protoface.com](https://app.protoface.com),
+  được đề cập trong [Xác thực](/vi/guides/authentication).
+- Một dự án LiveKit có `LIVEKIT_URL`, `LIVEKIT_API_KEY` và
+  `LIVEKIT_API_SECRET`.
+- Khóa API Google Gemini cho mô hình realtime mẫu, được đặt làm
+  `GOOGLE_API_KEY`.
+
+## 1. Cài đặt
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install livekit-plugins-protoface livekit-plugins-google python-dotenv
+```
+
+## 2. Thiết lập biến môi trường
+
+Tạo tệp `.env`:
+
+```bash
+LIVEKIT_URL="wss://your-project.livekit.cloud"
+LIVEKIT_API_KEY="..."
+LIVEKIT_API_SECRET="..."
+
+PROTOFACE_API_KEY="sk_live_..."
+PROTOFACE_AVATAR_ID="av_stock_001"
+
+GOOGLE_API_KEY="..."
+```
+
+## 3. Thêm avatar
+
+Tạo `agent.py`:
+
+```python
+import os
+
+from dotenv import load_dotenv
+from livekit.agents import (
+    Agent,
+    AgentServer,
+    AgentSession,
+    JobContext,
+    TurnHandlingOptions,
+    cli,
+    room_io,
+)
+from livekit.plugins import google, protoface
+
+load_dotenv()
+
+server = AgentServer()
+AGENT_INSTRUCTIONS = (
+    "You are a friendly AI avatar. "
+    "Keep responses natural, concise, and conversational."
+)
+
+
+@server.rtc_session()
+async def entrypoint(ctx: JobContext):
+    session = AgentSession(
+        llm=google.realtime.RealtimeModel(
+            model=os.getenv("GEMINI_MODEL", "gemini-3.1-flash-live-preview"),
+            voice=os.getenv("GEMINI_VOICE", "Charon"),
+        ),
+        turn_handling=TurnHandlingOptions(
+            interruption={"resume_false_interruption": False},
+        ),
+    )
+
+    avatar = protoface.AvatarSession(
+        avatar_id=os.getenv("PROTOFACE_AVATAR_ID", protoface.DEFAULT_STOCK_AVATAR_ID),
+    )
+    await avatar.start(session, room=ctx.room)
+
+    await session.start(
+        agent=Agent(instructions=AGENT_INSTRUCTIONS),
+        room=ctx.room,
+        # Let Protoface publish the assistant audio.
+        room_options=room_io.RoomOptions(audio_output=False),
+    )
+
+
+if __name__ == "__main__":
+    cli.run_app(server)
+```
+
+## 4. Chạy tác nhân
+
+```bash
+python agent.py start
+```
+
+Mở [Agents Playground](https://agents-playground.livekit.io), kết nối
+với dự án LiveKit của bạn, tham gia phòng và trò chuyện với tác nhân.
+
+## Kết quả mong đợi
+
+- Một thành viên `protoface-avatar-agent` tham gia cùng phòng LiveKit.
+- Avatar phát âm thanh và video.
+- `avatar.session_id` chứa ID `sess_...`; trạng thái của ID này lần lượt chuyển qua
+  `queued`, `starting` và `running` trước khi khung hình đầu tiên xuất hiện.
+- Phiên kết thúc khi tác nhân dừng hoặc khi gọi `await avatar.aclose()`.
+
+## Khắc phục sự cố
+
+| Triệu chứng | Kiểm tra |
+| --- | --- |
+| `Protoface API key is required` | Đặt `PROTOFACE_API_KEY` hoặc truyền `api_key` cho `AvatarSession`. |
+| `livekit_url, livekit_api_key, and livekit_api_secret must be set` | Đặt ba biến `LIVEKIT_*` hoặc truyền chúng vào `avatar.start(...)`. |
+| Không thấy thành viên avatar | Xác nhận tác nhân đã kết nối cùng phòng LiveKit với Playground. |
+| Avatar tham gia nhưng không phát âm thanh | Xác nhận tác nhân có thể phát lời nói và thành viên avatar đã tham gia cùng phòng. |
+
+[LiveKit Agents](/vi/guides/livekit-agents) trình bày các tùy chọn plugin,
+vòng đời phiên và các endpoint REST bên dưới.
+[Avatars](/vi/guides/avatars) hướng dẫn cách thay avatar mặc định bằng
+avatar của riêng bạn.

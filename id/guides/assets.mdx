@@ -1,0 +1,73 @@
+---
+title: "Aset"
+description: "Unggah file sekali dan gunakan kembali dalam berbagai generasi."
+---
+
+Aset adalah file yang Anda unggah sekali, lalu teruskan ke generasi mana pun menggunakan ID `asset_...`.
+
+Run yang selesai menyertakan `asset_id` untuk setiap output file, sehingga Anda dapat meneruskan hasil dari satu generasi ke generasi berikutnya tanpa mengunduhnya terlebih dahulu.
+
+## Unggah
+
+`POST /v1/assets` menerima `multipart/form-data` dengan `file` dan `modality`.
+Unggahan dibatasi hingga 100 MB dan menerima image, audio, video, JSON, serta artefak model biner. `schema_uri` dan `duration_ms` adalah field formulir opsional.
+
+```bash
+curl -X POST https://api.protoface.com/v1/assets \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -F "file=@reference.png;type=image/png" \
+  -F "modality=image"
+```
+
+Permintaan yang berhasil mengembalikan `201` dan ID.
+
+```json
+{
+  "id": "asset_...",
+  "object": "asset",
+  "modality": "image",
+  "media_type": "image/png",
+  "status": "ready",
+  "download_url": "https://..."
+}
+```
+
+Run dapat menggunakan ID tersebut setelah `status` bernilai `ready`.
+
+Masukkan ID ke field yang digunakan model untuk input tersebut. Dalam contoh di bawah, MiniMax H3 menggunakan field `first_frame`.
+
+```bash
+curl -X POST https://api.protoface.com/v1/run/minimax/minimax-h3 \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "prompt": "The ceramic lamp turns slowly under a single studio light.",
+    "duration_seconds": 8,
+    "quality": "768p",
+    "aspect_ratio": "16:9",
+    "first_frame": "asset_..."
+  }'
+```
+
+Nama field berbeda-beda menurut model. `GET /v1/models/{model_id}` menampilkan daftarnya.
+
+Unggahan dapat gagal karena tiga alasan. File kosong mengembalikan `error.code: "asset.empty"`. File yang melebihi batas ukuran mengembalikan `error.code: "asset.too_large"`. Jenis media yang tidak ditangani Protoface mengembalikan `error.code: "asset.media_type_unsupported"`.
+
+## Kelola aset
+
+Aset menggunakan paginasi seperti run, dengan `limit` dan `starting_after`. Ambil satu aset untuk memeriksanya, ambil byte mentah dari `/content`, atau hapus aset tersebut. Penghapusan membuat aset tidak tersedia untuk run berikutnya, tetapi catatan historis tetap utuh.
+
+```bash
+curl "https://api.protoface.com/v1/assets?limit=20" \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+
+curl https://api.protoface.com/v1/assets/asset_... \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+
+curl https://api.protoface.com/v1/assets/asset_.../content \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -o reference.png
+
+curl -X DELETE https://api.protoface.com/v1/assets/asset_... \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```

@@ -1,0 +1,83 @@
+---
+title: "Protoface API"
+description: "Nền tảng suy luận AI tạo sinh và avatar thời gian thực với chi phí thấp nhất, tất cả qua một API."
+---
+
+<div
+  style={{
+    border: "1px solid rgba(12, 13, 14, 0.10)",
+    borderRadius: "12px",
+    marginBottom: "2rem",
+    marginTop: "0.5rem",
+    overflow: "hidden"
+  }}
+>
+  <img
+    src="/images/home/studio-video-still.webp"
+    alt="Khung hình từ video được tạo bằng Protoface"
+    style={{ display: "block", height: "auto", margin: 0, width: "100%" }}
+  />
+</div>
+
+Protoface là nền tảng suy luận nội dung đa phương tiện tạo sinh tiết kiệm chi phí, vận hành các mô hình tiên tiến cho video, hình ảnh, giọng nói, âm nhạc, tài sản 3D và avatar thời gian thực chỉ với một khóa API. Hiện có API [Seedance 2.5 API](/vi/guides/generate-video) với chi phí thấp nhất.
+
+## Suy luận
+
+Để tạo video, bạn cần một lệnh gọi để bắt đầu và một lệnh gọi để lấy kết quả. Trong ví dụ dưới đây, Seedance 2.5 tạo video dài tám giây ở độ phân giải 720p với âm thanh đồng bộ.
+
+```bash
+curl -X POST https://api.protoface.com/v1/run/bytedance/seedance-2.5 \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "operation": "video.generate",
+    "prompt": "A wide shot of a sailboat crossing a quiet bay at sunrise.",
+    "duration": 8,
+    "resolution": "720p",
+    "aspect_ratio": "16:9",
+    "generate_audio": true
+  }'
+```
+
+Yêu cầu trả về ID lượt chạy ngay lập tức; `GET /v1/runs/{id}` sẽ cung cấp tệp khi lượt chạy hoàn tất.
+
+```json
+{
+  "id": "run_...",
+  "status": "completed",
+  "video": {
+    "url": "https://...",
+    "content_type": "video/mp4",
+    "file_name": "output.mp4"
+  }
+}
+```
+
+Mọi mô hình đều tuân theo quy trình này. Chỉ phần nội dung yêu cầu thay đổi; bạn có thể tạo nội dung này từ [mục trong danh mục](/vi/guides/models) của mô hình. [Hướng dẫn bắt đầu nhanh về suy luận MiniMax H3](/vi/guides/model-inference) thực hiện toàn bộ quy trình, kèm theo [ví dụ chuyển ảnh thành video riêng](/vi/guides/image-to-video).
+
+## Thời gian thực
+
+Protoface Realtime bổ sung avatar thời gian thực cho tác nhân giọng nói của bạn, được điều khiển bằng âm thanh mà tác nhân vốn đã tạo ra. Công cụ này hoạt động với mọi ngôn ngữ và mọi quy trình, dù là giọng nói sang giọng nói hay các thành phần STT, LLM và TTS riêng biệt. Hãy dùng plugin LiveKit hoặc Pipecat, một nền tảng được hỗ trợ khác hoặc REST API. [Hướng dẫn bắt đầu nhanh về thời gian thực](/vi/quickstart) bổ sung avatar trực tiếp cho tác nhân LiveKit.
+
+## Bước tiếp theo
+
+<Columns cols={2}>
+  <Card title="Hướng dẫn bắt đầu nhanh về suy luận" href="/vi/guides/model-inference" icon="rocket">
+    Tạo video MiniMax H3 bằng curl, Python hoặc JavaScript.
+  </Card>
+  <Card title="Danh mục mô hình" href="/vi/guides/models" icon="layers">
+    Duyệt tất cả mô hình và xem yêu cầu đầu vào của từng mô hình.
+  </Card>
+  <Card title="Hướng dẫn bắt đầu nhanh về thời gian thực" href="/vi/quickstart" icon="radio">
+    Chạy tác nhân LiveKit với avatar trực tiếp.
+  </Card>
+  <Card title="Các tích hợp khác" href="/vi/guides/more-integrations" icon="blocks">
+    Bộ khởi tạo cho Pipecat, Agora, Vapi và nhiều nền tảng khác.
+  </Card>
+  <Card title="Avatar" href="/vi/guides/avatars" icon="user-round">
+    Tạo và quản lý avatar cho các phiên thời gian thực.
+  </Card>
+  <Card title="Lỗi" href="/vi/reference/errors" icon="triangle-alert">
+    Mã lỗi ổn định, giới hạn tốc độ và cơ chế thử lại.
+  </Card>
+</Columns>

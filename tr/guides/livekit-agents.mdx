@@ -1,0 +1,93 @@
+---
+title: "LiveKit Agents"
+description: "LiveKit Agents uygulamasında Protoface avatar eklentisini kullanın."
+---
+
+Sesli aracınız LiveKit Agents üzerinde çalışıyorsa, `livekit-plugins-protoface` avatar eklemenin en hızlı yoludur. Bir Protoface oturumu başlatır ve avatarı odanıza katılımcı olarak ekler, ardından aracınızın sesini avatara aktarır.
+
+Eklentinin bakımını ve yayınını LiveKit yapar; belgeleri şu adreste bulabilirsiniz: [docs.livekit.io](https://docs.livekit.io/agents/models/avatar/plugins/protoface/).
+
+LiveKit kullanmıyorsanız Protoface daha birçok platform ve SDK ile çalışır. [Diğer entegrasyonlara](/tr/guides/more-integrations) göz atın.
+
+## Yükleme
+
+```bash
+pip install livekit-plugins-protoface
+```
+
+## Temel kullanım
+
+Bir `AvatarSession` oluşturun ve `session.start(...)` çağrısından önce başlatın:
+
+```python
+from livekit.plugins import protoface
+
+avatar = protoface.AvatarSession(avatar_id="av_stock_001")
+await avatar.start(session, room=ctx.room)
+
+await session.start(
+    agent=agent,
+    room=ctx.room,
+)
+```
+
+Başlatıldıktan sonra eklenti, aracınızın sesini avatara ait katılımcıya yönlendirilen bir LiveKit DataStream üzerinden aktarır.
+
+## Token yönetimi
+
+`AvatarSession.start(...)`, LiveKit API anahtarınız ve gizli anahtarınızla aracı işlemi içinde kısa ömürlü bir oda token'ı oluşturur, ardından bunu `worker_token` olarak Protoface'e iletir. Gizli anahtarınız aracı işleminin dışına çıkmaz.
+
+## Yapılandırma
+
+Bu değişkenleri aracı ortamında ayarlayın.
+
+| Değişken | Gerekli | Kullanım amacı |
+| --- | --- | --- |
+| `PROTOFACE_API_KEY` | evet | Protoface'e yapılan çağrıları doğrular. |
+| `PROTOFACE_API_URL` | hayır | `https://api.protoface.com` değerini geçersiz kılar. |
+| `LIVEKIT_URL` | evet | Avatarın katıldığı LiveKit sunucusu. |
+| `LIVEKIT_API_KEY` | evet | Avatar oda token'ını yerel olarak oluşturmak için kullanılır. |
+| `LIVEKIT_API_SECRET` | evet | Avatar oda token'ını yerel olarak oluşturmak için kullanılır. İstemcilere açmayın. |
+
+Değişkenleri doğrudan da iletebilirsiniz:
+
+```python
+avatar = protoface.AvatarSession(
+    avatar_id="av_stock_001",
+    api_key="sk_live_...",
+)
+
+await avatar.start(
+    session,
+    room=ctx.room,
+    livekit_url="wss://your-project.livekit.cloud",
+    livekit_api_key="...",
+    livekit_api_secret="...",
+)
+```
+
+## AvatarSession seçenekleri
+
+| Seçenek | Amaç |
+| --- | --- |
+| `avatar_id` | Görüntülenecek avatar. Kontrol panelinden veya `/v1/avatars` üzerinden bir kimlik kullanın. |
+| `api_key` | Protoface API anahtarı. Varsayılan olarak `PROTOFACE_API_KEY` kullanılır. |
+| `api_url` | Protoface API temel URL'si. Varsayılan olarak `PROTOFACE_API_URL` veya `https://api.protoface.com` kullanılır. |
+| `avatar_participant_identity` | Avatar katılımcısı için LiveKit kimliği. |
+| `avatar_participant_name` | Avatar katılımcısının LiveKit görüntüleme adı. |
+| `max_duration_seconds` | Protoface oturumu için isteğe bağlı üst süre sınırı. |
+| `conn_options` | LiveKit Agents bağlantı zaman aşımı ve yeniden deneme seçenekleri. |
+
+## Oturum
+
+`avatar.start(...)`, bir Protoface oturumu oluşturur ve `sess_...` kimliğini `avatar.session_id` alanına yazar. Oturum `queued`, `starting` ve `running` aşamalarından geçer. İlk kare odaya ulaştığında `first_frame_at` ayarlanır ve `protoface-avatar-agent` katılımcısı odaya ses ve video yayınlar.
+
+```bash
+curl https://api.protoface.com/v1/sessions/sess_... \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+Oturum `await avatar.aclose()` veya `POST /v1/sessions/{id}/end` çağrısıyla, gelen ses olmadan `idle_timeout_seconds` süresi geçince ya da planınızın süre sınırına ulaşıldığında sona erer. Varsayılan boşta kalma süresi 30 saniyedir; zamanlayıcı, ziyaretçinin konuşmayı bıraktığı anı değil, aracınızın gönderdiği sesi izler.
+
+Faturalandırma dakikaya yuvarlanır ve `usage.billable_seconds` canlı olarak güncellenmek yerine sonradan kesinleştirilir.
+[Krediler ve sınırlar](/tr/reference/quotas) sayfasında limitler açıklanır.

@@ -1,0 +1,92 @@
+---
+title: "LiveKit Agents"
+description: "LiveKit AgentsアプリでProtofaceのアバタープラグインを使用する方法を紹介します。"
+---
+
+音声エージェントがLiveKit Agents上で動作している場合、`livekit-plugins-protoface`を使うと、アバターをすばやく追加できます。Protofaceセッションを開始してアバターを参加者としてルームに参加させ、エージェントの音声をアバターにストリーミングします。
+
+プラグインはLiveKitが保守・公開しており、[docs.livekit.io](https://docs.livekit.io/agents/models/avatar/plugins/protoface/)でドキュメントを提供しています。
+
+LiveKitを使用していない場合も、Protofaceはさらに多くのプラットフォームやSDKで利用できます。[その他のインテグレーション](/ja/guides/more-integrations)をご覧ください。
+
+## インストール
+
+```bash
+pip install livekit-plugins-protoface
+```
+
+## 基本的な使い方
+
+`AvatarSession`を作成し、`session.start(...)`の前に開始します。
+
+```python
+from livekit.plugins import protoface
+
+avatar = protoface.AvatarSession(avatar_id="av_stock_001")
+await avatar.start(session, room=ctx.room)
+
+await session.start(
+    agent=agent,
+    room=ctx.room,
+)
+```
+
+開始すると、プラグインはアバター参加者宛てのLiveKit DataStreamを通じて、エージェントの音声をルーティングします。
+
+## トークンの取り扱い
+
+`AvatarSession.start(...)`は、LiveKitのAPIキーとシークレットを使ってエージェントプロセス内で有効期間の短いルームトークンを生成し、`worker_token`としてProtofaceに渡します。シークレットがエージェントプロセスの外部に出ることはありません。
+
+## 設定
+
+エージェントの環境に次の変数を設定します。
+
+| 変数 | 必須 | 用途 |
+| --- | --- | --- |
+| `PROTOFACE_API_KEY` | はい | Protofaceへの呼び出しを認証します。 |
+| `PROTOFACE_API_URL` | いいえ | `https://api.protoface.com`を上書きします。 |
+| `LIVEKIT_URL` | はい | アバターが参加するLiveKitサーバーです。 |
+| `LIVEKIT_API_KEY` | はい | アバターのルームトークンをローカルで生成するために使用します。 |
+| `LIVEKIT_API_SECRET` | はい | アバターのルームトークンをローカルで生成するために使用します。クライアントに公開しないでください。 |
+
+または、値を直接渡します。
+
+```python
+avatar = protoface.AvatarSession(
+    avatar_id="av_stock_001",
+    api_key="sk_live_...",
+)
+
+await avatar.start(
+    session,
+    room=ctx.room,
+    livekit_url="wss://your-project.livekit.cloud",
+    livekit_api_key="...",
+    livekit_api_secret="...",
+)
+```
+
+## AvatarSessionのオプション
+
+| オプション | 用途 |
+| --- | --- |
+| `avatar_id` | 描画するアバターです。ダッシュボードまたは`/v1/avatars`からIDを指定します。 |
+| `api_key` | Protoface APIキーです。デフォルトは`PROTOFACE_API_KEY`です。 |
+| `api_url` | Protoface APIのベースURLです。デフォルトは`PROTOFACE_API_URL`または`https://api.protoface.com`です。 |
+| `avatar_participant_identity` | アバター参加者に使用するLiveKitのIDです。 |
+| `avatar_participant_name` | アバター参加者に表示するLiveKitの名前です。 |
+| `max_duration_seconds` | Protofaceセッションの任意の最大時間です。 |
+| `conn_options` | LiveKit Agentsの接続タイムアウトと再試行のオプションです。 |
+
+## セッション
+
+`avatar.start(...)`はProtofaceセッションを作成し、その`sess_...` IDを`avatar.session_id`に設定します。セッションは`queued`、`starting`、`running`の順に進行します。最初のフレームがルームに届くと`first_frame_at`が設定され、`protoface-avatar-agent`参加者がルームに音声と動画を配信します。
+
+```bash
+curl https://api.protoface.com/v1/sessions/sess_... \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+セッションは`await avatar.aclose()`または`POST /v1/sessions/{id}/end`で終了します。また、受信音声がない状態で`idle_timeout_seconds`が経過した場合や、プランの時間上限に達した場合も終了します。アイドル時間のデフォルトは30秒です。タイマーは訪問者が話すのをやめた時点ではなく、エージェントが送信する音声に基づいて動作します。
+
+課金時間は分単位で切り上げられ、`usage.billable_seconds`はリアルタイムで更新されず、事後に確定します。[クレジットと制限](/ja/reference/quotas)で上限を確認できます。

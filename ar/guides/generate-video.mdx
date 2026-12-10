@@ -1,0 +1,52 @@
+---
+title: "إنشاء فيديو"
+description: "أنشئ فيديو باستخدام Seedance 2.5، مع صوت متزامن."
+---
+
+إنشاء الفيديو من النص هو طلب واحد. في المثال أدناه، ينشئ Seedance 2.5
+فيديو بدقة 720p مدته ثماني ثوانٍ مع صوت متزامن، انطلاقًا من موجّه نصي.
+
+```bash
+curl -X POST https://api.protoface.com/v1/run/bytedance/seedance-2.5 \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "operation": "video.generate",
+    "prompt": "A wide shot of a sailboat crossing a quiet bay at sunrise.",
+    "duration": 8,
+    "resolution": "720p",
+    "aspect_ratio": "16:9",
+    "generate_audio": true
+  }'
+```
+
+يعيد الطلب معرّف تشغيل فورًا. يظهر المقطع في `video.url`
+عندما تصل `status` إلى `completed`.
+
+```bash
+curl https://api.protoface.com/v1/runs/run_... \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+```json
+{
+  "id": "run_...",
+  "status": "completed",
+  "video": {
+    "url": "https://...",
+    "content_type": "video/mp4",
+    "file_name": "output.mp4"
+  }
+}
+```
+
+لإنشاء مسودات بتكلفة أقل، استخدم قيمة أقصر لـ `duration` أو عيّن
+`resolution` إلى `480p`. راجع [الأسعار الحالية للنماذج](https://protoface.com/pricing) لمعرفة
+الأسعار حسب المدة والدقة.
+
+لا يمكن نقل أجسام الطلبات بين نماذج الفيديو. يستخدم Seedance 2.5
+`duration` و`resolution`، ويتطلب `operation` لاختيار
+`video.generate`. يستخدم MiniMax H3 الحقلين `duration_seconds` و`quality`؛ ويتضمن
+[دليل البدء السريع للاستدلال](/ar/guides/model-inference) تسلسل الإنشاء الكامل.
+أنشئ كل جسم طلب استنادًا إلى
+[مخطط الطلب](/ar/guides/models#request-schemas).

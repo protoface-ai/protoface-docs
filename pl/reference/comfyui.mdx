@@ -1,0 +1,60 @@
+---
+title: "ComfyUI"
+description: "Generuj obrazy, wideo i audio na podstawie przepływu pracy ComfyUI za pomocą Protoface."
+---
+
+Oficjalne [rozszerzenie Protoface](https://protoface.com/comfyui) dodaje do ComfyUI węzły dostosowane do poszczególnych modeli.
+Generowanie odbywa się przez Protoface API, więc węzły Protoface nie wymagają pobranych wag modeli ani lokalnego GPU. Połącz prompty i materiały referencyjne, a następnie wyświetl podgląd, zapisz wyniki lub przekaż je do innego węzła.
+
+Potrzebujesz **ComfyUI 0.41.0 lub nowszego**, Pythona **3.10 lub nowszego** oraz klucza API z [panelu](https://app.protoface.com). Generowanie zużywa środki Protoface API według tych samych [stawek za modele](https://protoface.com/pricing).
+Rozszerzenie można zainstalować bezpłatnie.
+
+## Instalacja za pomocą ComfyUI Manager
+
+1. Otwórz w ComfyUI sekcję **Extensions** lub **Manager**.
+2. Wyszukaj **Protoface** i zainstaluj **protoface-nodes**, opublikowane przez
+   **protoface** w [Comfy Registry](https://registry.comfy.org/nodes/protoface-nodes).
+3. Uruchom ponownie ComfyUI i odśwież stronę w przeglądarce.
+4. Kliknij **Protoface** w prawym dolnym rogu i wprowadź klucz API.
+
+Jeśli Manager nie wyświetla pakietu, odśwież katalog. Instrukcje instalacji przez Git, ZIP, Windows portable i Desktop znajdziesz w [przewodniku instalacji](https://github.com/protoface-ai/protoface-comfyui/blob/master/docs/installation.md).
+
+Klucz pozostaje w pamięci serwera ComfyUI i nie jest dołączany do eksportowanych przepływów pracy. Po ponownym uruchomieniu serwera wprowadź go ponownie. Każda osoba, która może uruchamiać przepływy pracy na współdzielonym serwerze, może używać skonfigurowanego klucza.
+
+## Wykonaj pierwsze generowanie
+
+Otwórz **Templates → rozszerzenie Protoface** i wybierz dołączony przepływ pracy albo wyszukaj **Protoface**, nazwę modelu, taką jak **MiniMax H3** lub **LTX 2.5**, bądź zadanie, takie jak **Text to Video**, w sekcji Add Node.
+
+Wpisz prompt, ustaw parametry modelu i umieść graf w kolejce. Natywne połączenia obrazów, wideo i audio pozwalają używać materiałów referencyjnych oraz przekazywać wyniki do kolejnego etapu. **Protoface Reuse Result Asset** przekazuje istniejący wynik do kolejnego generowania Protoface bez ponownego przesyłania pliku.
+
+[Przewodnik po przepływach pracy](https://github.com/protoface-ai/protoface-comfyui/tree/master/example_workflows) objaśnia dołączone szablony dotyczące wideo, materiałów referencyjnych, ponownego użycia zasobów i odzyskiwania. Węzły modeli można wyszukiwać po zainstalowaniu rozszerzenia; wyszukiwanie w Registry i Managerze znajduje sam pakiet.
+
+## Zleć nowe generowanie lub odzyskaj przebieg
+
+Pozostaw **generation_id** bez zmian, aby ponownie użyć tego samego żądania lub wznowić jego obsługę. Zwiększ tę wartość, aby zlecić nowe, płatne generowanie. Zmiana promptu, parametrów modelu lub danych wejściowych referencyjnych również tworzy nowe żądanie. Identyfikator generowania jest niezależny od losowego ziarna modelu.
+
+Jeśli wykonywanie zostanie przerwane, zachowaj przepływ pracy i identyfikator generowania, a następnie umieść go ponownie w kolejce. **Protoface Resume Run** pobiera istniejący przebieg na podstawie jego identyfikatora, nie zlecając kolejnego generowania. Zachowaj lokalny katalog stanu rozszerzenia podczas aktualizacji, aby mogło odzyskać zapisane zadania. Anulowanie jest realizowane w miarę możliwości i nie gwarantuje zwrotu środków.
+
+## Aktualizuj modele i rozszerzenie
+
+Aby pobrać zgodne nowe modele lub parametry, kliknij **Protoface → Refresh catalog**, a następnie uruchom ponownie ComfyUI i odśwież stronę w przeglądarce. Te aktualizacje nie wymagają ponownej instalacji rozszerzenia. Ustawienia Protoface wyświetlają pominięte zadania wymagające nowego adaptera; zgodne zadania nadal się ładują.
+
+Aby zaktualizować rozszerzenie, użyj Managera, aby zainstalować najnowszą zatwierdzoną wersję z Registry, a następnie uruchom ComfyUI ponownie i odśwież stronę. Nowy typ parametru lub adapter multimediów może wymagać aktualizacji rozszerzenia. Zainstaluj tylko jedną kopię.
+
+## Użycie bez interfejsu i w hostowanych usługach
+
+W przypadku konfiguracji trwałej lub bez interfejsu ustaw `PROTOFACE_API_KEY_FILE` na ścieżkę do prywatnego pliku zawierającego klucz przed uruchomieniem ComfyUI. Możesz też ustawić `PROTOFACE_API_KEY` w środowisku serwera. Nie umieszczaj danych uwierzytelniających w plikach JSON przepływów pracy. Przepływy pracy w formacie API wymagają stabilnej, unikatowej wartości `request_scope` dla każdego przepływu pracy lub węzła; zachowaj ją podczas odzyskiwania żądania.
+
+Z tego rozszerzenia mogą korzystać lokalne instalacje ComfyUI oraz hostowane usługi, które zezwalają na instalowanie niezależnych węzłów niestandardowych. Użytkownicy Desktop powinni postępować zgodnie z instrukcjami dotyczącymi środowiska zarządzanego w przewodniku instalacji. **Comfy Cloud obecnie nie pozwala instalować rozszerzenia Protoface**, a środki Comfy nie pokrywają kosztów generowania przez Protoface API.
+
+## Rozwiązywanie problemów
+
+| Problem | Co sprawdzić |
+| --- | --- |
+| Brak węzłów Protoface | Uruchom ComfyUI ponownie i odśwież stronę, sprawdź log uruchamiania oraz upewnij się, że zainstalowana jest tylko jedna kopia. |
+| Błąd uwierzytelniania lub środków | Po ponownym uruchomieniu wprowadź klucz API ponownie i sprawdź środki API na swoim koncie. |
+| Brak nowego modelu | Odśwież katalog, uruchom ComfyUI ponownie i odśwież stronę. Sprawdź w ustawieniach Protoface, czy jakieś zadania zostały pominięte. |
+| Upłynął limit czasu przebiegu | Nie zmieniaj identyfikatora generowania i umieść zadanie ponownie w kolejce albo użyj Resume Run z identyfikatorem przebiegu. |
+
+Zobacz [pełny przewodnik rozwiązywania problemów](https://github.com/protoface-ai/protoface-comfyui/blob/master/docs/installation.md#troubleshooting).
+Zgłaszając problem do pomocy technicznej, podaj wersję rozszerzenia i identyfikator przebiegu, ale nigdy klucz API.

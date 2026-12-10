@@ -1,0 +1,147 @@
+---
+title: "البدء السريع مع Realtime"
+sidebarTitle: "البدء السريع"
+description: "أضف صورة رمزية مباشرة إلى وكيل LiveKit باستخدام Protoface Realtime."
+---
+
+<div
+  style={{
+    border: "1px solid rgba(12, 13, 14, 0.10)",
+    borderRadius: "12px",
+    marginBottom: "2rem",
+    marginTop: "0.5rem",
+    overflow: "hidden"
+  }}
+>
+  <img
+    src="/images/home/welcome-avatar-grid.webp"
+    alt="صور Protoface الرمزية معروضة على شكل مربعات فيديو آنية"
+    style={{ display: "block", height: "auto", margin: 0, width: "100%" }}
+  />
+</div>
+
+يحوّل Protoface Realtime صوت الوكيل إلى فيديو مباشر لصورة رمزية. يستخدم
+هذا المثال Gemini Live، وينطبق تدفق الصورة الرمزية نفسه على الوكلاء
+المبنيين من مكونات منفصلة للتعرّف على الكلام (STT) ونموذج اللغة الكبير (LLM)
+وتوليد الكلام (TTS). لمزيد من الأمثلة التي يمكنك استنساخها وتشغيلها، راجع
+[مستودع البدء السريع](https://github.com/protoface-ai/protoface-quickstart).
+
+## المتطلبات الأساسية
+
+- مفتاح Protoface API من [app.protoface.com](https://app.protoface.com)،
+  كما هو موضح في [المصادقة](/ar/guides/authentication).
+- مشروع LiveKit يتضمن `LIVEKIT_URL` و`LIVEKIT_API_KEY` و
+  `LIVEKIT_API_SECRET`.
+- مفتاح Google Gemini API لنموذج Realtime المستخدم في المثال، يُضبط عبر
+  `GOOGLE_API_KEY`.
+
+## 1. التثبيت
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install livekit-plugins-protoface livekit-plugins-google python-dotenv
+```
+
+## 2. ضبط متغيرات البيئة
+
+أنشئ ملف `.env`:
+
+```bash
+LIVEKIT_URL="wss://your-project.livekit.cloud"
+LIVEKIT_API_KEY="..."
+LIVEKIT_API_SECRET="..."
+
+PROTOFACE_API_KEY="sk_live_..."
+PROTOFACE_AVATAR_ID="av_stock_001"
+
+GOOGLE_API_KEY="..."
+```
+
+## 3. إضافة الصورة الرمزية
+
+أنشئ `agent.py`:
+
+```python
+import os
+
+from dotenv import load_dotenv
+from livekit.agents import (
+    Agent,
+    AgentServer,
+    AgentSession,
+    JobContext,
+    TurnHandlingOptions,
+    cli,
+    room_io,
+)
+from livekit.plugins import google, protoface
+
+load_dotenv()
+
+server = AgentServer()
+AGENT_INSTRUCTIONS = (
+    "You are a friendly AI avatar. "
+    "Keep responses natural, concise, and conversational."
+)
+
+
+@server.rtc_session()
+async def entrypoint(ctx: JobContext):
+    session = AgentSession(
+        llm=google.realtime.RealtimeModel(
+            model=os.getenv("GEMINI_MODEL", "gemini-3.1-flash-live-preview"),
+            voice=os.getenv("GEMINI_VOICE", "Charon"),
+        ),
+        turn_handling=TurnHandlingOptions(
+            interruption={"resume_false_interruption": False},
+        ),
+    )
+
+    avatar = protoface.AvatarSession(
+        avatar_id=os.getenv("PROTOFACE_AVATAR_ID", protoface.DEFAULT_STOCK_AVATAR_ID),
+    )
+    await avatar.start(session, room=ctx.room)
+
+    await session.start(
+        agent=Agent(instructions=AGENT_INSTRUCTIONS),
+        room=ctx.room,
+        # Let Protoface publish the assistant audio.
+        room_options=room_io.RoomOptions(audio_output=False),
+    )
+
+
+if __name__ == "__main__":
+    cli.run_app(server)
+```
+
+## 4. تشغيل الوكيل
+
+```bash
+python agent.py start
+```
+
+افتح [Agents Playground](https://agents-playground.livekit.io)، واتصل
+بمشروع LiveKit، وانضم إلى الغرفة، ثم تحدث مع الوكيل.
+
+## النتيجة المتوقعة
+
+- ينضم مشارك باسم `protoface-avatar-agent` إلى غرفة LiveKit نفسها.
+- تنشر الصورة الرمزية الصوت والفيديو.
+- يحتوي `avatar.session_id` على المعرّف `sess_...`، ويمر بالحالات
+  `queued` و`starting` و`running` قبل ظهور الإطار الأول.
+- تنتهي الجلسة عند توقف الوكيل، أو عند استدعاء `await avatar.aclose()`.
+
+## استكشاف الأخطاء وإصلاحها
+
+| العَرَض | التحقق |
+| --- | --- |
+| `Protoface API key is required` | اضبط `PROTOFACE_API_KEY` أو مرّر `api_key` إلى `AvatarSession`. |
+| `livekit_url, livekit_api_key, and livekit_api_secret must be set` | اضبط متغيرات `LIVEKIT_*` الثلاثة أو مرّرها إلى `avatar.start(...)`. |
+| لا يظهر مشارك الصورة الرمزية | تأكد من اتصال الوكيل بغرفة LiveKit نفسها التي يستخدمها Playground. |
+| تنضم الصورة الرمزية لكنها تظل صامتة | تأكد من قدرة الوكيل على إنتاج الكلام ومن انضمام مشارك الصورة الرمزية إلى الغرفة نفسها. |
+
+يوضح دليل [LiveKit Agents](/ar/guides/livekit-agents) خيارات الإضافة
+ودورة حياة الجلسة ونقاط REST النهائية المستخدمة.
+ويشرح دليل [الصور الرمزية](/ar/guides/avatars) كيفية استبدال الصورة الرمزية
+الافتراضية بصورتك.

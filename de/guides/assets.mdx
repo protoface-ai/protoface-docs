@@ -1,0 +1,73 @@
+---
+title: "Assets"
+description: "Laden Sie eine Datei einmal hoch und verwenden Sie sie für beliebig viele Generierungen wieder."
+---
+
+Ein Asset ist eine Datei, die Sie einmal hochladen und anschließend bei jeder Generierung über ihre `asset_...`-ID übergeben können.
+
+Abgeschlossene Runs geben für jede Dateiausgabe eine `asset_id` zurück. So können Sie Generierungen verketten, ohne das Ergebnis vorher herunterzuladen.
+
+## Hochladen
+
+`POST /v1/assets` erwartet `multipart/form-data` mit `file` und `modality`.
+Uploads sind auf 100 MB begrenzt und akzeptieren Bilder, Audio, Video, JSON und binäre Modellartefakte. `schema_uri` und `duration_ms` sind optionale Formularfelder.
+
+```bash
+curl -X POST https://api.protoface.com/v1/assets \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -F "file=@reference.png;type=image/png" \
+  -F "modality=image"
+```
+
+Bei Erfolg werden `201` und die ID zurückgegeben.
+
+```json
+{
+  "id": "asset_...",
+  "object": "asset",
+  "modality": "image",
+  "media_type": "image/png",
+  "status": "ready",
+  "download_url": "https://..."
+}
+```
+
+Ein Run kann die ID verwenden, sobald `status` den Wert `ready` hat.
+
+Die ID gehört in das Feld, das das Modell für diese Eingabe verwendet. Im folgenden Beispiel nennt MiniMax H3 dieses Feld `first_frame`.
+
+```bash
+curl -X POST https://api.protoface.com/v1/run/minimax/minimax-h3 \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "prompt": "The ceramic lamp turns slowly under a single studio light.",
+    "duration_seconds": 8,
+    "quality": "768p",
+    "aspect_ratio": "16:9",
+    "first_frame": "asset_..."
+  }'
+```
+
+Die Feldnamen unterscheiden sich je nach Modell. `GET /v1/models/{model_id}` listet sie auf.
+
+Uploads können aus drei Gründen fehlschlagen. Eine leere Datei führt zu `error.code: "asset.empty"`. Eine Datei, die die Größenbegrenzung überschreitet, führt zu `error.code: "asset.too_large"`. Ein Medientyp, den Protoface nicht unterstützt, führt zu `error.code: "asset.media_type_unsupported"`.
+
+## Assets verwalten
+
+Assets werden wie Runs mit `limit` und `starting_after` paginiert. Rufen Sie ein Asset ab, um es zu prüfen, laden Sie die Rohdaten über `/content` herunter oder löschen Sie es. Nach dem Löschen ist das Asset für zukünftige Runs nicht mehr verfügbar; historische Datensätze bleiben erhalten.
+
+```bash
+curl "https://api.protoface.com/v1/assets?limit=20" \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+
+curl https://api.protoface.com/v1/assets/asset_... \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+
+curl https://api.protoface.com/v1/assets/asset_.../content \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -o reference.png
+
+curl -X DELETE https://api.protoface.com/v1/assets/asset_... \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```

@@ -1,0 +1,184 @@
+---
+title: "源图像"
+description: "了解头像构建成功所需的人像图像要求，包括面部特征、取景和光线条件。"
+---
+
+export const Shot = ({ src, alt, verdict, good }) => {
+  const isGood = typeof good === "boolean" ? good : verdict === "Good";
+  return (
+    <div
+      style={{
+        aspectRatio: "1 / 1",
+        border: `2px solid ${isGood ? "#16a34a" : "#dc2626"}`,
+        borderRadius: "12px",
+        overflow: "hidden",
+        position: "relative"
+      }}
+    >
+      <div
+        style={{
+          background: isGood ? "#16a34a" : "#dc2626",
+          borderRadius: "999px",
+          color: "white",
+          fontSize: "12px",
+          fontWeight: 700,
+          left: "12px",
+          padding: "4px 10px",
+          position: "absolute",
+          top: "12px",
+          zIndex: 1
+        }}
+      >
+        {verdict}
+      </div>
+      <img
+        src={src}
+        alt={alt}
+        style={{ display: "block", height: "100%", objectFit: "cover", width: "100%" }}
+      />
+    </div>
+  );
+};
+
+头像由一张静态图像构建而成：可以是真人、动画或生成角色、吉祥物，也可以是合成角色。构建能否成功，关键不在于是否写实，而在于人脸检测能否识别出完整的一组面部特征。
+
+## 要求
+
+请上传符合以下所有要求的 PNG 或 JPEG 图像。
+
+- 画面中只有一张脸，不应有其他元素分散注意力。
+- 面部或类似面部的结构正对镜头，且双眼清晰可见。
+- 鼻子或鼻梁轮廓清晰，嘴巴、下巴、脸颊和额头可见。
+- 面部尺寸足够大，便于识别；头部周围留有空间，避免被裁切。
+- 面部光线均匀。
+- 图像干净，没有遮挡图像的 UI、贴纸、文字或水印。
+
+风格化角色、吉祥物和合成角色也适用相同要求：双眼、鼻部区域、嘴巴、下巴或下颌，以及位于画面中部的头部。
+
+## 符合要求的示例
+
+<Columns cols={2}>
+  <Frame caption="面部清晰且位于画面中央">
+    <Shot
+      good={true}
+      verdict="良好"
+      src="/images/avatar-source-guide/good.webp"
+      alt="面向镜头、位于画面中央且光线均匀的真人肖像"
+    />
+  </Frame>
+
+  <Frame caption="风格化面部清晰">
+    <Shot
+      good={true}
+      verdict="良好"
+      src="/images/avatar-source-guide/good-animated.png"
+      alt="面向镜头、位于画面中央的动画角色，眼睛、鼻子、嘴巴、下巴和额头清晰可见"
+    />
+  </Frame>
+
+  <Frame caption="面部特征清晰">
+    <Shot
+      good={true}
+      verdict="良好"
+      src="/images/avatar-source-guide/good-animal.png"
+      alt="面向镜头、位于画面中央且具有清晰类面部结构的吉祥物"
+    />
+  </Frame>
+
+  <Frame caption="合成角色面部清晰">
+    <Shot
+      good={true}
+      verdict="良好"
+      src="/images/avatar-source-guide/good-synthetic.png"
+      alt="面向镜头、位于画面中央的合成角色，眼睛、鼻子、嘴巴、下巴和额头轮廓清晰"
+    />
+  </Frame>
+</Columns>
+
+## 不符合要求的示例
+
+以下图像各自以不同方式遮挡了面部，出现其中任意一种情况都足以导致构建失败。
+
+<Columns cols={2}>
+  <Frame caption="面部被裁切或遮挡">
+    <Shot
+      good={false}
+      verdict="避免使用"
+      src="/images/avatar-source-guide/bad-cropped.webp"
+      alt="面部被部分遮挡的裁切肖像"
+    />
+  </Frame>
+
+  <Frame caption="面部未朝向镜头">
+    <Shot
+      good={false}
+      verdict="避免使用"
+      src="/images/avatar-source-guide/bad-side-profile.jpg"
+      alt="面部朝向一侧的侧面肖像"
+    />
+  </Frame>
+
+  <Frame caption="面部处于阴影中">
+    <Shot
+      good={false}
+      verdict="避免使用"
+      src="/images/avatar-source-guide/bad-harsh-lighting.jpg"
+      alt="逆光强烈且面部阴影很深的肖像"
+    />
+  </Frame>
+
+  <Frame caption="面部太小，难以辨认">
+    <Shot
+      good={false}
+      verdict="避免使用"
+      src="/images/avatar-source-guide/bad-animal-full-body.png"
+      alt="动物全身侧面图，面部不清晰且未正对镜头"
+    />
+  </Frame>
+
+  <Frame caption="缺少常见面部特征">
+    <Shot
+      good={false}
+      verdict="避免使用"
+      src="/images/avatar-source-guide/bad-screen-face.png"
+      alt="屏幕脸合成角色，缺少清晰的鼻子、嘴巴、下巴或额头"
+    />
+  </Frame>
+
+  <Frame caption="多张面部不清晰">
+    <Shot
+      good={false}
+      verdict="避免使用"
+      src="/images/avatar-source-guide/bad-animated-multiple.png"
+      alt="包含多张面部、裁切面部和被遮挡面部特征的动画图像"
+    />
+  </Frame>
+</Columns>
+
+## 按主体类型选择
+
+不同类型的主体需要以不同方式满足这些要求。
+
+### 真人
+
+使用头肩肖像，让人物位于画面中央并面向镜头。双眼、鼻子、嘴巴、下巴和额头都应清晰可见；自然表情或微笑效果较好。避免使用戴墨镜、戴口罩、用手遮脸、头发大量遮住眼睛、强烈逆光、运动模糊或裁切过紧的图像。
+
+### 动画或生成角色
+
+如果构图类似人像照片，动画和 AI 生成角色通常效果良好。画面中只保留一个角色，让其正对镜头并位于中央，眼睛、鼻子、嘴巴、下巴和额头清晰可见，头部形状对称。避免使用动作场景、群像、局部面部、夸张的拍摄角度，以及遮挡面部的道具。
+
+### 动物或吉祥物角色
+
+动物和吉祥物头像最好采用类似人类肖像的吉祥物构图，而非普通宠物照片。使用正对镜头的角色，确保大眼睛清晰可见，口鼻部或鼻子位于中央，嘴巴、脸颊、下巴或下颌轮廓清晰，并采用头肩取景。避免全身动物、侧面视图、面部过小、户外背景杂乱，以及嘴里叼着玩具的宠物图像。
+
+### 合成角色
+
+合成角色最好采用类似人类或吉祥物的面部布局。角色应有两只清晰可见的眼睛、鼻梁或类似鼻子的轮廓、嘴巴、下巴、额头和对称的头部。避免仅有屏幕的面部、黑色面罩、没有可见面部结构的头盔、反光面具和抽象头部。
+
+## 构建失败时
+
+当头像的 `status: "failed"` 时，失败原因会显示在 `failure_reason` 中。如果未检测到人脸，通常应换用面部结构更清晰、正对镜头的源图，而不是更换主体。
+
+对于风格化角色、吉祥物和合成角色，请让每次尝试的图像更接近人像：确保眼睛、鼻部区域、嘴巴、下巴和额头清晰可见，并避免面部被遮挡或被其他元素干扰。
+
+图像符合要求后，请通过[创建头像](/zh/guides/avatars#create-an-avatar)上传。

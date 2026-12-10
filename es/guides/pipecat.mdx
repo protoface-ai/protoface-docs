@@ -1,0 +1,91 @@
+---
+title: "Pipecat"
+description: "Añade un avatar en vivo a una canalización de Pipecat."
+---
+
+Si tu agente de voz funciona con Pipecat, `pipecat-protoface` añade un avatar de Protoface como servicio de video. Inicia una sesión alojada, recibe el habla del asistente desde la canalización y emite fotogramas de audio y video sincronizados al transporte de salida.
+
+Protoface mantiene el complemento comunitario oficial de Pipecat, y Pipecat documenta el servicio en [docs.pipecat.ai](https://docs.pipecat.ai/api-reference/server/services/video/protoface).
+
+Si no usas Pipecat, Protoface funciona con muchas más plataformas y SDK. Consulta [Otras integraciones](/es/guides/more-integrations).
+
+## Instalar
+
+```bash
+uv add pipecat-protoface
+```
+
+Instala por separado los extras de Pipecat para tu transporte, STT, LLM, TTS o modelo en tiempo real.
+
+## Uso básico
+
+Crea el servicio con una clave de API y un ID de avatar:
+
+```python
+import os
+
+from pipecat_protoface import ProtofaceVideoService
+
+protoface = ProtofaceVideoService(
+    api_key=os.environ["PROTOFACE_API_KEY"],
+    avatar_id=os.environ["PROTOFACE_AVATAR_ID"],
+)
+```
+
+Después, colócalo después de TTS y antes de `transport.output()`:
+
+```python
+pipeline = Pipeline([
+    transport.input(),
+    stt,
+    context_aggregator.user(),
+    llm,
+    tts,
+    protoface,
+    transport.output(),
+    context_aggregator.assistant(),
+])
+```
+
+A continuación, `protoface` emite fotogramas de audio y video sincronizados del avatar a los componentes posteriores.
+
+## Voz en tiempo real de voz a voz
+
+Coloca `protoface` después del modelo en tiempo real y antes del transporte de salida:
+
+```python
+pipeline = Pipeline([
+    transport.input(),
+    context_aggregator.user(),
+    gemini_live,
+    context_aggregator.assistant(),
+    protoface,
+    transport.output(),
+])
+```
+
+## Configuración
+
+Define ambas variables en el entorno del worker de Pipecat.
+
+- `PROTOFACE_API_KEY`: autentica las llamadas a Protoface.
+- `PROTOFACE_AVATAR_ID`: avatar que se renderizará. Empieza con `av_stock_001` o usa un ID de `/v1/avatars`.
+
+## Opciones de ProtofaceVideoService
+
+| Opción | Propósito |
+| --- | --- |
+| `api_key` | Clave de API de Protoface. |
+| `avatar_id` | Avatar que se renderizará. Usa un ID del panel o de `/v1/avatars`. |
+| `api_url` | URL base de Protoface API. El valor predeterminado es `https://api.protoface.com`. |
+| `max_duration_seconds` | Límite superior opcional para la sesión de Protoface. |
+| `metadata` | JSON del cliente adjunto a la sesión de Protoface. |
+| `settings` | Configuración avanzada de búfer y disponibilidad del cliente. |
+
+## Ciclo de vida
+
+`ProtofaceVideoService` abre una sesión cuando se inicia la canalización. La sesión pasa por los estados `queued`, `starting` y `running`. El habla generada antes de que el avatar esté activo se almacena en búfer y luego se transmite. Al detener la canalización, finaliza la sesión. La facturación se redondea al minuto, y [Créditos y límites](/es/reference/quotas) describe los topes.
+
+## Compatibilidad
+
+Probado con Pipecat v1.4.0+ y Python 3.11+. El [código fuente del complemento](https://github.com/protoface-ai/protoface-plugin-pipecat) incluye ejemplos actualizados y notas de compatibilidad.

@@ -1,0 +1,93 @@
+---
+title: "ComfyUI"
+description: "Genereer afbeeldingen, video en audio vanuit je ComfyUI-workflow met Protoface."
+---
+
+De officiële [Protoface-extensie](https://protoface.com/comfyui) voegt modelspecifieke nodes toe aan ComfyUI.
+Generaties verlopen via de Protoface API, dus je hebt geen gedownloade
+modelgewichten of lokale GPU nodig voor Protoface-nodes. Verbind prompts en
+referentiemedia en bekijk, sla op of geef de resultaten door aan een andere node.
+
+Je hebt **ComfyUI 0.41.0 of hoger**, Python **3.10 of hoger** en een API-
+sleutel van het [dashboard](https://app.protoface.com) nodig. Generaties gebruiken je
+Protoface API-tegoed tegen dezelfde [modeltarieven](https://protoface.com/pricing).
+De extensie is gratis te installeren.
+
+## Installeren met ComfyUI Manager
+
+1. Open **Extensions** of **Manager** in ComfyUI.
+2. Zoek naar **Protoface** en installeer **protoface-nodes**, gepubliceerd door
+   **protoface** op [Comfy Registry](https://registry.comfy.org/nodes/protoface-nodes).
+3. Herstart ComfyUI en laad de browser opnieuw.
+4. Klik rechtsonder op **Protoface** en voer je API-sleutel in.
+
+Als Manager het pakket niet toont, vernieuw dan de catalogus. Raadpleeg voor
+installatie-instructies voor Git, ZIP, Windows portable en Desktop de
+[installatiehandleiding](https://github.com/protoface-ai/protoface-comfyui/blob/master/docs/installation.md).
+
+De sleutel blijft in het geheugen van de ComfyUI-server en wordt niet opgenomen in geëxporteerde
+workflows. Voer de sleutel na een herstart van de server opnieuw in. Iedereen die workflows
+op een gedeelde server kan uitvoeren, kan de geconfigureerde sleutel gebruiken.
+
+## Je eerste generatie maken
+
+Open **Templates → de Protoface-extensie** en kies een meegeleverde workflow,
+of zoek in Add Node naar **Protoface**, een modelnaam zoals **MiniMax H3** of **LTX 2.5**,
+of een taak zoals **Text to Video**.
+
+Voer je prompt in, stel de modelopties in en plaats de graph in de wachtrij. Native
+verbindingen voor afbeeldingen, video en audio laten je referentiemedia gebruiken en
+resultaten doorgeven aan de volgende stap. **Protoface Reuse Result Asset** geeft een
+bestaand resultaat door aan een volgende Protoface-generatie zonder het opnieuw te uploaden.
+
+De [workflowhandleiding](https://github.com/protoface-ai/protoface-comfyui/tree/master/example_workflows)
+licht de meegeleverde templates voor video, referentiemedia, hergebruik van assets en herstel toe.
+Modelnodes zijn doorzoekbaar nadat je de extensie hebt geïnstalleerd;
+Registry- en Manager-zoekopdrachten vinden het pakket zelf.
+
+## Een nieuwe generatie aanvragen of een uitvoering herstellen
+
+Houd **generation_id** ongewijzigd om hetzelfde verzoek opnieuw te gebruiken of te hervatten. Verhoog
+de waarde om een nieuwe betaalde generatie aan te vragen. Als je de prompt, modelopties of
+referentie-invoer wijzigt, wordt ook een nieuw verzoek gemaakt. De generatie-ID is
+los van de willekeurige seed van het model.
+
+Als de uitvoering wordt onderbroken, behoud dan de workflow en generatie-ID en
+plaats deze opnieuw in de wachtrij. **Protoface Resume Run** haalt een bestaande uitvoering op met de run-ID,
+zonder nog een generatie in te dienen. Behoud de lokale statusmap van de extensie
+bij updates, zodat deze geregistreerde taken kan herstellen. Annuleren is
+niet gegarandeerd en geeft geen recht op terugbetaling.
+
+## Modellen en de extensie bijwerken
+
+Klik voor compatibele nieuwe modellen of opties op **Protoface → Refresh catalog**,
+herstart ComfyUI en laad de browser opnieuw. Voor deze updates hoef je de
+extensie niet opnieuw te installeren. Protoface-instellingen tonen taken die zijn overgeslagen
+omdat ze een nieuwe adapter nodig hebben; compatibele taken worden wel geladen.
+
+Gebruik voor updates van de extensie Manager om de nieuwste goedgekeurde Registry-
+versie te installeren en herstart en laad daarna opnieuw. Een nieuw besturingstype of een media-adapter
+kan een update van de extensie vereisen. Houd slechts één geïnstalleerde kopie aan.
+
+## Headless en gehost gebruik
+
+Stel voor een persistente of headless configuratie `PROTOFACE_API_KEY_FILE` in op een privébestand
+met je sleutel voordat je ComfyUI start. Je kunt ook `PROTOFACE_API_KEY` instellen
+in de serveromgeving. Bewaar inloggegevens buiten workflow-JSON. Workflows in API-formaat hebben een stabiele, unieke `request_scope`
+nodig voor elke workflow/node; behoud deze bij het herstellen van een verzoek.
+
+Deze extensie werkt met lokale ComfyUI en gehoste services die onafhankelijke aangepaste nodes toestaan.
+Desktop-gebruikers moeten de instructies voor beheerde omgevingen in de installatiehandleiding volgen. **Comfy Cloud staat het installeren van de Protoface-extensie momenteel niet toe**,
+en Comfy-tegoed betaalt niet voor Protoface API-generaties.
+
+## Problemen oplossen
+
+| Probleem | Wat je moet controleren |
+| --- | --- |
+| Geen Protoface-nodes | Herstart en laad opnieuw, controleer het opstartlogboek en bevestig dat er slechts één kopie is geïnstalleerd. |
+| Authenticatie- of tegoedfout | Voer je API-sleutel na een herstart opnieuw in en controleer het API-tegoed van je account. |
+| Een nieuw model ontbreekt | Vernieuw de catalogus, herstart en laad opnieuw. Controleer de Protoface-instellingen op overgeslagen taken. |
+| Een uitvoering loopt vast | Houd de generatie-ID ongewijzigd en plaats de taak opnieuw in de wachtrij, of gebruik Resume Run met de run-ID. |
+
+Raadpleeg de [volledige handleiding voor probleemoplossing](https://github.com/protoface-ai/protoface-comfyui/blob/master/docs/installation.md#troubleshooting).
+Vermeld voor ondersteuning de extensieversie en run-ID, maar nooit je API-sleutel.

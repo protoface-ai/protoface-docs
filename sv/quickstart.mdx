@@ -1,0 +1,147 @@
+---
+title: "Snabbstart för Realtime"
+sidebarTitle: "Snabbstart"
+description: "Lägg till en liveavatar i en LiveKit-agent."
+---
+
+<div
+  style={{
+    border: "1px solid rgba(12, 13, 14, 0.10)",
+    borderRadius: "12px",
+    marginBottom: "2rem",
+    marginTop: "0.5rem",
+    overflow: "hidden"
+  }}
+>
+  <img
+    src="/images/home/welcome-avatar-grid.webp"
+    alt="Protoface-avatarer som visas som videorutor i realtid"
+    style={{ display: "block", height: "auto", margin: 0, width: "100%" }}
+  />
+</div>
+
+Protoface Realtime omvandlar en agents ljud till liveavatarvideo. Det här
+exemplet använder Gemini Live, och samma avatarflöde gäller för agenter
+som byggs med separata STT-, LLM- och TTS-komponenter. Fler exempel som du
+kan klona och köra finns i
+[snabbstartsarkivet](https://github.com/protoface-ai/protoface-quickstart).
+
+## Förutsättningar
+
+- En Protoface API-nyckel från [app.protoface.com](https://app.protoface.com),
+  som beskrivs i [Autentisering](/sv/guides/authentication).
+- Ett LiveKit-projekt med `LIVEKIT_URL`, `LIVEKIT_API_KEY` och
+  `LIVEKIT_API_SECRET`.
+- En Google Gemini API-nyckel för exempelmodellen i realtid, angiven som
+  `GOOGLE_API_KEY`.
+
+## 1. Installera
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install livekit-plugins-protoface livekit-plugins-google python-dotenv
+```
+
+## 2. Ange miljövariabler
+
+Skapa en `.env`-fil:
+
+```bash
+LIVEKIT_URL="wss://your-project.livekit.cloud"
+LIVEKIT_API_KEY="..."
+LIVEKIT_API_SECRET="..."
+
+PROTOFACE_API_KEY="sk_live_..."
+PROTOFACE_AVATAR_ID="av_stock_001"
+
+GOOGLE_API_KEY="..."
+```
+
+## 3. Lägg till avataren
+
+Skapa `agent.py`:
+
+```python
+import os
+
+from dotenv import load_dotenv
+from livekit.agents import (
+    Agent,
+    AgentServer,
+    AgentSession,
+    JobContext,
+    TurnHandlingOptions,
+    cli,
+    room_io,
+)
+from livekit.plugins import google, protoface
+
+load_dotenv()
+
+server = AgentServer()
+AGENT_INSTRUCTIONS = (
+    "You are a friendly AI avatar. "
+    "Keep responses natural, concise, and conversational."
+)
+
+
+@server.rtc_session()
+async def entrypoint(ctx: JobContext):
+    session = AgentSession(
+        llm=google.realtime.RealtimeModel(
+            model=os.getenv("GEMINI_MODEL", "gemini-3.1-flash-live-preview"),
+            voice=os.getenv("GEMINI_VOICE", "Charon"),
+        ),
+        turn_handling=TurnHandlingOptions(
+            interruption={"resume_false_interruption": False},
+        ),
+    )
+
+    avatar = protoface.AvatarSession(
+        avatar_id=os.getenv("PROTOFACE_AVATAR_ID", protoface.DEFAULT_STOCK_AVATAR_ID),
+    )
+    await avatar.start(session, room=ctx.room)
+
+    await session.start(
+        agent=Agent(instructions=AGENT_INSTRUCTIONS),
+        room=ctx.room,
+        # Let Protoface publish the assistant audio.
+        room_options=room_io.RoomOptions(audio_output=False),
+    )
+
+
+if __name__ == "__main__":
+    cli.run_app(server)
+```
+
+## 4. Kör agenten
+
+```bash
+python agent.py start
+```
+
+Öppna [Agents Playground](https://agents-playground.livekit.io), anslut
+till ditt LiveKit-projekt, gå med i rummet och prata med agenten.
+
+## Förväntat resultat
+
+- En deltagare med namnet `protoface-avatar-agent` går med i samma LiveKit-rum.
+- Avataren publicerar ljud och video.
+- `avatar.session_id` innehåller ID:t `sess_...`, som går igenom tillstånden
+  `queued`, `starting` och `running` innan den första bildrutan visas.
+- Sessionen avslutas när agenten stannar eller när `await avatar.aclose()` anropas.
+
+## Felsökning
+
+| Symptom | Kontrollera |
+| --- | --- |
+| `Protoface API key is required` | Ange `PROTOFACE_API_KEY` eller skicka `api_key` till `AvatarSession`. |
+| `livekit_url, livekit_api_key, and livekit_api_secret must be set` | Ange de tre `LIVEKIT_*`-variablerna eller skicka dem till `avatar.start(...)`. |
+| Ingen avatardeltagare visas | Kontrollera att agenten anslöt till samma LiveKit-rum som Playground. |
+| Avataren ansluter men förblir tyst | Kontrollera att agenten kan generera tal och att avatardeltagaren gick med i samma rum. |
+
+[LiveKit Agents](/sv/guides/livekit-agents) beskriver pluginalternativ,
+sessionslivscykeln och de underliggande REST-slutpunkterna.
+[Avatarer](/sv/guides/avatars) visar hur du byter ut standardavataren mot
+din egen.

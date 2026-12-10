@@ -1,0 +1,73 @@
+---
+title: "Ресурсы"
+description: "Загрузите файл один раз и повторно используйте его в генерациях."
+---
+
+Ресурс — это файл, который вы загружаете один раз, а затем передаёте в любую генерацию по его ID `asset_...`.
+
+Завершённые запуски возвращают `asset_id` для каждого выходного файла, поэтому для передачи результата в следующую генерацию его не нужно скачивать.
+
+## Загрузка
+
+`POST /v1/assets` принимает `multipart/form-data` с полями `file` и `modality`.
+Максимальный размер загружаемого файла — 100 MB; поддерживаются изображения, аудио, видео, JSON и двоичные артефакты моделей. `schema_uri` и `duration_ms` — необязательные поля формы.
+
+```bash
+curl -X POST https://api.protoface.com/v1/assets \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -F "file=@reference.png;type=image/png" \
+  -F "modality=image"
+```
+
+При успешной загрузке сервер возвращает `201` и ID.
+
+```json
+{
+  "id": "asset_...",
+  "object": "asset",
+  "modality": "image",
+  "media_type": "image/png",
+  "status": "ready",
+  "download_url": "https://..."
+}
+```
+
+Запуск принимает ID, когда значение `status` — `ready`.
+
+ID указывается в поле, которое модель использует для соответствующего входного параметра. В примере ниже MiniMax H3 называет это поле `first_frame`.
+
+```bash
+curl -X POST https://api.protoface.com/v1/run/minimax/minimax-h3 \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "prompt": "The ceramic lamp turns slowly under a single studio light.",
+    "duration_seconds": 8,
+    "quality": "768p",
+    "aspect_ratio": "16:9",
+    "first_frame": "asset_..."
+  }'
+```
+
+Названия полей различаются в зависимости от модели. Их можно посмотреть с помощью `GET /v1/models/{model_id}`.
+
+Загрузка может завершиться ошибкой по трём причинам. Для пустого файла возвращается `error.code: "asset.empty"`. Если размер файла превышает допустимый предел, возвращается `error.code: "asset.too_large"`. Если Protoface не поддерживает тип медиа, возвращается `error.code: "asset.media_type_unsupported"`.
+
+## Управление ресурсами
+
+Для ресурсов используется пагинация, как и для запусков, с параметрами `limit` и `starting_after`. Получите ресурс, чтобы проверить его, запросите исходные байты по адресу `/content` или удалите его. После удаления ресурс станет недоступен для новых запусков, а исторические записи останутся без изменений.
+
+```bash
+curl "https://api.protoface.com/v1/assets?limit=20" \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+
+curl https://api.protoface.com/v1/assets/asset_... \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+
+curl https://api.protoface.com/v1/assets/asset_.../content \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -o reference.png
+
+curl -X DELETE https://api.protoface.com/v1/assets/asset_... \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```

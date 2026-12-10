@@ -1,0 +1,27 @@
+---
+title: "Animar una imagen"
+description: "Usa una imagen fija como fotograma inicial de un clip generado."
+---
+
+Un modelo de video puede empezar a partir de una imagen fija que proporciones. La imagen se incluye en el campo que use ese modelo para el fotograma inicial, como URL pública, URI de datos o ID `asset_...`. En el ejemplo siguiente, MiniMax H3 llama a ese campo `first_frame`.
+
+```bash
+curl -X POST https://api.protoface.com/v1/run/minimax/minimax-h3 \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "prompt": "The sailboat holds course as morning light fills the bay.",
+    "duration_seconds": 8,
+    "quality": "768p",
+    "aspect_ratio": "16:9",
+    "first_frame": "https://example.com/sailboat.png"
+  }'
+```
+
+El clip aparece en `video.url` cuando termina la ejecución.
+
+Una imagen fija de [Generar una imagen](/es/guides/generate-image) ya tiene un `asset_id` en `outputs` de esa ejecución. Pásalo directamente a la siguiente ejecución en lugar de descargar el archivo.
+
+Los modelos limitan qué entradas se pueden combinar. En MiniMax H3, `last_frame` requiere `first_frame`, y si lo envías por sí solo, se devuelve `error.code: "run.input_role_dependency"`. Ninguno de los dos fotogramas se puede combinar con `reference`, `reference_video` ni `audio`; si los envías juntos, se devuelve `error.code: "run.input_role_conflict"`.
+
+Muchos modelos exponen la animación como una operación independiente, `video.animate`, que recibe la imagen en `image` y requiere `operation`. Consulta la [entrada del catálogo](/es/guides/models#operations) del modelo que uses.

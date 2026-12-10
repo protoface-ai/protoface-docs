@@ -1,0 +1,69 @@
+---
+title: "อวาตาร์"
+sidebarTitle: "ภาพรวม"
+description: "สร้าง แสดงรายการ และใช้อวาตาร์ในเซสชันเรียลไทม์"
+---
+
+ทุกเซสชันเรียลไทม์จะใช้อวาตาร์หนึ่งตัว เริ่มจากอวาตาร์มาตรฐาน
+`av_stock_001` เพื่อทดสอบการสร้างเซสชันและการกำหนดเส้นทางสื่อ
+จากนั้นเปลี่ยนเป็นอวาตาร์แบบกำหนดเองที่สร้างผ่านแดชบอร์ดหรือ API
+
+การสร้างอวาตาร์ทำงานแบบอะซิงโครนัส คุณอัปโหลดภาพพอร์ตเทรต PNG หรือ JPEG และอวาตาร์ต้องมี
+`status: "ready"` ก่อนที่เซสชันจะรับอวาตาร์นั้นได้
+[ภาพต้นฉบับ](/th/guides/avatar-source-images) มีตัวอย่างภาพพอร์ตเทรตที่สร้างอวาตาร์ได้
+และภาพที่สร้างไม่สำเร็จ
+
+## สร้างอวาตาร์ {#create-an-avatar}
+
+```bash
+curl -X POST https://api.protoface.com/v1/avatars \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -F "image=@portrait.png" \
+  -F "name=Demo Avatar"
+```
+
+ภาพพอร์ตเทรตต้องมีใบหน้าหรือบุคคลที่มีลักษณะคล้ายใบหน้าซึ่งหันหน้าตรงและมองเห็นได้ชัดเจนหนึ่งคน หลีกเลี่ยงการบดบังใบหน้ามากเกินไป การครอปภาพอย่างสุดขั้ว แสงจ้า และการมีใบหน้าหลายคน หากการสร้างมีสถานะ `"failed"` ระบบจะระบุสาเหตุไว้ใน `failure_reason`
+
+## แสดงรายการอวาตาร์
+
+```bash
+curl https://api.protoface.com/v1/avatars \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+## เรียกดูอวาตาร์
+
+```bash
+curl https://api.protoface.com/v1/avatars/av_... \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+เรียกใช้ endpoint นี้ซ้ำจนกว่า `status` จะเป็น `ready` หรือ `failed`
+
+## ใช้อวาตาร์
+
+ส่ง ID ของอวาตาร์ที่พร้อมใช้งานไปยังปลั๊กอิน LiveKit:
+
+```python
+from livekit.plugins import protoface
+
+avatar = protoface.AvatarSession(avatar_id="av_stock_001")
+```
+
+อวาตาร์จะเริ่มทำงานก่อนเซสชันของเอเจนต์ เมื่อเริ่มทำงานแล้ว
+`avatar.session_id` จะเก็บ ID `sess_...` ของ Protoface และ
+`GET /v1/sessions/{id}` จะแสดง `status` และ `usage` จบเซสชันด้วย
+`await avatar.aclose()` หรือ `POST /v1/sessions/{id}/end`
+[LiveKit Agents](/th/guides/livekit-agents) อธิบายการใช้งานปลั๊กอินโดยละเอียด
+
+หากไม่ได้ใช้ปลั๊กอิน ให้ส่ง ID อวาตาร์ไปยัง `POST /v1/sessions` ในฟิลด์
+`avatar_id` ดูรูปแบบคำขอได้ที่ [เอกสารอ้างอิง API](/api-reference)
+
+## ลบอวาตาร์
+
+```bash
+curl -X DELETE https://api.protoface.com/v1/avatars/av_... \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+การลบอวาตาร์แบบกำหนดเองจะลบภาพต้นฉบับและไฟล์ที่สร้างขึ้นด้วย แต่ประวัติเซสชันและบันทึกการใช้งานที่ผ่านมาจะยังคงอยู่ อวาตาร์มาตรฐานไม่สามารถลบได้

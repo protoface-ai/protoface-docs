@@ -1,0 +1,134 @@
+---
+title: "Incrustaciones"
+description: "Comparte enlaces, iframes e interfaces personalizadas para conversaciones en directo."
+---
+
+Las incrustaciones permiten que los visitantes hablen con un avatar listo para usar, personalizado o de catálogo. Protoface aloja la conversación, así que no tienes que crear un agente ni poner una clave de API en la página; solo necesitas un ID de incrustación público.
+
+Las tres opciones comparten la misma configuración, los mismos créditos y los mismos límites.
+
+| Opción | Qué hace |
+| --- | --- |
+| Enlace para compartir | Abre una página alojada en Protoface que puedes enviar a cualquier persona. |
+| Incrustación en iframe | Coloca el avatar en una página de tu sitio. |
+| Interfaz personalizada | Integra la conversación en tu propia interfaz con `protoface-client`. |
+
+## Incrustación predeterminada
+
+Todos los avatares listos para usar tienen una incrustación predeterminada, habilitada en cualquier origen hasta que se restrinja.
+
+1. Abre **Avatares** en el [panel](https://app.protoface.com).
+2. Selecciona un avatar listo para usar y, luego, **Incrustar**.
+3. Busca la incrustación predeterminada en **Incrustación actual**.
+
+Ese panel configura la presentación, la ubicación, los límites de conversación y las restricciones de dominio. La voz y las instrucciones se configuran en el avatar, en **Configuración del avatar**, y se aplican en todos los lugares donde se use.
+
+## Incrustaciones adicionales
+
+**Nueva incrustación** crea una segunda configuración para otro sitio, entorno o campaña. Se inicia habilitada, con las restricciones de dominio desactivadas.
+
+Para restringirla, abre **Opciones avanzadas**, activa **Restricciones de dominio** y agrega los orígenes en **Orígenes de sitios web permitidos**. Un origen consta del esquema, el host y un puerto opcional. Se rechazan las rutas, las cadenas de consulta, los fragmentos y los comodines.
+
+| Aceptado | Rechazado |
+| --- | --- |
+| `https://acme.com` | `https://acme.com/products` |
+| `https://app.acme.com` | `https://acme.com/*` |
+| `http://localhost:3000` | `*.acme.com` |
+
+Escribe un origen por línea. Cada dominio y subdominio es independiente, así que `https://acme.com` no permite `https://www.acme.com`.
+
+Si las restricciones están desactivadas, la incrustación funciona en cualquier sitio web, lo que resulta práctico durante las pruebas. Restringe las incrustaciones de producción a los orígenes que realmente uses.
+
+## Enlace para compartir
+
+El enlace para compartir del panel de incrustación abre una página alojada en Protoface. No se agrega nada a tu sitio.
+
+## Incrustación en iframe
+
+Copia **Código de incrustación** del panel:
+
+```html
+<protoface-avatar embed-public-id="emb_..."></protoface-avatar>
+<script src="https://app.protoface.com/embed-widget.js" async></script>
+```
+
+Configura **Ubicación** antes de copiarlo. La ubicación se guarda en la incrustación, así que se aplica en cualquier lugar donde uses ese ID. **En línea** se integra en el flujo del documento. Las cuatro ubicaciones en las esquinas permanecen visibles mientras los visitantes se desplazan.
+
+Una incrustación en línea ocupa todo el ancho disponible, y el fragmento incluye una relación de aspecto obtenida del retrato. Puedes cambiar cualquiera de estos valores con CSS.
+
+```css
+protoface-avatar {
+  width: min(100%, 720px);
+  aspect-ratio: 16 / 9;
+}
+```
+
+### Eventos de la incrustación
+
+El elemento `<protoface-avatar>` emite eventos del navegador a medida que avanza la conversación, que puedes usar para actualizar tu propia página. Informan del estado, pero no lo controlan; la incrustación funciona tanto si escuchas los eventos como si no.
+
+```html
+<p id="avatar-status">Ready to talk</p>
+
+<script>
+  const avatar = document.querySelector("protoface-avatar");
+  const status = document.querySelector("#avatar-status");
+
+  avatar.addEventListener("protoface-avatar:conversation-started", () => {
+    status.textContent = "Conversation started";
+  });
+
+  avatar.addEventListener("protoface-avatar:ended", () => {
+    status.textContent = "Conversation ended";
+  });
+</script>
+```
+
+Escucha los eventos en el elemento o en un elemento padre. `detail` contiene los datos.
+
+| Evento | Cuándo | Contenido útil de `detail` |
+| --- | --- | --- |
+| `protoface-avatar:config-loaded` | Se termina de cargar la configuración | `enabled`, `avatarName`, `placement` |
+| `protoface-avatar:consent-changed` | Cambia la casilla de consentimiento | `checked` |
+| `protoface-avatar:conversation-started` | Se crea una conversación | `room`, `expiresAt` |
+| `protoface-avatar:live` | Se conecta la conversación | `room` |
+| `protoface-avatar:transcript` | Habla el visitante o el avatar (puede activarse más de una vez) | `role`, `content`, `final` |
+| `protoface-avatar:ended` | Termina la conversación | `reason`, `failed` |
+| `protoface-avatar:error` | La incrustación no puede completar una acción | `code`, `message` |
+| `protoface-avatar:closed` | El visitante oculta una incrustación en una esquina | `reason` |
+| `protoface-avatar:reopened` | El visitante vuelve a abrir una incrustación en una esquina | ninguno |
+
+En las transcripciones, `role` es `user` o `agent`, y `final` es `true` cuando esa parte de la transcripción está completa. `room` identifica cada conversación.
+
+## Interfaz personalizada
+
+Con `protoface-client`, controlas el consentimiento, los controles, la ubicación, las transcripciones, los errores y el estado en tu propio diseño. Empieza con la [guía de inicio rápido de conversaciones](https://github.com/protoface-ai/protoface-quickstart-conversations) y sustituye el ID público por el del panel de incrustación.
+
+El frontend solo necesita ese ID. La configuración de la incrustación y los límites de la cuenta siguen aplicándose en el servidor.
+
+## Lo que ven los visitantes
+
+El iframe y el enlace para compartir muestran el retrato y la presentación, y luego solicitan el consentimiento y el acceso al micrófono. Una interfaz personalizada presenta los mismos pasos con su propio diseño. Los visitantes pueden terminar una conversación en cualquier momento, y las interfaces alojadas explican si la incrustación está desactivada, se ha alcanzado un límite o hay una interrupción del servicio.
+
+Protoface proporciona infraestructura para avatares. Eres responsable de informar debidamente a los visitantes sobre el uso de IA, obtener el consentimiento requerido y cumplir las leyes aplicables al compartir o incrustar un avatar.
+
+## Acceso y límites
+
+Cada conversación consume los créditos del propietario de la incrustación y cuenta para su límite de sesiones simultáneas.
+
+| Control | Efecto |
+| --- | --- |
+| Desactivar | Impide nuevas conversaciones y conserva la configuración |
+| Regenerar enlace | Genera un nuevo ID público e invalida las incrustaciones en iframe, las interfaces personalizadas y los enlaces para compartir existentes |
+| Inicios por hora | Limita las nuevas conversaciones de la incrustación |
+| Activas por visitante | Limita las conversaciones simultáneas por visitante |
+| Segundos máximos | Termina una conversación al alcanzar el tiempo establecido, hasta 3,600 segundos |
+
+## Solución de problemas
+
+| Síntoma | Qué comprobar |
+| --- | --- |
+| El avatar no aparece | Que la incrustación esté habilitada. Si las restricciones de dominio están activadas, comprueba que el origen de la página figure en **Orígenes de sitios web permitidos**. |
+| El avatar no puede oír al visitante | Comprueba los permisos del micrófono del navegador para este origen y, luego, vuelve a cargar la página. |
+| La conversación no se inicia | Comprueba **Inicios por hora**, **Activas por visitante** y el saldo de créditos de la cuenta. |
+| Los enlaces antiguos devuelven 404 | Se regeneró el ID público. Abre **Avatares**, selecciona **Incrustar** y copia el enlace para compartir o el código de incrustación actuales. |

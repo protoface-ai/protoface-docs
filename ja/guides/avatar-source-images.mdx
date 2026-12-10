@@ -1,0 +1,184 @@
+---
+title: "ソース画像"
+description: "アバターの生成を成功させるための、ソース画像に必要な条件を説明します。"
+---
+
+export const Shot = ({ src, alt, verdict, good }) => {
+  const isGood = typeof good === "boolean" ? good : verdict === "Good";
+  return (
+    <div
+      style={{
+        aspectRatio: "1 / 1",
+        border: `2px solid ${isGood ? "#16a34a" : "#dc2626"}`,
+        borderRadius: "12px",
+        overflow: "hidden",
+        position: "relative"
+      }}
+    >
+      <div
+        style={{
+          background: isGood ? "#16a34a" : "#dc2626",
+          borderRadius: "999px",
+          color: "white",
+          fontSize: "12px",
+          fontWeight: 700,
+          left: "12px",
+          padding: "4px 10px",
+          position: "absolute",
+          top: "12px",
+          zIndex: 1
+        }}
+      >
+        {verdict}
+      </div>
+      <img
+        src={src}
+        alt={alt}
+        style={{ display: "block", height: "100%", objectFit: "cover", width: "100%" }}
+      />
+    </div>
+  );
+};
+
+アバターは1枚の静止画像から生成します。実在の人物、アニメーションまたは生成されたキャラクター、マスコット、あるいは合成されたキャラクターが対象です。生成の成否を左右するのはリアルさではなく、顔検出で顔の特徴を一通り検出できるかどうかです。
+
+## 要件
+
+以下の条件をすべて満たすPNGまたはJPEGをアップロードしてください。
+
+- フレーム内に顔が1つだけあり、ほかに注意を引くものがない。
+- 顔、または顔に似た構造がカメラを正面から向いていて、両目が見える。
+- 鼻または鼻筋がはっきりしており、口、あご、頬、額が見える。
+- 顔を確認できる大きさがあり、頭が切れないよう周囲に余白がある。
+- 顔全体に均等に光が当たっている。
+- 画像が鮮明で、UI、ステッカー、文字、透かしが重なっていない。
+
+様式化されたキャラクター、マスコット、合成キャラクターも同じ条件を満たせば使用できます。目が2つあり、鼻の部分、口、あごまたは顎の輪郭があり、頭部がフレームの中央付近にあることが必要です。
+
+## 適した画像
+
+<Columns cols={2}>
+  <Frame caption="中央に顔がはっきり写っている">
+    <Shot
+      good={true}
+      verdict="適切"
+      src="/images/avatar-source-guide/good.webp"
+      alt="均等に照明された、正面向きで中央に配置された人物のポートレート"
+    />
+  </Frame>
+
+  <Frame caption="様式化された顔がはっきり写っている">
+    <Shot
+      good={true}
+      verdict="適切"
+      src="/images/avatar-source-guide/good-animated.png"
+      alt="目、鼻、口、あご、額が見える、正面向きで中央に配置されたアニメーションキャラクター"
+    />
+  </Frame>
+
+  <Frame caption="顔の特徴が明瞭">
+    <Shot
+      good={true}
+      verdict="適切"
+      src="/images/avatar-source-guide/good-animal.png"
+      alt="顔に似た構造がはっきりした、正面向きで中央に配置されたマスコット"
+    />
+  </Frame>
+
+  <Frame caption="合成された顔がはっきり写っている">
+    <Shot
+      good={true}
+      verdict="適切"
+      src="/images/avatar-source-guide/good-synthetic.png"
+      alt="目、鼻、口、あご、額がはっきりした、正面向きで中央に配置された合成キャラクター"
+    />
+  </Frame>
+</Columns>
+
+## 不適切な画像
+
+次の画像はそれぞれ異なる形で顔が隠れており、いずれか1つに当てはまるだけで生成できません。
+
+<Columns cols={2}>
+  <Frame caption="顔が切れている、または隠れている">
+    <Shot
+      good={false}
+      verdict="避ける"
+      src="/images/avatar-source-guide/bad-cropped.webp"
+      alt="顔の一部が隠れている、切り抜かれたポートレート"
+    />
+  </Frame>
+
+  <Frame caption="顔が正面を向いていない">
+    <Shot
+      good={false}
+      verdict="避ける"
+      src="/images/avatar-source-guide/bad-side-profile.jpg"
+      alt="顔が正面を向いていない横顔のポートレート"
+    />
+  </Frame>
+
+  <Frame caption="顔が影になっている">
+    <Shot
+      good={false}
+      verdict="避ける"
+      src="/images/avatar-source-guide/bad-harsh-lighting.jpg"
+      alt="強い逆光で顔に濃い影ができているポートレート"
+    />
+  </Frame>
+
+  <Frame caption="顔が小さすぎて判別できない">
+    <Shot
+      good={false}
+      verdict="避ける"
+      src="/images/avatar-source-guide/bad-animal-full-body.png"
+      alt="正面を向いた顔がはっきりしない、全身が写った動物の横向き画像"
+    />
+  </Frame>
+
+  <Frame caption="通常の顔の特徴がない">
+    <Shot
+      good={false}
+      verdict="避ける"
+      src="/images/avatar-source-guide/bad-screen-face.png"
+      alt="画面状の顔を持ち、はっきりした鼻、口、あご、額がない合成キャラクター"
+    />
+  </Frame>
+
+  <Frame caption="複数の顔が不明瞭に写っている">
+    <Shot
+      good={false}
+      verdict="避ける"
+      src="/images/avatar-source-guide/bad-animated-multiple.png"
+      alt="複数の顔や切れた顔、隠れた顔の特徴があるアニメーション画像"
+    />
+  </Frame>
+</Columns>
+
+## 被写体別の条件
+
+被写体の種類によって、要件の満たし方は異なります。
+
+### 実在の人物
+
+人物を中央に配置し、正面を向いたバストアップのポートレートを使用してください。目、鼻、口、あご、額がすべて見える必要があります。無表情か、軽く微笑んだ表情が最適です。サングラス、マスク、顔に当てた手、目にかかる長い髪、強い逆光、動きによるぼけ、顔に寄りすぎた切り抜きは避けてください。
+
+### アニメーションまたは生成されたキャラクター
+
+アニメーションキャラクターやAI生成キャラクターは、ポートレート写真のような構図にすると適しています。キャラクターを1人だけ正面向きで中央に配置し、目、鼻、口、あご、額がはっきり見え、頭の形が左右対称である画像を使用してください。アクションシーン、群衆、顔の一部だけが写った画像、極端なカメラアングル、顔を隠す小道具は避けてください。
+
+### 動物またはマスコットのキャラクター
+
+動物やマスコットのアバターには、通常のペット写真ではなく、人間に似たマスコットのポートレートが適しています。目が大きく見え、鼻先または鼻が中央にあり、口、頬、あごまたは顎の輪郭がはっきりしたキャラクターを正面向きで撮影し、頭から肩までを写してください。全身の動物、横向きの画像、小さすぎる顔、雑然とした屋外の背景、おもちゃを口にくわえたペットは避けてください。
+
+### 合成キャラクター
+
+合成キャラクターには、人間またはマスコットに似た顔の配置が適しています。目が2つ見え、鼻筋または鼻に似た形、口、あご、額があり、頭部が左右対称のキャラクターを使用してください。画面だけの顔、黒いバイザー、顔の構造が見えないヘルメット、反射するマスク、抽象的な頭部は避けてください。
+
+## 生成に失敗した場合
+
+`status: "failed"` のアバターでは、失敗理由が `failure_reason` に記録されます。顔が検出されなかった場合、通常は被写体を変えるのではなく、顔の構造がよりはっきりした正面向きの画像に差し替えてください。
+
+様式化されたキャラクター、マスコット、合成キャラクターの場合は、試す画像をよりポートレートらしいものにしてください。目、鼻の部分、口、あご、額が見え、顔を隠すものや顔より目立つものがない画像を使用します。
+
+条件を満たす画像が用意できたら、[アバターを作成](/ja/guides/avatars#create-an-avatar)からアップロードしてください。

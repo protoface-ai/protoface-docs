@@ -1,0 +1,62 @@
+---
+title: "Аватары"
+sidebarTitle: "Обзор"
+description: "Создавайте аватары, просматривайте их список и используйте в сеансах реального времени."
+---
+
+В каждом сеансе реального времени используется один аватар. Для проверки создания сеансов и маршрутизации медиаданных начните со стандартного аватара
+`av_stock_001`, а затем переключитесь на собственный аватар, созданный через панель управления или API.
+
+Создание выполняется асинхронно. Загрузите портрет в формате PNG или JPEG. Прежде чем сеанс сможет использовать аватар, его статус должен стать `status: "ready"`.
+В разделе [Исходные изображения для аватаров](/ru/guides/avatar-source-images) приведены примеры портретов, которые подходят для создания аватара, и тех, которые не подходят.
+
+## Создать аватар {#create-an-avatar}
+
+```bash
+curl -X POST https://api.protoface.com/v1/avatars \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -F "image=@portrait.png" \
+  -F "name=Demo Avatar"
+```
+
+На портрете должно быть хорошо видно одно лицо или человекоподобный объект, обращённые прямо к камере. Избегайте сильных перекрытий, экстремального кадрирования, резкого освещения и нескольких лиц. Если создание завершится со статусом `"failed"`, причина будет указана в `failure_reason`.
+
+## Получить список аватаров
+
+```bash
+curl https://api.protoface.com/v1/avatars \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+## Получить данные об аватаре
+
+```bash
+curl https://api.protoface.com/v1/avatars/av_... \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+Опросите этот эндпоинт, пока значение `status` не станет `ready` или `failed`.
+
+## Использовать аватар
+
+Передайте ID готового аватара плагину LiveKit:
+
+```python
+from livekit.plugins import protoface
+
+avatar = protoface.AvatarSession(avatar_id="av_stock_001")
+```
+
+Аватар запускается до сеанса агента. После запуска в `avatar.session_id` хранится ID сеанса Protoface в формате `sess_...`, а `GET /v1/sessions/{id}` возвращает `status` и `usage`. Завершите сеанс с помощью `await avatar.aclose()` или `POST /v1/sessions/{id}/end`.
+В разделе [LiveKit Agents](/ru/guides/livekit-agents) подробно описан плагин.
+
+Если вы не используете плагин, передайте ID аватара в поле `avatar_id` запроса `POST /v1/sessions`. Структура запроса приведена в [Справочнике по API](/api-reference).
+
+## Удалить аватар
+
+```bash
+curl -X DELETE https://api.protoface.com/v1/avatars/av_... \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+Удаление собственного аватара удаляет исходное изображение и созданные материалы. Данные о предыдущих сеансах и использовании сохраняются. Стандартные аватары удалить нельзя.

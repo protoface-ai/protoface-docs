@@ -1,0 +1,134 @@
+---
+title: "Gömülü bileşenler"
+description: "Canlı görüşmeler için bağlantıları, iframe’leri ve özel arayüzleri paylaşın."
+---
+
+Gömülü bileşenler, ziyaretçilerin hazır, özel veya stok bir avatarla konuşmasını sağlar. Görüşmeyi Protoface barındırır; dolayısıyla oluşturmanız gereken bir aracıya veya sayfada bir API anahtarına gerek yoktur, yalnızca herkese açık bir gömülü bileşen kimliği gerekir.
+
+Üç seçeneğin tümü aynı ayarları, kredileri ve sınırları kullanır.
+
+| Seçenek | Ne işe yarar |
+| --- | --- |
+| Paylaşım bağlantısı | Herkese gönderebileceğiniz, Protoface tarafından barındırılan bir sayfayı açar. |
+| iframe gömülü bileşeni | Avatarı sitenizdeki bir sayfaya yerleştirir. |
+| Özel arayüz | Görüşmeyi `protoface-client` ile kendi arayüzünüze sarar. |
+
+## Varsayılan gömülü bileşen
+
+Her hazır avatarın, kısıtlanana kadar tüm kaynaklarda etkin olan varsayılan bir gömülü bileşeni vardır.
+
+1. [Kontrol panelinde](https://app.protoface.com) **Avatars** bölümünü açın.
+2. Hazır bir avatar seçin, ardından **Embed**’i seçin.
+3. Varsayılan gömülü bileşeni **Current Embed** altında bulun.
+
+Bu panel giriş metnini, yerleşimi, görüşme sınırlarını ve alan adı kısıtlamalarını ayarlar. Ses ve talimatlar, avatarın **Avatar Settings** bölümündedir ve avatarın kullanıldığı her yerde geçerlidir.
+
+## Ek gömülü bileşenler
+
+**New Embed**, başka bir site, ortam veya kampanya için ikinci bir yapılandırma oluşturur. Varsayılan olarak etkindir ve alan adı kısıtlamaları kapalıdır.
+
+Kısıtlamak için **Advanced Options**’ı açın, **Domain Restrictions**’ı etkinleştirin ve **Allowed Website Origins** altına kaynakları ekleyin. Bir kaynak; şema, ana bilgisayar ve isteğe bağlı bağlantı noktasından oluşur. Yollar, sorgu dizeleri, parçalar ve joker karakterler reddedilir.
+
+| Kabul edilen | Reddedilen |
+| --- | --- |
+| `https://acme.com` | `https://acme.com/products` |
+| `https://app.acme.com` | `https://acme.com/*` |
+| `http://localhost:3000` | `*.acme.com` |
+
+Her satıra bir kaynak yazın. Her alan adı ve alt alan adı ayrı değerlendirilir; bu nedenle `https://acme.com`, `https://www.acme.com` adresine izin vermez.
+
+Kısıtlamalar kapalıyken gömülü bileşen her web sitesinde çalışır; bu, test sırasında kolaylık sağlar. Üretim ortamındaki gömülü bileşenleri yalnızca gerçekten kullandığınız kaynaklarla kısıtlayın.
+
+## Paylaşım bağlantısı
+
+Embed panelindeki paylaşım bağlantısı, Protoface tarafından barındırılan bir sayfayı açar. Sitenize hiçbir şey eklenmez.
+
+## iframe gömülü bileşeni
+
+Panelden **Embed Code**’u kopyalayın:
+
+```html
+<protoface-avatar embed-public-id="emb_..."></protoface-avatar>
+<script src="https://app.protoface.com/embed-widget.js" async></script>
+```
+
+Kopyalamadan önce **Placement**’ı ayarlayın. Yerleşim gömülü bileşene kaydedilir ve bu kimliği kullandığınız her yerde geçerlidir. **Inline**, belge akışında yer alır. Dört köşe yerleşimi, ziyaretçiler sayfayı kaydırırken görünür kalır.
+
+Satır içi gömülü bileşen kullanılabilir genişliği doldurur ve kod parçacığı portreden alınan bir en-boy oranı içerir. İkisini de CSS ile geçersiz kılabilirsiniz.
+
+```css
+protoface-avatar {
+  width: min(100%, 720px);
+  aspect-ratio: 16 / 9;
+}
+```
+
+### Gömülü bileşen etkinlikleri
+
+`<protoface-avatar>` öğesi, görüşme ilerledikçe tarayıcı etkinlikleri gönderir. Bu etkinlikleri kendi sayfanızı güncellemek için kullanabilirsiniz. Etkinlikler durumu bildirir, durumu kontrol etmez; dinleme yapmasanız da gömülü bileşen çalışır.
+
+```html
+<p id="avatar-status">Ready to talk</p>
+
+<script>
+  const avatar = document.querySelector("protoface-avatar");
+  const status = document.querySelector("#avatar-status");
+
+  avatar.addEventListener("protoface-avatar:conversation-started", () => {
+    status.textContent = "Conversation started";
+  });
+
+  avatar.addEventListener("protoface-avatar:ended", () => {
+    status.textContent = "Conversation ended";
+  });
+</script>
+```
+
+Etkinlikleri öğede veya bir üst öğede dinleyin. `detail` yükü taşır.
+
+| Etkinlik | Ne zaman | Yararlı `detail` bilgisi |
+| --- | --- | --- |
+| `protoface-avatar:config-loaded` | Ayarların yüklenmesi tamamlandığında | `enabled`, `avatarName`, `placement` |
+| `protoface-avatar:consent-changed` | Onay kutusu değiştiğinde | `checked` |
+| `protoface-avatar:conversation-started` | Görüşme oluşturulduğunda | `room`, `expiresAt` |
+| `protoface-avatar:live` | Görüşme bağlandığında | `room` |
+| `protoface-avatar:transcript` | Ziyaretçi veya avatar konuştuğunda (birden fazla kez tetiklenebilir) | `role`, `content`, `final` |
+| `protoface-avatar:ended` | Görüşme sona erdiğinde | `reason`, `failed` |
+| `protoface-avatar:error` | Gömülü bileşen bir işlemi tamamlayamadığında | `code`, `message` |
+| `protoface-avatar:closed` | Ziyaretçi köşedeki gömülü bileşeni gizlediğinde | `reason` |
+| `protoface-avatar:reopened` | Ziyaretçi köşedeki gömülü bileşeni yeniden açtığında | yok |
+
+Transkriptlerde `role`, `user` veya `agent` değerini alır; transkriptin ilgili bölümü tamamlandığında `final` değeri `true` olur. `room`, tekil görüşmeyi tanımlar.
+
+## Özel arayüz
+
+`protoface-client` ile kendi düzeninizde onay, kontroller, yerleşim, transkriptler, hatalar ve durum üzerinde tam denetim sahibi olursunuz. [Görüşmeler hızlı başlangıç kılavuzuyla](https://github.com/protoface-ai/protoface-quickstart-conversations) başlayın ve Embed panelindeki herkese açık kimliği kullanın.
+
+Ön uçta bu kimlikten başka bir şeye gerek yoktur. Gömülü bileşen ayarları ve hesap sınırları sunucu tarafında geçerliliğini korur.
+
+## Ziyaretçilerin gördükleri
+
+iframe ve paylaşım bağlantısı portreyi ve giriş metnini, ardından onay ve mikrofon erişimi adımlarını gösterir. Özel arayüz, aynı adımları kendi tasarımında sunar. Ziyaretçiler görüşmeyi istedikleri zaman bitirebilir; barındırılan arayüzler devre dışı bırakılmış bir gömülü bileşeni, tükenmiş bir sınırı veya kesintiyi açıklar.
+
+Protoface, avatar altyapısı sağlar. Ziyaretçilere uygun yapay zekâ açıklamalarını sunmaktan, gerekli onayları almaktan ve avatar paylaşırken veya gömerken yürürlükteki yasalara uymaktan siz sorumlusunuz.
+
+## Erişim ve sınırlar
+
+Her görüşme, gömülü bileşenin sahibinin kredilerini kullanır ve eşzamanlı oturum sınırına dahil edilir.
+
+| Denetim | Etkisi |
+| --- | --- |
+| Deactivate | Yeni görüşmeleri durdurur, ayarları korur |
+| Regenerate Link | Yeni bir herkese açık kimlik oluşturur; mevcut iframe gömülü bileşenlerini, özel arayüzleri ve paylaşım bağlantılarını geçersiz kılar |
+| Starts per Hour | Gömülü bileşende başlatılabilecek yeni görüşmeleri sınırlar |
+| Active per Visitor | Ziyaretçi başına eşzamanlı görüşmeleri sınırlar |
+| Max Seconds | Görüşmeyi, en fazla 3,600 saniye olacak şekilde belirlenen süre sonunda bitirir |
+
+## Sorun giderme
+
+| Belirti | Kontrol edilecekler |
+| --- | --- |
+| Avatar görünmüyor | Gömülü bileşenin etkin olduğunu kontrol edin. Alan adı kısıtlamaları açıksa sayfanın kaynağının **Allowed Website Origins** listesinde bulunduğunu doğrulayın. |
+| Avatar ziyaretçiyi duyamıyor | Bu kaynak için tarayıcı mikrofon iznini kontrol edin, ardından sayfayı yeniden yükleyin. |
+| Görüşme başlamıyor | **Starts per Hour**, **Active per Visitor** ve hesap kredi bakiyesini kontrol edin. |
+| Eski bağlantılar 404 hatası veriyor | Herkese açık kimlik yeniden oluşturulmuştur. **Avatars**’ı açın, **Embed**’i seçin ve güncel paylaşım bağlantısını veya gömülü bileşen kodunu kopyalayın. |

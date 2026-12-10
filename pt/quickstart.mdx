@@ -1,0 +1,147 @@
+---
+title: "Início rápido do Realtime"
+sidebarTitle: "Início rápido"
+description: "Adicione um avatar ao vivo a um agente do LiveKit."
+---
+
+<div
+  style={{
+    border: "1px solid rgba(12, 13, 14, 0.10)",
+    borderRadius: "12px",
+    marginBottom: "2rem",
+    marginTop: "0.5rem",
+    overflow: "hidden"
+  }}
+>
+  <img
+    src="/images/home/welcome-avatar-grid.webp"
+    alt="Avatares do Protoface exibidos como blocos de vídeo em tempo real"
+    style={{ display: "block", height: "auto", margin: 0, width: "100%" }}
+  />
+</div>
+
+O Protoface Realtime transforma o áudio de um agente em vídeo de avatar ao vivo. Este
+exemplo usa Gemini Live, e o mesmo fluxo de avatar se aplica a agentes criados
+com componentes separados de STT, LLM e TTS. Para ver mais exemplos que você pode
+clonar e executar, acesse o
+[repositório de início rápido](https://github.com/protoface-ai/protoface-quickstart).
+
+## Pré-requisitos
+
+- Uma chave de API do Protoface obtida em [app.protoface.com](https://app.protoface.com),
+  abordada em [Autenticação](/pt/guides/authentication).
+- Um projeto do LiveKit com `LIVEKIT_URL`, `LIVEKIT_API_KEY` e
+  `LIVEKIT_API_SECRET`.
+- Uma chave de API do Google Gemini para o modelo de tempo real do exemplo, definida como
+  `GOOGLE_API_KEY`.
+
+## 1. Instalar
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install livekit-plugins-protoface livekit-plugins-google python-dotenv
+```
+
+## 2. Definir as variáveis de ambiente
+
+Crie um arquivo `.env`:
+
+```bash
+LIVEKIT_URL="wss://your-project.livekit.cloud"
+LIVEKIT_API_KEY="..."
+LIVEKIT_API_SECRET="..."
+
+PROTOFACE_API_KEY="sk_live_..."
+PROTOFACE_AVATAR_ID="av_stock_001"
+
+GOOGLE_API_KEY="..."
+```
+
+## 3. Adicionar o avatar
+
+Crie `agent.py`:
+
+```python
+import os
+
+from dotenv import load_dotenv
+from livekit.agents import (
+    Agent,
+    AgentServer,
+    AgentSession,
+    JobContext,
+    TurnHandlingOptions,
+    cli,
+    room_io,
+)
+from livekit.plugins import google, protoface
+
+load_dotenv()
+
+server = AgentServer()
+AGENT_INSTRUCTIONS = (
+    "You are a friendly AI avatar. "
+    "Keep responses natural, concise, and conversational."
+)
+
+
+@server.rtc_session()
+async def entrypoint(ctx: JobContext):
+    session = AgentSession(
+        llm=google.realtime.RealtimeModel(
+            model=os.getenv("GEMINI_MODEL", "gemini-3.1-flash-live-preview"),
+            voice=os.getenv("GEMINI_VOICE", "Charon"),
+        ),
+        turn_handling=TurnHandlingOptions(
+            interruption={"resume_false_interruption": False},
+        ),
+    )
+
+    avatar = protoface.AvatarSession(
+        avatar_id=os.getenv("PROTOFACE_AVATAR_ID", protoface.DEFAULT_STOCK_AVATAR_ID),
+    )
+    await avatar.start(session, room=ctx.room)
+
+    await session.start(
+        agent=Agent(instructions=AGENT_INSTRUCTIONS),
+        room=ctx.room,
+        # Let Protoface publish the assistant audio.
+        room_options=room_io.RoomOptions(audio_output=False),
+    )
+
+
+if __name__ == "__main__":
+    cli.run_app(server)
+```
+
+## 4. Executar o agente
+
+```bash
+python agent.py start
+```
+
+Abra o [Playground de Agents](https://agents-playground.livekit.io), conecte-se
+ao seu projeto do LiveKit, entre na sala e fale com o agente.
+
+## Resultado esperado
+
+- Um participante `protoface-avatar-agent` entra na mesma sala do LiveKit.
+- O avatar publica áudio e vídeo.
+- `avatar.session_id` contém o ID `sess_...`, que passa pelos estados
+  `queued`, `starting` e `running` antes do primeiro quadro.
+- A sessão termina quando o agente para ou após `await avatar.aclose()`.
+
+## Solução de problemas
+
+| Sintoma | Verificação |
+| --- | --- |
+| `Protoface API key is required` | Defina `PROTOFACE_API_KEY` ou passe `api_key` para `AvatarSession`. |
+| `livekit_url, livekit_api_key, and livekit_api_secret must be set` | Defina as três variáveis `LIVEKIT_*` ou passe-as para `avatar.start(...)`. |
+| Nenhum participante avatar aparece | Confirme que o agente se conectou à mesma sala do LiveKit que o Playground. |
+| O avatar entra, mas fica em silêncio | Confirme que o agente consegue produzir fala e que o participante avatar entrou na mesma sala. |
+
+[LiveKit Agents](/pt/guides/livekit-agents) aborda as opções do plugin, o
+ciclo de vida da sessão e os endpoints REST subjacentes.
+[Avatares](/pt/guides/avatars) mostra como substituir o avatar padrão pelo
+seu.

@@ -1,0 +1,5994 @@
+{
+  "components": {
+    "schemas": {
+      "ApiError": {
+        "additionalProperties": false,
+        "description": "Concrete error returned inside `ApiErrorEnvelope.error`.",
+        "properties": {
+          "code": {
+            "description": "Stable machine-readable subcode (lower_snake_case). SDKs should switch on this, not `message`.",
+            "type": "string"
+          },
+          "message": {
+            "description": "Human-readable summary. Not stable; do not parse.",
+            "type": "string"
+          },
+          "param": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Offending request field (dot-path), if applicable."
+          },
+          "request_id": {
+            "description": "Echo of the `X-Request-Id` response header for support.",
+            "type": "string"
+          },
+          "type": {
+            "$ref": "#/components/schemas/ErrorType"
+          }
+        },
+        "required": [
+          "type",
+          "code",
+          "message",
+          "request_id"
+        ],
+        "title": "ApiError",
+        "type": "object"
+      },
+      "ApiErrorEnvelope": {
+        "additionalProperties": false,
+        "description": "Wire format for every non-2xx public API response.",
+        "examples": [
+          {
+            "error": {
+              "code": "transport.unsupported",
+              "message": "transport.type=pipecat is not supported",
+              "param": "transport.type",
+              "request_id": "req_01HXY5K8E7QYG3X8Z6N9R7S0VR",
+              "type": "invalid_request"
+            }
+          }
+        ],
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/ApiError"
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "title": "ApiErrorEnvelope",
+        "type": "object"
+      },
+      "AssetList": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/AssetView"
+            },
+            "type": "array"
+          },
+          "has_more": {
+            "type": "boolean"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "object": {
+            "const": "list",
+            "default": "list",
+            "type": "string"
+          }
+        },
+        "required": [
+          "data",
+          "has_more",
+          "next_cursor"
+        ],
+        "title": "AssetList",
+        "type": "object"
+      },
+      "AssetView": {
+        "properties": {
+          "byte_size": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "deleted_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "download_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "duration_ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "height": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "media_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "modality": {
+            "type": "string"
+          },
+          "object": {
+            "const": "asset",
+            "default": "asset",
+            "type": "string"
+          },
+          "schema_uri": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "scope": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "width": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "scope",
+          "modality",
+          "media_type",
+          "schema_uri",
+          "byte_size",
+          "duration_ms",
+          "width",
+          "height",
+          "status",
+          "download_url",
+          "created_at",
+          "deleted_at"
+        ],
+        "title": "AssetView",
+        "type": "object"
+      },
+      "Avatar": {
+        "additionalProperties": false,
+        "description": "Public Avatar resource returned by `GET /v1/avatars` and `GET /v1/avatars/{id}`.",
+        "examples": [
+          {
+            "created_at": "2026-01-01T00:00:00Z",
+            "id": "av_stock_001",
+            "is_demo": true,
+            "name": "Stock Avatar 001",
+            "object": "avatar",
+            "runtime_type": "realtime",
+            "status": "ready",
+            "voice": "cedar"
+          }
+        ],
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "custom_instructions": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Preferred managed-conversation instructions for this avatar, when configured."
+          },
+          "failure_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Human-readable reason the build failed (e.g. `No face detected in source image.`). Only set while `status` is `failed`."
+          },
+          "id": {
+            "description": "Stable `av_\u2026` avatar id. Platform stock avatars use fixed ids such as `av_stock_001`; customer avatars use generated ids.",
+            "type": "string"
+          },
+          "is_demo": {
+            "description": "True for platform stock avatars (e.g. `av_stock_001`).",
+            "type": "boolean"
+          },
+          "is_photo_upload": {
+            "default": false,
+            "description": "True when this avatar was created directly from a customer photo upload, rather than from a stock or reused face.",
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "object": {
+            "const": "avatar",
+            "default": "avatar",
+            "type": "string"
+          },
+          "runtime_type": {
+            "description": "Rendering mode: `realtime` for video conversations, or `mock` for testing.",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/AvatarStatus"
+          },
+          "voice": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Preferred conversation voice for this avatar, when configured."
+          },
+          "voice_instructions": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Voice-style instructions for managed conversations using this avatar."
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "status",
+          "runtime_type",
+          "is_demo",
+          "created_at"
+        ],
+        "title": "Avatar",
+        "type": "object"
+      },
+      "AvatarList": {
+        "additionalProperties": false,
+        "description": "Cursor-paginated list of avatars.",
+        "examples": [
+          {
+            "data": [],
+            "has_more": false,
+            "object": "list"
+          }
+        ],
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/Avatar"
+            },
+            "type": "array"
+          },
+          "has_more": {
+            "type": "boolean"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Pass as `starting_after` on the next request to continue."
+          },
+          "object": {
+            "const": "list",
+            "default": "list",
+            "type": "string"
+          }
+        },
+        "required": [
+          "data",
+          "has_more"
+        ],
+        "title": "AvatarList",
+        "type": "object"
+      },
+      "AvatarStatus": {
+        "description": "Lifecycle of a custom avatar.\n\n`ready` \u2014 usable for sessions.\n`processing` \u2014 being fitted / converted.\n`failed` \u2014 fitting failed; will not be usable without re-upload.",
+        "enum": [
+          "ready",
+          "processing",
+          "failed"
+        ],
+        "title": "AvatarStatus",
+        "type": "string"
+      },
+      "BillingSurface": {
+        "description": "Product surface that initiated a billable avatar session.",
+        "enum": [
+          "api",
+          "playground",
+          "embed",
+          "share",
+          "public_demo",
+          "pipecat",
+          "agora",
+          "video_generation"
+        ],
+        "title": "BillingSurface",
+        "type": "string"
+      },
+      "Body_create_avatar": {
+        "properties": {
+          "image": {
+            "contentMediaType": "application/octet-stream",
+            "description": "Portrait image (PNG or JPEG).",
+            "type": "string"
+          },
+          "name": {
+            "default": "Custom Avatar",
+            "description": "Display name for the avatar.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "image"
+        ],
+        "title": "Body_create_avatar",
+        "type": "object"
+      },
+      "Body_upload_asset": {
+        "properties": {
+          "duration_ms": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "file": {
+            "contentMediaType": "application/octet-stream",
+            "type": "string"
+          },
+          "modality": {
+            "maxLength": 120,
+            "minLength": 1,
+            "type": "string"
+          },
+          "schema_uri": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "file",
+          "modality"
+        ],
+        "title": "Body_upload_asset",
+        "type": "object"
+      },
+      "BrowserEmbedConfigView": {
+        "additionalProperties": false,
+        "description": "Safe display config returned directly to browser SDKs.",
+        "properties": {
+          "allowed_origins": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "avatar_name": {
+            "type": "string"
+          },
+          "consent": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "cta_button_label": {
+            "type": "string"
+          },
+          "cta_description": {
+            "type": "string"
+          },
+          "cta_title": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "is_default": {
+            "type": "boolean"
+          },
+          "placement": {
+            "type": "string"
+          },
+          "portrait_url": {
+            "type": "string"
+          },
+          "source_height": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source_width": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "enabled",
+          "is_default",
+          "avatar_name",
+          "allowed_origins",
+          "placement",
+          "cta_title",
+          "cta_description",
+          "cta_button_label",
+          "consent",
+          "portrait_url"
+        ],
+        "title": "BrowserEmbedConfigView",
+        "type": "object"
+      },
+      "CapacityWaitView": {
+        "properties": {
+          "deadline_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "waiting",
+              "delayed"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "deadline_at",
+          "message"
+        ],
+        "title": "CapacityWaitView",
+        "type": "object"
+      },
+      "CreditEstimateView": {
+        "properties": {
+          "estimated_credits": {
+            "type": "integer"
+          },
+          "lines": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "maximum_reserved_credits": {
+            "type": "integer"
+          },
+          "pricing_version": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "pricing_version",
+          "estimated_credits",
+          "maximum_reserved_credits",
+          "lines"
+        ],
+        "title": "CreditEstimateView",
+        "type": "object"
+      },
+      "EmbedConversationRequest": {
+        "properties": {
+          "setup_token": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "setup_token"
+        ],
+        "title": "EmbedConversationRequest",
+        "type": "object"
+      },
+      "EmbedConversationView": {
+        "additionalProperties": false,
+        "properties": {
+          "conversation_id": {
+            "type": "string"
+          },
+          "expires_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "livekit_url": {
+            "type": "string"
+          },
+          "room": {
+            "type": "string"
+          },
+          "token": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "conversation_id",
+          "room",
+          "livekit_url",
+          "token",
+          "expires_at"
+        ],
+        "title": "EmbedConversationView",
+        "type": "object"
+      },
+      "EmbedSetupRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "consent": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "permissions": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          }
+        },
+        "required": [
+          "permissions",
+          "consent"
+        ],
+        "title": "EmbedSetupRequest",
+        "type": "object"
+      },
+      "EmbedSetupView": {
+        "additionalProperties": false,
+        "properties": {
+          "expires_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "setup_token": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "setup_token",
+          "expires_at"
+        ],
+        "title": "EmbedSetupView",
+        "type": "object"
+      },
+      "EmbedStatusView": {
+        "additionalProperties": false,
+        "properties": {
+          "expires_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "failure_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "failure_message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "phase": {
+            "type": "string"
+          },
+          "retryTime": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "session_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "phase"
+        ],
+        "title": "EmbedStatusView",
+        "type": "object"
+      },
+      "EmbedUsageSummary": {
+        "additionalProperties": false,
+        "description": "Usage attributed to one customer-managed avatar embed.",
+        "properties": {
+          "avatar_id": {
+            "type": "string"
+          },
+          "avatar_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "billable_seconds": {
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "credits_charged": {
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "embed_id": {
+            "type": "string"
+          },
+          "embed_name": {
+            "type": "string"
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "sessions": {
+            "minimum": 0.0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "embed_id",
+          "embed_name",
+          "avatar_id",
+          "credits_charged",
+          "billable_seconds",
+          "sessions",
+          "is_active"
+        ],
+        "title": "EmbedUsageSummary",
+        "type": "object"
+      },
+      "ErrorType": {
+        "description": "Top-level error categories. Maps roughly to HTTP status.\n\n`code` (a free-form lower_snake_case string on `ApiError`) is the\nmachine-readable subcode SDKs should switch on; `type` is the broad\ncategory.",
+        "enum": [
+          "invalid_request",
+          "authentication",
+          "permission",
+          "not_found",
+          "conflict",
+          "unprocessable",
+          "rate_limit",
+          "quota_exceeded",
+          "internal",
+          "service_unavailable"
+        ],
+        "title": "ErrorType",
+        "type": "string"
+      },
+      "GeneratingModelView": {
+        "additionalProperties": false,
+        "properties": {
+          "model": {
+            "maxLength": 200,
+            "type": "string"
+          },
+          "model_version": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "model"
+        ],
+        "title": "GeneratingModelView",
+        "type": "object"
+      },
+      "LiveKitAudioSource": {
+        "description": "How the LiveKit worker receives audio from the room.\n\nBoth modes are supported. Use `data_stream` with the LiveKit Agents\nplugin; use `track` for custom integrations that publish a continuous\naudio track directly.",
+        "enum": [
+          "data_stream",
+          "track"
+        ],
+        "title": "LiveKitAudioSource",
+        "type": "string"
+      },
+      "LiveKitTransportConfig": {
+        "additionalProperties": false,
+        "description": "BYO LiveKit transport.\n\nThe customer owns the room and mints `worker_token`; we never touch\ntheir LiveKit API key or secret. The worker publishes\n`protoface-avatar` video and `protoface-avatar-audio` output tracks.\n\nIn `track` mode, call the `lk.clear_buffer` RPC for barge-in after\nstopping or clearing the upstream audio publisher.",
+        "examples": [
+          {
+            "audio_source": "data_stream",
+            "room_name": "demo-room",
+            "type": "livekit",
+            "url": "wss://my-app.livekit.cloud",
+            "worker_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+          }
+        ],
+        "properties": {
+          "audio_source": {
+            "$ref": "#/components/schemas/LiveKitAudioSource",
+            "default": "data_stream",
+            "description": "How the worker receives audio. Track input is statefully converted to 16 kHz mono PCM. See LiveKitAudioSource."
+          },
+          "room_name": {
+            "description": "Name of the LiveKit room the worker should join.",
+            "type": "string"
+          },
+          "subscribe_to_identity": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When `audio_source=track`, pin to this participant. If omitted, the first audio publisher is pinned for the session. Ignored otherwise."
+          },
+          "synthetic_audio_if_no_input": {
+            "default": false,
+            "description": "If True and no participant joins within 10 s, the worker falls back to a synthetic sine generator. Demo aid only; default off.",
+            "type": "boolean"
+          },
+          "type": {
+            "const": "livekit",
+            "default": "livekit",
+            "type": "string"
+          },
+          "url": {
+            "description": "Customer's LiveKit URL, e.g. `wss://my-app.livekit.cloud`.",
+            "type": "string"
+          },
+          "worker_identity": {
+            "default": "protoface-worker",
+            "description": "Identity the worker presents inside the room.",
+            "type": "string"
+          },
+          "worker_token": {
+            "description": "Short-lived JWT the customer mints authorizing our worker to join the room. **Write-only.** Never echoed back on read; `GET /v1/sessions/{id}.transport.worker_token` returns the string `\"[redacted]\"`.",
+            "type": "string",
+            "writeOnly": true
+          }
+        },
+        "required": [
+          "url",
+          "room_name",
+          "worker_token"
+        ],
+        "title": "LiveKitTransportConfig",
+        "type": "object"
+      },
+      "ModelList": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/ModelView"
+            },
+            "type": "array"
+          },
+          "object": {
+            "const": "list",
+            "default": "list",
+            "type": "string"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "ModelList",
+        "type": "object"
+      },
+      "ModelView": {
+        "properties": {
+          "aliases": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "available": {
+            "type": "boolean"
+          },
+          "catalog_visibility": {
+            "default": "listed",
+            "description": "Presentation policy: api_only models remain callable and discoverable through the API, but are omitted from Studio and browsable marketing catalogs.",
+            "enum": [
+              "listed",
+              "api_only"
+            ],
+            "type": "string"
+          },
+          "contract_revision": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "display_name": {
+            "type": "string"
+          },
+          "execution_modes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "execution_targets": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "family": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "input_modalities": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "object": {
+            "const": "model",
+            "default": "model",
+            "type": "string"
+          },
+          "operations": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "output_modalities": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "output_quality_descriptions": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "owner": {
+            "type": "string"
+          },
+          "pricing": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "request_schemas": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "revision": {
+            "type": "string"
+          },
+          "schema_fingerprints": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Per-operation SHA-256 digests of request controls and validation rules. Pricing and descriptive copy do not affect these digests; a digest does not guarantee backwards compatibility.",
+            "type": "object"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "owner",
+          "display_name",
+          "description",
+          "family",
+          "revision",
+          "contract_revision",
+          "operations",
+          "input_modalities",
+          "output_modalities",
+          "execution_modes",
+          "execution_targets",
+          "pricing",
+          "available"
+        ],
+        "title": "ModelView",
+        "type": "object"
+      },
+      "PipecatSessionCreateRequest": {
+        "additionalProperties": false,
+        "description": "Start request for a Pipecat avatar media session.",
+        "properties": {
+          "avatar_id": {
+            "description": "Stable `av_...` avatar id.",
+            "type": "string"
+          },
+          "idle_timeout_seconds": {
+            "default": 30,
+            "maximum": 600.0,
+            "minimum": 1.0,
+            "type": "integer"
+          },
+          "max_duration_seconds": {
+            "anyOf": [
+              {
+                "maximum": 3600.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "metadata": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "object"
+          },
+          "quality": {
+            "$ref": "#/components/schemas/QualityTier",
+            "default": "standard",
+            "description": "Video output quality tier (`standard` SD is supported on Pipecat sessions)."
+          },
+          "relay_mode": {
+            "const": "websocket",
+            "default": "websocket",
+            "type": "string"
+          }
+        },
+        "required": [
+          "avatar_id"
+        ],
+        "title": "PipecatSessionCreateRequest",
+        "type": "object"
+      },
+      "PipecatSessionView": {
+        "additionalProperties": false,
+        "description": "Pipecat avatar media session.",
+        "properties": {
+          "object": {
+            "const": "pipecat.session",
+            "default": "pipecat.session",
+            "type": "string"
+          },
+          "relay": {
+            "$ref": "#/components/schemas/PipecatWebSocketRelayView"
+          },
+          "session": {
+            "$ref": "#/components/schemas/Session"
+          }
+        },
+        "required": [
+          "session",
+          "relay"
+        ],
+        "title": "PipecatSessionView",
+        "type": "object"
+      },
+      "PipecatTransportConfig": {
+        "additionalProperties": false,
+        "description": "Reserved \u2014 BYO Pipecat transport.\n\n`POST /v1/sessions` still rejects `transport.type=pipecat`; use\n`POST /v1/pipecat/sessions` for the Protoface Pipecat video service.",
+        "properties": {
+          "type": {
+            "const": "pipecat",
+            "default": "pipecat",
+            "type": "string"
+          }
+        },
+        "title": "PipecatTransportConfig",
+        "type": "object"
+      },
+      "PipecatWebSocketRelayView": {
+        "additionalProperties": false,
+        "description": "Short-lived direct media connection details for the Pipecat plugin.",
+        "properties": {
+          "audio_sample_rate": {
+            "type": "integer"
+          },
+          "decoded_video_format": {
+            "const": "RGB",
+            "type": "string"
+          },
+          "media_token": {
+            "type": "string",
+            "writeOnly": true
+          },
+          "media_url": {
+            "type": "string"
+          },
+          "protocol": {
+            "type": "string"
+          },
+          "supports_audio_output": {
+            "type": "boolean"
+          },
+          "type": {
+            "const": "websocket",
+            "default": "websocket",
+            "type": "string"
+          },
+          "video_encoding": {
+            "enum": [
+              "jpeg",
+              "rgb24"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "protocol",
+          "media_url",
+          "media_token",
+          "audio_sample_rate",
+          "video_encoding",
+          "decoded_video_format",
+          "supports_audio_output"
+        ],
+        "title": "PipecatWebSocketRelayView",
+        "type": "object"
+      },
+      "PlanView": {
+        "additionalProperties": false,
+        "properties": {
+          "custom_avatar_slots": {
+            "type": "integer"
+          },
+          "enterprise": {
+            "default": false,
+            "type": "boolean"
+          },
+          "extra_avatar_slot_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "extra_credit_unit_micros": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "family": {
+            "type": "string"
+          },
+          "included_credits": {
+            "type": "integer"
+          },
+          "key": {
+            "type": "string"
+          },
+          "max_concurrency": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Maximum concurrent realtime sessions. Null when the plan has no artificial concurrency cap."
+          },
+          "max_video_concurrency": {
+            "type": "integer"
+          },
+          "monthly_price_cents": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "session_time_limit_seconds": {
+            "type": "integer"
+          },
+          "studio_generation_concurrency": {
+            "type": "integer"
+          },
+          "studio_project_limit": {
+            "type": "integer"
+          },
+          "studio_unlimited": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StudioUnlimitedRuleView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "voice_clone_slots": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "family",
+          "monthly_price_cents",
+          "included_credits",
+          "extra_credit_unit_micros",
+          "max_video_concurrency",
+          "custom_avatar_slots",
+          "extra_avatar_slot_cents",
+          "session_time_limit_seconds",
+          "studio_project_limit",
+          "studio_generation_concurrency",
+          "voice_clone_slots"
+        ],
+        "title": "PlanView",
+        "type": "object"
+      },
+      "ProvenanceView": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "anyOf": [
+              {
+                "enum": [
+                  "created",
+                  "edited"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ai_generated": {
+            "type": "boolean"
+          },
+          "generated_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "generation_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "model_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "models": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/GeneratingModelView"
+                },
+                "maxItems": 32,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "provider": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "provider",
+          "ai_generated"
+        ],
+        "title": "ProvenanceView",
+        "type": "object"
+      },
+      "QualityTier": {
+        "description": "Video output quality tier: `standard` for SD (default on all plans) or `high` for 1080p HD on LiveKit sessions (requires a Launch, Scale, or Enterprise plan).",
+        "enum": [
+          "standard",
+          "high"
+        ],
+        "title": "QualityTier",
+        "type": "string"
+      },
+      "QuotaLimits": {
+        "additionalProperties": false,
+        "examples": [
+          {
+            "balance_credits": 1240,
+            "can_start_session": true,
+            "current_period_end": "2026-08-01T00:00:00Z",
+            "current_period_start": "2026-07-01T00:00:00Z",
+            "included_balance_credits": 740,
+            "included_credits_limit": 7500,
+            "included_credits_used": 6760,
+            "low_balance_threshold_credits": 1500,
+            "plan_key": "launch",
+            "rollover_balance_credits": 500,
+            "status": "active"
+          }
+        ],
+        "properties": {
+          "balance_credits": {
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "can_start_session": {
+            "type": "boolean"
+          },
+          "current_period_end": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "current_period_start": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "included_balance_credits": {
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "included_credits_limit": {
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "included_credits_used": {
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "low_balance_threshold_credits": {
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "plan_key": {
+            "type": "string"
+          },
+          "rollover_balance_credits": {
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "plan_key",
+          "status",
+          "balance_credits",
+          "included_balance_credits",
+          "rollover_balance_credits",
+          "included_credits_limit",
+          "included_credits_used",
+          "current_period_start",
+          "current_period_end",
+          "low_balance_threshold_credits",
+          "can_start_session"
+        ],
+        "title": "QuotaLimits",
+        "type": "object"
+      },
+      "RunCancelView": {
+        "description": "Confirmed cancellation, with the run and released reservation.",
+        "properties": {
+          "audio": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RunFileView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "capacity_wait": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CapacityWaitView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "completed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "credits": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RunCreditsView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "credits_released": {
+            "description": "Credits released by the confirmed cancellation.",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "deleted_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RunErrorView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "eta": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RunEtaView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "external_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "image": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RunFileView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "metadata": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "model": {
+            "type": "string"
+          },
+          "model_revision": {
+            "type": "string"
+          },
+          "object": {
+            "const": "run",
+            "default": "run",
+            "type": "string"
+          },
+          "operation": {
+            "type": "string"
+          },
+          "outputs": {
+            "items": {
+              "$ref": "#/components/schemas/RunOutputView"
+            },
+            "type": "array"
+          },
+          "progress": {
+            "type": "integer"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "type": "string"
+          },
+          "video": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RunFileView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "model",
+          "model_revision",
+          "operation",
+          "status",
+          "progress",
+          "outputs",
+          "credits",
+          "error",
+          "metadata",
+          "external_id",
+          "created_at",
+          "started_at",
+          "completed_at",
+          "message",
+          "credits_released"
+        ],
+        "title": "RunCancelView",
+        "type": "object"
+      },
+      "RunCreditsView": {
+        "properties": {
+          "charged": {
+            "type": "integer"
+          },
+          "pricing_version": {
+            "type": "string"
+          },
+          "reserved": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "pricing_version",
+          "reserved",
+          "charged"
+        ],
+        "title": "RunCreditsView",
+        "type": "object"
+      },
+      "RunDeletionView": {
+        "properties": {
+          "completed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Set when storage purge failed, or when deletion completed but some input assets were retained because they cannot be distinguished from library uploads."
+          },
+          "id": {
+            "type": "string"
+          },
+          "object": {
+            "const": "run.deletion",
+            "default": "run.deletion",
+            "type": "string"
+          },
+          "requested_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "run_id": {
+            "type": "string"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "run_id",
+          "status",
+          "requested_at"
+        ],
+        "title": "RunDeletionView",
+        "type": "object"
+      },
+      "RunErrorView": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "RunErrorView",
+        "type": "object"
+      },
+      "RunEtaView": {
+        "description": "Remaining time to output; absent whenever the platform cannot honestly say.",
+        "properties": {
+          "p50_seconds": {
+            "type": "number"
+          },
+          "p95_seconds": {
+            "type": "number"
+          },
+          "source": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "p50_seconds",
+          "p95_seconds",
+          "source"
+        ],
+        "title": "RunEtaView",
+        "type": "object"
+      },
+      "RunEventList": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/RunEventView"
+            },
+            "type": "array"
+          },
+          "has_more": {
+            "type": "boolean"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "object": {
+            "const": "list",
+            "default": "list",
+            "type": "string"
+          }
+        },
+        "required": [
+          "data",
+          "has_more",
+          "next_cursor"
+        ],
+        "title": "RunEventList",
+        "type": "object"
+      },
+      "RunEventView": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "data": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "id": {
+            "type": "string"
+          },
+          "part_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sequence": {
+            "type": "integer"
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "sequence",
+          "type",
+          "part_id",
+          "data",
+          "created_at"
+        ],
+        "title": "RunEventView",
+        "type": "object"
+      },
+      "RunFileView": {
+        "properties": {
+          "content_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "file_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "file_size": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "content_type",
+          "file_name",
+          "file_size"
+        ],
+        "title": "RunFileView",
+        "type": "object"
+      },
+      "RunList": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/RunView"
+            },
+            "type": "array"
+          },
+          "has_more": {
+            "type": "boolean"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "object": {
+            "const": "list",
+            "default": "list",
+            "type": "string"
+          }
+        },
+        "required": [
+          "data",
+          "has_more",
+          "next_cursor"
+        ],
+        "title": "RunList",
+        "type": "object"
+      },
+      "RunOutputView": {
+        "properties": {
+          "asset_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "data": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "file": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RunFileView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "modality": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "type": {
+            "enum": [
+              "text",
+              "asset",
+              "data"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "role",
+          "modality",
+          "type"
+        ],
+        "title": "RunOutputView",
+        "type": "object"
+      },
+      "RunQueuedView": {
+        "description": "Acknowledgement returned the moment a run is queued and its credits held.\n\nThe estimate is echoed back because the reservation has already been taken\nagainst the organization's balance by the time this is returned.",
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "credit_estimate": {
+            "$ref": "#/components/schemas/CreditEstimateView"
+          },
+          "id": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "model_revision": {
+            "type": "string"
+          },
+          "object": {
+            "const": "run",
+            "default": "run",
+            "type": "string"
+          },
+          "operation": {
+            "type": "string"
+          },
+          "response_url": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "status_url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "model",
+          "model_revision",
+          "operation",
+          "status",
+          "credit_estimate",
+          "status_url",
+          "response_url",
+          "created_at"
+        ],
+        "title": "RunQueuedView",
+        "type": "object"
+      },
+      "RunStatusView": {
+        "properties": {
+          "capacity_wait": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CapacityWaitView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RunErrorView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "eta": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RunEtaView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "object": {
+            "const": "run.status",
+            "default": "run.status",
+            "type": "string"
+          },
+          "progress": {
+            "type": "integer"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "progress",
+          "error"
+        ],
+        "title": "RunStatusView",
+        "type": "object"
+      },
+      "RunView": {
+        "description": "One finished or in-flight run.\n\n`video` / `image` / `audio` are a convenience projection: each carries the\nsole output of that modality when the run produced exactly one, which is the\nshape most clients read. `outputs` is the complete record and is the only\nplace multi-part results, text, and structured data appear. The modality to\nfield-name mapping is a platform convention, not a per-model fact.",
+        "properties": {
+          "audio": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RunFileView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "capacity_wait": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CapacityWaitView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "completed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "credits": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RunCreditsView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "deleted_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RunErrorView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "eta": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RunEtaView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "external_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "image": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RunFileView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "metadata": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "model": {
+            "type": "string"
+          },
+          "model_revision": {
+            "type": "string"
+          },
+          "object": {
+            "const": "run",
+            "default": "run",
+            "type": "string"
+          },
+          "operation": {
+            "type": "string"
+          },
+          "outputs": {
+            "items": {
+              "$ref": "#/components/schemas/RunOutputView"
+            },
+            "type": "array"
+          },
+          "progress": {
+            "type": "integer"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "type": "string"
+          },
+          "video": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RunFileView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "model",
+          "model_revision",
+          "operation",
+          "status",
+          "progress",
+          "outputs",
+          "credits",
+          "error",
+          "metadata",
+          "external_id",
+          "created_at",
+          "started_at",
+          "completed_at"
+        ],
+        "title": "RunView",
+        "type": "object"
+      },
+      "Session": {
+        "additionalProperties": false,
+        "description": "Public session resource \u2014 what `GET /v1/sessions/{id}` returns.",
+        "examples": [
+          {
+            "avatar_id": "av_stock_001",
+            "billing_surface": "api",
+            "created_at": "2026-05-25T19:00:00.123Z",
+            "first_frame_at": "2026-05-25T19:00:02.001Z",
+            "id": "sess_01HXY5K8E7QYG3X8Z6N9R7S0VR",
+            "idle_timeout_seconds": 30,
+            "max_duration_seconds": 600,
+            "metadata": {
+              "customer_session_id": "abc123"
+            },
+            "object": "session",
+            "quality": "standard",
+            "started_at": "2026-05-25T19:00:01.456Z",
+            "status": "running",
+            "transport": {
+              "audio_source": "data_stream",
+              "room_name": "demo-room",
+              "type": "livekit",
+              "url": "wss://my-app.livekit.cloud"
+            },
+            "usage": {
+              "billable_seconds": 12,
+              "frames": 300
+            }
+          }
+        ],
+        "properties": {
+          "avatar_id": {
+            "type": "string"
+          },
+          "billing_surface": {
+            "$ref": "#/components/schemas/BillingSurface",
+            "default": "api",
+            "description": "Service that created the session. Use this to group usage reporting."
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "ended_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "failed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "failure": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SessionFailure"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "first_frame_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Set on `session.first_frame`."
+          },
+          "id": {
+            "description": "`sess_\u2026` prefixed ULID.",
+            "type": "string"
+          },
+          "idle_timeout_seconds": {
+            "type": "integer"
+          },
+          "max_duration_seconds": {
+            "type": "integer"
+          },
+          "metadata": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "object"
+          },
+          "object": {
+            "const": "session",
+            "default": "session",
+            "type": "string"
+          },
+          "quality": {
+            "$ref": "#/components/schemas/QualityTier"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Set when worker emits `session.starting`."
+          },
+          "status": {
+            "$ref": "#/components/schemas/SessionStatus"
+          },
+          "transport": {
+            "discriminator": {
+              "mapping": {
+                "livekit": "#/components/schemas/LiveKitTransportConfig",
+                "pipecat": "#/components/schemas/PipecatTransportConfig",
+                "websocket": "#/components/schemas/WebSocketTransportConfig"
+              },
+              "propertyName": "type"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/LiveKitTransportConfig"
+              },
+              {
+                "$ref": "#/components/schemas/WebSocketTransportConfig"
+              },
+              {
+                "$ref": "#/components/schemas/PipecatTransportConfig"
+              }
+            ]
+          },
+          "usage": {
+            "$ref": "#/components/schemas/SessionUsage"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "avatar_id",
+          "transport",
+          "quality",
+          "max_duration_seconds",
+          "idle_timeout_seconds",
+          "metadata",
+          "created_at"
+        ],
+        "title": "Session",
+        "type": "object"
+      },
+      "SessionCreateRequest": {
+        "additionalProperties": false,
+        "description": "Request body for `POST /v1/sessions`.",
+        "examples": [
+          {
+            "avatar_id": "av_stock_001",
+            "idle_timeout_seconds": 30,
+            "max_duration_seconds": 600,
+            "metadata": {
+              "customer_session_id": "abc123"
+            },
+            "quality": "standard",
+            "transport": {
+              "room_name": "demo-room",
+              "type": "livekit",
+              "url": "wss://my-app.livekit.cloud",
+              "worker_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+            }
+          }
+        ],
+        "properties": {
+          "avatar_id": {
+            "description": "Stable `av_\u2026` avatar id. Must reference a platform stock avatar or customer avatar the caller's API key can access.",
+            "type": "string"
+          },
+          "idle_timeout_seconds": {
+            "default": 30,
+            "description": "End the session automatically after this many seconds without received audio. Only applies to transports that observe inbound audio; ignored otherwise. In LiveKit track mode, every received audio frame, including silence, resets this timeout.",
+            "maximum": 600.0,
+            "minimum": 1.0,
+            "type": "integer"
+          },
+          "max_duration_seconds": {
+            "anyOf": [
+              {
+                "maximum": 3600.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional customer-requested hard ceiling on session duration. The API clamps this to the caller's plan limit and returns the effective value on the Session resource."
+          },
+          "metadata": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "description": "Customer-owned free-form JSON, <= 8 KB. Keys prefixed with `_avatar.` are managed by Protoface.",
+            "type": "object"
+          },
+          "quality": {
+            "$ref": "#/components/schemas/QualityTier",
+            "default": "standard",
+            "description": "Video output quality tier: `standard` for SD (default on all plans) or `high` for 1080p HD (LiveKit sessions on Launch, Scale, or Enterprise plans)."
+          },
+          "transport": {
+            "description": "Discriminated union of transport configs, keyed by `type`.",
+            "discriminator": {
+              "mapping": {
+                "livekit": "#/components/schemas/LiveKitTransportConfig",
+                "pipecat": "#/components/schemas/PipecatTransportConfig",
+                "websocket": "#/components/schemas/WebSocketTransportConfig"
+              },
+              "propertyName": "type"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/LiveKitTransportConfig"
+              },
+              {
+                "$ref": "#/components/schemas/WebSocketTransportConfig"
+              },
+              {
+                "$ref": "#/components/schemas/PipecatTransportConfig"
+              }
+            ]
+          }
+        },
+        "required": [
+          "avatar_id",
+          "transport"
+        ],
+        "title": "SessionCreateRequest",
+        "type": "object"
+      },
+      "SessionFailure": {
+        "additionalProperties": false,
+        "description": "Populated when `Session.status == failed`.",
+        "properties": {
+          "code": {
+            "description": "Stable lower_snake_case subcode.",
+            "type": "string"
+          },
+          "message": {
+            "description": "Human-readable summary; not stable.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "SessionFailure",
+        "type": "object"
+      },
+      "SessionList": {
+        "additionalProperties": false,
+        "description": "Cursor-paginated list of sessions.",
+        "examples": [
+          {
+            "data": [],
+            "has_more": false,
+            "object": "list"
+          }
+        ],
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/Session"
+            },
+            "type": "array"
+          },
+          "has_more": {
+            "type": "boolean"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Pass as `starting_after` on the next request to continue."
+          },
+          "object": {
+            "const": "list",
+            "default": "list",
+            "type": "string"
+          }
+        },
+        "required": [
+          "data",
+          "has_more"
+        ],
+        "title": "SessionList",
+        "type": "object"
+      },
+      "SessionStatus": {
+        "description": "Public session lifecycle.\n\nTerminal states are `ended`, `failed`, `canceled`. `ending` is the\ngraceful-drain state while a worker finishes publishing in-flight frames.",
+        "enum": [
+          "created",
+          "queued",
+          "starting",
+          "running",
+          "ending",
+          "ended",
+          "failed",
+          "canceled"
+        ],
+        "title": "SessionStatus",
+        "type": "string"
+      },
+      "SessionUsage": {
+        "additionalProperties": false,
+        "description": "Live usage counters embedded in the Session resource.\n\nEventually-consistent \u2014 lags the latest worker heartbeat by up to\none interval. Canonical billing data lives in `UsageEvent`.",
+        "properties": {
+          "billable_seconds": {
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "frames": {
+            "minimum": 0.0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "billable_seconds",
+          "frames"
+        ],
+        "title": "SessionUsage",
+        "type": "object"
+      },
+      "StartRequest": {
+        "additionalProperties": true,
+        "description": "Accept flat and nested field shapes used by Agora Generic Avatar.",
+        "properties": {
+          "app_id": {
+            "type": "string"
+          },
+          "aspect_ratio": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "avatar_id": {
+            "type": "string"
+          },
+          "channel": {
+            "type": "string"
+          },
+          "enable_string_uid": {
+            "default": false,
+            "type": "boolean"
+          },
+          "idle_timeout_seconds": {
+            "default": 120,
+            "maximum": 600.0,
+            "minimum": 1.0,
+            "type": "integer"
+          },
+          "quality": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "token": {
+            "type": "string"
+          },
+          "uid": {
+            "type": "string"
+          },
+          "video_encoding": {
+            "default": "h264",
+            "type": "string"
+          },
+          "video_height": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "video_width": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "avatar_id",
+          "app_id",
+          "channel",
+          "token",
+          "uid"
+        ],
+        "title": "StartRequest",
+        "type": "object"
+      },
+      "StartResponse": {
+        "properties": {
+          "session_id": {
+            "type": "string"
+          },
+          "session_token": {
+            "type": "string"
+          },
+          "websocket_address": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "session_id",
+          "websocket_address",
+          "session_token"
+        ],
+        "title": "StartResponse",
+        "type": "object"
+      },
+      "StatusComponent": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "operational",
+              "degraded",
+              "outage"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "status"
+        ],
+        "title": "StatusComponent",
+        "type": "object"
+      },
+      "StatusResponse": {
+        "additionalProperties": false,
+        "description": "`GET /v1/status` response.",
+        "properties": {
+          "components": {
+            "items": {
+              "$ref": "#/components/schemas/StatusComponent"
+            },
+            "type": "array"
+          },
+          "status": {
+            "description": "Roll-up of all components.",
+            "enum": [
+              "operational",
+              "degraded",
+              "outage"
+            ],
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "components",
+          "updated_at"
+        ],
+        "title": "StatusResponse",
+        "type": "object"
+      },
+      "StopRequest": {
+        "additionalProperties": false,
+        "description": "Agora Generic Avatar stop-session request.",
+        "properties": {
+          "session_id": {
+            "type": "string"
+          },
+          "session_token": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "session_id",
+          "session_token"
+        ],
+        "title": "StopRequest",
+        "type": "object"
+      },
+      "StopResponse": {
+        "properties": {
+          "message": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "message"
+        ],
+        "title": "StopResponse",
+        "type": "object"
+      },
+      "StudioUnlimitedRuleView": {
+        "additionalProperties": false,
+        "properties": {
+          "max_duration_seconds_by_quality": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object"
+          },
+          "priority": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "max_duration_seconds_by_quality",
+          "priority"
+        ],
+        "title": "StudioUnlimitedRuleView",
+        "type": "object"
+      },
+      "UsageChargeSummary": {
+        "additionalProperties": false,
+        "description": "One settled model or Studio charge for customer-visible audit history.",
+        "properties": {
+          "billing_surface": {
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "credits_charged": {
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "id": {
+            "type": "string"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Customer-facing model identifier for the charge, using the same resolution as `by_model`. Null when the work bills no model, or bills one that is not offered as a customer-facing model."
+          },
+          "operation": {
+            "type": "string"
+          },
+          "project_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "scene_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "billing_surface",
+          "operation",
+          "source_id",
+          "credits_charged",
+          "created_at"
+        ],
+        "title": "UsageChargeSummary",
+        "type": "object"
+      },
+      "UsageSummary": {
+        "additionalProperties": false,
+        "description": "Aggregated usage; returned by `GET /v1/usage`.",
+        "examples": [
+          {
+            "billable_seconds": 14280,
+            "by_billing_surface": {
+              "api": 180,
+              "playground": 58
+            },
+            "by_model": {
+              "lightricks/ltx-2.5-fast": 58,
+              "minimax/minimax-h3": 180
+            },
+            "by_quality": {
+              "high": 2280,
+              "standard": 12000
+            },
+            "by_speech_billing_mode": {
+              "customer_managed": 180,
+              "platform_managed": 58
+            },
+            "credits_charged": 238,
+            "daily_credits_by_billing_surface": {
+              "2026-05-24": {
+                "api": 180
+              },
+              "2026-05-25": {
+                "playground": 58
+              }
+            },
+            "period_end": "2026-05-25T19:00:00Z",
+            "period_start": "2026-05-01T00:00:00Z",
+            "sessions": 42
+          }
+        ],
+        "properties": {
+          "billable_seconds": {
+            "description": "Total billable seconds across all sessions in the window.",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "by_billing_surface": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "description": "`credits_charged` per billing surface.",
+            "type": "object"
+          },
+          "by_embed": {
+            "description": "Embed-attributed usage, ordered by credits then time.",
+            "items": {
+              "$ref": "#/components/schemas/EmbedUsageSummary"
+            },
+            "type": "array"
+          },
+          "by_model": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "description": "`credits_charged` per model identifier, across every charge in the window. Charges that are not attributed to a model are omitted, as are charges for internal models that are not offered as customer-facing models, so these values intentionally do not sum to `credits_charged`. Unlike `recent_charges`, this covers the whole window rather than the most recent settled charges.",
+            "type": "object"
+          },
+          "by_operation": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "description": "`credits_charged` per durable billable operation identifier.",
+            "type": "object"
+          },
+          "by_quality": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "description": "`billable_seconds` per quality tier. Forward-compatible breakdown \u2014 additional `by_*` slices may appear over time.",
+            "propertyNames": {
+              "$ref": "#/components/schemas/QualityTier"
+            },
+            "type": "object"
+          },
+          "by_speech_billing_mode": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "description": "`credits_charged` per speech billing mode.",
+            "type": "object"
+          },
+          "credits_charged": {
+            "default": 0,
+            "description": "Total credits charged across all usage events in the window.",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "daily_credits_by_billing_surface": {
+            "additionalProperties": {
+              "additionalProperties": {
+                "type": "integer"
+              },
+              "type": "object"
+            },
+            "description": "`credits_charged` per requested timezone day and billing surface. Keys use `YYYY-MM-DD`.",
+            "type": "object"
+          },
+          "period_end": {
+            "description": "Exclusive end of the aggregated window. Matches the `period_end` query argument.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "period_start": {
+            "description": "Inclusive start of the aggregated window. Matches the `period_start` query argument.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "recent_charges": {
+            "description": "Most recent settled model and Studio charges in the requested window.",
+            "items": {
+              "$ref": "#/components/schemas/UsageChargeSummary"
+            },
+            "type": "array"
+          },
+          "sessions": {
+            "description": "Number of sessions that contributed usage in the window.",
+            "minimum": 0.0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "period_start",
+          "period_end",
+          "billable_seconds",
+          "sessions"
+        ],
+        "title": "UsageSummary",
+        "type": "object"
+      },
+      "VerificationView": {
+        "additionalProperties": false,
+        "properties": {
+          "ingredient_status": {
+            "anyOf": [
+              {
+                "enum": [
+                  "present",
+                  "issues"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "provenance": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProvenanceView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "enum": [
+              "verified",
+              "untrusted",
+              "invalid",
+              "expired",
+              "missing",
+              "external"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "VerificationView",
+        "type": "object"
+      },
+      "WebSocketTransportConfig": {
+        "additionalProperties": false,
+        "description": "Reserved \u2014 raw WebSocket transport. **Not yet available.**\n\nListed in the schema so existing clients keep parsing future responses,\nbut `POST /v1/sessions` rejects it today with\n`invalid_request` / `code=transport.unsupported`.",
+        "properties": {
+          "type": {
+            "const": "websocket",
+            "default": "websocket",
+            "type": "string"
+          }
+        },
+        "title": "WebSocketTransportConfig",
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "AgoraApiKey": {
+        "description": "Full Protoface API key for Agora Generic Avatar endpoints. Pass as `X-API-Key: sk_live_\u2026`. HTTP 401 `missing_api_key` means this header is absent or empty.",
+        "in": "header",
+        "name": "X-API-Key",
+        "type": "apiKey"
+      },
+      "ApiKey": {
+        "bearerFormat": "sk_live_*",
+        "description": "Production API key created at https://app.protoface.com for https://api.protoface.com; no activation step or environment switch. Pass the full secret shown once at creation as `Authorization: Bearer sk_live_\u2026`, not the short dashboard identifier. HTTP 401 `missing_authorization` means the header did not parse; the key was not looked up. A token that passes parsing can return `api_key.unknown`, `api_key.revoked`, `api_key.expired`, or `api_key.environment`. See https://docs.protoface.com/reference/errors#authentication-codes.",
+        "scheme": "bearer",
+        "type": "http"
+      }
+    }
+  },
+  "info": {
+    "description": "Create realtime avatar sessions.\n\n### Authentication\nAll `/v1/*` endpoints except `GET /v1/status` and `GET /v1/billing/plans`\nrequire an API key. Most use a Bearer header:\n\n```\nAuthorization: Bearer sk_live_...\n```\n\nAgora Generic Avatar endpoints `POST /v1/agora/session/start` and\n`DELETE /v1/agora/session/stop` use the same full secret in an `X-API-Key`\nheader:\n\n```\nX-API-Key: sk_live_...\n```\n\nA key created at https://app.protoface.com is a production key for\nhttps://api.protoface.com, ready to use without an activation step or an\nenvironment switch. `sk_live_` is the only customer API key prefix.\nThe full secret is shown once at creation. The dashboard key list later\nshows only `sk_live_` plus the last four characters; that identifier cannot\nauthenticate. Replace `sk_live_...` in examples with the full secret.\n\nTest with `GET /v1/models` and the Authorization header above. Your plan\nand credit balance do not gate this call. Insufficient credits on a\nbillable call return HTTP 402.\n\n### Idempotency\n`POST /v1/sessions` may include an `Idempotency-Key` header (any opaque string,\n<= 255 chars). Retries with the same key inside 24 hours return the first\nresponse. The header is optional.\n\n### Errors\nEvery non-2xx response is a JSON body of the form:\n\n```json\n{\n  \"error\": {\n    \"type\": \"invalid_request\",\n    \"code\": \"transport.unsupported\",\n    \"message\": \"transport.type=pipecat is not supported\",\n    \"param\": \"transport.type\",\n    \"request_id\": \"req_01HXY...\"\n  }\n}\n```\n\nSwitch on `error.code` (stable lower_snake_case or dotted), not `error.message`.\nThe message provides readable context, but its wording may change.\n\n| `error.code` | HTTP | When |\n| --- | --- | --- |\n| `missing_authorization` | 401 | On Bearer endpoints: Authorization header absent, scheme not Bearer (case-insensitive), token not prefixed with `sk_live_`, or fewer than 16 characters after the prefix. The key was not looked up. |\n| `missing_api_key` | 401 | The `X-API-Key` header is absent or empty on an Agora endpoint. |\n| `api_key.unknown` | 401 | The supplied API key matched no key. |\n| `api_key.revoked` | 401 | The key is revoked. |\n| `api_key.expired` | 401 | The key is past its expiry. |\n| `api_key.environment` | 401 | The key belongs to a different environment than this host. |\n| `org.suspended` | 403 | The account is suspended. |\n| `api_key.scope_required` | 403 | The key is valid but lacks a required scope. |\n\n`missing_authorization` is a header parse failure, not an account activation\nerror. Its message describes the expected `Authorization: Bearer sk_live_\u2026`\nheader. Rotating keys does not fix a request that still sends a missing or\nmalformed header. Check the outgoing header with the secret redacted; never\nsend the secret to support. Include `request_id` when asking for help.\nSee https://docs.protoface.com/guides/authentication and\nhttps://docs.protoface.com/reference/errors#authentication-codes.\n\n### Pagination\nList endpoints use cursor pagination:\n\n```\nGET /v1/sessions?limit=20&starting_after=sess_01HXY...\n```\n\nResponse shape:\n\n```json\n{\n  \"object\": \"list\",\n  \"data\": [...],\n  \"has_more\": true,\n  \"next_cursor\": \"sess_01HXY...\"\n}\n```\n",
+    "summary": "Protoface \u2014 realtime avatar API for developers.",
+    "title": "Protoface API",
+    "version": "0.1.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/v1/embed/{embed_public_id}/config": {
+      "get": {
+        "operationId": "get_embed_config",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "embed_public_id",
+            "required": true,
+            "schema": {
+              "maxLength": 120,
+              "minLength": 1,
+              "title": "Embed Public Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrowserEmbedConfigView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "Request body or parameters failed validation."
+          }
+        },
+        "summary": "Get Embed Config",
+        "tags": [
+          "avatar-embed"
+        ]
+      }
+    },
+    "/api/v1/embed/{embed_public_id}/conversations": {
+      "post": {
+        "operationId": "create_embed_conversation",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "embed_public_id",
+            "required": true,
+            "schema": {
+              "maxLength": 120,
+              "minLength": 1,
+              "title": "Embed Public Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmbedConversationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmbedConversationView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "Request body or parameters failed validation."
+          }
+        },
+        "summary": "Create Embed Conversation",
+        "tags": [
+          "avatar-embed"
+        ]
+      }
+    },
+    "/api/v1/embed/{embed_public_id}/conversations/{room}/status": {
+      "get": {
+        "operationId": "get_embed_status",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "embed_public_id",
+            "required": true,
+            "schema": {
+              "maxLength": 120,
+              "minLength": 1,
+              "title": "Embed Public Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "room",
+            "required": true,
+            "schema": {
+              "maxLength": 120,
+              "minLength": 1,
+              "title": "Room",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmbedStatusView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "Request body or parameters failed validation."
+          }
+        },
+        "summary": "Get Embed Status",
+        "tags": [
+          "avatar-embed"
+        ]
+      }
+    },
+    "/api/v1/embed/{embed_public_id}/conversations/{room}/stop": {
+      "post": {
+        "operationId": "stop_embed_conversation",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "embed_public_id",
+            "required": true,
+            "schema": {
+              "maxLength": 120,
+              "minLength": 1,
+              "title": "Embed Public Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "room",
+            "required": true,
+            "schema": {
+              "maxLength": 120,
+              "minLength": 1,
+              "title": "Room",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "boolean"
+                  },
+                  "title": "Response Stop Embed Conversation",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "Request body or parameters failed validation."
+          }
+        },
+        "summary": "Stop Embed Conversation",
+        "tags": [
+          "avatar-embed"
+        ]
+      }
+    },
+    "/api/v1/embed/{embed_public_id}/portrait": {
+      "get": {
+        "operationId": "get_embed_portrait",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "embed_public_id",
+            "required": true,
+            "schema": {
+              "maxLength": 120,
+              "minLength": 1,
+              "title": "Embed Public Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "Request body or parameters failed validation."
+          }
+        },
+        "summary": "Get Embed Portrait",
+        "tags": [
+          "avatar-embed"
+        ]
+      }
+    },
+    "/api/v1/embed/{embed_public_id}/setup": {
+      "post": {
+        "operationId": "create_embed_setup",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "embed_public_id",
+            "required": true,
+            "schema": {
+              "maxLength": 120,
+              "minLength": 1,
+              "title": "Embed Public Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmbedSetupRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmbedSetupView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "Request body or parameters failed validation."
+          }
+        },
+        "summary": "Create Embed Setup",
+        "tags": [
+          "avatar-embed"
+        ]
+      }
+    },
+    "/v1/agora/session/start": {
+      "post": {
+        "operationId": "start_agora_session",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StartResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "Request body or parameters failed validation."
+          }
+        },
+        "security": [
+          {
+            "AgoraApiKey": []
+          }
+        ],
+        "summary": "Start",
+        "tags": [
+          "agora"
+        ]
+      }
+    },
+    "/v1/agora/session/stop": {
+      "delete": {
+        "operationId": "stop_agora_session",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StopRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StopResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "Request body or parameters failed validation."
+          }
+        },
+        "security": [
+          {
+            "AgoraApiKey": []
+          }
+        ],
+        "summary": "Stop",
+        "tags": [
+          "agora"
+        ]
+      }
+    },
+    "/v1/assets": {
+      "get": {
+        "operationId": "list_assets",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "starting_after",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 40,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Starting After"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssetList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "Request body or parameters failed validation."
+          }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ],
+        "summary": "List assets",
+        "tags": [
+          "assets"
+        ]
+      },
+      "post": {
+        "description": "Upload a durable asset for use in model runs.\n\nAccepts audio, image, video, JSON, or binary model artifacts up to 100 MiB.\nVideo uploads support MP4 (`video/mp4`, `video/x-m4v`), MOV (`video/quicktime`),\nWebM (`video/webm`), and MKV (`video/x-matroska`, `video/matroska`).",
+        "operationId": "upload_asset",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_upload_asset"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssetView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "Request body or parameters failed validation."
+          }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ],
+        "summary": "Upload an asset",
+        "tags": [
+          "assets"
+        ]
+      }
+    },
+    "/v1/assets/{asset_id}": {
+      "delete": {
+        "description": "Permanently delete an asset's stored content.\n\nThis is irreversible. Every stored version of the content is erased rather\nthan hidden, so the bytes cannot be recovered afterwards. The asset record\nis retained with a `deleted` status and its usage and billing history stay\nintact, but the content is no longer downloadable.\n\nDeleting an asset that is already deleted succeeds and does nothing.\n\nReturns `409` when work that is still in progress needs the content \u2014\neither as an input to it, or as the output it is still producing \u2014 or when\nthe content is shared with another resource, in which case delete that\nresource instead.",
+        "operationId": "delete_asset",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "asset_id",
+            "required": true,
+            "schema": {
+              "title": "Asset Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "The asset is a system asset, which cannot be deleted."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "Work that is still in progress needs the content, or the content is shared with another resource. Retry once the work has finished, or delete the owning resource instead."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "Request body or parameters failed validation."
+          }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ],
+        "summary": "Delete an asset",
+        "tags": [
+          "assets"
+        ]
+      },
+      "get": {
+        "operationId": "get_asset",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "asset_id",
+            "required": true,
+            "schema": {
+              "title": "Asset Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssetView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "Request body or parameters failed validation."
+          }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ],
+        "summary": "Retrieve an asset",
+        "tags": [
+          "assets"
+        ]
+      }
+    },
+    "/v1/assets/{asset_id}/content": {
+      "get": {
+        "operationId": "get_asset_content",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "asset_id",
+            "required": true,
+            "schema": {
+              "title": "Asset Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "Request body or parameters failed validation."
+          }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ],
+        "summary": "Retrieve asset content",
+        "tags": [
+          "assets"
+        ]
+      }
+    },
+    "/v1/avatars": {
+      "get": {
+        "description": "List avatars available to the calling org. Includes platform-built-in stock avatars (e.g. `av_stock_001`) and any customer-uploaded avatars.",
+        "operationId": "list_avatars",
+        "parameters": [
+          {
+            "description": "Page size. Default 20, max 100.",
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "description": "Page size. Default 20, max 100.",
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Pagination cursor \u2014 an `av_\u2026` id from a previous page.",
+            "in": "query",
+            "name": "starting_after",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Pagination cursor \u2014 an `av_\u2026` id from a previous page.",
+              "title": "Starting After"
+            }
+          },
+          {
+            "description": "Which avatars to return: `all` (default \u2014 platform stock plus your org's), `platform` (only built-in stock), or `org` (only your custom).",
+            "in": "query",
+            "name": "scope",
+            "required": false,
+            "schema": {
+              "default": "all",
+              "description": "Which avatars to return: `all` (default \u2014 platform stock plus your org's), `platform` (only built-in stock), or `org` (only your custom).",
+              "enum": [
+                "all",
+                "platform",
+                "org"
+              ],
+              "title": "Scope",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Case-insensitive substring filter on avatar name or id.",
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Case-insensitive substring filter on avatar name or id.",
+              "title": "Q"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AvatarList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "Missing or invalid API key."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "Request body or parameters failed validation."
+          }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ],
+        "summary": "List avatars",
+        "tags": [
+          "avatars"
+        ]
+      },
+      "post": {
+        "description": "Upload a portrait image to build a custom avatar. Returns the avatar in `processing`; poll `GET /v1/avatars/{id}` until it is `ready` (or `failed`). `multipart/form-data`: `image` (PNG/JPEG), and optional `name`. Avatar rendering is configured automatically.",
+        "operationId": "create_avatar",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_create_avatar"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Avatar"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "Missing or invalid API key."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unsupported image or configuration."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "Image screening unavailable."
+          }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ],
+        "summary": "Create a custom avatar from an image",
+        "tags": [
+          "avatars"
+        ]
+      }
+    },
+    "/v1/avatars/{avatar_id}": {
+      "delete": {
+        "description": "Delete a custom avatar and permanently remove its uploaded source image and built assets. The avatar disappears from listings and can no longer run sessions; past session and usage records are kept. Platform stock avatars cannot be deleted.",
+        "operationId": "delete_avatar",
+        "parameters": [
+          {
+            "description": "Stable `av_\u2026` avatar id.",
+            "in": "path",
+            "name": "avatar_id",
+            "required": true,
+            "schema": {
+              "description": "Stable `av_\u2026` avatar id.",
+              "title": "Avatar Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "Platform avatars are not deletable."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "Missing or invalid API key."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "No avatar with that id."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "Request body or parameters failed validation."
+          }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ],
+        "summary": "Delete an avatar",
+        "tags": [
+          "avatars"
+        ]
+      },
+      "get": {
+        "description": "Return a single avatar by id.",
+        "operationId": "get_avatar",
+        "parameters": [
+          {
+            "description": "Stable `av_\u2026` avatar id.",
+            "in": "path",
+            "name": "avatar_id",
+            "required": true,
+            "schema": {
+              "description": "Stable `av_\u2026` avatar id.",
+              "title": "Avatar Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Avatar"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "Missing or invalid API key."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "No avatar with that id."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "Request body or parameters failed validation."
+          }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ],
+        "summary": "Retrieve an avatar",
+        "tags": [
+          "avatars"
+        ]
+      }
+    },
+    "/v1/billing/plans": {
+      "get": {
+        "description": "Return the current Protoface billing plan catalog. This endpoint is unauthenticated so signup and pricing UI can render the same catalog used by checkout and enforcement.",
+        "operationId": "list_billing_plans",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PlanView"
+                  },
+                  "title": "Response List Billing Plans",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "Request body or parameters failed validation."
+          }
+        },
+        "summary": "List billing plans",
+        "tags": [
+          "billing"
+        ]
+      }
+    },
+    "/v1/billing/quota": {
+      "get": {
+        "description": "Return the calling org's current credit balance and low-balance threshold so API clients can warn before credits run out.",
+        "operationId": "get_quota_limits",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuotaLimits"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "Missing or invalid API key."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "Request body or parameters failed validation."
+          }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ],
+        "summary": "Get quota limits",
+        "tags": [
+          "billing"
+        ]
+      }
+    },
+    "/v1/models": {
+      "get": {
+        "operationId": "list_models",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "Request body or parameters failed validation."
+          }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ],
+        "summary": "List models",
+        "tags": [
+          "models"
+        ]
+      }
+    },
+    "/v1/models/{model_id}": {
+      "get": {
+        "operationId": "get_model",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "model_id",
+            "required": true,
+            "schema": {
+              "title": "Model Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "Request body or parameters failed validation."
+          }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ],
+        "summary": "Retrieve a model",
+        "tags": [
+          "models"
+        ]
+      }
+    },
+    "/v1/pipecat/sessions": {
+      "post": {
+        "description": "Start a Protoface avatar session for Pipecat. The response contains short-lived WebSocket media credentials used by the `pipecat-protoface` package.",
+        "operationId": "create_pipecat_session",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PipecatSessionCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PipecatSessionView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "Invalid request body."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "Missing or invalid API key."
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "Insufficient credits or inactive billing."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "Avatar not ready."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "Request body or parameters failed validation."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "Pipecat relay unavailable."
+          }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ],
+        "summary": "Create a Pipecat avatar media session",
+        "tags": [
+          "pipecat"
+        ]
+      }
+    },
+    "/v1/run/{model_id}": {
+      "post": {
+        "operationId": "submitRun",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "model_id",
+            "required": true,
+            "schema": {
+              "title": "Model Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 255,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          },
+          {
+            "description": "Optional maximum start wait, in seconds from request creation, including account queue time. Without this header, the server's 30-minute capacity limit starts at the first worker claim. Does not limit a started render.",
+            "in": "header",
+            "name": "X-Capacity-Wait-Seconds",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 1800,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional maximum start wait, in seconds from request creation, including account queue time. Without this header, the server's 30-minute capacity limit starts at the first worker claim. Does not limit a started render.",
+              "title": "X-Capacity-Wait-Seconds"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "title": "Payload",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunQueuedView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "Insufficient credits, or media API generation requires a first credit top-up or paid subscription payment (billing.api_payment_required). Existing paid entitlements, payment history and staff video-watermark waivers qualify. Realtime sessions and non-media operations are unaffected."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "The API key's scopes do not permit this operation."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "The request conflicts with the current state of the run."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "Request body or parameters failed validation."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "Rate limit or queue capacity reached. Retry after the indicated delay."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "Exact pricing or the selected model route is temporarily unavailable."
+          }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ],
+        "summary": "Submit a run",
+        "tags": [
+          "runs"
+        ]
+      }
+    },
+    "/v1/runs": {
+      "get": {
+        "operationId": "listRuns",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "starting_after",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 40,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Starting After"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "The organization has insufficient credits for this run."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "The API key's scopes do not permit this operation."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "The request conflicts with the current state of the run."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "Request body or parameters failed validation."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "Rate limit or queue capacity reached. Retry after the indicated delay."
+          }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ],
+        "summary": "List runs",
+        "tags": [
+          "runs"
+        ]
+      }
+    },
+    "/v1/runs/{run_id}": {
+      "delete": {
+        "description": "Tombstone the run and enqueue irreversible content purge.\n\nThe run id stays listable with empty content so deletion is auditable.\nBilling rows are not removed. Enterprise accounts only.",
+        "operationId": "deleteRun",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunDeletionView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "The organization has insufficient credits for this run."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "The API key's scopes do not permit this operation."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "The request conflicts with the current state of the run."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "Request body or parameters failed validation."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "Rate limit or queue capacity reached. Retry after the indicated delay."
+          }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ],
+        "summary": "Delete a run's content",
+        "tags": [
+          "runs"
+        ]
+      },
+      "get": {
+        "operationId": "getRun",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "The organization has insufficient credits for this run."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "The API key's scopes do not permit this operation."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "The request conflicts with the current state of the run."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "Request body or parameters failed validation."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "Rate limit or queue capacity reached. Retry after the indicated delay."
+          }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ],
+        "summary": "Retrieve a run",
+        "tags": [
+          "runs"
+        ]
+      }
+    },
+    "/v1/runs/{run_id}/cancel": {
+      "post": {
+        "description": "Cancel work that has not begun execution or provider submission.\n\nA successful response confirms cancellation and releases all reserved credits.\nOnce work has started, return 409 `run.not_cancelable` without stopping it:\npoll the status URL and retrieve the original run's outputs when ready.\nReplaying a historical charged cancellation reports its existing charge\nwithout claiming a refund or making another charge.\n\nCancelling twice is not an error, so a client that lost the first response can\nretry without having to know whether it landed.",
+        "operationId": "cancelRun",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunCancelView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "The organization has insufficient credits for this run."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "The API key's scopes do not permit this operation."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "Cancellation is too late once execution or provider submission has begun. The run continues and its outputs remain retrievable. Completed or failed runs also cannot be canceled. The Location header identifies the run.",
+            "headers": {
+              "Location": {
+                "description": "Retrieve this run's status, outputs and credit details.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "Request body or parameters failed validation."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "Rate limit or queue capacity reached. Retry after the indicated delay."
+          }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ],
+        "summary": "Cancel a run",
+        "tags": [
+          "runs"
+        ]
+      }
+    },
+    "/v1/runs/{run_id}/deletion": {
+      "get": {
+        "operationId": "getRunDeletion",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunDeletionView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "The organization has insufficient credits for this run."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "The API key's scopes do not permit this operation."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "The request conflicts with the current state of the run."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "Request body or parameters failed validation."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "Rate limit or queue capacity reached. Retry after the indicated delay."
+          }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ],
+        "summary": "Retrieve a run deletion receipt",
+        "tags": [
+          "runs"
+        ]
+      }
+    },
+    "/v1/runs/{run_id}/events": {
+      "get": {
+        "operationId": "listRunEvents",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "title": "Run Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "after",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "After"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunEventList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "The organization has insufficient credits for this run."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "The API key's scopes do not permit this operation."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "The request conflicts with the current state of the run."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "Request body or parameters failed validation."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "Rate limit or queue capacity reached. Retry after the indicated delay."
+          }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ],
+        "summary": "List run events",
+        "tags": [
+          "runs"
+        ]
+      }
+    },
+    "/v1/runs/{run_id}/status": {
+      "get": {
+        "operationId": "getRunStatus",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunStatusView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "The organization has insufficient credits for this run."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "The API key's scopes do not permit this operation."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "The request conflicts with the current state of the run."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "Request body or parameters failed validation."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "Rate limit or queue capacity reached. Retry after the indicated delay."
+          }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ],
+        "summary": "Poll run status",
+        "tags": [
+          "runs"
+        ]
+      }
+    },
+    "/v1/sessions": {
+      "get": {
+        "description": "List sessions for the calling org, newest first. Repeatable `status` filters OR together; the group aliases `active` and `terminal` expand to the underlying status set. `created_after` / `created_before` accept ISO-8601 UTC. Paginate with `limit` + `starting_after=<last_session_id>`.",
+        "operationId": "list_sessions",
+        "parameters": [
+          {
+            "description": "Repeatable filter. Accepts a `SessionStatus` value or the aliases `active` / `terminal`. Multiple values OR together.",
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Repeatable filter. Accepts a `SessionStatus` value or the aliases `active` / `terminal`. Multiple values OR together.",
+              "title": "Status"
+            }
+          },
+          {
+            "description": "Filter to sessions referencing this avatar.",
+            "in": "query",
+            "name": "avatar_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Filter to sessions referencing this avatar.",
+              "title": "Avatar Id"
+            }
+          },
+          {
+            "description": "Lower bound, inclusive. ISO-8601 UTC.",
+            "in": "query",
+            "name": "created_after",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Lower bound, inclusive. ISO-8601 UTC.",
+              "title": "Created After"
+            }
+          },
+          {
+            "description": "Upper bound, exclusive. ISO-8601 UTC.",
+            "in": "query",
+            "name": "created_before",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Upper bound, exclusive. ISO-8601 UTC.",
+              "title": "Created Before"
+            }
+          },
+          {
+            "description": "Page size. Default 20, max 100.",
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "description": "Page size. Default 20, max 100.",
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Pagination cursor \u2014 a `sess_\u2026` id from a previous page.",
+            "in": "query",
+            "name": "starting_after",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Pagination cursor \u2014 a `sess_\u2026` id from a previous page.",
+              "title": "Starting After"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unknown status filter value."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "Missing or invalid API key."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "Request body or parameters failed validation."
+          }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ],
+        "summary": "List sessions",
+        "tags": [
+          "sessions"
+        ]
+      },
+      "post": {
+        "description": "Allocate a worker and begin a realtime avatar session.\n\nReturns immediately with `status: queued`; poll `GET /v1/sessions/{id}` (or wait for the `session.first_frame` webhook) to see the worker pick the job up. Sessions count against your plan's concurrency cap; a 503 response with `code=at_capacity` and a `Retry-After` header means there are no free workers right now.",
+        "operationId": "create_session",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Protoface-Session-Grant",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Protoface-Session-Grant"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 255,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SessionCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Session"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "Invalid request body."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "Missing or invalid API key."
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "Insufficient credits or inactive billing."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "Plan upgrade required for requested quality, or invalid session grant."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflicting state (e.g. avatar not ready)."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "Request body failed validation."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "Rate limit exceeded."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "No worker capacity; retry later."
+          }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ],
+        "summary": "Create a session",
+        "tags": [
+          "sessions"
+        ]
+      }
+    },
+    "/v1/sessions/{session_id}": {
+      "get": {
+        "description": "Return the current state of a session, including timing and usage counters.",
+        "operationId": "get_session",
+        "parameters": [
+          {
+            "description": "`sess_\u2026` prefixed ULID.",
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "description": "`sess_\u2026` prefixed ULID.",
+              "title": "Session Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Session"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "Missing or invalid API key."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "No session with that id."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "Request body or parameters failed validation."
+          }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ],
+        "summary": "Retrieve a session",
+        "tags": [
+          "sessions"
+        ]
+      }
+    },
+    "/v1/sessions/{session_id}/end": {
+      "post": {
+        "description": "Terminate a session immediately. Idempotent: calling on an already-terminal session returns 200 with the existing state. The session transitions to `canceled` if it had not yet started, or `ending` (then `ended` once the worker drains) if it was running.",
+        "operationId": "end_session",
+        "parameters": [
+          {
+            "description": "`sess_\u2026` prefixed ULID.",
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "description": "`sess_\u2026` prefixed ULID.",
+              "title": "Session Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Protoface-Session-Grant",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Protoface-Session-Grant"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Session"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "Missing or invalid API key."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "No session with that id."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "Request body or parameters failed validation."
+          }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ],
+        "summary": "End a session",
+        "tags": [
+          "sessions"
+        ]
+      }
+    },
+    "/v1/status": {
+      "get": {
+        "description": "Public status of the Protoface platform. Polled by the status page and operator dashboards. Unauthenticated.",
+        "operationId": "get_status",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StatusResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Platform status roll-up",
+        "tags": [
+          "platform"
+        ]
+      }
+    },
+    "/v1/usage": {
+      "get": {
+        "description": "Return aggregated usage for the calling org over a time range.\n\nPass either `period=current_month` (or `previous_month`) for convenience, **or** an explicit `period_start` / `period_end` pair. The two modes are mutually exclusive.",
+        "operationId": "get_usage",
+        "parameters": [
+          {
+            "description": "Convenience period selector; mutually exclusive with explicit range.",
+            "in": "query",
+            "name": "period",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "current_month",
+                    "previous_month"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Convenience period selector; mutually exclusive with explicit range.",
+              "title": "Period"
+            }
+          },
+          {
+            "description": "ISO-8601 UTC. Must be paired with `period_end`.",
+            "in": "query",
+            "name": "period_start",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "ISO-8601 UTC. Must be paired with `period_end`.",
+              "title": "Period Start"
+            }
+          },
+          {
+            "description": "ISO-8601 UTC. Must be paired with `period_start`.",
+            "in": "query",
+            "name": "period_end",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "ISO-8601 UTC. Must be paired with `period_start`.",
+              "title": "Period End"
+            }
+          },
+          {
+            "description": "IANA timezone for daily credit buckets.",
+            "in": "query",
+            "name": "time_zone",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "IANA timezone for daily credit buckets.",
+              "title": "Time Zone"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsageSummary"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "Invalid `period` / range."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "Missing or invalid API key."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "Request body or parameters failed validation."
+          }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ],
+        "summary": "Get usage summary",
+        "tags": [
+          "usage"
+        ]
+      }
+    },
+    "/v1/verify": {
+      "post": {
+        "description": "Unauthenticated, in-memory checks of files up to 32 MB. Send raw media bytes or JSON containing a public media URL. External manifests are not fetched. Results do not establish the truth of claims or the absence of AI generation.",
+        "operationId": "verify_media",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "url": {
+                    "maxLength": 2048,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "url"
+                ],
+                "type": "object"
+              }
+            },
+            "application/octet-stream": {
+              "schema": {
+                "format": "binary",
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VerificationView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [],
+        "summary": "Check embedded Content Credentials",
+        "tags": [
+          "verification"
+        ]
+      }
+    }
+  },
+  "servers": [
+    {
+      "description": "Production",
+      "url": "https://api.protoface.com"
+    }
+  ],
+  "tags": [
+    {
+      "description": "Create, retrieve, list, and end realtime avatar sessions. Sessions stream audio in and video out; their lifecycle drives billing.",
+      "name": "sessions"
+    },
+    {
+      "description": "Avatar definitions. Includes platform stock avatars and customer-uploaded avatars.",
+      "name": "avatars"
+    },
+    {
+      "description": "Reusable multimodal inputs and outputs for asynchronous model runs.",
+      "name": "assets"
+    },
+    {
+      "description": "Provider-neutral model contracts and modality capabilities.",
+      "name": "models"
+    },
+    {
+      "description": "Async model execution with typed multimodal inputs and outputs.",
+      "name": "runs"
+    },
+    {
+      "description": "Aggregate usage for billing reconciliation.",
+      "name": "usage"
+    },
+    {
+      "description": "Public platform metadata \u2014 currently just status. Unauthenticated. Internal load-balancer and task health probes exist on this host but are not part of the documented surface.",
+      "name": "platform"
+    },
+    {
+      "description": "Direct media sessions for the `pipecat-protoface` avatar video service.",
+      "name": "pipecat"
+    },
+    {
+      "description": "Public billing plan metadata for signup and pricing UI.",
+      "name": "billing"
+    }
+  ]
+}

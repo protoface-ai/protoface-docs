@@ -1,0 +1,91 @@
+---
+title: "Pipecat"
+description: "Voeg een live avatar toe aan een Pipecat-pipeline."
+---
+
+Als je spraakagent op Pipecat draait, voegt `pipecat-protoface` een Protoface-avatar toe als videoservice. De service start een gehoste sessie, haalt spraak van de assistent uit de pipeline en stuurt gesynchroniseerde audio- en videoframes naar je uitvoertransport.
+
+Protoface onderhoudt de officiële Pipecat-communityplug-in. Pipecat documenteert de service op [docs.pipecat.ai](https://docs.pipecat.ai/api-reference/server/services/video/protoface).
+
+Gebruik je geen Pipecat? Protoface werkt met veel meer platforms en SDK's. Bekijk [Andere integraties](/nl/guides/more-integrations).
+
+## Installeren
+
+```bash
+uv add pipecat-protoface
+```
+
+Installeer de Pipecat-extras voor je transport, STT, LLM, TTS of realtime model afzonderlijk.
+
+## Basisgebruik
+
+Maak de service aan met een API-sleutel en avatar-ID:
+
+```python
+import os
+
+from pipecat_protoface import ProtofaceVideoService
+
+protoface = ProtofaceVideoService(
+    api_key=os.environ["PROTOFACE_API_KEY"],
+    avatar_id=os.environ["PROTOFACE_AVATAR_ID"],
+)
+```
+
+Plaats de service daarna na TTS en vóór `transport.output()`:
+
+```python
+pipeline = Pipeline([
+    transport.input(),
+    stt,
+    context_aggregator.user(),
+    llm,
+    tts,
+    protoface,
+    transport.output(),
+    context_aggregator.assistant(),
+])
+```
+
+`protoface` stuurt vervolgens gesynchroniseerde audio- en videoframes van de avatar verder in de pipeline.
+
+## Realtime spraak-naar-spraak
+
+Plaats `protoface` na het realtime model en vóór het uitvoertransport:
+
+```python
+pipeline = Pipeline([
+    transport.input(),
+    context_aggregator.user(),
+    gemini_live,
+    context_aggregator.assistant(),
+    protoface,
+    transport.output(),
+])
+```
+
+## Configuratie
+
+Stel beide variabelen in de omgeving van de Pipecat-worker in.
+
+- `PROTOFACE_API_KEY`: verifieert aanroepen naar Protoface.
+- `PROTOFACE_AVATAR_ID`: avatar die moet worden weergegeven. Begin met `av_stock_001` of gebruik een ID uit `/v1/avatars`.
+
+## Opties voor ProtofaceVideoService
+
+| Optie | Doel |
+| --- | --- |
+| `api_key` | API-sleutel voor Protoface. |
+| `avatar_id` | Avatar die moet worden weergegeven. Gebruik een ID uit het dashboard of `/v1/avatars`. |
+| `api_url` | Basis-URL van de Protoface API. Standaard ingesteld op `https://api.protoface.com`. |
+| `max_duration_seconds` | Optionele bovengrens voor de Protoface-sessie. |
+| `metadata` | JSON van de klant die aan de Protoface-sessie wordt gekoppeld. |
+| `settings` | Geavanceerde instellingen voor buffering en gereedheid van de client. |
+
+## Levenscyclus
+
+`ProtofaceVideoService` opent een sessie wanneer de pipeline start. De sessie doorloopt de statussen `queued`, `starting` en `running`. Spraak die wordt gegenereerd voordat de avatar live is, wordt gebufferd en daarna gestreamd. Wanneer de pipeline stopt, wordt de sessie beëindigd. De kosten worden naar boven afgerond op de minuut. De pagina [Credits en limieten](/nl/reference/quotas) beschrijft de limieten.
+
+## Compatibiliteit
+
+Getest met Pipecat v1.4.0+ en Python 3.11+. De [broncode van de plug-in](https://github.com/protoface-ai/protoface-plugin-pipecat) bevat actuele voorbeelden en compatibiliteitsnotities.

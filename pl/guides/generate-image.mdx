@@ -1,0 +1,48 @@
+---
+title: "Generowanie obrazu"
+description: "Wygeneruj obraz i użyj go ponownie jako danych wejściowych dla innego modelu."
+---
+
+Generowanie obrazu z tekstu to pojedyncze żądanie do modelu obrazu. Większość modeli obrazów udostępnia kilka operacji, zwykle generowanie i edycję, więc żądanie musi określać jedną z nich. Pominięcie `operation` zwraca `error.code: "run.operation_required"`, a komunikat zawiera prawidłowe nazwy.
+
+Poniższy przykład używa GPT Image 2, który oprócz nazwy operacji przyjmuje poziom jakości i rozdzielczość.
+
+```bash
+curl -X POST https://api.protoface.com/v1/run/openai/gpt-image-2 \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "operation": "image.generate",
+    "prompt": "A lighthouse in a storm",
+    "quality": "high",
+    "resolution": "2k"
+  }'
+```
+
+Po zakończeniu uruchomienia plik jest dostępny pod `image.url`, a wartość `asset_id` z `outputs` można bezpośrednio przekazać do kolejnego uruchomienia, jak w przewodniku [Animowanie obrazu](/pl/guides/image-to-video).
+
+```bash
+curl https://api.protoface.com/v1/runs/run_... \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+```json
+{
+  "id": "run_...",
+  "status": "completed",
+  "image": {
+    "url": "https://...",
+    "content_type": "image/png",
+    "file_name": "output.png"
+  },
+  "outputs": [
+    {
+      "role": "output",
+      "modality": "image",
+      "type": "asset",
+      "asset_id": "asset_...",
+      "file": { "url": "https://...", "content_type": "image/png" }
+    }
+  ]
+}
+```

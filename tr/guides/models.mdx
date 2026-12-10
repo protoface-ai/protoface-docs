@@ -1,0 +1,123 @@
+---
+title: "Modeller"
+description: "Her model için alanlar, işlemler ve istek şemaları."
+---
+
+import SupportedModels from '/snippets/tr/supported-models.mdx';
+
+`GET /v1/models`, her modelin işlemlerini, istek şemalarını, kabul ettiği ve döndürdüğü medyayı ve kullanılabilirliğini tanımlayan güncel sözleşmedir. Modeller eklendikçe ve kullanımdan kaldırıldıkça değişir; bu nedenle sabit bir listeye bağlı kalmak yerine çalışma zamanında okuyun. Bir modelin `id` değeri `publisher/model` biçimindedir ve `POST /v1/run/{model_id}` yolunda da kullanılır.
+
+## Modelleri listeleme
+
+```bash
+curl https://api.protoface.com/v1/models \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+`data` içindeki her nesne, bir modelin sözleşmesidir.
+
+| Alan | Anlamı |
+| --- | --- |
+| `id` | `POST /v1/run/{model_id}` için kullanılan değer |
+| `owner` | Yayıncı; aynı zamanda kimliğin ilk yarısıdır |
+| `display_name` / `description` | Okunabilir ad ve özet |
+| `family` | Aynı modelin sürümlerini gruplandırır |
+| `aliases` | Bu modele yönlendirilen diğer kimlikler |
+| `tags` | `video`, `generation`, `self-hosted` gibi serbest biçimli etiketler |
+| `operations` | Girdi rolleri ve parametre adlarıyla birlikte her işlem |
+| `request_schemas` | Modelin yayımladığı her işlem için JSON Schema |
+| `input_modalities` / `output_modalities` | Kabul edilen ve döndürülen medya türleri |
+| `execution_modes` | Modelin nasıl çalıştırıldığı |
+| `execution_targets` | `shared` veya kapasitenin rezerve edilebildiği durumlarda `dedicated` |
+| `pricing` | Modelin nasıl ücretlendirildiği; ayrıntılar için [Ücretlendirme](#metering) bölümüne bakın |
+| `available` | Modelin çalıştırma isteklerini kabul edip etmediği |
+| `revision` / `contract_revision` | Model sürümü ve sözleşme sürümü |
+| `output_quality_descriptions` | Modelin sağladığı kalite düzeylerine ilişkin notlar |
+
+`available` değeri `false` olan bir model, çalıştırma isteklerini krediler rezerve edilmeden önce reddeder ve `error.code: "model.not_available"` döndürür.
+
+## Bir modelin ürettiği çıktıya göre filtreleme
+
+`output_modalities` alanında `video`, `image`, `audio` ve `model.3d` değerlerine göre filtreleyin.
+
+```bash
+curl -s https://api.protoface.com/v1/models \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  | jq -r '.data[] | select(.output_modalities | contains(["video"])) | .id'
+```
+
+Birden fazla dosya türü döndüren model, bu filtrelerin birden fazlasıyla eşleşir.
+
+## Tek bir modeli alma
+
+```bash
+curl https://api.protoface.com/v1/models/minimax/minimax-h3 \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+Tek bir modeli almak, liste girdisiyle aynı alanları döndürür. İsteği `operations` ve `request_schemas` tanımlar.
+
+### İşlemler {#operations}
+
+`operations`, işlem adına göre anahtarlanır. Her işlem; medya girdilerini roller olarak, parametre adlarını ve roller arasındaki bağımlılıkları tanımlar.
+
+```json
+{
+  "operations": {
+    "video.general": {
+      "required_input_roles": ["prompt"],
+      "input_roles": {
+        "prompt": { "types": ["text"], "modalities": ["text"] },
+        "first_frame": { "types": ["asset"], "modalities": ["image"], "max_count": 1 },
+        "last_frame": { "types": ["asset"], "modalities": ["image"], "max_count": 1 },
+        "reference": { "types": ["asset"], "modalities": ["image"], "max_count": 9 }
+      },
+      "parameter_names": ["aspect_ratio", "duration_seconds", "generate_audio", "quality", "style"],
+      "role_dependencies": { "last_frame": ["first_frame"] },
+      "output_modalities": ["video"]
+    }
+  }
+}
+```
+
+`role_dependencies` kurallarının ihlali `error.code: "run.input_role_dependency"` döndürür. Bu örnekte `last_frame`, `first_frame` gerektirir. Modelin kabul etmediği bir kombinasyon, ilgili alanları belirten `error.code: "run.input_role_conflict"` hatasını döndürür.
+
+Birden fazla işlemi olan model, her istekte `operation` alanını gerektirir. Bu alanın sağlanmaması, geçerli adları içeren `error.code: "run.operation_required"` hatasını döndürür.
+
+### İstek şemaları {#request-schemas}
+
+`request_schemas`, her işlem için türleri, enum değerlerini, varsayılanları ve sınırları kapsayan JSON Schema'yı içerir. `additionalProperties` değeri `false` olduğundan tanınmayan alanlar yok sayılmak yerine reddedilir.
+
+```json
+{
+  "request_schemas": {
+    "video.general": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["prompt"],
+      "properties": {
+        "prompt": { "type": "string" },
+        "duration_seconds": { "type": "integer", "minimum": 4, "maximum": 15, "default": 8 },
+        "quality": { "type": "string", "enum": ["480p", "768p", "2k"], "default": "480p" },
+        "first_frame": { "type": "string", "description": "A public URL, a data URI, or an asset id." }
+      }
+    }
+  }
+}
+```
+
+Sınırlar ve enum değerleri modele göre belirlenir. Bunların dışında kalan bir değer, alanı belirten `error.code: "run.parameter_invalid"` hatasını döndürür.
+
+## Ücretlendirme {#metering}
+
+`pricing`, modelin nasıl ücretlendirildiğini açıklar; ücret tutarını değil. `meter`, çıktı süresine göre ücretlendiren `output_seconds` veya çağrı başına sabit ücret olan `request` değerini alır.
+
+Süreye göre ücretlendirilen bazı modellerde ayrıca `rounding` ve ölçümün istenen süreyi mi yoksa teslim edilen süreyi mi saydığını belirten bir `duration_basis` alanı bulunur. İstek başına ücretlendirilen modellerde `minimum_credits` alanı bulunur.
+
+[Kontenjanlar ve sınırlar](/tr/reference/quotas), bir çalıştırma isteği için gerçekten alınan ücreti açıklar.
+
+## Desteklenen modeller
+
+Aşağıdaki tabloda desteklenen çıkarım modelleri türlerine göre listelenmiştir. En güncel modeller için [protoface.com/models](https://protoface.com/models?utm_source=docs&utm_medium=referral&utm_campaign=models&utm_content=guides-models) adresini ziyaret edin.
+
+<SupportedModels />

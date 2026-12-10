@@ -1,0 +1,73 @@
+---
+title: "素材"
+description: "上传文件一次，即可在后续生成中重复使用。"
+---
+
+素材是你上传一次后，可通过其 `asset_...` ID 传入任意生成任务的文件。
+
+已完成的运行会在每个文件输出中返回 `asset_id`，因此将一次生成的结果传入下一次生成时，无需先下载结果。
+
+## 上传
+
+`POST /v1/assets` 接受包含 `file` 和 `modality` 的 `multipart/form-data`。
+上传文件大小上限为 100 MB，支持图像、音频、视频、JSON 和二进制模型产物。`schema_uri` 和 `duration_ms` 是可选表单字段。
+
+```bash
+curl -X POST https://api.protoface.com/v1/assets \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -F "file=@reference.png;type=image/png" \
+  -F "modality=image"
+```
+
+成功时返回 `201` 和 ID。
+
+```json
+{
+  "id": "asset_...",
+  "object": "asset",
+  "modality": "image",
+  "media_type": "image/png",
+  "status": "ready",
+  "download_url": "https://..."
+}
+```
+
+当 `status` 为 `ready` 时，运行即可接受该 ID。
+
+将 ID 放入模型用于该输入的字段即可。在下面的示例中，MiniMax H3 将该字段命名为 `first_frame`。
+
+```bash
+curl -X POST https://api.protoface.com/v1/run/minimax/minimax-h3 \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "prompt": "The ceramic lamp turns slowly under a single studio light.",
+    "duration_seconds": 8,
+    "quality": "768p",
+    "aspect_ratio": "16:9",
+    "first_frame": "asset_..."
+  }'
+```
+
+字段名称因模型而异。`GET /v1/models/{model_id}` 会列出这些字段。
+
+上传失败有三种原因。文件为空时返回 `error.code: "asset.empty"`。文件超过大小上限时返回 `error.code: "asset.too_large"`。Protoface 不支持该媒体类型时返回 `error.code: "asset.media_type_unsupported"`。
+
+## 管理素材
+
+素材的分页方式与运行相同，使用 `limit` 和 `starting_after`。你可以检索素材以查看详情、从 `/content` 获取原始字节，或将其删除。删除后，该素材将无法用于后续运行，但历史记录会保留。
+
+```bash
+curl "https://api.protoface.com/v1/assets?limit=20" \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+
+curl https://api.protoface.com/v1/assets/asset_... \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+
+curl https://api.protoface.com/v1/assets/asset_.../content \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -o reference.png
+
+curl -X DELETE https://api.protoface.com/v1/assets/asset_... \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```

@@ -1,0 +1,29 @@
+---
+title: "Uyumluluk"
+description: "Kurumsal veri saklama ve silme denetimleri."
+---
+
+<Info>
+  Bu sayfadaki her şey yalnızca kurumsal hesaplar için geçerlidir.
+</Info>
+
+## Özel Veri Saklama
+
+Kontrol panelinde **Settings → Enterprise** bölümünü açın ve **Data retention
+period (days)** değerini ayarlayın. Bu ayar, yeni API çalıştırmaları için model çağrısı verilerinin kaç gün saklanacağını belirler. Otomatik silmeyi kapatmak için değeri temizleyin.
+
+### Realtime
+
+Bu model çağrısı saklama denetimleri Realtime API için geçerli değildir.
+
+## Sıfır Veri Saklama
+
+[Deletion API](/api-reference/runs/delete-a-runs-content)
+bir çalıştırmanın istemlerini, istek içeriğini ve oluşturulan varlıkları silmenizi sağlar.
+İhtiyacınız olan çıktıları alın, ardından model çağrısı içeriğinin saklanma süresini en aza indirmek için oluşturma tamamlanır tamamlanmaz silme isteğinde bulunun. İşlemin tamamlandığını doğrulamak için silme makbuzunu kontrol edin. Ayrı olarak saklanan veya paylaşılan giriş varlıklarının ayrıca silinmesi gerekebilir.
+
+Çalıştırma içeriği silindikten sonra faturalandırma ve silme denetim kayıtları saklanmaya devam eder.
+
+### Realtime
+
+Realtime API'mizle entegre edilen görüşmeler müşteri sesini saklamaz veya müşteri sesini eğitim için kullanmaz.

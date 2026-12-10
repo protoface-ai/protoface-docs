@@ -1,0 +1,43 @@
+---
+title: "Gerar um vídeo"
+description: "Gere vídeos com Seedance 2.5, incluindo áudio sincronizado."
+---
+
+A geração de texto para vídeo é feita em uma única solicitação. No exemplo abaixo, Seedance 2.5 gera oito segundos de vídeo em 720p com áudio sincronizado a partir de um prompt de texto.
+
+```bash
+curl -X POST https://api.protoface.com/v1/run/bytedance/seedance-2.5 \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "operation": "video.generate",
+    "prompt": "A wide shot of a sailboat crossing a quiet bay at sunrise.",
+    "duration": 8,
+    "resolution": "720p",
+    "aspect_ratio": "16:9",
+    "generate_audio": true
+  }'
+```
+
+A solicitação retorna um ID de execução imediatamente. O clipe aparece em `video.url` quando `status` chega a `completed`.
+
+```bash
+curl https://api.protoface.com/v1/runs/run_... \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+```json
+{
+  "id": "run_...",
+  "status": "completed",
+  "video": {
+    "url": "https://...",
+    "content_type": "video/mp4",
+    "file_name": "output.mp4"
+  }
+}
+```
+
+Para rascunhos de menor custo, use um `duration` mais curto ou defina `resolution` como `480p`. Consulte as [tarifas atuais dos modelos](https://protoface.com/pricing) para ver os preços por duração e resolução.
+
+Os corpos das solicitações não são portáveis entre modelos de vídeo. Seedance 2.5 usa `duration` e `resolution` e exige `operation` para selecionar `video.generate`. MiniMax H3 usa `duration_seconds` e `quality`; o [guia rápido de inferência](/pt/guides/model-inference) inclui a sequência completa de geração. Monte cada corpo com base no [esquema da solicitação](/pt/guides/models#request-schemas).

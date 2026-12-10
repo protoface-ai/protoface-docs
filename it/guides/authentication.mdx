@@ -1,0 +1,73 @@
+---
+title: "Autenticazione"
+description: "Chiavi API, ambiti e indicazioni su dove conservarle."
+---
+
+La maggior parte delle richieste richiede una chiave API inviata come token Bearer. Una chiave creata nella [dashboard](https://app.protoface.com) è una chiave di produzione per `https://api.protoface.com`, pronta all'uso senza passaggi di attivazione né cambio di ambiente. Una sola chiave copre sia la generazione di contenuti multimediali sia le sessioni realtime.
+
+Il segreto completo viene mostrato una sola volta, quando crei la chiave. Salvalo in quel momento. In seguito, nell'elenco delle chiavi viene mostrato solo `sk_live_` seguito dagli ultimi quattro caratteri, ad esempio `sk_live_ABCD`. Questo identificatore breve non consente l'autenticazione. `sk_live_` è l'unico prefisso delle chiavi API dei clienti; non indica che una richiesta sia stata autenticata correttamente.
+
+```http
+Authorization: Bearer sk_live_...
+```
+
+Solo `GET /v1/status` e `GET /v1/billing/plans` non richiedono una chiave. La maggior parte delle altre chiamate `/v1` usa l'header Bearer indicato sopra; [Agora](#agora) usa `X-API-Key`. Conserva il segreto completo nell'ambiente. Negli esempi, sostituisci `sk_live_...` con quel segreto.
+
+```bash
+export PROTOFACE_API_KEY="sk_live_..."
+```
+
+## Verificare la chiave
+
+`GET /v1/models` restituisce `200` se la chiave funziona. Il piano e il saldo dei crediti non impediscono questa chiamata, nemmeno con il piano Free. Se i crediti sono insufficienti per una chiamata a pagamento, viene restituito `402`, non un errore di autenticazione.
+
+```bash
+curl https://api.protoface.com/v1/models \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+La riga `-H` è obbligatoria. Una richiesta `GET https://api.protoface.com/v1/models` senza header restituisce `401` con `error.code: "missing_authorization"`.
+
+## Agora {#agora}
+
+Gli endpoint Agora Generic Avatar `POST /v1/agora/session/start` e `DELETE /v1/agora/session/stop` usano la stessa chiave API completa in un header diverso:
+
+```http
+X-API-Key: sk_live_...
+```
+
+Invia il segreto direttamente come valore dell'header, senza lo schema `Bearer`. Se `X-API-Key` è assente o vuoto, viene restituito `401` con `error.code: "missing_api_key"`, anche se è presente un header Authorization.
+
+## Risolvere i problemi di autenticazione {#troubleshoot-authentication}
+
+Usa il valore stabile di `error.code` per scegliere il passaggio successivo:
+
+| `error.code` | HTTP | Cosa verificare |
+| --- | --- | --- |
+| `missing_authorization` | 401 | L'header Bearer è assente o malformato. Verifica che la richiesta invii davvero `Authorization: Bearer` seguito dal segreto completo, non dall'identificatore breve della dashboard o da un segnaposto. La chiave non è stata cercata. |
+| `missing_api_key` | 401 | Una chiamata Agora non contiene un valore `X-API-Key`. Invia il segreto completo in quell'header. |
+| `api_key.unknown` | 401 | La chiave API fornita non corrisponde ad alcuna chiave. Verifica il segreto completo salvato e l'header richiesto da questo endpoint. |
+| `api_key.revoked` | 401 | La chiave è stata revocata. Usa una chiave attiva. |
+| `api_key.expired` | 401 | La chiave è scaduta. Usa una chiave non scaduta. |
+| `api_key.environment` | 401 | La chiave appartiene a un ambiente diverso da quello dell'host. Usa una chiave di `app.protoface.com` con `api.protoface.com`. |
+| `org.suspended` | 403 | L'account è sospeso. |
+| `api_key.scope_required` | 403 | La chiave è valida, ma non dispone dell'ambito richiesto da questa chiamata. Vedi [Ambiti](#scopes). |
+
+La rotazione delle chiavi non risolve `missing_authorization` se la richiesta continua a inviare un header assente o malformato. Verifica la richiesta in uscita nel processo che effettua la chiamata, compreso l'eventuale caso in cui un proxy o un reindirizzamento rimuova l'header. Esaminala localmente dopo aver oscurato il segreto; non condividere il segreto né una richiesta non oscurata con l'assistenza. Se hai bisogno di aiuto, includi il `request_id`.
+
+[Codici di autenticazione](/it/reference/errors#authentication-codes) elenca le condizioni esatte di analisi. `error.message` fornisce un contesto leggibile, ma la sua formulazione può cambiare.
+
+## Ambiti {#scopes}
+
+Una chiave è senza restrizioni, con accesso all'intera API, oppure limitata ad ambiti specifici. Per generare contenuti multimediali servono entrambi gli ambiti seguenti, perché creare un'esecuzione e leggerne il risultato sono autorizzazioni separate.
+
+| Ambito | Accesso |
+| --- | --- |
+| `runs:write` | Creare e annullare esecuzioni |
+| `runs:read` | Elencare le esecuzioni, verificarne lo stato e recuperare i risultati |
+
+Una chiave valida senza l'ambito richiesto restituisce `403` con `error.code: "api_key.scope_required"`.
+
+## Browser e incorporamenti
+
+Conserva le chiavi API lato server. Tutto ciò che viene inviato a un browser è leggibile. Gli [incorporamenti](/it/guides/embeds) consentono a un visitatore di accedere direttamente a un avatar tramite un ID di incorporamento pubblico (`emb_...`), che non concede accesso all'account.

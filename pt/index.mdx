@@ -1,0 +1,83 @@
+---
+title: "Protoface API"
+description: "Os modelos de IA generativa mais baratos e avatares em tempo real em uma única API."
+---
+
+<div
+  style={{
+    border: "1px solid rgba(12, 13, 14, 0.10)",
+    borderRadius: "12px",
+    marginBottom: "2rem",
+    marginTop: "0.5rem",
+    overflow: "hidden"
+  }}
+>
+  <img
+    src="/images/home/studio-video-still.webp"
+    alt="Imagem de um vídeo gerado pelo Protoface"
+    style={{ display: "block", height: "auto", margin: 0, width: "100%" }}
+  />
+</div>
+
+O Protoface é uma plataforma econômica de inferência de mídia generativa, que executa modelos de ponta para vídeo, imagens, fala, música, recursos 3D e avatares em tempo real com uma única chave de API. Agora com a API do Seedance 2.5 mais barata do mercado: [Seedance 2.5 API](/pt/guides/generate-video).
+
+## Inferência
+
+Para gerar um vídeo, basta uma chamada para iniciar a tarefa e outra para buscar o resultado. No exemplo abaixo, o Seedance 2.5 gera um vídeo de oito segundos em 720p com áudio sincronizado.
+
+```bash
+curl -X POST https://api.protoface.com/v1/run/bytedance/seedance-2.5 \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "operation": "video.generate",
+    "prompt": "A wide shot of a sailboat crossing a quiet bay at sunrise.",
+    "duration": 8,
+    "resolution": "720p",
+    "aspect_ratio": "16:9",
+    "generate_audio": true
+  }'
+```
+
+A solicitação retorna imediatamente um ID de execução, e `GET /v1/runs/{id}` disponibiliza o arquivo quando a execução termina.
+
+```json
+{
+  "id": "run_...",
+  "status": "completed",
+  "video": {
+    "url": "https://...",
+    "content_type": "video/mp4",
+    "file_name": "output.mp4"
+  }
+}
+```
+
+Todos os modelos seguem esse padrão. Apenas o corpo muda, e você o monta a partir da [entrada no catálogo](/pt/guides/models) do modelo. O [guia de início rápido de inferência do MiniMax H3](/pt/guides/model-inference) executa toda a sequência, com um [exemplo separado de imagem para vídeo](/pt/guides/image-to-video).
+
+## Tempo real
+
+O Protoface Realtime adiciona um rosto em tempo real ao seu agente de voz, com base no áudio que ele já produz. Funciona em vários idiomas e com qualquer pipeline, seja de fala para fala ou com STT, LLM e TTS separados. Use o plugin LiveKit ou Pipecat, outra plataforma compatível ou a API REST. O [guia de início rápido de tempo real](/pt/quickstart) adiciona um avatar ao vivo a um agente LiveKit.
+
+## Próximas etapas
+
+<Columns cols={2}>
+  <Card title="Guia de início rápido de inferência" href="/pt/guides/model-inference" icon="rocket">
+    Gere um vídeo com MiniMax H3 usando curl, Python ou JavaScript.
+  </Card>
+  <Card title="Catálogo de modelos" href="/pt/guides/models" icon="layers">
+    Explore todos os modelos e consulte os formatos de entrada aceitos.
+  </Card>
+  <Card title="Guia de início rápido de tempo real" href="/pt/quickstart" icon="radio">
+    Execute um agente LiveKit com um avatar ao vivo.
+  </Card>
+  <Card title="Outras integrações" href="/pt/guides/more-integrations" icon="blocks">
+    Projetos iniciais para Pipecat, Agora, Vapi e muito mais.
+  </Card>
+  <Card title="Avatares" href="/pt/guides/avatars" icon="user-round">
+    Crie e gerencie avatares para sessões em tempo real.
+  </Card>
+  <Card title="Erros" href="/pt/reference/errors" icon="triangle-alert">
+    Códigos de erro estáveis, limites de taxa e novas tentativas.
+  </Card>
+</Columns>

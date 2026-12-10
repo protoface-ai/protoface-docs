@@ -1,0 +1,92 @@
+---
+title: "Pipecat"
+description: "Thêm avatar trực tiếp vào pipeline Pipecat của bạn."
+---
+
+Nếu tác nhân thoại của bạn chạy trên Pipecat, `pipecat-protoface` sẽ thêm avatar Protoface dưới dạng dịch vụ video. Dịch vụ này khởi chạy một phiên được lưu trữ, nhận lời thoại của trợ lý từ pipeline và phát các khung hình âm thanh, video đồng bộ đến phương thức truyền tải đầu ra.
+
+Protoface duy trì plugin cộng đồng Pipecat chính thức, còn Pipecat ghi lại dịch vụ này tại
+[tài liệu.pipecat.ai](https://docs.pipecat.ai/api-reference/server/services/video/protoface).
+
+Nếu bạn không dùng Pipecat, Protoface hoạt động với nhiều nền tảng và SDK khác. Xem [Các tích hợp khác](/vi/guides/more-integrations).
+
+## Cài đặt
+
+```bash
+uv add pipecat-protoface
+```
+
+Cài đặt riêng các gói mở rộng Pipecat cho phương thức truyền tải, STT, LLM, TTS hoặc mô hình thời gian thực của bạn.
+
+## Cách sử dụng cơ bản
+
+Tạo dịch vụ bằng khóa API và ID avatar:
+
+```python
+import os
+
+from pipecat_protoface import ProtofaceVideoService
+
+protoface = ProtofaceVideoService(
+    api_key=os.environ["PROTOFACE_API_KEY"],
+    avatar_id=os.environ["PROTOFACE_AVATAR_ID"],
+)
+```
+
+Sau đó đặt dịch vụ sau TTS và trước `transport.output()`:
+
+```python
+pipeline = Pipeline([
+    transport.input(),
+    stt,
+    context_aggregator.user(),
+    llm,
+    tts,
+    protoface,
+    transport.output(),
+    context_aggregator.assistant(),
+])
+```
+
+Sau đó, `protoface` phát các khung hình âm thanh và video avatar đồng bộ xuống các bước tiếp theo.
+
+## Chuyển giọng nói sang giọng nói theo thời gian thực
+
+Đặt `protoface` sau mô hình thời gian thực và trước phương thức truyền tải đầu ra:
+
+```python
+pipeline = Pipeline([
+    transport.input(),
+    context_aggregator.user(),
+    gemini_live,
+    context_aggregator.assistant(),
+    protoface,
+    transport.output(),
+])
+```
+
+## Cấu hình
+
+Đặt cả hai biến trong môi trường worker Pipecat.
+
+- `PROTOFACE_API_KEY`: Xác thực các lệnh gọi đến Protoface.
+- `PROTOFACE_AVATAR_ID`: Avatar cần kết xuất. Bắt đầu với `av_stock_001` hoặc dùng ID từ `/v1/avatars`.
+
+## Tùy chọn ProtofaceVideoService
+
+| Tùy chọn | Mục đích |
+| --- | --- |
+| `api_key` | Khóa API Protoface. |
+| `avatar_id` | Avatar cần kết xuất. Dùng ID từ bảng điều khiển hoặc `/v1/avatars`. |
+| `api_url` | URL cơ sở của Protoface API. Mặc định là `https://api.protoface.com`. |
+| `max_duration_seconds` | Giới hạn thời lượng tùy chọn cho phiên Protoface. |
+| `metadata` | JSON do khách hàng quản lý, được đính kèm vào phiên Protoface. |
+| `settings` | Cài đặt nâng cao về bộ đệm và trạng thái sẵn sàng của máy khách. |
+
+## Vòng đời
+
+`ProtofaceVideoService` mở một phiên khi pipeline khởi chạy. Phiên lần lượt chuyển qua các trạng thái `queued`, `starting` và `running`. Lời thoại được tạo trước khi avatar sẵn sàng sẽ được lưu vào bộ đệm rồi mới truyền đi. Khi dừng pipeline, phiên sẽ kết thúc. Phí được làm tròn lên theo phút; xem [Tín dụng và giới hạn](/vi/reference/quotas) để biết các hạn mức.
+
+## Khả năng tương thích
+
+Đã kiểm thử với Pipecat v1.4.0+ và Python 3.11+. [Mã nguồn plugin](https://github.com/protoface-ai/protoface-plugin-pipecat) có các ví dụ và ghi chú tương thích mới nhất.

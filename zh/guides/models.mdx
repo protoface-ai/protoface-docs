@@ -1,0 +1,123 @@
+---
+title: "模型"
+description: "了解每个模型的字段、操作和请求架构。"
+---
+
+import SupportedModels from '/snippets/zh/supported-models.mdx';
+
+`GET /v1/models` 是每个模型的实时契约：包括操作、请求架构、接受和返回的媒体类型以及可用状态。随着模型的新增和弃用，该接口会不断变化，因此应在运行时读取，而不是固定一份列表。模型的 `id` 格式为 `publisher/model`，同时也是 `POST /v1/run/{model_id}` 的路径。
+
+## 列出模型
+
+```bash
+curl https://api.protoface.com/v1/models \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+`data` 中的每个对象都是一个模型的契约。
+
+| 字段 | 含义 |
+| --- | --- |
+| `id` | `POST /v1/run/{model_id}` 使用的值 |
+| `owner` | 发布者，也是 ID 的前半部分 |
+| `display_name` / `description` | 面向用户的名称和摘要 |
+| `family` | 对同一模型的不同版本进行分组 |
+| `aliases` | 解析为此模型的其他 ID |
+| `tags` | 自由格式标签，例如 `video`、`generation`、`self-hosted` |
+| `operations` | 每个操作及其输入角色和参数名称 |
+| `request_schemas` | 每个操作对应的 JSON Schema（如果模型提供） |
+| `input_modalities` / `output_modalities` | 接受和返回的媒体类型 |
+| `execution_modes` | 模型的运行方式 |
+| `execution_targets` | `shared`；如果可预留容量，也可能为 `dedicated` |
+| `pricing` | 模型的计量方式，详见[计量](#metering) |
+| `available` | 模型是否接受运行请求 |
+| `revision` / `contract_revision` | 模型版本和契约版本 |
+| `output_quality_descriptions` | 质量等级说明（如果模型提供） |
+
+如果模型的 `available` 为 `false`，它会在预留任何 credits 之前拒绝运行请求，并返回 `error.code: "model.not_available"`。
+
+## 按模型的输出筛选
+
+按 `output_modalities` 筛选，其值包括 `video`、`image`、`audio` 和 `model.3d`。
+
+```bash
+curl -s https://api.protoface.com/v1/models \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  | jq -r '.data[] | select(.output_modalities | contains(["video"])) | .id'
+```
+
+返回多种文件类型的模型会匹配多个筛选条件。
+
+## 获取单个模型
+
+```bash
+curl https://api.protoface.com/v1/models/minimax/minimax-h3 \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+获取单个模型时，返回的字段与列表中的条目相同。`operations` 和 `request_schemas` 定义了请求。
+
+### 操作 {#operations}
+
+`operations` 以操作名称为键。每个操作都会声明媒体输入角色、参数名称，以及角色之间的任何依赖关系。
+
+```json
+{
+  "operations": {
+    "video.general": {
+      "required_input_roles": ["prompt"],
+      "input_roles": {
+        "prompt": { "types": ["text"], "modalities": ["text"] },
+        "first_frame": { "types": ["asset"], "modalities": ["image"], "max_count": 1 },
+        "last_frame": { "types": ["asset"], "modalities": ["image"], "max_count": 1 },
+        "reference": { "types": ["asset"], "modalities": ["image"], "max_count": 9 }
+      },
+      "parameter_names": ["aspect_ratio", "duration_seconds", "generate_audio", "quality", "style"],
+      "role_dependencies": { "last_frame": ["first_frame"] },
+      "output_modalities": ["video"]
+    }
+  }
+}
+```
+
+违反 `role_dependencies` 会返回 `error.code: "run.input_role_dependency"`。此处的 `last_frame` 需要 `first_frame`。如果模型不接受某种组合，则会返回 `error.code: "run.input_role_conflict"`，并指出涉及的字段。
+
+包含多个操作的模型要求每个请求都提供 `operation`。如果省略该字段，将返回 `error.code: "run.operation_required"` 以及有效的操作名称。
+
+### 请求架构 {#request-schemas}
+
+`request_schemas` 包含每个操作的 JSON Schema，涵盖类型、枚举、默认值和取值范围。`additionalProperties` 为 `false`，因此未识别的字段会被拒绝，而不会被忽略。
+
+```json
+{
+  "request_schemas": {
+    "video.general": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["prompt"],
+      "properties": {
+        "prompt": { "type": "string" },
+        "duration_seconds": { "type": "integer", "minimum": 4, "maximum": 15, "default": 8 },
+        "quality": { "type": "string", "enum": ["480p", "768p", "2k"], "default": "480p" },
+        "first_frame": { "type": "string", "description": "A public URL, a data URI, or an asset id." }
+      }
+    }
+  }
+}
+```
+
+取值范围和枚举按模型设置。超出范围的值会返回 `error.code: "run.parameter_invalid"`，并指出相关字段。
+
+## 计量 {#metering}
+
+`pricing` 描述模型的计量方式，而非收费金额。`meter` 可以是 `output_seconds`（按输出时长计费），也可以是 `request`（每次调用按固定费用计费）。
+
+一些按时长计量的模型还包含 `rounding` 和 `duration_basis`，用于说明计量的是请求时长还是实际交付时长。按请求计量的模型则包含 `minimum_credits`。
+
+[Credits 和限额](/zh/reference/quotas)介绍一次运行实际收取的费用。
+
+## 支持的模型
+
+下表按类型列出受支持的推理模型。要查看最新模型，请访问 [protoface.com/models](https://protoface.com/models?utm_source=docs&utm_medium=referral&utm_campaign=models&utm_content=guides-models)。
+
+<SupportedModels />

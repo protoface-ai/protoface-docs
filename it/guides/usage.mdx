@@ -1,0 +1,46 @@
+---
+title: "Utilizzo"
+description: "Consulta la spesa dell’account per giorno, operazione e superficie di fatturazione."
+---
+
+`GET /v1/usage` restituisce i totali dell’account per un mese o un
+intervallo personalizzato e conteggia solo le attività contabilizzate. I dati
+non sono aggiornati durante le sessioni attive: non usarli per gestire sessioni
+in tempo reale. Per una singola sessione in corso, consulta `usage`
+nell’oggetto della sessione.
+
+## Mese corrente
+
+```bash
+curl "https://api.protoface.com/v1/usage?period=current_month" \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+`period` accetta `current_month` o `previous_month` e non può essere
+combinato con `period_start` e `period_end`.
+
+| Campo | Significato |
+| --- | --- |
+| `period_start` / `period_end` | Intervallo coperto dai totali |
+| `credits_charged` | Crediti contabilizzati nell’intervallo |
+| `by_operation` | Crediti per operazione fatturabile, ad esempio `video.general` |
+| `by_billing_surface` | Crediti suddivisi per superficie, ad esempio `api` e `studio` |
+| `daily_credits_by_billing_surface` | La stessa suddivisione, per giorno di calendario |
+| `by_quality` | Crediti per livello di qualità |
+| `recent_charges` | Singoli addebiti inclusi nei totali |
+| `billable_seconds` / `sessions` | Durata e numero delle sessioni Realtime |
+| `by_speech_billing_mode` | Crediti Realtime suddivisi per modalità di fatturazione vocale |
+| `by_embed` | Crediti Realtime per embed |
+
+Le fasce giornaliere sono in UTC, a meno che non si passi `time_zone` con un nome
+IANA, come `America/Los_Angeles`.
+
+## Intervallo personalizzato
+
+```bash
+curl "https://api.protoface.com/v1/usage?period_start=2026-06-01T00:00:00Z&period_end=2026-07-01T00:00:00Z" \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+Entrambi i limiti sono espressi in formato ISO-8601 UTC. `period_start` è incluso,
+mentre `period_end` è escluso.

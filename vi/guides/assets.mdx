@@ -1,0 +1,73 @@
+---
+title: "Tài sản"
+description: "Tải tệp lên một lần và dùng lại trong nhiều lần tạo nội dung."
+---
+
+Tài sản là tệp bạn tải lên một lần, sau đó truyền vào bất kỳ lần tạo nội dung nào bằng ID `asset_...`.
+
+Các lượt chạy hoàn tất trả về `asset_id` cho mọi đầu ra là tệp, vì vậy bạn có thể nối tiếp các lần tạo nội dung mà không cần tải kết quả xuống trước.
+
+## Tải lên
+
+`POST /v1/assets` nhận dữ liệu `multipart/form-data` gồm `file` và `modality`.
+Giới hạn tải lên là 100 MB; các loại tệp được chấp nhận gồm hình ảnh, âm thanh, video, JSON và tạo phẩm mô hình dạng nhị phân. `schema_uri` và `duration_ms` là các trường biểu mẫu tùy chọn.
+
+```bash
+curl -X POST https://api.protoface.com/v1/assets \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -F "file=@reference.png;type=image/png" \
+  -F "modality=image"
+```
+
+Thành công sẽ trả về `201` và ID.
+
+```json
+{
+  "id": "asset_...",
+  "object": "asset",
+  "modality": "image",
+  "media_type": "image/png",
+  "status": "ready",
+  "download_url": "https://..."
+}
+```
+
+Lượt chạy chấp nhận ID khi `status` có giá trị `ready`.
+
+ID được đặt trong trường mà mô hình sử dụng cho đầu vào đó. Trong ví dụ bên dưới, MiniMax H3 gọi trường này là `first_frame`.
+
+```bash
+curl -X POST https://api.protoface.com/v1/run/minimax/minimax-h3 \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "prompt": "The ceramic lamp turns slowly under a single studio light.",
+    "duration_seconds": 8,
+    "quality": "768p",
+    "aspect_ratio": "16:9",
+    "first_frame": "asset_..."
+  }'
+```
+
+Tên trường khác nhau tùy mô hình. `GET /v1/models/{model_id}` liệt kê các trường này.
+
+Có ba nguyên nhân khiến quá trình tải lên thất bại. Tệp trống trả về `error.code: "asset.empty"`. Tệp vượt quá giới hạn kích thước trả về `error.code: "asset.too_large"`. Loại phương tiện Protoface không xử lý được trả về `error.code: "asset.media_type_unsupported"`.
+
+## Quản lý tài sản
+
+Tài sản được phân trang giống như các lượt chạy, với `limit` và `starting_after`. Truy xuất một tài sản để kiểm tra, lấy byte thô từ `/content` hoặc xóa tài sản đó. Việc xóa khiến tài sản không thể dùng cho các lượt chạy trong tương lai, nhưng vẫn giữ nguyên các bản ghi lịch sử.
+
+```bash
+curl "https://api.protoface.com/v1/assets?limit=20" \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+
+curl https://api.protoface.com/v1/assets/asset_... \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+
+curl https://api.protoface.com/v1/assets/asset_.../content \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -o reference.png
+
+curl -X DELETE https://api.protoface.com/v1/assets/asset_... \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```

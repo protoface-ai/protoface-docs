@@ -1,0 +1,134 @@
+---
+title: "Einbettungen"
+description: "Teile Links, iFrames und benutzerdefinierte UIs für Live-Unterhaltungen."
+---
+
+Mit Einbettungen können Besucher mit einem fertigen Avatar sprechen, egal ob individuell erstellt oder aus dem Angebot. Protoface hostet die Unterhaltung. Du musst also keinen Agenten erstellen und keinen API-Schlüssel auf der Seite hinterlegen, sondern benötigst nur eine öffentliche Embed-ID.
+
+Alle drei Optionen verwenden dieselben Einstellungen, Credits und Limits.
+
+| Option | Funktion |
+| --- | --- |
+| Freigabelink | Öffnet eine von Protoface gehostete Seite, die du an beliebige Personen senden kannst. |
+| iFrame-Einbettung | Zeigt den Avatar auf einer Seite deiner Website an. |
+| Benutzerdefinierte UI | Bindet die Unterhaltung mit `protoface-client` in deine eigene Oberfläche ein. |
+
+## Standard-Einbettung
+
+Jeder fertige Avatar hat eine Standardeinbettung, die auf jeder Origin aktiviert ist, bis du sie einschränkst.
+
+1. Öffne **Avatars** im [Dashboard](https://app.protoface.com).
+2. Wähle einen fertigen Avatar und anschließend **Embed** aus.
+3. Die Standardeinbettung findest du unter **Current Embed**.
+
+In diesem Bereich legst du die Begrüßung, Platzierung, Gesprächslimits und Domainbeschränkungen fest. Stimme und Anweisungen findest du beim Avatar unter **Avatar Settings**. Sie gelten überall, wo der Avatar verwendet wird.
+
+## Weitere Einbettungen
+
+Mit **New Embed** erstellst du eine zweite Konfiguration für eine andere Website, Umgebung oder Kampagne. Sie ist zunächst aktiviert, Domainbeschränkungen sind ausgeschaltet.
+
+Um sie einzuschränken, öffne **Advanced Options**, aktiviere **Domain Restrictions** und füge Origins unter **Allowed Website Origins** hinzu. Eine Origin besteht aus Schema, Host und optionalem Port. Pfade, Query-Strings, Fragmente und Platzhalter werden abgelehnt.
+
+| Akzeptiert | Abgelehnt |
+| --- | --- |
+| `https://acme.com` | `https://acme.com/products` |
+| `https://app.acme.com` | `https://acme.com/*` |
+| `http://localhost:3000` | `*.acme.com` |
+
+Eine Origin pro Zeile. Jede Domain und Subdomain muss separat angegeben werden. `https://acme.com` erlaubt also nicht `https://www.acme.com`.
+
+Sind die Beschränkungen ausgeschaltet, funktioniert die Einbettung auf jeder Website. Das ist beim Testen praktisch. Beschränke Einbettungen in der Produktion auf die Origins, die du tatsächlich verwendest.
+
+## Freigabelink
+
+Der Freigabelink im Embed-Bereich öffnet eine von Protoface gehostete Seite. Deiner Website wird nichts hinzugefügt.
+
+## iFrame-Einbettung
+
+Kopiere **Embed Code** aus dem Bereich:
+
+```html
+<protoface-avatar embed-public-id="emb_..."></protoface-avatar>
+<script src="https://app.protoface.com/embed-widget.js" async></script>
+```
+
+Lege **Placement** fest, bevor du den Code kopierst. Die Platzierung wird in der Einbettung gespeichert und gilt daher überall, wo du diese ID verwendest. **Inline** wird im Dokumentfluss angezeigt. Die vier Eckplatzierungen bleiben beim Scrollen sichtbar.
+
+Eine Inline-Einbettung füllt die verfügbare Breite aus. Der Code enthält ein Seitenverhältnis, das sich am Porträt orientiert. Beides kannst du mit CSS überschreiben.
+
+```css
+protoface-avatar {
+  width: min(100%, 720px);
+  aspect-ratio: 16 / 9;
+}
+```
+
+### Einbettungsereignisse
+
+Das Element `<protoface-avatar>` löst im Verlauf der Unterhaltung Browserereignisse aus, mit denen du deine eigene Seite aktualisieren kannst. Die Ereignisse melden den Status, steuern ihn aber nicht. Die Einbettung funktioniert auch, wenn du nicht auf die Ereignisse lauschst.
+
+```html
+<p id="avatar-status">Ready to talk</p>
+
+<script>
+  const avatar = document.querySelector("protoface-avatar");
+  const status = document.querySelector("#avatar-status");
+
+  avatar.addEventListener("protoface-avatar:conversation-started", () => {
+    status.textContent = "Conversation started";
+  });
+
+  avatar.addEventListener("protoface-avatar:ended", () => {
+    status.textContent = "Conversation ended";
+  });
+</script>
+```
+
+Lausche auf dem Element oder einem übergeordneten Element. `detail` enthält die Nutzdaten.
+
+| Ereignis | Zeitpunkt | Nützliches `detail` |
+| --- | --- | --- |
+| `protoface-avatar:config-loaded` | Das Laden der Einstellungen ist abgeschlossen | `enabled`, `avatarName`, `placement` |
+| `protoface-avatar:consent-changed` | Das Kontrollkästchen für die Einwilligung wurde geändert | `checked` |
+| `protoface-avatar:conversation-started` | Die Unterhaltung wurde erstellt | `room`, `expiresAt` |
+| `protoface-avatar:live` | Die Verbindung zur Unterhaltung wurde hergestellt | `room` |
+| `protoface-avatar:transcript` | Der Besucher oder Avatar spricht (kann mehrmals ausgelöst werden) | `role`, `content`, `final` |
+| `protoface-avatar:ended` | Die Unterhaltung wurde beendet | `reason`, `failed` |
+| `protoface-avatar:error` | Die Einbettung kann eine Aktion nicht abschließen | `code`, `message` |
+| `protoface-avatar:closed` | Der Besucher blendet eine Eck-Einbettung aus | `reason` |
+| `protoface-avatar:reopened` | Der Besucher öffnet eine Eck-Einbettung erneut | keine |
+
+Bei Transkripten ist `role` entweder `user` oder `agent`. `final` ist `true`, sobald der betreffende Teil des Transkripts vollständig ist. `room` identifiziert die jeweilige Unterhaltung.
+
+## Benutzerdefinierte UI
+
+Mit `protoface-client` bestimmst du Einwilligung, Steuerelemente, Platzierung, Transkripte, Fehler und Status in deinem eigenen Layout. Beginne mit dem [Schnellstart für Unterhaltungen](https://github.com/protoface-ai/protoface-quickstart-conversations) und ersetze die ID durch die öffentliche ID aus dem Embed-Bereich.
+
+Das Frontend benötigt außer dieser ID nichts. Die Einstellungen der Einbettung und Kontolimits gelten weiterhin serverseitig.
+
+## Was Besucher sehen
+
+Das iFrame und der Freigabelink zeigen das Porträt und die Begrüßung und anschließend die Einwilligungsabfrage und den Zugriff auf das Mikrofon. Eine benutzerdefinierte UI stellt dieselben Schritte im eigenen Design dar. Besucher können eine Unterhaltung jederzeit beenden. Die gehosteten UIs erklären, wenn eine Einbettung deaktiviert, ein Limit ausgeschöpft oder der Dienst nicht verfügbar ist.
+
+Protoface stellt die Avatar-Infrastruktur bereit. Du bist dafür verantwortlich, Besucher angemessen über den Einsatz von KI zu informieren, die erforderliche Einwilligung einzuholen und bei der Freigabe oder Einbettung eines Avatars die geltenden Gesetze einzuhalten.
+
+## Zugriff und Limits
+
+Für jede Unterhaltung werden die Credits des Besitzers der Einbettung verbraucht. Außerdem wird sie auf dessen Limit für gleichzeitige Sitzungen angerechnet.
+
+| Steuerung | Wirkung |
+| --- | --- |
+| Deactivate | Verhindert neue Unterhaltungen, behält aber die Einstellungen bei |
+| Regenerate Link | Erstellt eine neue öffentliche ID und macht bestehende iFrame-Einbettungen, benutzerdefinierte UIs und Freigabelinks ungültig |
+| Starts per Hour | Begrenzt die Anzahl neuer Unterhaltungen für die Einbettung |
+| Active per Visitor | Begrenzt die gleichzeitigen Unterhaltungen pro Besucher |
+| Max Seconds | Beendet eine Unterhaltung nach der festgelegten Zeit, bis zu 3.600 Sekunden |
+
+## Fehlerbehebung
+
+| Symptom | Prüfen |
+| --- | --- |
+| Avatar wird nicht angezeigt | Die Einbettung ist aktiviert. Wenn Domainbeschränkungen aktiviert sind, ist die Origin der Seite unter **Allowed Website Origins** aufgeführt. |
+| Avatar hört den Besucher nicht | Mikrofonberechtigung des Browsers für diese Origin; lade die Seite anschließend neu. |
+| Unterhaltung startet nicht | **Starts per Hour**, **Active per Visitor** und den Credit-Kontostand prüfen. |
+| Alte Links liefern einen 404-Fehler | Die öffentliche ID wurde neu generiert. Öffne **Avatars**, wähle **Embed** aus und kopiere den aktuellen Freigabelink oder Einbettungscode. |

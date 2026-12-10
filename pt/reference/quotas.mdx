@@ -1,0 +1,106 @@
+---
+title: "Créditos e limites"
+description: "Entenda as reservas de créditos, os limites de concorrência e as restrições de sessão da API Protoface."
+---
+
+O uso da API é cobrado em créditos no valor de $0.01 cada. As tarifas por modelo estão em
+[protoface.com/pricing](https://www.protoface.com/pricing).
+
+`GET /v1/billing/plans` retorna os limites publicados dos planos, e
+`GET /v1/billing/quota` mostra como sua conta se compara a eles.
+`balance_credits` é o total disponível para gastos, e `can_start_session`
+considera esse saldo e sua concorrência.
+
+## Inferência de modelos
+
+Uma geração reserva `credit_estimate.maximum_reserved_credits` do seu saldo
+antecipadamente. Uma execução concluída é cobrada por esse valor, e uma
+execução com falha libera a reserva.
+
+O cancelamento antes do início da execução libera a reserva. O cancelamento
+após o início cobra o valor total reservado. Uma solicitação rejeitada
+imediatamente pelo Protoface não reserva créditos.
+
+### Concorrência
+
+Concorrência é o número máximo de tarefas que podem ser executadas
+simultaneamente. O valor ativo de Monthly Top Up determina sua concorrência.
+Tarefas adicionais entram na fila até que uma tarefa em execução seja concluída.
+
+| Valor de Monthly Top Up | Concorrência |
+| --- | --- |
+| Desativado, sem pagamento qualificável | 1 |
+| Desativado, com pagamento qualificável | 3 |
+| \$100–\$499.99 | 10 |
+| \$500–\$999.99 | 20 |
+| \$1,000–\$1,999.99 | 30 |
+| \$2,000–\$2,999.99 | 40 |
+| \$3,000 | 50 |
+
+Sem um Monthly Top Up ativo, um pagamento qualificável é uma compra de
+créditos não reembolsada ou uma fatura paga dos últimos 30 dias, ou uma
+fatura paga referente ao período de cobrança atual.
+
+Usuários que não são enterprise podem ter no máximo **5,000 solicitações em andamento**
+(combinando solicitações na fila e em execução). Os limites de enterprise são
+acordados separadamente. Atingir o limite de solicitações em andamento retorna `429` com
+`error.code: "run.concurrency_exceeded"`.
+
+O envio de execuções também tem um limite separado de 60 por minuto por chave,
+e excedê-lo retorna `429` com `error.code: "run.rate_limited"`.
+
+Precisa de limites maiores? [Fale conosco](https://protoface.com/enterprise?utm_source=docs&utm_medium=referral&utm_campaign=enterprise&utm_content=reference-quotas).
+
+## Sessões Realtime
+
+Seu plano define a duração de cada sessão e — exceto no Scale — quantas
+sessões você pode executar ao mesmo tempo. Cada resposta de sessão inclui os
+limites efetivos daquela sessão.
+
+| Plano | Sessões simultâneas | Duração máxima da sessão |
+| --- | --- | --- |
+| Free | 1 | 2 minutos |
+| Starter | 2 | 10 minutos |
+| Launch | 10 | 20 minutos |
+| Scale | Sem limite* | 60 minutos |
+
+*Sem limite significa que não há um teto artificial para o número de sessões
+simultâneas. Ainda se aplicam os limites de capacidade e os limites técnicos
+do sistema; sem limite não significa concorrência garantida.
+
+Nos planos com limite, exceder a concorrência retorna `429` com
+`error.type: "quota_exceeded"` e `error.code: "concurrent_sessions"`.
+
+O início de sessões é limitado pela taxa de ramp-up em todos os planos para
+evitar abusos (veja abaixo o limite de criação); isso afeta apenas a velocidade
+do ramp-up, não o limite total de concorrência. Se a produção atingir os
+limites de ramp-up com frequência,
+[fale conosco](https://protoface.com/enterprise?utm_source=docs&utm_medium=referral&utm_campaign=enterprise&utm_content=reference-quotas) para discutir limites de ramp-up
+maiores.
+
+| Limite | Padrão |
+| --- | --- |
+| Tempo limite de inatividade | 30 segundos sem áudio de entrada, configurável de 1 a 600 |
+| Tamanho dos metadados | 8 KB |
+| Limite de criação | 4 solicitações por minuto por organização |
+| Janela de idempotência | 24 horas |
+
+Se você enviar `max_duration_seconds`, o Protoface aplica o menor valor entre
+o da solicitação e o limite do seu plano.
+
+Para o planejamento inicial de capacidade, divida o número de usuários ativos
+por dia por 250 para estimar as sessões simultâneas.
+
+## Créditos Realtime
+
+O tempo de sessão é arredondado para o minuto mais próximo, à razão de um
+crédito por minuto. Se seu saldo estiver zerado, a criação da sessão retorna
+`402` com `error.code: "insufficient_credit_balance"`. Os créditos mensais
+gratuitos não são acumulados. Os créditos comprados são acumulados e não expiram.
+
+## Chaves de metadados
+
+`metadata` é um JSON controlado pelo cliente com duas reservas. As chaves de
+sessão que começam com `_avatar.` são gerenciadas pelo Protoface e reservadas
+para uso direcionado pelo suporte. As chaves de execução de modelo que começam
+com `protoface_` são rejeitadas.

@@ -1,0 +1,148 @@
+---
+title: "Modellen"
+description: "Velden, bewerkingen en aanvraagschema's voor elk model."
+---
+
+import SupportedModels from '/snippets/nl/supported-models.mdx';
+
+`GET /v1/models` is het actuele contract voor elk model: bewerkingen,
+aanvraagschema's, geaccepteerde en geretourneerde media en beschikbaarheid. Het
+verandert wanneer modellen worden toegevoegd of uitgefaseerd. Lees het daarom
+op runtime uit in plaats van een vaste lijst vast te leggen. De `id` van een
+model is `publisher/model`, wat ook het pad is voor
+`POST /v1/run/{model_id}`.
+
+## Modellen weergeven
+
+```bash
+curl https://api.protoface.com/v1/models \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+Elk object in `data` is het contract van één model.
+
+| Veld | Betekenis |
+| --- | --- |
+| `id` | Waarde voor `POST /v1/run/{model_id}` |
+| `owner` | Uitgever, tevens het eerste deel van de ID |
+| `display_name` / `description` | Leesbare naam en samenvatting |
+| `family` | Groepeert revisies van hetzelfde model |
+| `aliases` | Andere ID's die naar dit model verwijzen |
+| `tags` | Vrije labels, zoals `video`, `generation`, `self-hosted` |
+| `operations` | Elke bewerking met de invoerrollen en parameternaam |
+| `request_schemas` | JSON Schema per bewerking, indien het model er een publiceert |
+| `input_modalities` / `output_modalities` | Geaccepteerde en geretourneerde media |
+| `execution_modes` | Hoe het model wordt uitgevoerd |
+| `execution_targets` | `shared`, of `dedicated` als capaciteit kan worden gereserveerd |
+| `pricing` | Hoe het model kosten berekent, toegelicht onder [Facturering](#metering) |
+| `available` | Of het model aanvragen accepteert |
+| `revision` / `contract_revision` | Modelversie en contractversie |
+| `output_quality_descriptions` | Toelichting op kwaliteitsniveaus, indien het model die biedt |
+
+Een model met `available` ingesteld op `false` weigert aanvragen voordat er
+credits worden gereserveerd en retourneert `error.code: "model.not_available"`.
+
+## Filteren op modeluitvoer
+
+Filter op `output_modalities`, waarvan de waarden `video`, `image`,
+`audio` en `model.3d` zijn.
+
+```bash
+curl -s https://api.protoface.com/v1/models \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  | jq -r '.data[] | select(.output_modalities | contains(["video"])) | .id'
+```
+
+Een model dat meer dan één soort bestand retourneert, komt overeen met meerdere
+van deze filters.
+
+## Eén model ophalen
+
+```bash
+curl https://api.protoface.com/v1/models/minimax/minimax-h3 \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+Eén model ophalen retourneert dezelfde velden als de vermelding in de lijst.
+`operations` en `request_schemas` definiëren de aanvraag.
+
+### Bewerkingen {#operations}
+
+`operations` is ingedeeld op bewerkingsnaam. Elke bewerking specificeert de
+media-invoerrollen, de parameternamen en eventuele afhankelijkheden tussen
+rollen.
+
+```json
+{
+  "operations": {
+    "video.general": {
+      "required_input_roles": ["prompt"],
+      "input_roles": {
+        "prompt": { "types": ["text"], "modalities": ["text"] },
+        "first_frame": { "types": ["asset"], "modalities": ["image"], "max_count": 1 },
+        "last_frame": { "types": ["asset"], "modalities": ["image"], "max_count": 1 },
+        "reference": { "types": ["asset"], "modalities": ["image"], "max_count": 9 }
+      },
+      "parameter_names": ["aspect_ratio", "duration_seconds", "generate_audio", "quality", "style"],
+      "role_dependencies": { "last_frame": ["first_frame"] },
+      "output_modalities": ["video"]
+    }
+  }
+}
+```
+
+Een schending van `role_dependencies` retourneert
+`error.code: "run.input_role_dependency"`. Hier vereist `last_frame` de rol
+`first_frame`. Een combinatie die het model niet accepteert, retourneert
+`error.code: "run.input_role_conflict"` en noemt de betrokken velden.
+
+Een model met meerdere bewerkingen vereist bij elke aanvraag `operation`.
+Als dit ontbreekt, retourneert het `error.code: "run.operation_required"` met
+de geldige namen.
+
+### Aanvraagschema's {#request-schemas}
+
+`request_schemas` bevat het JSON Schema voor elke bewerking, inclusief typen,
+enums, standaardwaarden en grenzen. `additionalProperties` is `false`, dus een
+onbekend veld wordt afgewezen in plaats van genegeerd.
+
+```json
+{
+  "request_schemas": {
+    "video.general": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["prompt"],
+      "properties": {
+        "prompt": { "type": "string" },
+        "duration_seconds": { "type": "integer", "minimum": 4, "maximum": 15, "default": 8 },
+        "quality": { "type": "string", "enum": ["480p", "768p", "2k"], "default": "480p" },
+        "first_frame": { "type": "string", "description": "A public URL, a data URI, or an asset id." }
+      }
+    }
+  }
+}
+```
+
+Grenzen en enums zijn per model ingesteld. Een waarde die daarbuiten valt,
+retourneert `error.code: "run.parameter_invalid"` en noemt het veld.
+
+## Facturering {#metering}
+
+`pricing` beschrijft hoe een model kosten berekent, niet wat het in rekening
+brengt. `meter` is `output_seconds`, waarbij kosten worden berekend op basis
+van de uitvoerduur, of `request`, een vast bedrag per aanroep.
+
+Sommige modellen met facturering op basis van duur bevatten ook `rounding` en
+een `duration_basis` die aangeeft of de meter de aangevraagde of de geleverde
+duur telt. Modellen met facturering per aanvraag bevatten `minimum_credits`.
+
+[Credits en limieten](/nl/reference/quotas) beschrijft wat er daadwerkelijk voor
+een uitvoering in rekening wordt gebracht.
+
+## Ondersteunde modellen
+
+De onderstaande tabel bevat de ondersteunde inferentiemodellen per type. Ga voor
+de nieuwste modellen naar [protoface.com/models](https://protoface.com/models?utm_source=docs&utm_medium=referral&utm_campaign=models&utm_content=guides-models).
+
+<SupportedModels />

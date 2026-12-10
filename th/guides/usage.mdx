@@ -1,0 +1,39 @@
+---
+title: "การใช้งาน"
+description: "ดูยอดใช้จ่ายระดับบัญชีแยกตามวัน การดำเนินการ และพื้นผิวการเรียกเก็บเงิน"
+---
+
+`GET /v1/usage` ส่งคืนยอดรวมระดับบัญชีสำหรับหนึ่งเดือนหรือช่วงเวลาที่กำหนดเอง โดยนับเฉพาะงานที่ชำระเงินเรียบร้อยแล้ว ข้อมูลอาจล่าช้ากว่าเซสชันที่กำลังทำงาน จึงไม่ควรใช้ควบคุมเซสชันแบบเรียลไทม์ หากต้องการดูเซสชันที่กำลังทำงานรายการเดียว ให้อ่าน `usage` ในออบเจ็กต์เซสชันแทน
+
+## เดือนปัจจุบัน
+
+```bash
+curl "https://api.protoface.com/v1/usage?period=current_month" \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+`period` รับค่า `current_month` หรือ `previous_month` และใช้ร่วมกับ `period_start` และ `period_end` ไม่ได้
+
+| ฟิลด์ | ความหมาย |
+| --- | --- |
+| `period_start` / `period_end` | ช่วงเวลาที่ครอบคลุมโดยยอดรวม |
+| `credits_charged` | เครดิตที่ชำระแล้วในช่วงเวลานั้น |
+| `by_operation` | เครดิตแยกตามการดำเนินการที่เรียกเก็บเงินได้ เช่น `video.general` |
+| `by_billing_surface` | เครดิตแยกตามพื้นผิว เช่น `api` และ `studio` |
+| `daily_credits_by_billing_surface` | ยอดแยกแบบเดียวกัน โดยแจกแจงตามวันปฏิทิน |
+| `by_quality` | เครดิตแยกตามระดับคุณภาพ |
+| `recent_charges` | รายการเรียกเก็บเงินที่รวมกันเป็นยอดรวม |
+| `billable_seconds` / `sessions` | เวลาและจำนวนเซสชัน Realtime |
+| `by_speech_billing_mode` | เครดิต Realtime แยกตามโหมดการเรียกเก็บเงินเสียงพูด |
+| `by_embed` | เครดิต Realtime แยกตาม embed |
+
+ข้อมูลรายวันจะแบ่งตามเขตเวลา UTC เว้นแต่คุณจะระบุ `time_zone` เป็นชื่อ IANA เช่น `America/Los_Angeles`
+
+## ช่วงเวลาที่กำหนดเอง
+
+```bash
+curl "https://api.protoface.com/v1/usage?period_start=2026-06-01T00:00:00Z&period_end=2026-07-01T00:00:00Z" \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+ขอบเขตทั้งสองค่าเป็นเวลา UTC รูปแบบ ISO-8601 โดยนับ `period_start` รวมในช่วง และไม่นับ `period_end`

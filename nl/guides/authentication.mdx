@@ -1,0 +1,73 @@
+---
+title: "Authenticatie"
+description: "API-sleutels, scopes en waar je ze veilig bewaart."
+---
+
+Voor de meeste aanvragen is een API-sleutel nodig die als Bearer-token wordt meegestuurd. Een sleutel die je maakt in het [dashboard](https://app.protoface.com) is een productiesleutel voor `https://api.protoface.com`, direct klaar voor gebruik zonder activatiestap of omgevingswissel. Eén sleutel werkt voor zowel mediageneratie als realtime sessies.
+
+Het volledige geheim wordt maar één keer getoond wanneer je de sleutel maakt. Sla het dan op. In de sleutellijst zie je later alleen `sk_live_` plus de laatste vier tekens, bijvoorbeeld `sk_live_ABCD`. Met deze korte identificatie kun je niet inloggen. `sk_live_` is het enige voorvoegsel voor API-sleutels van klanten; het geeft niet aan dat een aanvraag succesvol is geauthenticeerd.
+
+```http
+Authorization: Bearer sk_live_...
+```
+
+Alleen `GET /v1/status` en `GET /v1/billing/plans` vereisen geen sleutel. De meeste andere `/v1`-aanroepen gebruiken de Bearer-header hierboven; [Agora](#agora) gebruikt `X-API-Key`. Bewaar het volledige geheim in de omgeving. Vervang `sk_live_...` in voorbeelden door dat geheim.
+
+```bash
+export PROTOFACE_API_KEY="sk_live_..."
+```
+
+## Je sleutel testen
+
+`GET /v1/models` retourneert `200` voor een werkende sleutel. Je abonnement en creditsaldo zijn niet bepalend voor deze aanroep, ook niet bij het Free-abonnement. Bij een factureerbare aanroep leidt een ontoereikend aantal credits tot `402`, niet tot een authenticatiefout.
+
+```bash
+curl https://api.protoface.com/v1/models \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+De regel met `-H` is vereist. Een kale `GET https://api.protoface.com/v1/models` zonder de header retourneert `401` met `error.code: "missing_authorization"`.
+
+## Agora {#agora}
+
+De Agora Generic Avatar-eindpunten `POST /v1/agora/session/start` en `DELETE /v1/agora/session/stop` gebruiken dezelfde volledige API-sleutel in een andere header:
+
+```http
+X-API-Key: sk_live_...
+```
+
+Stuur het geheim rechtstreeks als headerwaarde, zonder een `Bearer`-schema. Een ontbrekende of lege `X-API-Key` retourneert `401` met `error.code: "missing_api_key"`, zelfs als er een Authorization-header aanwezig is.
+
+## Authenticatieproblemen oplossen {#troubleshoot-authentication}
+
+Gebruik de stabiele `error.code` om de volgende stap te bepalen:
+
+| `error.code` | HTTP | Wat je moet controleren |
+| --- | --- | --- |
+| `missing_authorization` | 401 | Een Bearer-header ontbreekt of is ongeldig opgemaakt. Controleer of de aanvraag daadwerkelijk `Authorization: Bearer` gevolgd door het volledige geheim verstuurt, en niet de korte dashboardidentificatie of een tijdelijke aanduiding. De sleutel is nog niet opgezocht. |
+| `missing_api_key` | 401 | Een Agora-aanroep bevat geen `X-API-Key`-waarde. Stuur het volledige geheim in die header. |
+| `api_key.unknown` | 401 | De opgegeven API-sleutel komt niet overeen met een bestaande sleutel. Controleer het opgeslagen volledige geheim en de header die dit eindpunt vereist. |
+| `api_key.revoked` | 401 | De sleutel is ingetrokken. Gebruik een actieve sleutel. |
+| `api_key.expired` | 401 | De sleutel is verlopen. Gebruik een niet-verlopen sleutel. |
+| `api_key.environment` | 401 | De sleutel hoort bij een andere omgeving dan de host. Gebruik een sleutel van `app.protoface.com` met `api.protoface.com`. |
+| `org.suspended` | 403 | Het account is opgeschort. |
+| `api_key.scope_required` | 403 | De sleutel is geldig, maar mist de scope die deze aanroep vereist. Zie [Scopes](#scopes). |
+
+Sleutels rouleren lost `missing_authorization` niet op als de aanvraag nog steeds een ontbrekende of ongeldig opgemaakte header verstuurt. Controleer de uitgaande aanvraag in het proces dat de aanroep doet, en ga na of een proxy of omleiding de header verwijdert. Inspecteer de aanvraag lokaal en verwijder het geheim; deel het geheim of een aanvraag waarin het niet is verwijderd niet met support. Vermeld de `request_id` als je hulp nodig hebt.
+
+[Authenticatiecodes](/nl/reference/errors#authentication-codes) bevat de exacte voorwaarden voor het parseren. `error.message` geeft leesbare context, maar de formulering kan veranderen.
+
+## Scopes {#scopes}
+
+Een sleutel is onbeperkt en geeft toegang tot de volledige API, of is beperkt tot benoemde scopes. Voor mediageneratie zijn beide onderstaande scopes nodig, omdat het aanmaken van een run en het uitlezen van het resultaat afzonderlijke rechten zijn.
+
+| Scope | Toegang |
+| --- | --- |
+| `runs:write` | Runs aanmaken en annuleren |
+| `runs:read` | Runs weergeven, status opvragen en resultaten ophalen |
+
+Een geldige sleutel zonder de vereiste scope retourneert `403` met `error.code: "api_key.scope_required"`.
+
+## Browsers en embeds
+
+Bewaar API-sleutels aan de serverzijde. Alles wat naar een browser wordt verzonden, kan worden gelezen. Met [Embeds](/nl/guides/embeds) kan een bezoeker rechtstreeks een avatar openen via een openbare embed-ID (`emb_...`) die geen toegang tot een account geeft.

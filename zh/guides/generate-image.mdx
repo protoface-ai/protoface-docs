@@ -1,0 +1,48 @@
+---
+title: "生成图像"
+description: "生成静态图像，并将其用作另一个模型的输入。"
+---
+
+文生图是向图像模型发送的单次请求。大多数图像模型支持多种操作，通常包括生成和编辑，因此请求必须指定其中一种。省略 `operation` 会返回 `error.code: "run.operation_required"`，并在消息中列出有效名称。
+
+以下示例使用 GPT Image 2，除操作名称外，还需要指定质量等级和分辨率。
+
+```bash
+curl -X POST https://api.protoface.com/v1/run/openai/gpt-image-2 \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "operation": "image.generate",
+    "prompt": "A lighthouse in a storm",
+    "quality": "high",
+    "resolution": "2k"
+  }'
+```
+
+运行完成后，文件会出现在 `image.url` 中，`outputs` 上的 `asset_id` 可直接用于另一次运行，如[为图像制作动画](/zh/guides/image-to-video)所示。
+
+```bash
+curl https://api.protoface.com/v1/runs/run_... \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+```json
+{
+  "id": "run_...",
+  "status": "completed",
+  "image": {
+    "url": "https://...",
+    "content_type": "image/png",
+    "file_name": "output.png"
+  },
+  "outputs": [
+    {
+      "role": "output",
+      "modality": "image",
+      "type": "asset",
+      "asset_id": "asset_...",
+      "file": { "url": "https://...", "content_type": "image/png" }
+    }
+  ]
+}
+```

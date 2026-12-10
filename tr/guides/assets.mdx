@@ -1,0 +1,72 @@
+---
+title: "Varlıklar"
+description: "Bir dosyayı bir kez yükleyin ve farklı üretimlerde yeniden kullanın."
+---
+
+Varlık, bir kez yüklediğiniz ve ardından `asset_...` kimliğiyle herhangi bir üretime ilettiğiniz dosyadır.
+
+Tamamlanan çalıştırmalar, her dosya çıktısında `asset_id` döndürür. Böylece bir üretimin çıktısını sonrakine aktarmak için sonucu önce indirmeniz gerekmez.
+
+## Yükleme
+
+`POST /v1/assets`, `file` ve `modality` alanlarını içeren `multipart/form-data` verisi alır. Yüklemeler en fazla 100 MB olabilir ve görüntü, ses, video, JSON ile ikili model yapıtlarını kabul eder. `schema_uri` ve `duration_ms` isteğe bağlı form alanlarıdır.
+
+```bash
+curl -X POST https://api.protoface.com/v1/assets \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -F "file=@reference.png;type=image/png" \
+  -F "modality=image"
+```
+
+Başarılı yanıt `201` ve kimliği döndürür.
+
+```json
+{
+  "id": "asset_...",
+  "object": "asset",
+  "modality": "image",
+  "media_type": "image/png",
+  "status": "ready",
+  "download_url": "https://..."
+}
+```
+
+`status` değeri `ready` olduğunda kimlik bir çalıştırmada kullanılabilir.
+
+Kimliği, modelin bu girdi için kullandığı alana koyun. Aşağıdaki örnekte MiniMax H3 bu alanı `first_frame` olarak adlandırır.
+
+```bash
+curl -X POST https://api.protoface.com/v1/run/minimax/minimax-h3 \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "prompt": "The ceramic lamp turns slowly under a single studio light.",
+    "duration_seconds": 8,
+    "quality": "768p",
+    "aspect_ratio": "16:9",
+    "first_frame": "asset_..."
+  }'
+```
+
+Alan adları modele göre değişir. `GET /v1/models/{model_id}` bu alanları listeler.
+
+Yüklemeler üç nedenle başarısız olabilir. Boş dosya `error.code: "asset.empty"` döndürür. Boyut sınırını aşan dosya `error.code: "asset.too_large"` döndürür. Protoface tarafından desteklenmeyen bir medya türü `error.code: "asset.media_type_unsupported"` döndürür.
+
+## Varlıkları yönetme
+
+Varlıklar, `limit` ve `starting_after` parametreleriyle çalıştırmalar gibi sayfalanır. Bir varlığı incelemek için getirebilir, ham baytlarını `/content` üzerinden alabilir veya silebilirsiniz. Silinen varlık gelecekteki çalıştırmalarda kullanılamaz; geçmiş kayıtlar olduğu gibi kalır.
+
+```bash
+curl "https://api.protoface.com/v1/assets?limit=20" \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+
+curl https://api.protoface.com/v1/assets/asset_... \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+
+curl https://api.protoface.com/v1/assets/asset_.../content \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -o reference.png
+
+curl -X DELETE https://api.protoface.com/v1/assets/asset_... \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```

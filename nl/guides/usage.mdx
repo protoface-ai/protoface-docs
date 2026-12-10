@@ -1,0 +1,44 @@
+---
+title: "Gebruik"
+description: "Bekijk de accountuitgaven per dag, bewerking en oppervlak."
+---
+
+`GET /v1/usage` retourneert accounttotalen voor een maand of een aangepast
+bereik en telt alleen afgerond werk mee. De gegevens lopen achter op actieve sessies. Gebruik dit endpoint daarom niet om live sessies te beheren. Voor één actieve sessie leest u `usage`
+van het sessieobject.
+
+## Huidige maand
+
+```bash
+curl "https://api.protoface.com/v1/usage?period=current_month" \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+`period` accepteert `current_month` of `previous_month` en kan niet worden
+gecombineerd met `period_start` en `period_end`.
+
+| Veld | Betekenis |
+| --- | --- |
+| `period_start` / `period_end` | Periode waarop de totalen betrekking hebben |
+| `credits_charged` | Credits die in deze periode zijn afgerekend |
+| `by_operation` | Credits per factureerbare bewerking, zoals `video.general` |
+| `by_billing_surface` | Credits uitgesplitst per oppervlak, zoals `api` en `studio` |
+| `daily_credits_by_billing_surface` | Dezelfde uitsplitsing, per kalenderdag |
+| `by_quality` | Credits per kwaliteitsniveau |
+| `recent_charges` | De afzonderlijke afschrijvingen achter de totalen |
+| `billable_seconds` / `sessions` | Realtime-sessieduur en aantal sessies |
+| `by_speech_billing_mode` | Realtime-credits uitgesplitst per spraakfactureringsmodus |
+| `by_embed` | Realtime-credits per embed |
+
+Dagelijkse buckets gebruiken UTC, tenzij u `time_zone` meegeeft als IANA-naam, zoals
+`America/Los_Angeles`.
+
+## Aangepast bereik
+
+```bash
+curl "https://api.protoface.com/v1/usage?period_start=2026-06-01T00:00:00Z&period_end=2026-07-01T00:00:00Z" \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+Beide grenzen gebruiken ISO-8601 UTC. `period_start` is inclusief en
+`period_end` is exclusief.

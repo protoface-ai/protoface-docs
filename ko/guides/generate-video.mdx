@@ -1,0 +1,43 @@
+---
+title: "동영상 생성"
+description: "Seedance 2.5로 오디오가 동기화된 동영상을 생성하는 방법을 알아봅니다."
+---
+
+텍스트-동영상 생성은 단일 요청으로 처리됩니다. 아래 예시에서 Seedance 2.5는 텍스트 프롬프트를 바탕으로 오디오가 동기화된 720p 동영상을 8초 분량으로 생성합니다.
+
+```bash
+curl -X POST https://api.protoface.com/v1/run/bytedance/seedance-2.5 \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "operation": "video.generate",
+    "prompt": "A wide shot of a sailboat crossing a quiet bay at sunrise.",
+    "duration": 8,
+    "resolution": "720p",
+    "aspect_ratio": "16:9",
+    "generate_audio": true
+  }'
+```
+
+요청을 보내면 실행 ID가 즉시 반환됩니다. `status`가 `completed`에 도달하면 클립이 `video.url`에 저장됩니다.
+
+```bash
+curl https://api.protoface.com/v1/runs/run_... \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+```json
+{
+  "id": "run_...",
+  "status": "completed",
+  "video": {
+    "url": "https://...",
+    "content_type": "video/mp4",
+    "file_name": "output.mp4"
+  }
+}
+```
+
+비용을 줄여 초안을 생성하려면 `duration`을 짧게 설정하거나 `resolution`을 `480p`로 설정하세요. 재생 시간과 해상도별 가격은 [현재 모델 요금](https://protoface.com/pricing)에서 확인하세요.
+
+요청 본문은 동영상 모델 간에 호환되지 않습니다. Seedance 2.5는 `duration`과 `resolution`을 사용하며, `video.generate`를 선택하려면 `operation`이 필요합니다. MiniMax H3는 `duration_seconds`와 `quality`를 사용합니다. [추론 빠른 시작](/ko/guides/model-inference)에서 전체 생성 절차를 확인할 수 있습니다. 각 요청 본문은 [요청 스키마](/ko/guides/models#request-schemas)를 기준으로 작성하세요.

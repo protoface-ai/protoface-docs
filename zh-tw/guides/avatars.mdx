@@ -1,0 +1,63 @@
+---
+title: "虛擬形象"
+sidebarTitle: "總覽"
+description: "在即時工作階段中建立、列出及使用虛擬形象。"
+---
+
+每個即時工作階段都會使用一個虛擬形象。在驗證工作階段建立與媒體路由時，先使用內建虛擬形象
+`av_stock_001`，之後再改用透過控制台或 API 建立的自訂虛擬形象。
+
+建立作業是非同步的。您需上傳 PNG 或 JPEG 人像照片，且虛擬形象必須達到 `status: "ready"`，工作階段才能使用。
+[來源圖片](/zh-tw/guides/avatar-source-images)提供可成功建立與會建立失敗的人像照片範例。
+
+## 建立虛擬形象 {#create-an-avatar}
+
+```bash
+curl -X POST https://api.protoface.com/v1/avatars \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -F "image=@portrait.png" \
+  -F "name=Demo Avatar"
+```
+
+人像照片中需要有一個清晰可見、正面朝前的人臉或類似人臉的主體。避免嚴重遮擋、極端裁切、強烈光線，以及多張人臉。若建立作業的狀態為 `"failed"`，原因會列在 `failure_reason`。
+
+## 列出虛擬形象
+
+```bash
+curl https://api.protoface.com/v1/avatars \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+## 取得虛擬形象
+
+```bash
+curl https://api.protoface.com/v1/avatars/av_... \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+輪詢此端點，直到 `status` 變為 `ready` 或 `failed`。
+
+## 使用虛擬形象
+
+將已就緒的虛擬形象 ID 傳入 LiveKit 外掛程式：
+
+```python
+from livekit.plugins import protoface
+
+avatar = protoface.AvatarSession(avatar_id="av_stock_001")
+```
+
+虛擬形象會在代理工作階段之前啟動。啟動後，`avatar.session_id` 會包含 Protoface 的 `sess_...` ID，而
+`GET /v1/sessions/{id}` 會回報 `status` 和 `usage`。呼叫 `await avatar.aclose()` 或 `POST /v1/sessions/{id}/end` 結束工作階段。
+[LiveKit Agents](/zh-tw/guides/livekit-agents)完整說明此外掛程式。
+
+若不使用外掛程式，請將虛擬形象 ID 以 `avatar_id` 傳入 `POST /v1/sessions`。請參閱 [API 參考](/api-reference)了解請求格式。
+
+## 刪除虛擬形象
+
+```bash
+curl -X DELETE https://api.protoface.com/v1/avatars/av_... \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+刪除自訂虛擬形象會移除其來源圖片與已建立的資產。過往的工作階段與用量記錄會保留。內建虛擬形象無法刪除。

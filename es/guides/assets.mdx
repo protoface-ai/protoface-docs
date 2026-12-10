@@ -1,0 +1,82 @@
+---
+title: "Activos"
+description: "Sube un archivo una vez y reutilízalo en distintas generaciones."
+---
+
+Un activo es un archivo que subes una vez y luego pasas a cualquier generación mediante su ID `asset_...`.
+
+Las ejecuciones completadas devuelven un `asset_id` por cada archivo generado, así que puedes encadenar una generación con la siguiente sin descargar primero el resultado.
+
+## Subir
+
+`POST /v1/assets` acepta `multipart/form-data` con `file` y `modality`.
+Las cargas tienen un límite de 100 MB y aceptan imágenes, audio, video,
+JSON y artefactos binarios de modelos. `schema_uri` y `duration_ms` son
+campos opcionales del formulario.
+
+```bash
+curl -X POST https://api.protoface.com/v1/assets \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -F "file=@reference.png;type=image/png" \
+  -F "modality=image"
+```
+
+Si la operación tiene éxito, devuelve `201` y el ID.
+
+```json
+{
+  "id": "asset_...",
+  "object": "asset",
+  "modality": "image",
+  "media_type": "image/png",
+  "status": "ready",
+  "download_url": "https://..."
+}
+```
+
+Una ejecución acepta el ID cuando `status` indica `ready`.
+
+El ID va en el campo que el modelo use para esa entrada. En el siguiente
+ejemplo, MiniMax H3 llama a ese campo `first_frame`.
+
+```bash
+curl -X POST https://api.protoface.com/v1/run/minimax/minimax-h3 \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "prompt": "The ceramic lamp turns slowly under a single studio light.",
+    "duration_seconds": 8,
+    "quality": "768p",
+    "aspect_ratio": "16:9",
+    "first_frame": "asset_..."
+  }'
+```
+
+Los nombres de los campos varían según el modelo. `GET /v1/models/{model_id}` los muestra.
+
+Las cargas pueden fallar por tres motivos. Un archivo vacío devuelve
+`error.code: "asset.empty"`. Un archivo que supera el límite de tamaño devuelve
+`error.code: "asset.too_large"`. Un tipo de medio que Protoface no admite
+devuelve `error.code: "asset.media_type_unsupported"`.
+
+## Administrar activos
+
+Los activos se paginan como las ejecuciones, con `limit` y `starting_after`. Recupera uno
+para inspeccionarlo, obtén los bytes sin procesar desde `/content` o elimínalo. Al eliminarlo,
+el activo deja de estar disponible para futuras ejecuciones y los registros históricos
+se mantienen intactos.
+
+```bash
+curl "https://api.protoface.com/v1/assets?limit=20" \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+
+curl https://api.protoface.com/v1/assets/asset_... \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+
+curl https://api.protoface.com/v1/assets/asset_.../content \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -o reference.png
+
+curl -X DELETE https://api.protoface.com/v1/assets/asset_... \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```

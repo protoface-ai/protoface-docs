@@ -1,0 +1,98 @@
+---
+title: "Tín dụng và giới hạn"
+description: "Tìm hiểu cách đặt trước tín dụng, giới hạn đồng thời và giới hạn phiên theo gói của bạn."
+---
+
+API tính phí sử dụng bằng tín dụng, mỗi tín dụng trị giá $0.01. Mức phí theo từng mô hình được đăng tại
+[protoface.com/pricing](https://www.protoface.com/pricing).
+
+`GET /v1/billing/plans` trả về các giới hạn của gói đã công bố, còn
+`GET /v1/billing/quota` cho biết trạng thái tài khoản của bạn so với các giới hạn đó.
+`balance_credits` là tổng tín dụng bạn có thể sử dụng, còn `can_start_session`
+tính đến số tín dụng này và mức đồng thời của bạn.
+
+## Suy luận mô hình
+
+Một lượt tạo sẽ đặt trước `credit_estimate.maximum_reserved_credits` từ
+số dư của bạn ngay từ đầu. Lượt chạy hoàn tất sẽ bị tính khoản đó; lượt chạy
+thất bại sẽ được giải phóng khoản đặt trước.
+
+Hủy trước khi lượt chạy bắt đầu sẽ giải phóng khoản đặt trước. Hủy sau khi
+lượt chạy bắt đầu sẽ bị tính toàn bộ số tín dụng đã đặt trước. Yêu cầu bị
+Protoface từ chối ngay lập tức sẽ không đặt trước tín dụng.
+
+### Mức đồng thời
+
+Mức đồng thời là số công việc tối đa có thể chạy cùng lúc. Mức Monthly Top Up
+đang hoạt động sẽ quyết định mức đồng thời của bạn. Các công việc bổ sung sẽ
+được đưa vào hàng đợi cho đến khi một công việc đang chạy hoàn tất.
+
+| Mức Monthly Top Up | Mức đồng thời |
+| --- | --- |
+| Tắt, không có khoản thanh toán đủ điều kiện | 1 |
+| Tắt, có khoản thanh toán đủ điều kiện | 3 |
+| \$100–\$499.99 | 10 |
+| \$500–\$999.99 | 20 |
+| \$1,000–\$1,999.99 | 30 |
+| \$2,000–\$2,999.99 | 40 |
+| \$3,000 | 50 |
+
+Nếu không có Monthly Top Up đang hoạt động, khoản thanh toán đủ điều kiện là
+khoản mua tín dụng chưa được hoàn tiền hoặc hóa đơn đã thanh toán trong 30 ngày
+qua, hoặc hóa đơn đã thanh toán cho kỳ thanh toán hiện tại.
+
+Người dùng không thuộc gói enterprise có thể có tối đa **5,000 yêu cầu đang xử lý**
+(gồm cả yêu cầu đang chờ và đang chạy). Giới hạn cho gói enterprise được thỏa thuận
+riêng. Khi chạm giới hạn yêu cầu đang xử lý, API trả về `429` cùng với
+`error.code: "run.concurrency_exceeded"`.
+
+Số lượt gửi yêu cầu chạy cũng bị giới hạn riêng ở mức 60 mỗi phút cho mỗi khóa;
+vượt quá giới hạn này sẽ trả về `429` cùng với `error.code: "run.rate_limited"`.
+
+Cần giới hạn cao hơn? [Liên hệ với chúng tôi](https://protoface.com/enterprise?utm_source=docs&utm_medium=referral&utm_campaign=enterprise&utm_content=reference-quotas).
+
+## Phiên Realtime
+
+Gói của bạn quy định thời lượng của mỗi phiên và — ngoại trừ gói Scale —
+số phiên bạn có thể chạy cùng lúc. Mỗi phản hồi phiên đều kèm theo các giới hạn
+hiệu lực cho phiên đó.
+
+| Gói | Số phiên đồng thời | Thời lượng phiên tối đa |
+| --- | --- | --- |
+| Free | 1 | 2 phút |
+| Starter | 2 | 10 phút |
+| Launch | 10 | 20 phút |
+| Scale | Không giới hạn* | 60 phút |
+
+*Không giới hạn nghĩa là không có mức trần nhân tạo đối với số phiên chạy đồng thời. Các giới hạn về tốc độ tăng tải và kỹ thuật của hệ thống vẫn áp dụng; không giới hạn không đồng nghĩa với việc bảo đảm mức đồng thời.
+
+Với các gói có giới hạn, vượt mức đồng thời sẽ trả về `429` cùng với
+`error.type: "quota_exceeded"` và `error.code: "concurrent_sessions"`.
+
+Việc bắt đầu phiên trên tất cả các gói đều bị giới hạn tốc độ tăng tải để ngăn lạm dụng (xem giới hạn tốc độ tạo bên dưới); điều này chỉ ảnh hưởng đến tốc độ tăng tải, không ảnh hưởng đến tổng hạn mức đồng thời. Nếu môi trường production thường xuyên chạm giới hạn tốc độ tăng tải,
+[liên hệ với chúng tôi](https://protoface.com/enterprise?utm_source=docs&utm_medium=referral&utm_campaign=enterprise&utm_content=reference-quotas) để trao đổi về việc tăng giới hạn này.
+
+| Giới hạn | Mặc định |
+| --- | --- |
+| Thời gian chờ khi không hoạt động | 30 giây không có âm thanh đầu vào, có thể đặt từ 1 đến 600 |
+| Kích thước metadata | 8 KB |
+| Giới hạn tốc độ tạo | 4 yêu cầu mỗi phút cho mỗi tổ chức |
+| Thời hạn idempotency | 24 giờ |
+
+Nếu bạn gửi `max_duration_seconds`, Protoface sẽ áp dụng giá trị thấp hơn giữa
+thời lượng bạn yêu cầu và giới hạn của gói.
+
+Để lập kế hoạch công suất ban đầu, hãy chia số người dùng hoạt động hằng ngày cho 250 để ước tính
+số phiên đồng thời.
+
+## Tín dụng Realtime
+
+Thời lượng phiên được làm tròn lên đến phút gần nhất, với mức một tín dụng mỗi phút.
+Nếu số dư của bạn bằng 0, yêu cầu tạo phiên sẽ trả về `402` cùng với
+`error.code: "insufficient_credit_balance"`. Tín dụng miễn phí hằng tháng không
+được chuyển sang tháng sau. Tín dụng đã mua được chuyển sang kỳ tiếp theo và không hết hạn.
+
+## Khóa metadata
+
+`metadata` là JSON do khách hàng quản lý, với hai vùng dành riêng. Các khóa phiên
+bắt đầu bằng `_avatar.` do Protoface quản lý và được dành riêng cho mục đích hỗ trợ theo yêu cầu. Các khóa lượt chạy mô hình bắt đầu bằng `protoface_` sẽ bị từ chối.

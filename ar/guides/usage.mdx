@@ -1,0 +1,39 @@
+---
+title: "الاستخدام"
+description: "اطّلع على الإنفاق على مستوى الحساب حسب اليوم والعملية والواجهة."
+---
+
+يعرض `GET /v1/usage` الإجماليات على مستوى الحساب لشهر أو نطاق مخصص، ويحتسب الأعمال التي تمت تسويتها فقط. تتأخر البيانات عن الجلسات النشطة، لذا لا تستخدمها للتحكم بالجلسات المباشرة. للاطّلاع على جلسة واحدة قيد التشغيل، اقرأ `usage` من كائن الجلسة.
+
+## الشهر الحالي
+
+```bash
+curl "https://api.protoface.com/v1/usage?period=current_month" \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+يقبل `period` القيمة `current_month` أو `previous_month`، ولا يمكن استخدامه مع `period_start` و`period_end`.
+
+| الحقل | المعنى |
+| --- | --- |
+| `period_start` / `period_end` | النطاق الذي تغطيه الإجماليات |
+| `credits_charged` | الأرصدة التي تمت تسويتها خلال النطاق |
+| `by_operation` | الأرصدة لكل عملية خاضعة للفوترة، مثل `video.general` |
+| `by_billing_surface` | توزيع الأرصدة حسب الواجهة، مثل `api` و`studio` |
+| `daily_credits_by_billing_surface` | التوزيع نفسه، لكل يوم تقويمي |
+| `by_quality` | الأرصدة لكل مستوى جودة |
+| `recent_charges` | الرسوم الفردية التي تكوّن الإجماليات |
+| `billable_seconds` / `sessions` | مدة جلسات Realtime وعددها |
+| `by_speech_billing_mode` | أرصدة Realtime موزعة حسب وضع فوترة الكلام |
+| `by_embed` | أرصدة Realtime لكل تضمين |
+
+تكون الفترات اليومية بتوقيت UTC ما لم تمرر `time_zone` كاسم وفق معيار IANA، مثل `America/Los_Angeles`.
+
+## نطاق مخصص
+
+```bash
+curl "https://api.protoface.com/v1/usage?period_start=2026-06-01T00:00:00Z&period_end=2026-07-01T00:00:00Z" \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+يجب أن يكون الحدّان بتنسيق ISO-8601 UTC، ويكون `period_start` شاملًا و`period_end` غير شامل.

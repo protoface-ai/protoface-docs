@@ -1,0 +1,39 @@
+---
+title: "用量"
+description: "按天、操作和计费来源查看账户级支出。"
+---
+
+`GET /v1/usage` 返回某个月或自定义时间范围内的账户级汇总，仅统计已结算的工作。数据会滞后于活跃会话，因此不要将其用于实时会话控制。若要查看单个运行中会话，请改为读取会话对象上的 `usage`。
+
+## 当前月份
+
+```bash
+curl "https://api.protoface.com/v1/usage?period=current_month" \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+`period` 接受 `current_month` 或 `previous_month`，不能与 `period_start` 和 `period_end` 同时使用。
+
+| 字段 | 含义 |
+| --- | --- |
+| `period_start` / `period_end` | 汇总所覆盖的时间范围 |
+| `credits_charged` | 时间范围内已结算的额度 |
+| `by_operation` | 每项可计费操作对应的额度，例如 `video.general` |
+| `by_billing_surface` | 按计费来源拆分的额度，例如 `api` 和 `studio` |
+| `daily_credits_by_billing_surface` | 按日统计、并按计费来源拆分的额度 |
+| `by_quality` | 每个质量等级对应的额度 |
+| `recent_charges` | 构成汇总的各笔费用 |
+| `billable_seconds` / `sessions` | Realtime 会话时长和数量 |
+| `by_speech_billing_mode` | 按语音计费模式拆分的 Realtime 额度 |
+| `by_embed` | 每个 embed 对应的 Realtime 额度 |
+
+除非将 `time_zone` 设置为 IANA 时区名称（例如 `America/Los_Angeles`），否则每日分桶使用 UTC。
+
+## 自定义时间范围
+
+```bash
+curl "https://api.protoface.com/v1/usage?period_start=2026-06-01T00:00:00Z&period_end=2026-07-01T00:00:00Z" \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+两个边界都必须使用 ISO-8601 UTC 格式；`period_start` 包含在范围内，`period_end` 不包含在范围内。

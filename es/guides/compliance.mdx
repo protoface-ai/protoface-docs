@@ -1,0 +1,34 @@
+---
+title: "Cumplimiento"
+description: "Controles empresariales de retención y eliminación de datos."
+---
+
+<Info>
+  Todo lo que se indica en esta página se aplica únicamente a las cuentas empresariales.
+</Info>
+
+## Retención de datos personalizada
+
+En el panel, abre **Settings → Enterprise** y establece el **Data retention
+period (days)**. Esto controla durante cuántos días se conservan los datos de las llamadas a modelos
+para las nuevas ejecuciones de la API. Borra el valor para desactivar la eliminación automática.
+
+### Realtime
+
+Estos controles de retención de llamadas a modelos no se aplican a la API de Realtime.
+
+## Retención cero de datos
+
+La [API de eliminación](/api-reference/runs/delete-a-runs-content)
+te permite eliminar los prompts, el contenido de la solicitud y los recursos generados de una ejecución.
+Recupera los resultados que necesites y, cuando termine la generación, solicita su eliminación
+para minimizar la retención del contenido de las llamadas a modelos. Comprueba el
+comprobante de eliminación para confirmar que se completó. Es posible que los recursos de entrada
+almacenados o compartidos por separado deban eliminarse por separado.
+
+Los registros de facturación y auditoría de eliminación se conservan después de eliminar el contenido de la ejecución.
+
+### Realtime
+
+Las conversaciones integradas con nuestra API de Realtime no conservan el audio de los clientes
+ni lo utilizan para entrenamiento.

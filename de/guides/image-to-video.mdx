@@ -1,0 +1,27 @@
+---
+title: "Ein Bild animieren"
+description: "Verwenden Sie ein Standbild als Startbild für einen generierten Clip."
+---
+
+Ein Videomodell kann mit einem von Ihnen bereitgestellten Standbild beginnen. Das Bild kommt in das Feld, das das jeweilige Modell für ein Startbild verwendet, und wird als öffentliche URL, Data-URI oder `asset_...`-ID angegeben. Im folgenden Beispiel heißt dieses Feld bei MiniMax H3 `first_frame`.
+
+```bash
+curl -X POST https://api.protoface.com/v1/run/minimax/minimax-h3 \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "prompt": "The sailboat holds course as morning light fills the bay.",
+    "duration_seconds": 8,
+    "quality": "768p",
+    "aspect_ratio": "16:9",
+    "first_frame": "https://example.com/sailboat.png"
+  }'
+```
+
+Nach Abschluss des Runs finden Sie den Clip unter `video.url`.
+
+Ein Standbild aus [Ein Bild generieren](/de/guides/generate-image) hat bereits eine `asset_id` in den `outputs` dieses Runs. Übergeben Sie sie direkt an den nächsten Run, statt die Datei herunterzuladen.
+
+Modelle schränken ein, welche Eingaben kombiniert werden können. Bei MiniMax H3 setzt `last_frame` `first_frame` voraus. Wird es allein gesendet, lautet die Antwort `error.code: "run.input_role_dependency"`. Keines der beiden Frames lässt sich mit `reference`, `reference_video` oder `audio` kombinieren. Werden sie zusammen gesendet, lautet die Antwort `error.code: "run.input_role_conflict"`.
+
+Viele Modelle stellen die Animation als separate Operation `video.animate` bereit. Sie nimmt das Standbild über `image` entgegen und erfordert `operation`. Prüfen Sie den [Katalogeintrag](/de/guides/models#operations) für das verwendete Modell.

@@ -1,0 +1,104 @@
+---
+title: "Credits und Limits"
+description: "Erfahren Sie mehr über Credit-Reservierungen, Parallelitätsgrenzen und Sitzungsbeschränkungen."
+---
+
+Die API-Nutzung wird in Credits abgerechnet, wobei jeder Credit $0.01 wert ist. Die Preise pro Modell finden Sie unter
+[protoface.com/pricing](https://www.protoface.com/pricing).
+
+`GET /v1/billing/plans` gibt die veröffentlichten Tariflimits zurück und
+`GET /v1/billing/quota` zeigt, wo Ihr Konto im Verhältnis dazu steht.
+`balance_credits` ist Ihr verfügbares Guthaben, und `can_start_session`
+berücksichtigt dieses sowie Ihre Parallelität.
+
+## Modellinferenz
+
+Bei einer Generierung wird `credit_estimate.maximum_reserved_credits` vorab von Ihrem
+Guthaben reserviert. Für einen abgeschlossenen Durchlauf wird dieser Betrag berechnet; bei einem
+fehlgeschlagenen Durchlauf wird er wieder freigegeben.
+
+Wenn Sie abbrechen, bevor der Durchlauf startet, wird die Reservierung freigegeben. Wenn Sie abbrechen, nachdem
+er gestartet ist, wird der gesamte reservierte Betrag berechnet. Für eine Anfrage, die Protoface
+vollständig ablehnt, wird nichts reserviert.
+
+### Parallelität
+
+Die Parallelität ist die maximale Anzahl an Jobs, die gleichzeitig laufen
+können. Ihr aktiver Betrag für Monthly Top Up bestimmt Ihre Parallelität.
+Zusätzliche Jobs werden in eine Warteschlange gestellt, bis ein laufender Job abgeschlossen ist.
+
+| Betrag für Monthly Top Up | Parallelität |
+| --- | --- |
+| Deaktiviert, ohne qualifizierende Zahlung | 1 |
+| Deaktiviert, mit qualifizierender Zahlung | 3 |
+| \$100–\$499.99 | 10 |
+| \$500–\$999.99 | 20 |
+| \$1,000–\$1,999.99 | 30 |
+| \$2,000–\$2,999.99 | 40 |
+| \$3,000 | 50 |
+
+Ohne aktives Monthly Top Up gilt ein nicht erstatteter Credit-Kauf oder eine bezahlte Rechnung aus den letzten 30 Tagen
+als qualifizierende Zahlung, ebenso eine bezahlte Rechnung,
+die den aktuellen Abrechnungszeitraum abdeckt.
+
+Nicht-Enterprise-Nutzer können maximal **5,000 laufende Anfragen**
+haben (Warteschlange und Ausführung zusammen). Enterprise-Limits werden separat vereinbart.
+Wenn das Limit für laufende Anfragen erreicht ist, wird `429` mit
+`error.code: "run.concurrency_exceeded"` zurückgegeben.
+
+Für die Übermittlung von Durchläufen gilt außerdem ein Limit von 60 pro Minute und Schlüssel.
+Bei Überschreitung wird `429` mit `error.code: "run.rate_limited"` zurückgegeben.
+
+Benötigen Sie höhere Limits? [Kontaktieren Sie uns](https://protoface.com/enterprise?utm_source=docs&utm_medium=referral&utm_campaign=enterprise&utm_content=reference-quotas).
+
+## Realtime-Sitzungen
+
+Ihr Tarif legt fest, wie lange jede Sitzung dauert und — außer bei Scale —
+wie viele Sitzungen Sie gleichzeitig ausführen können. Jede Sitzungsantwort enthält die
+effektiven Limits für diese Sitzung.
+
+| Tarif | Gleichzeitige Sitzungen | Maximale Sitzungsdauer |
+| --- | --- | --- |
+| Free | 1 | 2 Minuten |
+| Starter | 2 | 10 Minuten |
+| Launch | 10 | 20 Minuten |
+| Scale | Unbegrenzt* | 60 Minuten |
+
+*Unbegrenzt bedeutet, dass es keine künstliche Obergrenze für gleichzeitige Sitzungen gibt. Ramp- und
+technische Systemlimits gelten weiterhin; unbegrenzt bedeutet nicht,
+dass eine bestimmte Parallelität garantiert ist.
+
+Bei Tarifen mit Begrenzung führt eine Überschreitung der Parallelität zu `429` mit
+`error.type: "quota_exceeded"` und `error.code: "concurrent_sessions"`.
+
+Sitzungsstarts unterliegen bei allen Tarifen einer Ramp-Ratenbegrenzung, um Missbrauch zu verhindern (siehe
+„Erstellungsratenlimit“ unten). Diese wirkt sich nur auf die Hochfahrgeschwindigkeit aus, nicht auf Ihr
+Gesamtbudget für gleichzeitige Sitzungen. Wenn in der Produktion häufig Ramp-Limits erreicht werden,
+[kontaktieren Sie uns](https://protoface.com/enterprise?utm_source=docs&utm_medium=referral&utm_campaign=enterprise&utm_content=reference-quotas), um höhere Ramp-Limits zu besprechen.
+
+| Limit | Standardwert |
+| --- | --- |
+| Leerlauf-Timeout | 30 Sekunden ohne eingehendes Audio; einstellbar von 1 bis 600 |
+| Metadatengröße | 8 KB |
+| Erstellungsratenlimit | 4 Anfragen pro Minute und Organisation |
+| Idempotenzfenster | 24 Stunden |
+
+Wenn Sie `max_duration_seconds` senden, wendet Protoface den niedrigeren Wert aus Ihrer
+Anfrage und Ihrem Tariflimit an.
+
+Teilen Sie für eine frühzeitige Kapazitätsplanung die täglich aktiven Nutzer durch 250, um die
+Anzahl gleichzeitiger Sitzungen zu schätzen.
+
+## Realtime-Credits
+
+Die Sitzungsdauer wird auf die nächste volle Minute aufgerundet und mit einem Credit pro Minute berechnet.
+Wenn Ihr Guthaben aufgebraucht ist, wird bei der Sitzungserstellung `402` mit
+`error.code: "insufficient_credit_balance"` zurückgegeben. Nicht verbrauchte monatliche Gratis-Credits
+werden nicht übertragen. Gekaufte Credits werden ohne Ablaufdatum übertragen.
+
+## Metadatenschlüssel
+
+`metadata` ist JSON, das dem Kunden gehört und zwei reservierte Bereiche enthält. Sitzungsschlüssel,
+die mit `_avatar.` beginnen, werden von Protoface verwaltet und sind für die
+Nutzung auf Anweisung des Supports reserviert. Schlüssel für Modellläufe, die mit `protoface_` beginnen,
+werden abgelehnt.

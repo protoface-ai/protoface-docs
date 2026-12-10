@@ -1,0 +1,94 @@
+---
+title: "ComfyUI"
+description: "Buat gambar, video, dan audio dari alur kerja ComfyUI Anda menggunakan Protoface."
+---
+
+[Ekstensi resmi Protoface](https://protoface.com/comfyui) menambahkan node khusus model ke ComfyUI.
+Generasi berjalan melalui Protoface API, jadi Anda tidak memerlukan bobot model yang diunduh
+atau GPU lokal untuk node Protoface. Hubungkan prompt dan media referensi, lalu pratinjau,
+simpan, atau teruskan hasilnya ke node lain.
+
+Anda memerlukan **ComfyUI 0.41.0 atau yang lebih baru**, Python **3.10 atau yang lebih baru**, dan kunci API dari
+[dasbor](https://app.protoface.com). Generasi menggunakan kredit Protoface API Anda dengan
+[tarif model](https://protoface.com/pricing) yang sama.
+Ekstensi ini gratis untuk dipasang.
+
+## Instal dengan ComfyUI Manager
+
+1. Buka **Extensions** atau **Manager** di ComfyUI.
+2. Cari **Protoface**, lalu instal **protoface-nodes**, yang diterbitkan oleh
+   **protoface** di [Comfy Registry](https://registry.comfy.org/nodes/protoface-nodes).
+3. Mulai ulang ComfyUI dan muat ulang browser.
+4. Klik **Protoface** di pojok kanan bawah, lalu masukkan kunci API Anda.
+
+Jika paket tidak muncul di Manager, segarkan katalognya. Untuk petunjuk instalasi Git, ZIP,
+Windows portable, dan Desktop, gunakan
+[panduan instalasi](https://github.com/protoface-ai/protoface-comfyui/blob/master/docs/installation.md).
+
+Kunci tetap berada di memori server ComfyUI dan tidak disertakan dalam alur kerja yang diekspor.
+Masukkan kembali setelah memulai ulang server. Siapa pun yang dapat menjalankan alur kerja di
+server bersama dapat menggunakan kunci yang dikonfigurasi.
+
+## Buat generasi pertama Anda
+
+Buka **Templates → ekstensi Protoface** dan pilih alur kerja yang disertakan,
+atau cari **Protoface**, nama model seperti **MiniMax H3** atau **LTX 2.5**,
+atau tugas seperti **Text to Video** di Add Node.
+
+Masukkan prompt, atur kontrol model, lalu antrekan grafik. Koneksi gambar, video, dan audio
+native memungkinkan Anda menggunakan media referensi dan meneruskan hasil ke langkah
+berikutnya. **Protoface Reuse Result Asset** meneruskan hasil yang sudah ada ke generasi
+Protoface lain tanpa mengunggahnya kembali.
+
+[Panduan alur kerja](https://github.com/protoface-ai/protoface-comfyui/tree/master/example_workflows)
+menjelaskan templat video, media referensi, penggunaan ulang aset, dan pemulihan yang disertakan.
+Node model dapat dicari setelah Anda menginstal ekstensi; pencarian Registry dan Manager
+menemukan paketnya.
+
+## Minta generasi baru atau pulihkan proses
+
+Biarkan **generation_id** tetap sama untuk menggunakan ulang atau melanjutkan permintaan yang sama.
+Naikkan nilainya untuk meminta generasi berbayar yang baru. Mengubah prompt, kontrol model,
+atau input referensi juga membuat permintaan baru. ID generasi berbeda dari seed acak model.
+
+Jika eksekusi terhenti, pertahankan alur kerja dan ID generasi, lalu antrekan kembali.
+**Protoface Resume Run** mengambil proses yang sudah ada berdasarkan ID prosesnya tanpa
+mengirimkan generasi lain. Pertahankan direktori status lokal ekstensi saat memperbarui agar
+pekerjaan yang tercatat dapat dipulihkan. Pembatalan bersifat upaya terbaik dan tidak menjamin
+pengembalian dana.
+
+## Perbarui model dan ekstensi
+
+Untuk model atau kontrol baru yang kompatibel, klik **Protoface → Refresh catalog**,
+lalu mulai ulang ComfyUI dan muat ulang browser. Pembaruan ini tidak memerlukan
+instalasi ulang ekstensi. Pengaturan Protoface mencantumkan tugas yang dilewati dan
+memerlukan adaptor baru; tugas yang kompatibel tetap dimuat.
+
+Untuk memperbarui ekstensi, gunakan Manager untuk menginstal versi Registry terbaru yang disetujui,
+lalu mulai ulang dan muat ulang. Jenis kontrol atau adaptor media baru mungkin
+memerlukan pembaruan ekstensi. Pastikan hanya satu salinan yang terinstal.
+
+## Penggunaan headless dan layanan ter-host
+
+Untuk penyiapan persisten atau headless, atur `PROTOFACE_API_KEY_FILE` ke file privat
+yang berisi kunci Anda sebelum menjalankan ComfyUI. Anda juga dapat mengatur
+`PROTOFACE_API_KEY` di lingkungan server. Simpan kredensial di luar JSON alur kerja. Alur kerja
+berformat API memerlukan `request_scope` yang stabil dan unik untuk setiap alur kerja/node;
+pertahankan nilainya saat memulihkan permintaan.
+
+ComfyUI lokal dan layanan ter-host yang mengizinkan node kustom mandiri dapat
+menggunakan ekstensi ini. Pengguna Desktop harus mengikuti petunjuk lingkungan terkelola
+di panduan instalasi. **Comfy Cloud saat ini tidak mengizinkan pemasangan ekstensi Protoface**,
+dan kredit Comfy tidak dapat digunakan untuk membayar generasi Protoface API.
+
+## Pemecahan masalah
+
+| Masalah | Hal yang perlu diperiksa |
+| --- | --- |
+| Tidak ada node Protoface | Mulai ulang dan muat ulang, periksa log startup, serta pastikan hanya ada satu salinan yang terinstal. |
+| Kesalahan autentikasi atau kredit | Masukkan kembali kunci API setelah memulai ulang dan periksa kredit API akun Anda. |
+| Model baru tidak muncul | Segarkan katalog, mulai ulang, lalu muat ulang. Periksa tugas yang dilewati di pengaturan Protoface. |
+| Proses mengalami timeout | Pertahankan ID generasi dan antrekan kembali, atau gunakan Resume Run dengan ID prosesnya. |
+
+Lihat [panduan pemecahan masalah lengkap](https://github.com/protoface-ai/protoface-comfyui/blob/master/docs/installation.md#troubleshooting).
+Untuk dukungan, sertakan versi ekstensi dan ID proses, tetapi jangan pernah sertakan kunci API Anda.

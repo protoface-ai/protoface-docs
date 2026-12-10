@@ -1,0 +1,91 @@
+---
+title: "Pipecat"
+description: "أضف صورة رمزية مباشرة إلى مسار Pipecat."
+---
+
+إذا كان وكيل الصوت لديك يعمل على Pipecat، فإن `pipecat-protoface` يضيف صورة Protoface الرمزية كخدمة فيديو. تبدأ الخدمة جلسة مستضافة، وتأخذ كلام المساعد من المسار، ثم تصدر إطارات صوت وفيديو متزامنة إلى ناقل الإخراج لديك.
+
+تتولى Protoface صيانة الإضافة المجتمعية الرسمية لـ Pipecat، ويوثّق Pipecat الخدمة في [docs.pipecat.ai](https://docs.pipecat.ai/api-reference/server/services/video/protoface).
+
+إذا لم تكن تستخدم Pipecat، فإن Protoface تعمل مع منصات ومجموعات تطوير برمجية أخرى كثيرة. راجع [عمليات التكامل الأخرى](/ar/guides/more-integrations).
+
+## التثبيت
+
+```bash
+uv add pipecat-protoface
+```
+
+ثبّت إضافات Pipecat الخاصة بناقل النقل أو STT أو LLM أو TTS أو نموذج الزمن الحقيقي بشكل منفصل.
+
+## الاستخدام الأساسي
+
+أنشئ الخدمة باستخدام مفتاح API ومعرّف الصورة الرمزية:
+
+```python
+import os
+
+from pipecat_protoface import ProtofaceVideoService
+
+protoface = ProtofaceVideoService(
+    api_key=os.environ["PROTOFACE_API_KEY"],
+    avatar_id=os.environ["PROTOFACE_AVATAR_ID"],
+)
+```
+
+ثم أدرجها بعد TTS وقبل `transport.output()`:
+
+```python
+pipeline = Pipeline([
+    transport.input(),
+    stt,
+    context_aggregator.user(),
+    llm,
+    tts,
+    protoface,
+    transport.output(),
+    context_aggregator.assistant(),
+])
+```
+
+بعد ذلك، يصدر `protoface` إطارات صوت وفيديو متزامنة للصورة الرمزية إلى المراحل اللاحقة.
+
+## تحويل الكلام إلى كلام في الزمن الحقيقي
+
+أدرج `protoface` بعد نموذج الزمن الحقيقي وقبل ناقل الإخراج:
+
+```python
+pipeline = Pipeline([
+    transport.input(),
+    context_aggregator.user(),
+    gemini_live,
+    context_aggregator.assistant(),
+    protoface,
+    transport.output(),
+])
+```
+
+## الإعدادات
+
+اضبط كلا المتغيرين في بيئة عامل Pipecat.
+
+- `PROTOFACE_API_KEY`: يصادق على الطلبات الموجّهة إلى Protoface.
+- `PROTOFACE_AVATAR_ID`: الصورة الرمزية المطلوب عرضها. ابدأ باستخدام `av_stock_001` أو استخدم معرّفًا من `/v1/avatars`.
+
+## خيارات ProtofaceVideoService
+
+| الخيار | الغرض |
+| --- | --- |
+| `api_key` | مفتاح Protoface API. |
+| `avatar_id` | الصورة الرمزية المطلوب عرضها. استخدم معرّفًا من لوحة التحكم أو `/v1/avatars`. |
+| `api_url` | عنوان URL الأساسي لـ Protoface API. القيمة الافتراضية هي `https://api.protoface.com`. |
+| `max_duration_seconds` | حد أعلى اختياري لمدة جلسة Protoface. |
+| `metadata` | بيانات JSON وصفية يملكها العميل وتُرفق بجلسة Protoface. |
+| `settings` | إعدادات متقدمة للتخزين المؤقت والاستعداد للقراءة من العميل. |
+
+## دورة الحياة
+
+يفتح `ProtofaceVideoService` جلسة عند بدء المسار. تمر الجلسة بالحالات `queued` و`starting` و`running`. يُخزّن الكلام الناتج قبل تفعيل الصورة الرمزية مؤقتًا، ثم يُبث. يؤدي إيقاف المسار إلى إنهاء الجلسة. تُقرّب الفوترة إلى الدقيقة التالية، وتوضح [الأرصدة والحدود](/ar/reference/quotas) الحدود القصوى.
+
+## التوافق
+
+تم الاختبار مع Pipecat v1.4.0+ وPython 3.11+. يحتوي [مصدر الإضافة](https://github.com/protoface-ai/protoface-plugin-pipecat) على أمثلة محدّثة وملاحظات التوافق.

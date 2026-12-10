@@ -1,0 +1,55 @@
+---
+title: "Gerar uma imagem"
+description: "Gere uma imagem estática e reutilize-a como entrada para outro modelo."
+---
+
+Texto para imagem é uma única solicitação a um modelo de imagem. A maioria dos modelos de imagem
+expõe várias operações, geralmente gerar e editar, então a solicitação precisa
+especificar uma. Omitir `operation` retorna
+`error.code: "run.operation_required"` com os nomes válidos na
+mensagem.
+
+O exemplo abaixo usa GPT Image 2, que recebe um nível de qualidade e uma
+resolução junto com o nome da operação.
+
+```bash
+curl -X POST https://api.protoface.com/v1/run/openai/gpt-image-2 \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "operation": "image.generate",
+    "prompt": "A lighthouse in a storm",
+    "quality": "high",
+    "resolution": "2k"
+  }'
+```
+
+Quando a execução é concluída, o arquivo fica disponível em `image.url`, e o `asset_id`
+em `outputs` pode ser usado diretamente em outra execução, como em
+[Animar uma imagem](/pt/guides/image-to-video).
+
+```bash
+curl https://api.protoface.com/v1/runs/run_... \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+```json
+{
+  "id": "run_...",
+  "status": "completed",
+  "image": {
+    "url": "https://...",
+    "content_type": "image/png",
+    "file_name": "output.png"
+  },
+  "outputs": [
+    {
+      "role": "output",
+      "modality": "image",
+      "type": "asset",
+      "asset_id": "asset_...",
+      "file": { "url": "https://...", "content_type": "image/png" }
+    }
+  ]
+}
+```

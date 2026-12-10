@@ -1,0 +1,46 @@
+---
+title: "Penggunaan"
+description: "Lihat pengeluaran tingkat akun berdasarkan hari, operasi, dan permukaan penagihan."
+---
+
+`GET /v1/usage` mengembalikan total tingkat akun untuk satu bulan atau
+rentang khusus, dan hanya menghitung pekerjaan yang telah diselesaikan.
+Data ini tertinggal dari sesi aktif, jadi jangan gunakan untuk mengontrol
+sesi secara langsung. Untuk satu sesi yang sedang berjalan, baca `usage`
+pada objek sesi.
+
+## Bulan ini
+
+```bash
+curl "https://api.protoface.com/v1/usage?period=current_month" \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+`period` menerima `current_month` atau `previous_month` dan tidak dapat
+digabungkan dengan `period_start` dan `period_end`.
+
+| Field | Arti |
+| --- | --- |
+| `period_start` / `period_end` | Rentang waktu yang dicakup oleh total |
+| `credits_charged` | Kredit yang diselesaikan dalam rentang waktu tersebut |
+| `by_operation` | Kredit per operasi yang ditagih, seperti `video.general` |
+| `by_billing_surface` | Pembagian kredit berdasarkan permukaan, seperti `api` dan `studio` |
+| `daily_credits_by_billing_surface` | Pembagian yang sama, per hari kalender |
+| `by_quality` | Kredit per tingkat kualitas |
+| `recent_charges` | Tagihan individual yang membentuk total tersebut |
+| `billable_seconds` / `sessions` | Durasi dan jumlah sesi Realtime |
+| `by_speech_billing_mode` | Pembagian kredit Realtime berdasarkan mode penagihan ucapan |
+| `by_embed` | Kredit Realtime per embed |
+
+Bucket harian menggunakan UTC, kecuali jika Anda mengirimkan `time_zone`
+dalam format nama IANA seperti `America/Los_Angeles`.
+
+## Rentang khusus
+
+```bash
+curl "https://api.protoface.com/v1/usage?period_start=2026-06-01T00:00:00Z&period_end=2026-07-01T00:00:00Z" \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+Kedua batas harus menggunakan format UTC ISO-8601, dengan `period_start`
+inklusif dan `period_end` eksklusif.

@@ -1,0 +1,73 @@
+---
+title: "แอสเซ็ต"
+description: "อัปโหลดไฟล์ครั้งเดียว แล้วนำกลับมาใช้ซ้ำในการสร้างผลงานได้"
+---
+
+แอสเซ็ตคือไฟล์ที่คุณอัปโหลดครั้งเดียว แล้วส่งเข้าไปในการสร้างผลงานใดก็ได้โดยใช้ ID `asset_...`
+
+การรันที่เสร็จสมบูรณ์จะแสดง `asset_id` สำหรับไฟล์เอาต์พุตทุกรายการ คุณจึงส่งต่อผลลัพธ์จากการสร้างครั้งหนึ่งไปยังครั้งถัดไปได้โดยไม่ต้องดาวน์โหลดก่อน
+
+## อัปโหลด
+
+`POST /v1/assets` รับข้อมูลแบบ `multipart/form-data` ซึ่งประกอบด้วย `file` และ `modality`
+อัปโหลดได้สูงสุด 100 MB และรองรับไฟล์รูปภาพ เสียง วิดีโอ JSON และอาร์ติแฟกต์ของโมเดล ฟิลด์ฟอร์ม `schema_uri` และ `duration_ms` เป็นข้อมูลเสริม
+
+```bash
+curl -X POST https://api.protoface.com/v1/assets \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -F "file=@reference.png;type=image/png" \
+  -F "modality=image"
+```
+
+เมื่อสำเร็จ ระบบจะส่ง `201` และ ID กลับมา
+
+```json
+{
+  "id": "asset_...",
+  "object": "asset",
+  "modality": "image",
+  "media_type": "image/png",
+  "status": "ready",
+  "download_url": "https://..."
+}
+```
+
+การรันจะรับ ID ได้เมื่อ `status` มีค่าเป็น `ready`
+
+ใส่ ID ในฟิลด์ที่โมเดลใช้สำหรับอินพุตนั้น ในตัวอย่างด้านล่าง MiniMax H3 ใช้ฟิลด์ `first_frame`
+
+```bash
+curl -X POST https://api.protoface.com/v1/run/minimax/minimax-h3 \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "prompt": "The ceramic lamp turns slowly under a single studio light.",
+    "duration_seconds": 8,
+    "quality": "768p",
+    "aspect_ratio": "16:9",
+    "first_frame": "asset_..."
+  }'
+```
+
+ชื่อฟิลด์แตกต่างกันไปตามโมเดล ดูรายการฟิลด์ได้ที่ `GET /v1/models/{model_id}`
+
+การอัปโหลดอาจล้มเหลวได้จากสามสาเหตุ ไฟล์ว่างจะส่งกลับ `error.code: "asset.empty"` ไฟล์ที่มีขนาดเกินขีดจำกัดจะส่งกลับ `error.code: "asset.too_large"` ส่วนประเภทสื่อที่ Protoface ไม่รองรับจะส่งกลับ `error.code: "asset.media_type_unsupported"`
+
+## จัดการแอสเซ็ต
+
+แอสเซ็ตแบ่งหน้าแบบเดียวกับการรัน โดยใช้ `limit` และ `starting_after` เรียกดูแอสเซ็ตเพื่อตรวจสอบ ดึงไบต์ดิบจาก `/content` หรือลบแอสเซ็ตได้ เมื่อลบแล้ว แอสเซ็ตจะไม่พร้อมใช้งานสำหรับการรันในอนาคต แต่ระเบียนย้อนหลังจะยังคงอยู่
+
+```bash
+curl "https://api.protoface.com/v1/assets?limit=20" \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+
+curl https://api.protoface.com/v1/assets/asset_... \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+
+curl https://api.protoface.com/v1/assets/asset_.../content \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -o reference.png
+
+curl -X DELETE https://api.protoface.com/v1/assets/asset_... \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```

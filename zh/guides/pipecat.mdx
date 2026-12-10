@@ -1,0 +1,97 @@
+---
+title: "Pipecat"
+description: "为 Pipecat 流水线添加实时虚拟形象。"
+---
+
+如果你的语音代理运行在 Pipecat 上，`pipecat-protoface` 会将 Protoface
+虚拟形象作为视频服务接入。它会启动托管会话，接收流水线中的助手语音，并向输出传输
+发送同步的音频和视频帧。
+
+Protoface 维护官方 Pipecat 社区插件，Pipecat 也在
+[docs.pipecat.ai](https://docs.pipecat.ai/api-reference/server/services/video/protoface) 上记录了该服务。
+
+如果你使用的不是 Pipecat，Protoface 还支持更多平台和
+SDK。请参阅[其他集成](/zh/guides/more-integrations)。
+
+## 安装
+
+```bash
+uv add pipecat-protoface
+```
+
+请根据所用的传输、STT、LLM、TTS 或实时模型，单独安装相应的 Pipecat 扩展包。
+
+## 基本用法
+
+使用 API 密钥和虚拟形象 ID 创建服务：
+
+```python
+import os
+
+from pipecat_protoface import ProtofaceVideoService
+
+protoface = ProtofaceVideoService(
+    api_key=os.environ["PROTOFACE_API_KEY"],
+    avatar_id=os.environ["PROTOFACE_AVATAR_ID"],
+)
+```
+
+然后将其放在 TTS 之后、`transport.output()` 之前：
+
+```python
+pipeline = Pipeline([
+    transport.input(),
+    stt,
+    context_aggregator.user(),
+    llm,
+    tts,
+    protoface,
+    transport.output(),
+    context_aggregator.assistant(),
+])
+```
+
+随后，`protoface` 会将同步的虚拟形象音频和视频帧发送到下游。
+
+## 实时语音转语音
+
+将 `protoface` 放在实时模型之后、输出传输之前：
+
+```python
+pipeline = Pipeline([
+    transport.input(),
+    context_aggregator.user(),
+    gemini_live,
+    context_aggregator.assistant(),
+    protoface,
+    transport.output(),
+])
+```
+
+## 配置
+
+在 Pipecat 工作进程环境中设置这两个变量。
+
+- `PROTOFACE_API_KEY`：用于验证对 Protoface 的调用。
+- `PROTOFACE_AVATAR_ID`：要渲染的虚拟形象。可从 `av_stock_001` 开始，或使用 `/v1/avatars` 中的 ID。
+
+## ProtofaceVideoService 选项
+
+| 选项 | 用途 |
+| --- | --- |
+| `api_key` | Protoface API 密钥。 |
+| `avatar_id` | 要渲染的虚拟形象。使用控制台中的 ID 或 `/v1/avatars` 中的 ID。 |
+| `api_url` | Protoface API 基础 URL。默认为 `https://api.protoface.com`。 |
+| `max_duration_seconds` | Protoface 会话时长的可选上限。 |
+| `metadata` | 附加到 Protoface 会话的客户自有 JSON。 |
+| `settings` | 高级缓冲和客户端就绪状态设置。 |
+
+## 生命周期
+
+流水线启动时，`ProtofaceVideoService` 会开启一个会话。会话依次进入 `queued`、`starting` 和 `running` 状态。虚拟形象进入实时状态前生成的语音会先缓冲，然后再进行流式传输。停止流水线会结束会话。计费按分钟向上取整，详情请参阅[额度与限制](/zh/reference/quotas)。
+
+## 兼容性
+
+已通过 Pipecat v1.4.0+ 和 Python 3.11+ 测试。
+[插件源代码](https://github.com/protoface-ai/protoface-plugin-pipecat)
+包含最新示例和兼容性说明。

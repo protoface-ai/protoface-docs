@@ -1,0 +1,134 @@
+---
+title: "Fel"
+description: "Felkuvert, stabila felkoder och beteende vid nya försök."
+---
+
+Ett misslyckat anrop returnerar ett enda `error`-objekt. HTTP-statusen och
+`error.code` är stabila. `error.message` är läsbar för människor och kan
+formuleras om när som helst.
+
+## Felkuvertet
+
+```json
+{
+  "error": {
+    "type": "invalid_request",
+    "code": "run.operation_required",
+    "message": "Model 'openai/gpt-image-2' exposes several operations; set 'operation' to one of: image.edit, image.generate.",
+    "param": "operation",
+    "request_id": "req_01HYZ..."
+  }
+}
+```
+
+| Fält | Typ | Kommentarer |
+| --- | --- | --- |
+| `type` | string | Stabil kategori. Motsvarar inte alltid HTTP-statusen 1:1. |
+| `code` | string | Stabil underkod (`lower_snake_case` eller punktseparerad). |
+| `message` | string | Läsbar för människor. Kan ändras. |
+| `param` | string eller null | Felaktigt fält, som en sökväg med punkter. |
+| `request_id` | string | `req_...`. Finns även i `X-Request-Id`. Ange den när du kontaktar supporten. |
+
+## Feltyper
+
+| HTTP | `error.type` | När |
+| --- | --- | --- |
+| 400 | `invalid_request` | Felaktigt formaterad JSON, saknat eller ogiltigt fält |
+| 401 | `authentication` | Saknad eller felaktigt formaterad autentiseringsheader, eller en avvisad API-nyckel; se [autentiseringskoder](#authentication-codes) |
+| 402 | `quota_exceeded` | Otillräckligt med krediter eller inaktiv fakturering för en kreditskyddad åtgärd |
+| 403 | `permission` | Kontot är avstängt eller den här nyckeln saknar åtkomst till resursen |
+| 404 | `not_found` | Resursen finns inte eller är inte synlig för den här nyckeln |
+| 409 | `conflict` | Samma `Idempotency-Key` med ändrad begärandetext, eller en tillståndskonflikt |
+| 422 | `unprocessable` | Giltig struktur, ogiltig semantik |
+| 429 | `rate_limit` | Hastighetsgräns per nyckel |
+| 429 | `quota_exceeded` | Samtidighets- eller användningskvot per organisation |
+| 500 | `internal` | Oväntat serverfel |
+| 503 | `service_unavailable` | Ingen kapacitet eller underhåll |
+
+Två fel delar HTTP `429` men kräver motsatta åtgärder. `rate_limit`
+betyder att du skickar anrop för snabbt, så vänta och försök igen. `quota_exceeded`
+betyder att en gräns är nådd; att vänta hjälper inte förrän något som redan körs har slutförts.
+
+## Autentiseringskoder {#authentication-codes}
+
+Dessa koder skiljer mellan ett fel vid parsning av en Bearer-header och ett fel vid nyckeluppslagning eller behörighetskontroll:
+
+| `error.code` | HTTP | När |
+| --- | --- | --- |
+| `missing_authorization` | 401 | På Bearer-slutpunkter: Authorization-headern saknas, schemat är inte `Bearer` (skiftlägesokänsligt), token börjar inte med `sk_live_` eller färre än 16 tecken följer efter prefixet. Nyckeln slogs inte upp. |
+| `missing_api_key` | 401 | Headern `X-API-Key` saknas eller är tom på en Agora-slutpunkt. |
+| `api_key.unknown` | 401 | Den angivna API-nyckeln matchade ingen nyckel. |
+| `api_key.revoked` | 401 | Nyckeln har återkallats. |
+| `api_key.expired` | 401 | Nyckeln har passerat sitt utgångsdatum. |
+| `api_key.environment` | 401 | Nyckeln är knuten till en annan miljö än den här värden. |
+| `org.suspended` | 403 | Kontot är avstängt. |
+| `api_key.scope_required` | 403 | Nyckeln är giltig men saknar ett omfång som krävs för det här anropet. |
+
+`missing_authorization` är ett fel vid parsning av headern, inte ett fel vid kontoaktivering. Meddelandet beskriver den förväntade headern,
+`Authorization: Bearer sk_live_…`. Fortsätt att förgrena på `error.code`;
+meddelandet ger läsbar kontext och är inte ett stabilt kontrakt.
+
+På Bearer-slutpunkter misslyckas den korta identifieraren från kontrollpanelen (`sk_live_` plus de fyra sista tecknen) vid parsningen. Agora slår upp värdet i `X-API-Key` direkt; ett okänt värde, även den korta identifieraren, returnerar `api_key.unknown`. Använd hela hemligheten som visas en gång när nyckeln skapas.
+Se [Autentisering](/sv/guides/authentication#troubleshoot-authentication)
+för hur du kontrollerar den utgående headern utan att exponera hemligheten.
+
+## Inferenskoder
+
+| `error.code` | När |
+| --- | --- |
+| `run.operation_required` | Modellen har flera åtgärder och `operation` har inte angetts |
+| `run.operation_unsupported` | Modellen stöder inte den åtgärden |
+| `model.not_available` | Modellen saknas eller tar inte emot körningar |
+| `run.parameter_invalid` | Ett fält följer inte modellens kontrakt |
+| `run.field_unsupported` | Ett fält som inte ingår i modellens schema |
+| `run.concurrency_exceeded` | För många körningar är köade eller körs |
+| `run.rate_limited` | För många körningsanrop från den här nyckeln |
+| `insufficient_credit_balance` | Otillräckligt med krediter för att reservera körningen (`402`) |
+| `run.not_cancelable` | Avbryt efter att körningen redan har slutförts |
+| `run.metadata_reserved` | `metadata` använde en `protoface_`-nyckel |
+| `run.input_role_dependency` | Ett fält kräver ett annat fält som utelämnades |
+| `run.input_role_conflict` | Två fält kan inte kombineras med den här modellen |
+| `asset.not_available` | En `asset_...`-indata saknas, har tagits bort eller ägs av en annan organisation |
+| `run.input_url_unreachable` | En indatakälla via URL kunde inte hämtas |
+
+Indata löses innan rollerna kontrolleras, så en ogiltig tillgång rapporteras före en otillåten kombination. `param` anger den felaktiga indatan som en sökväg med punkter, till exempel `reference.0` för arrayer.
+
+En generering som misslyckas efter `202` registrerar felet på körningen,
+där `status` är `failed` och `error` visas på `GET /v1/runs/{id}`.
+`/status` returnerar ett normalt svar som beskriver den misslyckade körningen, inte ett nytt HTTP-fel.
+
+## Sessionskoder
+
+| `error.code` | När |
+| --- | --- |
+| `concurrent_sessions` | För många sessioner körs för din plan (`429`) |
+| `session_start_rate_limited` | Sessioner startas för snabbt (`429`) |
+| `avatar.not_found` | Ingen sådan avatar finns på det här kontot |
+
+## Hastighetsbegränsningar och nya försök
+
+Svar med `429` och `503` kan innehålla `Retry-After` i sekunder. Vänta den angivna tiden innan du försöker igen. Om du skickar körningar för snabbt returneras `run.rate_limited`, och om du startar sessioner för snabbt returneras `session_start_rate_limited`. En nådd gräns återställs när en aktiv körning slutförs, vilket `/status` visar. Övervaka köade körningar där i stället för att skicka dem igen. Ett nytt försök med ändrad begärandetext kräver en ny `Idempotency-Key`.
+
+## Kvoten är uttömd
+
+`error.code` anger vilken resurs som tog slut. Krediter ger `402` med
+`insufficient_credit_balance`. Gränser för körtid, till exempel samtidiga sessioner, ger `429`.
+
+```json
+{
+  "error": {
+    "type": "quota_exceeded",
+    "code": "concurrent_sessions",
+    "message": "Org org_... already has 5 concurrent sessions (max 5).",
+    "param": null,
+    "request_id": "req_..."
+  }
+}
+```
+
+## Incidenter
+
+Aktiva incidenter publiceras på
+[status.protoface.com](https://status.protoface.com). Om ett anrop misslyckas oväntat och inget finns listat där kontaktar du
+[supporten](https://protoface.discourse.group/) med `request_id` från
+felsvaret.

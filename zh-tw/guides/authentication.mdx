@@ -1,0 +1,100 @@
+---
+title: "驗證"
+description: "了解 API 金鑰、權限範圍，以及如何安全存放金鑰。"
+---
+
+大多數請求都需要以 Bearer 權杖傳送 API 金鑰。在
+[儀表板](https://app.protoface.com)建立的金鑰是供
+`https://api.protoface.com` 使用的正式環境金鑰，無須啟用步驟或
+切換環境即可使用。同一把金鑰可用於媒體生成和即時工作階段。
+
+建立金鑰時只會顯示一次完整密鑰，請在此時儲存。
+之後的金鑰清單只會顯示 `sk_live_` 和末四個字元，
+例如 `sk_live_ABCD`。這個短識別碼無法用於驗證。
+`sk_live_` 是唯一的客戶 API 金鑰前綴；它不代表
+請求已成功通過驗證。
+
+```http
+Authorization: Bearer sk_live_...
+```
+
+只有 `GET /v1/status` 和 `GET /v1/billing/plans` 不需要金鑰。
+大多數其他 `/v1` 呼叫都使用上述 Bearer 標頭；[Agora](#agora) 則使用
+`X-API-Key`。請將完整密鑰存放在環境中。在範例中，請將
+`sk_live_...` 替換為完整密鑰。
+
+```bash
+export PROTOFACE_API_KEY="sk_live_..."
+```
+
+## 測試金鑰
+
+`GET /v1/models` 在金鑰有效時會傳回 `200`。即使使用 Free 方案，
+方案和信用額度餘額也不會限制此呼叫。可計費呼叫的信用額度不足時，
+會傳回 `402`，而不是驗證錯誤。
+
+```bash
+curl https://api.protoface.com/v1/models \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+`-H` 這一行不可省略。若直接執行
+`GET https://api.protoface.com/v1/models` 而未提供標頭，會傳回 `401`，
+並附上 `error.code: "missing_authorization"`。
+
+## Agora {#agora}
+
+Agora Generic Avatar 端點 `POST /v1/agora/session/start` 和
+`DELETE /v1/agora/session/stop` 使用同一把完整 API 金鑰，但放在不同的
+標頭中：
+
+```http
+X-API-Key: sk_live_...
+```
+
+請將密鑰直接作為標頭值傳送，不要加上 `Bearer` 機制。
+即使有 Authorization 標頭，若 `X-API-Key` 不存在或為空，仍會傳回 `401`，
+並附上 `error.code: "missing_api_key"`。
+
+## 疑難排解驗證問題 {#troubleshoot-authentication}
+
+請根據穩定的 `error.code` 選擇下一步：
+
+| `error.code` | HTTP | 檢查項目 |
+| --- | --- | --- |
+| `missing_authorization` | 401 | Bearer 標頭不存在或格式錯誤。確認請求確實傳送 `Authorization: Bearer`，後面接完整密鑰，而不是儀表板上的短識別碼或佔位符。系統尚未查詢金鑰。 |
+| `missing_api_key` | 401 | Agora 呼叫未提供 `X-API-Key` 值。請在該標頭中傳送完整密鑰。 |
+| `api_key.unknown` | 401 | 提供的 API 金鑰與任何金鑰都不相符。請檢查已儲存的完整密鑰，以及此端點要求的標頭。 |
+| `api_key.revoked` | 401 | 金鑰已撤銷。請使用有效金鑰。 |
+| `api_key.expired` | 401 | 金鑰已過期。請使用尚未過期的金鑰。 |
+| `api_key.environment` | 401 | 金鑰所屬環境與主機不同。請將來自 `app.protoface.com` 的金鑰用於 `api.protoface.com`。 |
+| `org.suspended` | 403 | 帳戶已停用。 |
+| `api_key.scope_required` | 403 | 金鑰有效，但缺少此呼叫所需的權限範圍。請參閱[權限範圍](#scopes)。 |
+
+如果請求仍傳送缺少或格式錯誤的標頭，輪替金鑰無法解決 `missing_authorization`。
+請檢查發出呼叫的程序所送出的請求，包括代理伺服器或重新導向是否移除了
+標頭。請在本機檢查時遮蔽密鑰；請勿將密鑰或未遮蔽的請求提供給支援團隊。
+如需協助，請附上 `request_id`。
+
+[驗證錯誤代碼](/zh-tw/reference/errors#authentication-codes)列出
+確切的解析條件。`error.message` 提供易讀的背景資訊，
+但其措辭可能會變更。
+
+## 權限範圍 {#scopes}
+
+金鑰可不受限制，並存取整個 API；也可限制為指定的權限範圍。
+媒體生成需要以下兩種權限範圍，因為建立工作和讀取其結果是分開的權限。
+
+| 權限範圍 | 存取權限 |
+| --- | --- |
+| `runs:write` | 建立和取消工作 |
+| `runs:read` | 列出工作、查詢狀態、取得結果 |
+
+有效金鑰若缺少所需權限範圍，會傳回 `403`，並附上
+`error.code: "api_key.scope_required"`。
+
+## 瀏覽器與嵌入內容
+
+請將 API 金鑰保存在伺服器端。任何傳送至瀏覽器的內容都可被讀取。
+[嵌入內容](/zh-tw/guides/embeds)可讓訪客直接使用虛擬角色，並透過
+公開嵌入 ID (`emb_...`) 進入；此 ID 不含任何帳戶存取權限。

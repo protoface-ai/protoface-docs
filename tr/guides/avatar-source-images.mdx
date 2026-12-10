@@ -1,0 +1,184 @@
+---
+title: "Kaynak görseller"
+description: "Başarılı bir avatar oluşturmak için portre gereksinimleri."
+---
+
+export const Shot = ({ src, alt, verdict, good }) => {
+  const isGood = typeof good === "boolean" ? good : verdict === "Good";
+  return (
+    <div
+      style={{
+        aspectRatio: "1 / 1",
+        border: `2px solid ${isGood ? "#16a34a" : "#dc2626"}`,
+        borderRadius: "12px",
+        overflow: "hidden",
+        position: "relative"
+      }}
+    >
+      <div
+        style={{
+          background: isGood ? "#16a34a" : "#dc2626",
+          borderRadius: "999px",
+          color: "white",
+          fontSize: "12px",
+          fontWeight: 700,
+          left: "12px",
+          padding: "4px 10px",
+          position: "absolute",
+          top: "12px",
+          zIndex: 1
+        }}
+      >
+        {verdict}
+      </div>
+      <img
+        src={src}
+        alt={alt}
+        style={{ display: "block", height: "100%", objectFit: "cover", width: "100%" }}
+      />
+    </div>
+  );
+};
+
+Avatar, tek bir durağan görselden oluşturulur: gerçek bir kişi, animasyonlu veya yapay zekâyla oluşturulmuş bir karakter, maskot ya da sentetik bir varlık. Oluşturmanın başarılı olup olmadığını belirleyen şey gerçekçilik değil, yüz algılamanın tüm yüz özelliklerini bulup bulamamasıdır.
+
+## Gereksinimler
+
+Aşağıdaki koşulların tümünü karşılayan bir PNG veya JPEG yükleyin.
+
+- Karede, dikkati dağıtacak başka hiçbir şey olmadan tek bir yüz bulunmalı.
+- Yüz veya yüz benzeri yapı doğrudan kameraya bakmalı ve her iki göz de görünür olmalı.
+- Belirgin bir burun veya burun köprüsü ile görünür bir ağız, çene, yanaklar ve alın bulunmalı.
+- Yüz incelenebilecek kadar büyük olmalı; başın çevresinde hiçbir şeyin kesilmemesi için yeterli boşluk bulunmalı.
+- Yüzün tamamında ışık dengeli olmalı.
+- Görsel temiz olmalı; üzerine arayüz öğeleri, çıkartmalar, metin veya filigran gelmemeli.
+
+Stilize, maskot ve sentetik özneler de aynı koşulları karşılamalıdır: iki göz, burun bölgesi, ağız, çene veya alt çene ve karenin ortasına yakın bir baş.
+
+## Uygun örnekler
+
+<Columns cols={2}>
+  <Frame caption="Ortalanmış, belirgin yüz">
+    <Shot
+      good={true}
+      verdict="İyi"
+      src="/images/avatar-source-guide/good.webp"
+      alt="Dengeli ışıkta, öne bakan ve ortalanmış gerçek kişi portresi"
+    />
+  </Frame>
+
+  <Frame caption="Belirgin, stilize yüz">
+    <Shot
+      good={true}
+      verdict="İyi"
+      src="/images/avatar-source-guide/good-animated.png"
+      alt="Gözleri, burnu, ağzı, çenesi ve alnı görünür, öne bakan ve ortalanmış animasyon karakteri"
+    />
+  </Frame>
+
+  <Frame caption="Yüz özellikleri belirgin">
+    <Shot
+      good={true}
+      verdict="İyi"
+      src="/images/avatar-source-guide/good-animal.png"
+      alt="Belirgin, yüz benzeri bir yapıya sahip, öne bakan ve ortalanmış maskot"
+    />
+  </Frame>
+
+  <Frame caption="Belirgin, sentetik yüz">
+    <Shot
+      good={true}
+      verdict="İyi"
+      src="/images/avatar-source-guide/good-synthetic.png"
+      alt="Belirgin gözleri, burnu, ağzı, çenesi ve alnı olan, öne bakan ve ortalanmış sentetik karakter"
+    />
+  </Frame>
+</Columns>
+
+## Uygun olmayan örnekler
+
+Bu örneklerin her biri yüzü farklı bir biçimde gizler; bunlardan herhangi biri oluşturmanın başarısız olması için yeterlidir.
+
+<Columns cols={2}>
+  <Frame caption="Yüz kesilmiş veya kapatılmış">
+    <Shot
+      good={false}
+      verdict="Kaçının"
+      src="/images/avatar-source-guide/bad-cropped.webp"
+      alt="Yüzü kısmen gizlenmiş, kadrajı kesilmiş portre"
+    />
+  </Frame>
+
+  <Frame caption="Yüz başka yöne dönük">
+    <Shot
+      good={false}
+      verdict="Kaçının"
+      src="/images/avatar-source-guide/bad-side-profile.jpg"
+      alt="Yüzün başka yöne dönük olduğu yandan portre"
+    />
+  </Frame>
+
+  <Frame caption="Yüz gölgede">
+    <Shot
+      good={false}
+      verdict="Kaçının"
+      src="/images/avatar-source-guide/bad-harsh-lighting.jpg"
+      alt="Sert ters ışık ve yüzde derin gölgeler bulunan portre"
+    />
+  </Frame>
+
+  <Frame caption="Yüz seçilemeyecek kadar küçük">
+    <Shot
+      good={false}
+      verdict="Kaçının"
+      src="/images/avatar-source-guide/bad-animal-full-body.png"
+      alt="Belirgin, öne bakan bir yüzü olmayan, yandan görünen tam boy hayvan"
+    />
+  </Frame>
+
+  <Frame caption="Olağan yüz özellikleri yok">
+    <Shot
+      good={false}
+      verdict="Kaçının"
+      src="/images/avatar-source-guide/bad-screen-face.png"
+      alt="Belirgin burnu, ağzı, çenesi veya alnı olmayan ekran yüzlü sentetik karakter"
+    />
+  </Frame>
+
+  <Frame caption="Birden fazla belirsiz yüz">
+    <Shot
+      good={false}
+      verdict="Kaçının"
+      src="/images/avatar-source-guide/bad-animated-multiple.png"
+      alt="Birden fazla yüzün bulunduğu; yüzlerin kadrajının kesildiği ve yüz özelliklerinin kapatıldığı animasyon görseli"
+    />
+  </Frame>
+</Columns>
+
+## Özne türüne göre
+
+Her özne türü bu gereksinimleri farklı biçimde karşılar.
+
+### Gerçek kişiler
+
+Kişinin ortalandığı ve öne baktığı, baş ve omuzları gösteren bir portre kullanın. Gözler, burun, ağız, çene ve alın tamamen görünür olmalıdır; nötr veya hafif gülümseyen bir ifade en iyi sonucu verir. Güneş gözlüğünden, maskelerden, yüze konmuş ellerden, gözlerin üzerine düşen yoğun saçlardan, güçlü ters ışıktan, hareket bulanıklığından ve dar kadrajdan kaçının.
+
+### Animasyonlu veya yapay zekâyla oluşturulmuş karakterler
+
+Animasyonlu ve yapay zekâyla oluşturulmuş karakterler, portre fotoğrafı gibi kadrajlandıklarında iyi sonuç verir. Gözleri, burnu, ağzı, çenesi ve alnı belirgin, baş şekli simetrik, öne bakan ve ortalanmış tek bir karakter kullanın. Aksiyon sahnelerinden, kalabalık görüntülerden, kısmen görünen yüzlerden, çarpıcı kamera açılarından ve yüzü kapatan aksesuarlardan kaçının.
+
+### Hayvan veya maskot karakterleri
+
+Hayvan ve maskot avatarları, sıradan bir evcil hayvan fotoğrafından ziyade insansı bir maskot portresi olarak daha iyi sonuç verir. Büyük ve görünür gözleri, ortalanmış bir burnu veya ağız kısmı, belirgin bir ağzı, yanakları, çenesi veya alt çene şekli ve baş ile omuzları gösteren bir kadrajı olan, öne bakan bir karakter kullanın. Tam boy hayvanlardan, yandan görünümlerden, çok küçük yüzlerden, karmaşık dış mekân arka planlarından ve ağzında oyuncak tutan evcil hayvanlardan kaçının.
+
+### Sentetik karakterler
+
+Sentetik karakterler, insansı veya maskot benzeri yüz düzeniyle daha iyi sonuç verir. Görünür iki gözü, burun köprüsü veya burun benzeri bir şekli, ağzı, çenesi, alnı ve simetrik bir başı olan bir karakter kullanın. Yalnızca ekrandan oluşan yüzlerden, siyah vizörlerden, görünür yüz yapısı olmayan kasklardan, yansıtıcı maskelerden ve soyut başlardan kaçının.
+
+## Oluşturma başarısız olursa
+
+`status: "failed"` durumundaki bir avatarın nedeni `failure_reason` alanında yer alır. Yüz algılanmadığında çözüm genellikle farklı bir özne değil, yüz yapısı daha belirgin ve öne bakan daha net bir kaynak görseldir.
+
+Stilize, maskot ve sentetik karakterler için her denemeyi daha çok portreye benzetin: görünür gözler, burun bölgesi, ağız, çene ve alın bulunmalı; yüzü gizleyen veya yüzle yarışan hiçbir şey olmamalıdır.
+
+Gereksinimleri karşılayan bir görseli [Avatar oluşturma](/tr/guides/avatars#create-an-avatar) adımında yükleyin.

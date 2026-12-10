@@ -1,0 +1,193 @@
+---
+title: "실행"
+description: "생성을 제출하고, 상태를 확인하고, 결과를 가져오거나 취소하는 방법을 알아봅니다."
+---
+
+실행(run)은 모델 추론 요청 하나입니다. 요청을 제출하면 잔액에서 크레딧을 예약하고 즉시 실행 ID를 반환합니다. 실행이 완료되면 해당 ID로 완성된 파일을 가져올 수 있습니다.
+
+## 수명 주기
+
+| 상태 | 의미 |
+| --- | --- |
+| `queued` | 요청이 접수되어 시작을 기다리는 중 |
+| `running` | 생성 진행 중 |
+| `completed` | 출력 준비 완료 |
+| `failed` | 생성 실패, 예약된 크레딧은 해제됨 |
+| `canceled` | 호출자가 취소함 |
+
+## 생성
+
+`POST /v1/run/{model_id}`에 평평한 JSON 본문을 전송합니다. 본문에서 허용되는 필드는 모델의 [카탈로그 항목](/ko/guides/models)에 정의되어 있습니다.
+
+```bash
+curl -X POST https://api.protoface.com/v1/run/minimax/minimax-h3 \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: product-shot-001" \
+  -d '{
+    "prompt": "A slow camera move around a ceramic lamp in a quiet studio.",
+    "duration_seconds": 8,
+    "quality": "768p",
+    "aspect_ratio": "16:9"
+  }'
+```
+
+`202` 응답에는 실행 ID, 상태 확인 및 결과 조회 URL, 크레딧 예상치가 포함됩니다.
+
+```json
+{
+  "id": "run_...",
+  "object": "run",
+  "model": "minimax/minimax-h3",
+  "model_revision": "2026-08-20",
+  "operation": "video.general",
+  "status": "queued",
+  "queue_position": 0,
+  "credit_estimate": {
+    "pricing_version": "model-2026-08-15",
+    "estimated_credits": 29,
+    "maximum_reserved_credits": 29,
+    "lines": [
+      {
+        "operation": "video.general",
+        "model": "minimax-h3",
+        "meter": "output_seconds",
+        "unit": "second",
+        "quantity": 8,
+        "credits": 29
+      }
+    ]
+  },
+  "status_url": "/v1/runs/run_.../status",
+  "response_url": "/v1/runs/run_...",
+  "created_at": "2026-09-01T07:14:36.347084Z"
+}
+```
+
+`maximum_reserved_credits`는 잔액에서 예약되는 최대 크레딧이며, `lines`는 미터별 예약 내역입니다. 실행이 시작되면 `queue_position`은 `null`이 됩니다. 정산에 관한 내용은 [크레딧 및 한도](/ko/reference/quotas)를 참고하세요.
+
+`metadata`에는 임의의 JSON을, `external_id`에는 문자열을 지정할 수 있습니다. 두 필드 모두 실행을 자체 데이터베이스의 레코드와 연결하는 데 사용됩니다. `protoface_`로 시작하는 키는 예약되어 있으며, 사용하면 `error.code: "run.metadata_reserved"`가 반환됩니다.
+
+### 작업
+
+작업이 하나인 모델은 해당 작업을 기본으로 사용합니다. 작업이 여러 개인 모델은 요청에 `operation`이 필요하며, 이를 생략하면 `error.code: "run.operation_required"`가 반환됩니다. 모델에 없는 작업을 지정하면 `error.code: "run.operation_unsupported"`가 반환됩니다.
+
+## 멱등성 {#idempotency}
+
+요청을 재시도할 수 있다면 `Idempotency-Key`를 사용하세요. 같은 본문에 같은 키를 다시 사용하면 기존 실행이 반환됩니다. 다른 본문에 같은 키를 사용하면 `409`와 `error.type: "conflict"`가 반환됩니다.
+
+키는 최대 255자의 고유한 문자열이면 됩니다. Protoface는 키를 24시간 동안 기억합니다.
+
+## 미디어 입력
+
+이미지, 동영상 또는 오디오를 허용하는 모델에는 다음 입력을 사용할 수 있습니다.
+
+- `POST /v1/assets` 또는 이전 실행에서 반환된 `asset_...` ID
+- 공개 URL
+- 데이터 URI
+
+한 번만 사용하는 입력에는 URL이나 데이터 URI를 사용하세요. 실행 간에 미디어를 재사용하려면 asset ID를 사용하세요. 업로드 및 재사용 방법은 [Assets](/ko/guides/assets)를 참고하세요.
+
+필드 이름, 크기 제한, 파일 최대 개수는 모델마다 다릅니다. `GET /v1/models/{model_id}`에서 이 세 가지를 모두 확인할 수 있습니다.
+
+모델에 따라 함께 전달할 수 있는 입력 조합도 다릅니다. 다른 필드가 요구하는 필드를 생략하면 `error.code: "run.input_role_dependency"`가 반환되며, 카탈로그의 `role_dependencies`에 해당 요구 사항이 표시됩니다. 모델에서 허용하지 않는 조합을 전송하면 `error.code: "run.input_role_conflict"`가 반환됩니다. [모델](/ko/guides/models#operations)을 참고하세요.
+
+## 상태
+
+실행 중에는 경량 상태 엔드포인트를 사용하세요. 이 엔드포인트는 `status`, `progress`, `queue_position`, `error`를 반환하지만 파일은 반환하지 않습니다.
+
+초당 한 번 정도 상태를 확인하고, `status`가 `completed`, `failed` 또는 `canceled`가 되면 중지하세요.
+
+```bash
+curl https://api.protoface.com/v1/runs/run_.../status \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+## 결과 가져오기
+
+실행이 완료되면 전체 객체를 가져옵니다.
+
+```bash
+curl https://api.protoface.com/v1/runs/run_... \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+```json
+{
+  "id": "run_...",
+  "object": "run",
+  "model": "minimax/minimax-h3",
+  "model_revision": "2026-08-20",
+  "operation": "video.general",
+  "status": "completed",
+  "progress": 100,
+  "video": {
+    "url": "https://...",
+    "content_type": "video/mp4",
+    "file_name": "output.mp4",
+    "file_size": 3919397
+  },
+  "image": null,
+  "audio": null,
+  "outputs": [
+    {
+      "role": "output",
+      "modality": "video",
+      "type": "asset",
+      "asset_id": "asset_...",
+      "file": {
+        "url": "https://...",
+        "content_type": "video/mp4",
+        "file_name": "output.mp4",
+        "file_size": 3919397
+      },
+      "text": null,
+      "data": null
+    }
+  ],
+  "credits": { "pricing_version": "model-2026-08-15", "reserved": 29, "charged": 29 },
+  "error": null,
+  "metadata": {},
+  "external_id": null,
+  "created_at": "2026-09-01T05:13:51.540770Z",
+  "started_at": "2026-09-01T05:16:40.595801Z",
+  "completed_at": "2026-09-01T05:26:02.667683Z"
+}
+```
+
+`outputs`는 전체 결과입니다. 각 항목에는 `modality`와 `asset`, `text`, `data` 중 하나인 `type`이 있으며, 값은 이에 대응하는 `file`, `text`, `data` 필드에 들어 있습니다. 파일 항목에는 다음 실행에 전달할 수 있는 `asset_id`가 포함됩니다.
+
+특정 modality의 파일이 하나뿐이면 바로 사용할 수 있도록 `image`, `video` 또는 `audio`에도 복사됩니다. 여러 부분으로 구성된 결과, 텍스트, 구조화된 데이터는 `outputs`에만 표시됩니다.
+
+`credits`에는 생성 시 설정된 `pricing_version`을 기준으로 `reserved` 및 `charged`가 기록됩니다. `created_at`부터 `started_at`까지는 대기 시간이며, `started_at`부터 `completed_at`까지는 생성 시간입니다.
+
+실패한 실행에는 `error.code`와 `error.message`가 유지됩니다. 크레딧이 청구되지 않은 실행은 `charged`가 `0`으로 표시되고, `reserved`에는 최초 예약 금액이 유지됩니다.
+
+## 취소
+
+대기 중이거나 실행 중인 실행은 취소할 수 있습니다.
+
+```bash
+curl -X POST https://api.protoface.com/v1/runs/run_.../cancel \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+작업 시작 전에 취소하면 예약 금액이 해제되고 `charged`는 `0`으로 표시됩니다. 작업이 시작된 후 취소하면 예약된 금액이 청구됩니다. 이미 완료된 실행은 `409`와 `error.code: "run.not_cancelable"`을 반환합니다.
+
+## 실행 및 이벤트 목록
+
+목록은 최신 항목부터 반환되며, 실행 ID를 지정하는 `limit` 및 `starting_after`로 페이지를 나눕니다. `has_more`와 `next_cursor`는 다음 페이지가 있음을 나타냅니다.
+
+```bash
+curl "https://api.protoface.com/v1/runs?limit=20" \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+`/events`는 해당 실행의 정렬된 이력을 반환하며, 상세 진행 상황 확인 및 디버깅에 유용합니다.
+
+```bash
+curl https://api.protoface.com/v1/runs/run_.../events \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+이벤트는 `sequence` 순서로 정렬됩니다. 종료 이벤트(`run.completed`, `run.failed`, `run.canceled`)의 `data`에는 `credits_charged`가 포함되므로, 이 엔드포인트를 사용해 청구 내역을 대조할 수 있습니다.

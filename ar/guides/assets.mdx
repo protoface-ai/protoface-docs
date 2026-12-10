@@ -1,0 +1,73 @@
+---
+title: "الأصول"
+description: "ارفع ملفًا مرة واحدة وأعد استخدامه في عمليات التوليد."
+---
+
+الأصل ملف ترفعه مرة واحدة، ثم تمرّره إلى أي عملية توليد باستخدام معرّفه `asset_...`.
+
+تعيد عمليات التشغيل المكتملة `asset_id` لكل مخرج ملف، لذا لا تحتاج إلى تنزيل النتيجة قبل تمريرها إلى عملية التوليد التالية.
+
+## الرفع
+
+يستقبل `POST /v1/assets` بيانات `multipart/form-data` التي تتضمن `file` و`modality`.
+يبلغ الحد الأقصى للرفع 100 MB، وتُقبل الصور والصوت والفيديو وملفات JSON والملفات الثنائية لنماذج التعلّم الآلي. الحقلان `schema_uri` و`duration_ms` اختياريان في النموذج.
+
+```bash
+curl -X POST https://api.protoface.com/v1/assets \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -F "file=@reference.png;type=image/png" \
+  -F "modality=image"
+```
+
+عند النجاح، يعيد الطلب `201` والمعرّف.
+
+```json
+{
+  "id": "asset_...",
+  "object": "asset",
+  "modality": "image",
+  "media_type": "image/png",
+  "status": "ready",
+  "download_url": "https://..."
+}
+```
+
+تقبل عملية التشغيل المعرّف عندما تكون قيمة `status` هي `ready`.
+
+يُمرَّر المعرّف في الحقل الذي يستخدمه النموذج لهذا الإدخال. في المثال أدناه، يسمّي MiniMax H3 هذا الحقل `first_frame`.
+
+```bash
+curl -X POST https://api.protoface.com/v1/run/minimax/minimax-h3 \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "prompt": "The ceramic lamp turns slowly under a single studio light.",
+    "duration_seconds": 8,
+    "quality": "768p",
+    "aspect_ratio": "16:9",
+    "first_frame": "asset_..."
+  }'
+```
+
+تختلف أسماء الحقول حسب النموذج. يعرض `GET /v1/models/{model_id}` قائمة بها.
+
+تفشل عمليات الرفع لثلاثة أسباب. يعيد الملف الفارغ `error.code: "asset.empty"`. ويعيد الملف الذي يتجاوز الحد الأقصى للحجم `error.code: "asset.too_large"`. أما نوع الوسائط الذي لا يتعامل معه Protoface فيعيد `error.code: "asset.media_type_unsupported"`.
+
+## إدارة الأصول
+
+تُقسّم صفحات الأصول مثل عمليات التشغيل باستخدام `limit` و`starting_after`. استرجع أصلًا لفحصه، أو نزّل بايتاته الخام من `/content`، أو احذفه. يؤدي الحذف إلى جعل الأصل غير متاح لعمليات التشغيل اللاحقة، مع الإبقاء على السجلات السابقة.
+
+```bash
+curl "https://api.protoface.com/v1/assets?limit=20" \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+
+curl https://api.protoface.com/v1/assets/asset_... \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+
+curl https://api.protoface.com/v1/assets/asset_.../content \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -o reference.png
+
+curl -X DELETE https://api.protoface.com/v1/assets/asset_... \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```

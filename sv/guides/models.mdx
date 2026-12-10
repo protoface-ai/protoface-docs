@@ -1,0 +1,148 @@
+---
+title: "Modeller"
+description: "Fält, operationer och begärandescheman för varje modell."
+---
+
+import SupportedModels from '/snippets/sv/supported-models.mdx';
+
+`GET /v1/models` är det aktuella kontraktet för varje modell: operationer,
+begärandescheman, medier som accepteras och returneras samt tillgänglighet. Det
+ändras när modeller läggs till eller tas ur bruk, så läs det vid körning i stället
+för att låsa fast en statisk lista. En modells
+`id` är `publisher/model`, vilket också är sökvägen för
+`POST /v1/run/{model_id}`.
+
+## Lista modeller
+
+```bash
+curl https://api.protoface.com/v1/models \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+Varje objekt i `data` är ett kontrakt för en modell.
+
+| Fält | Betydelse |
+| --- | --- |
+| `id` | Värde för `POST /v1/run/{model_id}` |
+| `owner` | Utgivare, vilket också är ID:ts första del |
+| `display_name` / `description` | Läsbar etikett och sammanfattning |
+| `family` | Grupperar versioner av samma modell |
+| `aliases` | Andra ID:n som pekar på den här modellen |
+| `tags` | Fritt formulerade etiketter, till exempel `video`, `generation`, `self-hosted` |
+| `operations` | Varje operation med dess indataroller och parameternamn |
+| `request_schemas` | JSON Schema per operation, där modellen tillhandahåller ett sådant |
+| `input_modalities` / `output_modalities` | Medier som accepteras och returneras |
+| `execution_modes` | Hur modellen körs |
+| `execution_targets` | `shared`, eller `dedicated` där kapacitet kan reserveras |
+| `pricing` | Hur modellen debiteras, beskrivet under [Mätning](#metering) |
+| `available` | Om modellen tar emot körningar |
+| `revision` / `contract_revision` | Modellversion och kontraktsversion |
+| `output_quality_descriptions` | Information om kvalitetsnivåer, där modellen tillhandahåller sådan |
+
+En modell där `available` är `false` avvisar körningar innan några krediter
+reserveras och returnerar `error.code: "model.not_available"`.
+
+## Filtrera efter vad en modell producerar
+
+Filtrera på `output_modalities`, vars värden är `video`, `image`,
+`audio` och `model.3d`.
+
+```bash
+curl -s https://api.protoface.com/v1/models \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  | jq -r '.data[] | select(.output_modalities | contains(["video"])) | .id'
+```
+
+En modell som returnerar mer än en typ av fil matchar flera av dessa
+filter.
+
+## Hämta en modell
+
+```bash
+curl https://api.protoface.com/v1/models/minimax/minimax-h3 \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+Att hämta en modell returnerar samma fält som dess post i listan.
+`operations` och `request_schemas` definierar begäran.
+
+### Operationer {#operations}
+
+`operations` är grupperat efter operationsnamn. Varje post anger dess medieindata
+som roller, dess parameternamn och eventuella beroenden mellan roller.
+
+```json
+{
+  "operations": {
+    "video.general": {
+      "required_input_roles": ["prompt"],
+      "input_roles": {
+        "prompt": { "types": ["text"], "modalities": ["text"] },
+        "first_frame": { "types": ["asset"], "modalities": ["image"], "max_count": 1 },
+        "last_frame": { "types": ["asset"], "modalities": ["image"], "max_count": 1 },
+        "reference": { "types": ["asset"], "modalities": ["image"], "max_count": 9 }
+      },
+      "parameter_names": ["aspect_ratio", "duration_seconds", "generate_audio", "quality", "style"],
+      "role_dependencies": { "last_frame": ["first_frame"] },
+      "output_modalities": ["video"]
+    }
+  }
+}
+```
+
+Om `role_dependencies` inte följs returneras
+`error.code: "run.input_role_dependency"`. Här kräver `last_frame`
+`first_frame`. En kombination som modellen inte accepterar returnerar
+`error.code: "run.input_role_conflict"` och anger berörda fält.
+
+En modell med flera operationer kräver `operation` i varje begäran.
+Om det utelämnas returneras `error.code: "run.operation_required"` med de giltiga
+namnen.
+
+### Begärandescheman {#request-schemas}
+
+`request_schemas` innehåller JSON Schema för varje operation, inklusive
+typer, enum-värden, standardvärden och gränser. `additionalProperties` är `false`, så
+ett okänt fält avvisas i stället för att ignoreras.
+
+```json
+{
+  "request_schemas": {
+    "video.general": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["prompt"],
+      "properties": {
+        "prompt": { "type": "string" },
+        "duration_seconds": { "type": "integer", "minimum": 4, "maximum": 15, "default": 8 },
+        "quality": { "type": "string", "enum": ["480p", "768p", "2k"], "default": "480p" },
+        "first_frame": { "type": "string", "description": "A public URL, a data URI, or an asset id." }
+      }
+    }
+  }
+}
+```
+
+Gränser och enum-värden anges per modell. Ett värde utanför dem returnerar
+`error.code: "run.parameter_invalid"` och anger fältet.
+
+## Debitering {#metering}
+
+`pricing` beskriver hur en modell debiteras, inte vad den kostar. `meter` är
+`output_seconds`, som debiterar efter utdatas varaktighet, eller
+`request`, som är en fast kostnad per anrop.
+
+Vissa modeller som debiteras efter varaktighet har också `rounding` och en
+`duration_basis` som anger om mätningen räknar den begärda eller levererade varaktigheten.
+Modeller som debiteras per begäran har `minimum_credits`.
+
+[Credits och gränser](/sv/reference/quotas) beskriver vad en körning faktiskt
+debiteras.
+
+## Modeller som stöds
+
+Tabellen nedan listar modeller för inferens som stöds, grupperade efter typ. Besök
+[protoface.com/models](https://protoface.com/models?utm_source=docs&utm_medium=referral&utm_campaign=models&utm_content=guides-models) för de senaste
+modellerna.
+
+<SupportedModels />

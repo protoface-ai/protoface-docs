@@ -1,0 +1,84 @@
+---
+title: "Protoface API"
+description: "通过一个 API 使用价格低廉的生成式 AI 模型和实时头像。"
+---
+
+<div
+  style={{
+    border: "1px solid rgba(12, 13, 14, 0.10)",
+    borderRadius: "12px",
+    marginBottom: "2rem",
+    marginTop: "0.5rem",
+    overflow: "hidden"
+  }}
+>
+  <img
+    src="/images/home/studio-video-still.webp"
+    alt="Protoface 生成的视频画面"
+    style={{ display: "block", height: "auto", margin: 0, width: "100%" }}
+  />
+</div>
+
+Protoface 是一个高性价比的生成式媒体推理平台，通过一个 API 密钥即可使用领先的视频、图像、语音、音乐、3D 资产和实时头像模型。现已推出价格最低的
+[Seedance 2.5 API](/zh/guides/generate-video)。
+
+## 推理
+
+生成视频只需调用一次来启动任务，再调用一次获取结果。在下面的示例中，Seedance 2.5 会生成一段 8 秒、720p 且音画同步的视频。
+
+```bash
+curl -X POST https://api.protoface.com/v1/run/bytedance/seedance-2.5 \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "operation": "video.generate",
+    "prompt": "A wide shot of a sailboat crossing a quiet bay at sunrise.",
+    "duration": 8,
+    "resolution": "720p",
+    "aspect_ratio": "16:9",
+    "generate_audio": true
+  }'
+```
+
+请求会立即返回一个运行 ID；任务完成后，`GET /v1/runs/{id}` 会返回文件。
+
+```json
+{
+  "id": "run_...",
+  "status": "completed",
+  "video": {
+    "url": "https://...",
+    "content_type": "video/mp4",
+    "file_name": "output.mp4"
+  }
+}
+```
+
+所有模型都遵循这一模式。只有请求正文会变化，你可以根据模型的[目录条目](/zh/guides/models)构建请求正文。[MiniMax H3 推理快速入门](/zh/guides/model-inference)演示了完整流程，并提供了单独的[图像转视频示例](/zh/guides/image-to-video)。
+
+## 实时
+
+Protoface Realtime 可为语音智能体添加实时人脸，并由智能体已生成的音频驱动。它支持多种语言和任意流水线，无论是语音到语音，还是将 STT、LLM 和 TTS 分开处理。你可以使用 LiveKit 或 Pipecat 插件、其他受支持的平台，或 REST API。[实时快速入门](/zh/quickstart)将为 LiveKit 智能体添加实时头像。
+
+## 后续步骤
+
+<Columns cols={2}>
+  <Card title="推理快速入门" href="/zh/guides/model-inference" icon="rocket">
+    使用 curl、Python 或 JavaScript 生成 MiniMax H3 视频。
+  </Card>
+  <Card title="模型目录" href="/zh/guides/models" icon="layers">
+    浏览所有模型并查看其输入规范。
+  </Card>
+  <Card title="实时快速入门" href="/zh/quickstart" icon="radio">
+    运行带有实时头像的 LiveKit 智能体。
+  </Card>
+  <Card title="其他集成" href="/zh/guides/more-integrations" icon="blocks">
+    Pipecat、Agora、Vapi 等平台的入门指南。
+  </Card>
+  <Card title="头像" href="/zh/guides/avatars" icon="user-round">
+    为实时会话创建和管理头像。
+  </Card>
+  <Card title="错误" href="/zh/reference/errors" icon="triangle-alert">
+    稳定的错误代码、速率限制和重试机制。
+  </Card>
+</Columns>

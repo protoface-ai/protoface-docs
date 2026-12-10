@@ -1,0 +1,92 @@
+---
+title: "Pipecat"
+description: "Pipecat 파이프라인에 실시간 아바타를 추가하는 방법을 알아봅니다."
+---
+
+음성 에이전트가 Pipecat에서 실행된다면 `pipecat-protoface`를 사용해 Protoface 아바타를 비디오 서비스로 추가할 수 있습니다. 호스팅 세션을 시작하고 파이프라인에서 어시스턴트 음성을 받아 출력 전송 계층에 동기화된 오디오 및 비디오 프레임을 전달합니다.
+
+Protoface는 공식 Pipecat 커뮤니티 플러그인을 관리하며, Pipecat은 다음 문서에서 이 서비스를 설명합니다.
+[docs.pipecat.ai](https://docs.pipecat.ai/api-reference/server/services/video/protoface).
+
+Pipecat을 사용하지 않더라도 Protoface는 더 많은 플랫폼 및 SDK와 연동됩니다. [기타 통합](/ko/guides/more-integrations)을 참조하세요.
+
+## 설치
+
+```bash
+uv add pipecat-protoface
+```
+
+전송 계층, STT, LLM, TTS 또는 실시간 모델에 필요한 Pipecat 추가 패키지는 별도로 설치하세요.
+
+## 기본 사용법
+
+API 키와 아바타 ID를 사용해 서비스를 만듭니다.
+
+```python
+import os
+
+from pipecat_protoface import ProtofaceVideoService
+
+protoface = ProtofaceVideoService(
+    api_key=os.environ["PROTOFACE_API_KEY"],
+    avatar_id=os.environ["PROTOFACE_AVATAR_ID"],
+)
+```
+
+그런 다음 TTS 뒤, `transport.output()` 앞에 배치합니다.
+
+```python
+pipeline = Pipeline([
+    transport.input(),
+    stt,
+    context_aggregator.user(),
+    llm,
+    tts,
+    protoface,
+    transport.output(),
+    context_aggregator.assistant(),
+])
+```
+
+이제 `protoface`가 다운스트림으로 동기화된 아바타 오디오 및 비디오 프레임을 전달합니다.
+
+## 실시간 음성 대 음성
+
+`protoface`를 실시간 모델 뒤, 출력 전송 계층 앞에 배치합니다.
+
+```python
+pipeline = Pipeline([
+    transport.input(),
+    context_aggregator.user(),
+    gemini_live,
+    context_aggregator.assistant(),
+    protoface,
+    transport.output(),
+])
+```
+
+## 구성
+
+Pipecat 워커 환경에 두 변수를 모두 설정합니다.
+
+- `PROTOFACE_API_KEY`: Protoface 호출을 인증합니다.
+- `PROTOFACE_AVATAR_ID`: 렌더링할 아바타입니다. `av_stock_001`로 시작하거나 `/v1/avatars`에서 ID를 사용하세요.
+
+## ProtofaceVideoService 옵션
+
+| 옵션 | 용도 |
+| --- | --- |
+| `api_key` | Protoface API 키입니다. |
+| `avatar_id` | 렌더링할 아바타입니다. 대시보드 또는 `/v1/avatars`에서 ID를 사용하세요. |
+| `api_url` | Protoface API 기본 URL입니다. 기본값은 `https://api.protoface.com`입니다. |
+| `max_duration_seconds` | Protoface 세션의 선택적 최대 지속 시간입니다. |
+| `metadata` | Protoface 세션에 첨부하는 고객 소유 JSON입니다. |
+| `settings` | 고급 버퍼링 및 클라이언트 준비 상태 설정입니다. |
+
+## 수명 주기
+
+`ProtofaceVideoService`는 파이프라인이 시작될 때 세션을 엽니다. 세션은 `queued`, `starting`, `running` 상태를 거칩니다. 아바타가 실행되기 전에 생성된 음성은 버퍼링된 후 스트리밍됩니다. 파이프라인을 중지하면 세션이 종료됩니다. 요금은 분 단위로 올림 처리되며, 한도는 [크레딧 및 사용량 제한](/ko/reference/quotas)을 참조하세요.
+
+## 호환성
+
+Pipecat v1.4.0 이상 및 Python 3.11 이상에서 테스트되었습니다. 최신 예제와 호환성 참고 사항은 [플러그인 소스](https://github.com/protoface-ai/protoface-plugin-pipecat)에서 확인할 수 있습니다.

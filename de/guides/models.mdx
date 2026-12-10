@@ -1,0 +1,145 @@
+---
+title: "Modelle"
+description: "Felder, Vorgänge und Anfrage-Schemas für jedes Modell."
+---
+
+import SupportedModels from '/snippets/de/supported-models.mdx';
+
+`GET /v1/models` ist der aktuelle Vertrag für jedes Modell: Vorgänge,
+Anfrage-Schemas, akzeptierte und zurückgegebene Medien sowie Verfügbarkeit. Er
+ändert sich, wenn Modelle hinzugefügt oder außer Betrieb genommen werden. Rufe ihn daher zur Laufzeit ab,
+statt eine feste Liste zu verwenden. Die
+`id` eines Modells hat das Format `publisher/model` und entspricht zugleich dem Pfad für
+`POST /v1/run/{model_id}`.
+
+## Modelle auflisten
+
+```bash
+curl https://api.protoface.com/v1/models \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+Jedes Objekt in `data` enthält den Vertrag für ein Modell.
+
+| Feld | Bedeutung |
+| --- | --- |
+| `id` | Wert für `POST /v1/run/{model_id}` |
+| `owner` | Herausgeber, zugleich die erste Hälfte der ID |
+| `display_name` / `description` | Lesbare Bezeichnung und Zusammenfassung |
+| `family` | Gruppiert Revisionen desselben Modells |
+| `aliases` | Weitere IDs, die zu diesem Modell aufgelöst werden |
+| `tags` | Freie Bezeichnungen wie `video`, `generation`, `self-hosted` |
+| `operations` | Jeder Vorgang mit seinen Eingaberollen und Parameternamen |
+| `request_schemas` | JSON Schema pro Vorgang, sofern vom Modell bereitgestellt |
+| `input_modalities` / `output_modalities` | Akzeptierte und zurückgegebene Medien |
+| `execution_modes` | Ausführungsweise des Modells |
+| `execution_targets` | `shared` oder `dedicated`, wenn Kapazität reserviert werden kann |
+| `pricing` | Abrechnungsweise des Modells, ausführlich beschrieben unter [Abrechnung](#metering) |
+| `available` | Gibt an, ob das Modell Anfragen annimmt |
+| `revision` / `contract_revision` | Modellversion und Vertragsversion |
+| `output_quality_descriptions` | Hinweise zu Qualitätsstufen, sofern vom Modell bereitgestellt |
+
+Ein Modell mit `available` gleich `false` lehnt Anfragen ab, bevor Credits
+reserviert werden. Die Antwort enthält `error.code: "model.not_available"`.
+
+## Nach Ausgabemedium filtern
+
+Filtere nach `output_modalities`. Mögliche Werte sind `video`, `image`,
+`audio` und `model.3d`.
+
+```bash
+curl -s https://api.protoface.com/v1/models \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  | jq -r '.data[] | select(.output_modalities | contains(["video"])) | .id'
+```
+
+Ein Modell, das mehrere Dateitypen zurückgibt, entspricht mehreren dieser
+Filter.
+
+## Einzelnes Modell abrufen
+
+```bash
+curl https://api.protoface.com/v1/models/minimax/minimax-h3 \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+Beim Abrufen eines einzelnen Modells werden dieselben Felder wie im Listeneintrag zurückgegeben.
+`operations` und `request_schemas` definieren die Anfrage.
+
+### Vorgänge {#operations}
+
+`operations` ist nach Vorgangsnamen gegliedert. Jeder Vorgang gibt seine Medieneingaben
+als Rollen, seine Parameternamen und etwaige Abhängigkeiten zwischen Rollen an.
+
+```json
+{
+  "operations": {
+    "video.general": {
+      "required_input_roles": ["prompt"],
+      "input_roles": {
+        "prompt": { "types": ["text"], "modalities": ["text"] },
+        "first_frame": { "types": ["asset"], "modalities": ["image"], "max_count": 1 },
+        "last_frame": { "types": ["asset"], "modalities": ["image"], "max_count": 1 },
+        "reference": { "types": ["asset"], "modalities": ["image"], "max_count": 9 }
+      },
+      "parameter_names": ["aspect_ratio", "duration_seconds", "generate_audio", "quality", "style"],
+      "role_dependencies": { "last_frame": ["first_frame"] },
+      "output_modalities": ["video"]
+    }
+  }
+}
+```
+
+Verstöße gegen `role_dependencies` führen zu
+`error.code: "run.input_role_dependency"`. Hier setzt `last_frame` das Vorhandensein von
+`first_frame` voraus. Eine Kombination, die das Modell nicht akzeptiert, führt zu
+`error.code: "run.input_role_conflict"`; die betroffenen Felder werden genannt.
+
+Bei einem Modell mit mehreren Vorgängen muss jede Anfrage `operation` enthalten.
+Fehlt das Feld, wird `error.code: "run.operation_required"` mit den gültigen
+Namen zurückgegeben.
+
+### Anfrage-Schemas {#request-schemas}
+
+`request_schemas` enthält das JSON Schema für jeden Vorgang, einschließlich
+Typen, Enumerationen, Standardwerten und Grenzwerten. `additionalProperties` ist `false`, daher
+werden unbekannte Felder abgelehnt und nicht ignoriert.
+
+```json
+{
+  "request_schemas": {
+    "video.general": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["prompt"],
+      "properties": {
+        "prompt": { "type": "string" },
+        "duration_seconds": { "type": "integer", "minimum": 4, "maximum": 15, "default": 8 },
+        "quality": { "type": "string", "enum": ["480p", "768p", "2k"], "default": "480p" },
+        "first_frame": { "type": "string", "description": "A public URL, a data URI, or an asset id." }
+      }
+    }
+  }
+}
+```
+
+Grenzwerte und Enumerationen sind modellspezifisch. Ein Wert außerhalb dieser Vorgaben führt zu
+`error.code: "run.parameter_invalid"`; das betroffene Feld wird genannt.
+
+## Abrechnung {#metering}
+
+`pricing` beschreibt die Abrechnung des Modells, nicht dessen Preis. `meter` ist entweder
+`output_seconds`, wobei die Dauer der Ausgabe abgerechnet wird, oder
+`request`, wobei pro Aufruf ein Festbetrag anfällt.
+
+Bei einigen nach Dauer abgerechneten Modellen gibt es außerdem `rounding` und eine `duration_basis`.
+Diese gibt an, ob die Abrechnung auf der angeforderten oder der gelieferten Dauer basiert. Bei Modellen mit Abrechnung pro Anfrage gibt es `minimum_credits`.
+
+[Credits und Limits](/de/reference/quotas) erläutert, welche Kosten für eine Anfrage tatsächlich anfallen.
+
+## Unterstützte Modelle
+
+Die folgende Tabelle führt unterstützte Inferenzmodelle nach Typ auf. Die neuesten
+Modelle findest du unter [protoface.com/models](https://protoface.com/models?utm_source=docs&utm_medium=referral&utm_campaign=models&utm_content=guides-models).
+
+<SupportedModels />

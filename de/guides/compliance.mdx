@@ -1,0 +1,31 @@
+---
+title: "Compliance"
+description: "Steuern Sie die Aufbewahrung und Löschung von Unternehmensdaten."
+---
+
+<Info>
+  Alle Angaben auf dieser Seite gelten ausschließlich für Unternehmenskonten.
+</Info>
+
+## Benutzerdefinierte Datenaufbewahrung
+
+Öffnen Sie im Dashboard **Einstellungen → Enterprise** und legen Sie den **Aufbewahrungszeitraum für Daten (Tage)** fest. Damit bestimmen Sie, wie viele Tage die Daten von Modellaufrufen für neue API-Ausführungen gespeichert werden. Löschen Sie den Wert, um die automatische Löschung zu deaktivieren.
+
+### Realtime
+
+Diese Einstellungen zur Aufbewahrung von Modellaufrufen gelten nicht für die Realtime API.
+
+## Keine Datenaufbewahrung
+
+Mit der [Lösch-API](/api-reference/runs/delete-a-runs-content)
+können Sie die Prompts, Anfrageinhalte und generierten Assets eines Runs löschen.
+Rufen Sie die benötigten Ausgaben ab und beantragen Sie anschließend die Löschung,
+sobald die Generierung abgeschlossen ist, um die Aufbewahrung von Modellaufrufinhalten
+zu minimieren. Prüfen Sie die Löschbestätigung, um den Abschluss zu bestätigen. Separat
+gespeicherte oder geteilte Eingabe-Assets müssen gegebenenfalls separat gelöscht werden.
+
+Abrechnungs- und Löschungsprüfprotokolle bleiben nach dem Löschen der Run-Inhalte erhalten.
+
+### Realtime
+
+Konversationen, die in unsere Realtime API integriert sind, speichern keine Kunden-Audiodaten und verwenden Kunden-Audiodaten nicht für das Training.

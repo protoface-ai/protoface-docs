@@ -1,0 +1,58 @@
+---
+title: "ComfyUI"
+description: "透過 Protoface，使用 ComfyUI 工作流程生成圖片、影片和音訊。"
+---
+
+官方 [Protoface 擴充功能](https://protoface.com/comfyui) 為 ComfyUI 新增各模型專用的節點。
+生成作業會透過 Protoface API 執行，因此 Protoface 節點不需要下載模型權重，也不需要本機 GPU。連接提示詞和參考媒體，再預覽、儲存，或將結果傳給其他節點。
+
+您需要 **ComfyUI 0.41.0 或更新版本**、Python **3.10 或更新版本**，以及從[控制面板](https://app.protoface.com)取得的 API 金鑰。生成內容會使用您的 Protoface API 點數，並依照相同的[模型費率](https://protoface.com/pricing)計費。擴充功能可免費安裝。
+
+## 使用 ComfyUI Manager 安裝
+
+1. 在 ComfyUI 中開啟 **Extensions** 或 **Manager**。
+2. 搜尋 **Protoface**，並安裝由 **protoface** 發布於 [Comfy Registry](https://registry.comfy.org/nodes/protoface-nodes) 的 **protoface-nodes**。
+3. 重新啟動 ComfyUI，並重新載入瀏覽器。
+4. 點選右下角的 **Protoface**，輸入您的 API 金鑰。
+
+如果 Manager 沒有顯示套件，請重新整理套件目錄。Git、ZIP、Windows 免安裝版和 Desktop 的安裝說明，請參閱[安裝指南](https://github.com/protoface-ai/protoface-comfyui/blob/master/docs/installation.md)。
+
+金鑰會保存在 ComfyUI 伺服器記憶體中，且不會包含在匯出的工作流程內。重新啟動伺服器後，請再次輸入金鑰。任何能在共用伺服器上執行工作流程的人，都能使用該伺服器設定的金鑰。
+
+## 開始第一次生成
+
+開啟 **Templates → Protoface 擴充功能**，選擇內含的工作流程；或在 Add Node 中搜尋 **Protoface**、**MiniMax H3** 或 **LTX 2.5** 等模型名稱，或 **Text to Video** 等任務。
+
+輸入提示詞、設定模型控制項，然後將工作流程排入佇列。原生的圖片、影片和音訊連線讓您能使用參考媒體，並將結果傳入下一個步驟。**Protoface Reuse Result Asset** 可將既有結果傳給另一個 Protoface 生成作業，無需重新上傳。
+
+[工作流程指南](https://github.com/protoface-ai/protoface-comfyui/tree/master/example_workflows)說明了內含的影片、參考媒體、資產重用和復原範本。安裝擴充功能後，模型節點即可搜尋；Registry 和 Manager 則可搜尋套件本身。
+
+## 提交新的生成請求或復原執行作業
+
+將 **generation_id** 保持不變，即可重用或繼續相同的請求。遞增此值即可提交新的付費生成請求。變更提示詞、模型控制項或參考輸入也會建立新請求。generation ID 與模型的隨機種子不同。
+
+如果執行作業中斷，請保留工作流程和 generation ID，再次將它排入佇列。**Protoface Resume Run** 會依據 run ID 擷取既有執行作業，不會再次提交生成請求。請在更新時保留擴充功能的本機狀態目錄，以便復原已記錄的工作。取消作業僅盡力處理，不保證退款。
+
+## 更新模型和擴充功能
+
+若要取得相容的新模型或控制項，請點選 **Protoface → Refresh catalog**，然後重新啟動 ComfyUI 並重新載入瀏覽器。這些更新不需要重新安裝擴充功能。Protoface 設定會列出需要新介面卡而略過的任務；相容的任務仍會載入。
+
+若要更新擴充功能，請使用 Manager 安裝最新核准的 Registry 版本，然後重新啟動並重新載入。新的控制項類型或媒體介面卡可能需要更新擴充功能。請只保留一份已安裝的副本。
+
+## 無頭和代管環境
+
+若要使用持續執行或無頭設定，請在啟動 ComfyUI 前，將 `PROTOFACE_API_KEY_FILE` 設為包含金鑰的私密檔案。您也可以在伺服器環境中設定 `PROTOFACE_API_KEY`。請勿將憑證放入工作流程 JSON。API 格式的工作流程需要為每個工作流程／節點設定穩定且唯一的 `request_scope`；復原請求時請保留此值。
+
+本機 ComfyUI 和允許使用獨立自訂節點的代管服務都能使用此擴充功能。Desktop 使用者請依照安裝指南中的受管理環境說明操作。**Comfy Cloud 目前不允許安裝 Protoface 擴充功能**，而 Comfy 點數也不能用來支付 Protoface API 生成費用。
+
+## 疑難排解
+
+| 問題 | 檢查項目 |
+| --- | --- |
+| 找不到 Protoface 節點 | 重新啟動並重新載入、檢查啟動記錄，並確認只安裝了一份副本。 |
+| 驗證或點數錯誤 | 重新啟動後重新輸入 API 金鑰，並檢查帳戶的 API 點數。 |
+| 找不到新模型 | 重新整理目錄、重新啟動並重新載入。檢查 Protoface 設定中是否有略過的任務。 |
+| 執行作業逾時 | 保持 generation ID 不變並重新排入佇列，或使用 Resume Run 並提供其 run ID。 |
+
+請參閱[完整疑難排解指南](https://github.com/protoface-ai/protoface-comfyui/blob/master/docs/installation.md#troubleshooting)。
+如需支援，請提供擴充功能版本和 run ID，但切勿提供 API 金鑰。

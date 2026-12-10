@@ -1,0 +1,74 @@
+---
+title: "Krediler ve sınırlar"
+description: "Kredi rezervasyonlarını, eşzamanlılık sınırlarını ve oturum limitlerini öğrenin."
+---
+
+API kullanımı, her biri $0.01 değerinde olan kredilerle ücretlendirilir. Model bazında ücretleri
+[protoface.com/pricing](https://www.protoface.com/pricing) sayfasında bulabilirsiniz.
+
+`GET /v1/billing/plans`, yayımlanan plan limitlerini; `GET /v1/billing/quota` ise hesabınızın bu limitlere göre durumunu döndürür.
+`balance_credits` harcayabileceğiniz toplam bakiyedir; `can_start_session` ise bu bakiyeyi ve eşzamanlılık durumunuzu dikkate alır.
+
+## Model çıkarımı
+
+Bir üretim işlemi, başlamadan önce bakiyenizden `credit_estimate.maximum_reserved_credits` kadar kredi ayırır. Tamamlanan bir işlemde bu tutar tahsil edilir; başarısız olan işlemde ise ayrılan krediler serbest bırakılır.
+
+İşlem başlamadan önce iptal ederseniz ayrılan krediler serbest bırakılır. İşlem başladıktan sonra iptal ederseniz ayrılan tutarın tamamı tahsil edilir. Protoface'ın doğrudan reddettiği bir istek için kredi ayrılmaz.
+
+### Eşzamanlılık
+
+Eşzamanlılık, aynı anda çalışabilen işlerin en yüksek sayısıdır. Eşzamanlılık limitinizi etkin Monthly Top Up tutarınız belirler. Ek işler, çalışan bir iş tamamlanana kadar kuyruğa alınır.
+
+| Monthly Top Up tutarı | Eşzamanlılık |
+| --- | --- |
+| Kapalı, uygun ödeme yok | 1 |
+| Kapalı, uygun ödeme var | 3 |
+| \$100–\$499.99 | 10 |
+| \$500–\$999.99 | 20 |
+| \$1,000–\$1,999.99 | 30 |
+| \$2,000–\$2,999.99 | 40 |
+| \$3,000 | 50 |
+
+Etkin bir Monthly Top Up yoksa uygun ödeme; son 30 gün içinde iade edilmemiş bir kredi satın alımı veya ödenmiş fatura ya da geçerli faturalandırma dönemini kapsayan ödenmiş bir faturadır.
+
+Enterprise dışındaki kullanıcılar en fazla **5,000 eşzamanlı isteğe** (kuyruktaki ve çalışan isteklerin toplamı) sahip olabilir. Enterprise limitleri ayrıca kararlaştırılır. Eşzamanlı istek sınırına ulaşıldığında `429` ve `error.code: "run.concurrency_exceeded"` döndürülür.
+
+İstek gönderimleri ayrıca anahtar başına dakikada 60 istekle sınırlandırılır. Bu sınır aşıldığında `429` ve `error.code: "run.rate_limited"` döndürülür.
+
+Daha yüksek limitlere mi ihtiyacınız var? [Bizimle iletişime geçin](https://protoface.com/enterprise?utm_source=docs&utm_medium=referral&utm_campaign=enterprise&utm_content=reference-quotas).
+
+## Realtime oturumları
+
+Planınız her oturumun süresini, Scale dışındaki planlarda ise aynı anda çalıştırabileceğiniz oturum sayısını belirler. Her oturum yanıtı, o oturum için geçerli limitleri içerir.
+
+| Plan | Eşzamanlı oturumlar | En uzun oturum süresi |
+| --- | --- | --- |
+| Free | 1 | 2 dakika |
+| Starter | 2 | 10 dakika |
+| Launch | 10 | 20 dakika |
+| Scale | Sınırsız* | 60 dakika |
+
+*Sınırsız, eşzamanlı oturum sayısına yapay bir sınır uygulanmadığı anlamına gelir. Yine de artış ve sistemin teknik limitleri geçerlidir; sınırsız olması eşzamanlılığın garanti edildiği anlamına gelmez.
+
+Sınırlandırılmış planlarda eşzamanlılık limitini aşmak, `429` yanıtıyla birlikte `error.type: "quota_exceeded"` ve `error.code: "concurrent_sessions"` döndürür.
+
+Kötüye kullanımı önlemek için tüm planlarda oturum başlatma hızı artış sınırlarına tabidir (aşağıdaki oluşturma hız sınırına bakın). Bu yalnızca artış hızını etkiler, toplam eşzamanlılık bütçenizi etkilemez. Üretim ortamında artış limitlerine sık sık takılıyorsanız, daha yüksek artış limitlerini görüşmek için [bizimle iletişime geçin](https://protoface.com/enterprise?utm_source=docs&utm_medium=referral&utm_campaign=enterprise&utm_content=reference-quotas).
+
+| Limit | Varsayılan |
+| --- | --- |
+| Boşta kalma zaman aşımı | Gelen ses olmadan 30 saniye; 1 ile 600 arasında ayarlanabilir |
+| Metadata boyutu | 8 KB |
+| Oluşturma hız limiti | Kuruluş başına dakikada 4 istek |
+| İdempotency penceresi | 24 saat |
+
+`max_duration_seconds` gönderirseniz Protoface, istek limitinizle plan limitinizden düşük olanı uygular.
+
+Erken kapasite planlaması için eşzamanlı oturum sayısını tahmin etmek üzere günlük aktif kullanıcı sayısını 250'ye bölün.
+
+## Realtime kredileri
+
+Oturum süresi, dakika başına bir kredi üzerinden en yakın dakikaya yukarı yuvarlanır. Bakiyeniz boşsa oturum oluşturma isteği `402` ve `error.code: "insufficient_credit_balance"` döndürür. Aylık ücretsiz krediler devretmez. Satın alınan krediler ise süresiz olarak devreder.
+
+## Metadata anahtarları
+
+`metadata`, kullanıcıya ait ve iki özel kullanım alanı bulunan bir JSON nesnesidir. `_avatar.` ile başlayan oturum anahtarları Protoface tarafından yönetilir ve destek ekibinin yönlendirdiği kullanımlar için ayrılmıştır. `protoface_` ile başlayan model çalıştırma anahtarları reddedilir.

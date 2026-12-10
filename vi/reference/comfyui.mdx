@@ -1,0 +1,64 @@
+---
+title: "ComfyUI"
+description: "Tạo hình ảnh, video và âm thanh từ quy trình ComfyUI của bạn bằng Protoface."
+---
+
+[Tiện ích mở rộng chính thức của Protoface](https://protoface.com/comfyui) bổ sung các node dành riêng cho từng model vào ComfyUI.
+Các tác vụ tạo nội dung chạy qua Protoface API, vì vậy bạn không cần tải xuống trọng số model hoặc dùng GPU cục bộ cho các node Protoface. Kết nối prompt và phương tiện tham chiếu, sau đó xem trước, lưu hoặc chuyển kết quả sang node khác.
+
+Bạn cần **ComfyUI 0.41.0 trở lên**, Python **3.10 trở lên** và khóa API từ [bảng điều khiển](https://app.protoface.com). Các tác vụ tạo nội dung sử dụng số dư tín dụng Protoface API của bạn theo cùng [mức giá model](https://protoface.com/pricing).
+Tiện ích mở rộng được cài đặt miễn phí.
+
+## Cài đặt bằng ComfyUI Manager
+
+1. Mở **Extensions** hoặc **Manager** trong ComfyUI.
+2. Tìm **Protoface** và cài đặt **protoface-nodes**, do **protoface** phát hành trên [Comfy Registry](https://registry.comfy.org/nodes/protoface-nodes).
+3. Khởi động lại ComfyUI rồi tải lại trình duyệt.
+4. Nhấp **Protoface** ở góc dưới bên phải và nhập khóa API.
+
+Nếu Manager không hiển thị gói này, hãy làm mới danh mục. Để xem hướng dẫn cài đặt qua Git, ZIP, Windows portable và Desktop, hãy dùng
+[hướng dẫn cài đặt](https://github.com/protoface-ai/protoface-comfyui/blob/master/docs/installation.md).
+
+Khóa được lưu trong bộ nhớ của máy chủ ComfyUI và không được đưa vào các workflow đã xuất. Hãy nhập lại khóa sau khi khởi động lại máy chủ. Bất kỳ ai có thể chạy workflow trên máy chủ dùng chung đều có thể sử dụng khóa đã cấu hình.
+
+## Tạo nội dung lần đầu
+
+Mở **Templates → tiện ích mở rộng Protoface** và chọn một workflow có sẵn,
+hoặc tìm **Protoface**, tên model như **MiniMax H3** hoặc **LTX 2.5**,
+hoặc tác vụ như **Text to Video** trong Add Node.
+
+Nhập prompt, thiết lập các điều khiển của model rồi đưa đồ thị vào hàng đợi. Các kết nối hình ảnh, video và âm thanh gốc cho phép bạn dùng phương tiện tham chiếu và chuyển kết quả sang bước tiếp theo. **Protoface Reuse Result Asset** chuyển một kết quả hiện có sang tác vụ tạo nội dung Protoface khác mà không tải lên lại.
+
+[Hướng dẫn workflow](https://github.com/protoface-ai/protoface-comfyui/tree/master/example_workflows)
+giải thích các mẫu có sẵn về video, phương tiện tham chiếu, tái sử dụng tài sản và khôi phục. Các node model có thể tìm kiếm sau khi cài tiện ích mở rộng; tìm kiếm trong Registry và Manager sẽ tìm gói tiện ích này.
+
+## Yêu cầu tạo nội dung mới hoặc khôi phục một lần chạy
+
+Giữ nguyên **generation_id** để dùng lại hoặc tiếp tục cùng một yêu cầu. Tăng giá trị này để yêu cầu một tác vụ tạo nội dung mới có tính phí. Thay đổi prompt, điều khiển model hoặc đầu vào tham chiếu cũng tạo yêu cầu mới. ID tác vụ tạo nội dung khác với seed ngẫu nhiên của model.
+
+Nếu quá trình thực thi bị gián đoạn, hãy giữ nguyên workflow và ID tác vụ tạo nội dung, sau đó đưa vào hàng đợi lại. **Protoface Resume Run** truy xuất một lần chạy hiện có bằng ID lần chạy mà không gửi thêm yêu cầu tạo nội dung. Giữ nguyên thư mục trạng thái cục bộ của tiện ích mở rộng qua các lần cập nhật để có thể khôi phục các tác vụ đã ghi nhận. Việc hủy chỉ là nỗ lực tốt nhất và không đảm bảo hoàn tiền.
+
+## Cập nhật model và tiện ích mở rộng
+
+Để tải các model hoặc điều khiển mới tương thích, nhấp **Protoface → Refresh catalog**,
+sau đó khởi động lại ComfyUI và tải lại trình duyệt. Những cập nhật này không cần cài đặt lại tiện ích mở rộng. Cài đặt Protoface liệt kê mọi tác vụ bị bỏ qua cần adapter mới; các tác vụ tương thích vẫn được tải.
+
+Để cập nhật tiện ích mở rộng, dùng Manager cài đặt phiên bản Registry mới nhất đã được phê duyệt, sau đó khởi động lại và tải lại. Loại điều khiển hoặc adapter phương tiện mới có thể yêu cầu cập nhật tiện ích mở rộng. Chỉ giữ lại một bản cài đặt.
+
+## Sử dụng không giao diện và trên dịch vụ lưu trữ
+
+Để thiết lập chạy liên tục hoặc không giao diện, hãy đặt `PROTOFACE_API_KEY_FILE` trỏ đến một tệp riêng tư chứa khóa trước khi khởi chạy ComfyUI. Bạn cũng có thể đặt `PROTOFACE_API_KEY` trong môi trường máy chủ. Không lưu thông tin xác thực trong JSON workflow. Các workflow định dạng API cần có `request_scope` ổn định và duy nhất cho mỗi workflow/node; hãy giữ nguyên giá trị này khi khôi phục yêu cầu.
+
+ComfyUI cục bộ và các dịch vụ lưu trữ cho phép cài đặt custom node độc lập có thể dùng tiện ích mở rộng này. Người dùng Desktop nên làm theo hướng dẫn về môi trường được quản lý trong hướng dẫn cài đặt. **Comfy Cloud hiện không cho phép cài đặt tiện ích mở rộng Protoface**, và tín dụng Comfy không dùng để thanh toán cho các tác vụ tạo nội dung Protoface API.
+
+## Khắc phục sự cố
+
+| Vấn đề | Cần kiểm tra |
+| --- | --- |
+| Không có node Protoface | Khởi động lại và tải lại, kiểm tra nhật ký khởi động, đồng thời xác nhận chỉ có một bản được cài đặt. |
+| Lỗi xác thực hoặc tín dụng | Nhập lại khóa API sau khi khởi động lại và kiểm tra số dư tín dụng API của tài khoản. |
+| Thiếu model mới | Làm mới danh mục, khởi động lại và tải lại. Kiểm tra cài đặt Protoface để xem các tác vụ bị bỏ qua. |
+| Lần chạy bị hết thời gian chờ | Giữ nguyên ID tác vụ tạo nội dung rồi đưa vào hàng đợi lại, hoặc dùng Resume Run với ID lần chạy đó. |
+
+Xem [hướng dẫn khắc phục sự cố đầy đủ](https://github.com/protoface-ai/protoface-comfyui/blob/master/docs/installation.md#troubleshooting).
+Khi yêu cầu hỗ trợ, hãy cung cấp phiên bản tiện ích mở rộng và ID lần chạy, nhưng tuyệt đối không gửi khóa API.

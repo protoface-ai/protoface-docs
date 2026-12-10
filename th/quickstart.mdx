@@ -1,0 +1,143 @@
+---
+title: "เริ่มต้นใช้งาน Realtime อย่างรวดเร็ว"
+sidebarTitle: "เริ่มต้นใช้งาน"
+description: "เพิ่มอวาตาร์แบบเรียลไทม์ให้กับเอเจนต์ LiveKit เพื่อแปลงเสียงของเอเจนต์เป็นวิดีโออวาตาร์สด"
+---
+
+<div
+  style={{
+    border: "1px solid rgba(12, 13, 14, 0.10)",
+    borderRadius: "12px",
+    marginBottom: "2rem",
+    marginTop: "0.5rem",
+    overflow: "hidden"
+  }}
+>
+  <img
+    src="/images/home/welcome-avatar-grid.webp"
+    alt="อวาตาร์ Protoface ที่แสดงเป็นไทล์วิดีโอแบบเรียลไทม์"
+    style={{ display: "block", height: "auto", margin: 0, width: "100%" }}
+  />
+</div>
+
+Protoface Realtime แปลงเสียงของเอเจนต์เป็นวิดีโออวาตาร์สด
+ตัวอย่างนี้ใช้ Gemini Live และโฟลว์อวาตาร์แบบเดียวกันนี้ใช้ได้กับเอเจนต์ที่สร้างจากคอมโพเนนต์ STT, LLM และ TTS แยกกัน
+ดูตัวอย่างเพิ่มเติมที่โคลนและเรียกใช้ได้ใน
+[คลัง quickstart](https://github.com/protoface-ai/protoface-quickstart)
+
+## ข้อกำหนดเบื้องต้น
+
+- คีย์ API ของ Protoface จาก [app.protoface.com](https://app.protoface.com)
+  ดูรายละเอียดได้ใน [การยืนยันตัวตน](/th/guides/authentication)
+- โปรเจ็กต์ LiveKit ที่มี `LIVEKIT_URL`, `LIVEKIT_API_KEY` และ
+  `LIVEKIT_API_SECRET`
+- คีย์ API ของ Google Gemini สำหรับโมเดลเรียลไทม์ในตัวอย่าง โดยกำหนดเป็น
+  `GOOGLE_API_KEY`
+
+## 1. ติดตั้ง
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install livekit-plugins-protoface livekit-plugins-google python-dotenv
+```
+
+## 2. กำหนดตัวแปรสภาพแวดล้อม
+
+สร้างไฟล์ `.env`:
+
+```bash
+LIVEKIT_URL="wss://your-project.livekit.cloud"
+LIVEKIT_API_KEY="..."
+LIVEKIT_API_SECRET="..."
+
+PROTOFACE_API_KEY="sk_live_..."
+PROTOFACE_AVATAR_ID="av_stock_001"
+
+GOOGLE_API_KEY="..."
+```
+
+## 3. เพิ่มอวาตาร์
+
+สร้างไฟล์ `agent.py`:
+
+```python
+import os
+
+from dotenv import load_dotenv
+from livekit.agents import (
+    Agent,
+    AgentServer,
+    AgentSession,
+    JobContext,
+    TurnHandlingOptions,
+    cli,
+    room_io,
+)
+from livekit.plugins import google, protoface
+
+load_dotenv()
+
+server = AgentServer()
+AGENT_INSTRUCTIONS = (
+    "You are a friendly AI avatar. "
+    "Keep responses natural, concise, and conversational."
+)
+
+
+@server.rtc_session()
+async def entrypoint(ctx: JobContext):
+    session = AgentSession(
+        llm=google.realtime.RealtimeModel(
+            model=os.getenv("GEMINI_MODEL", "gemini-3.1-flash-live-preview"),
+            voice=os.getenv("GEMINI_VOICE", "Charon"),
+        ),
+        turn_handling=TurnHandlingOptions(
+            interruption={"resume_false_interruption": False},
+        ),
+    )
+
+    avatar = protoface.AvatarSession(
+        avatar_id=os.getenv("PROTOFACE_AVATAR_ID", protoface.DEFAULT_STOCK_AVATAR_ID),
+    )
+    await avatar.start(session, room=ctx.room)
+
+    await session.start(
+        agent=Agent(instructions=AGENT_INSTRUCTIONS),
+        room=ctx.room,
+        # Let Protoface publish the assistant audio.
+        room_options=room_io.RoomOptions(audio_output=False),
+    )
+
+
+if __name__ == "__main__":
+    cli.run_app(server)
+```
+
+## 4. เรียกใช้เอเจนต์
+
+```bash
+python agent.py start
+```
+
+เปิด [Agents Playground](https://agents-playground.livekit.io) เชื่อมต่อกับโปรเจ็กต์ LiveKit เข้าร่วมห้อง แล้วพูดคุยกับเอเจนต์
+
+## ผลลัพธ์ที่คาดหวัง
+
+- ผู้เข้าร่วม `protoface-avatar-agent` เข้าร่วมห้อง LiveKit เดียวกัน
+- อวาตาร์เผยแพร่เสียงและวิดีโอ
+- `avatar.session_id` มี ID `sess_...` ซึ่งจะเปลี่ยนสถานะจาก
+  `queued` เป็น `starting` และ `running` ก่อนเฟรมแรก
+- เซสชันจะสิ้นสุดเมื่อเอเจนต์หยุดทำงาน หรือเมื่อเรียก `await avatar.aclose()`
+
+## การแก้ไขปัญหา
+
+| อาการ | สิ่งที่ควรตรวจสอบ |
+| --- | --- |
+| `Protoface API key is required` | กำหนด `PROTOFACE_API_KEY` หรือส่ง `api_key` ให้ `AvatarSession` |
+| `livekit_url, livekit_api_key, and livekit_api_secret must be set` | กำหนดตัวแปร `LIVEKIT_*` ทั้งสามตัว หรือส่งค่าเหล่านี้ให้ `avatar.start(...)` |
+| ไม่พบผู้เข้าร่วมอวาตาร์ | ตรวจสอบว่าเอเจนต์เชื่อมต่อกับห้อง LiveKit เดียวกับ Playground |
+| อวาตาร์เข้าร่วมแล้วแต่ไม่มีเสียง | ตรวจสอบว่าเอเจนต์สร้างเสียงพูดได้ และผู้เข้าร่วมอวาตาร์เข้าร่วมห้องเดียวกัน |
+
+[LiveKit Agents](/th/guides/livekit-agents) อธิบายตัวเลือกปลั๊กอิน วงจรชีวิตของเซสชัน และ REST endpoint ที่อยู่เบื้องหลัง
+[อวาตาร์](/th/guides/avatars) แสดงวิธีเปลี่ยนอวาตาร์เริ่มต้นเป็นอวาตาร์ของคุณเอง

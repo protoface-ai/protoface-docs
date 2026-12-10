@@ -1,0 +1,73 @@
+---
+title: "Zasoby"
+description: "Prześlij plik raz i używaj go ponownie w kolejnych generacjach."
+---
+
+Zasób to plik przesłany raz, którego można następnie użyć w dowolnej generacji za pomocą jego identyfikatora `asset_...`.
+
+Zakończone uruchomienia zwracają `asset_id` dla każdego pliku wyjściowego, więc przekazanie wyniku do kolejnej generacji nie wymaga wcześniejszego pobierania pliku.
+
+## Przesyłanie
+
+`POST /v1/assets` przyjmuje dane `multipart/form-data` z polami `file` i `modality`.
+Maksymalny rozmiar przesyłanego pliku to 100 MB. Akceptowane są obrazy, pliki audio, wideo, JSON oraz binarne artefakty modeli. Pola formularza `schema_uri` i `duration_ms` są opcjonalne.
+
+```bash
+curl -X POST https://api.protoface.com/v1/assets \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -F "file=@reference.png;type=image/png" \
+  -F "modality=image"
+```
+
+W razie powodzenia zwracany jest status `201` i identyfikator.
+
+```json
+{
+  "id": "asset_...",
+  "object": "asset",
+  "modality": "image",
+  "media_type": "image/png",
+  "status": "ready",
+  "download_url": "https://..."
+}
+```
+
+Uruchomienie może użyć identyfikatora, gdy `status` ma wartość `ready`.
+
+Identyfikator należy umieścić w polu, którego model używa dla danego wejścia. W poniższym przykładzie MiniMax H3 nazywa to pole `first_frame`.
+
+```bash
+curl -X POST https://api.protoface.com/v1/run/minimax/minimax-h3 \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "prompt": "The ceramic lamp turns slowly under a single studio light.",
+    "duration_seconds": 8,
+    "quality": "768p",
+    "aspect_ratio": "16:9",
+    "first_frame": "asset_..."
+  }'
+```
+
+Nazwy pól różnią się w zależności od modelu. `GET /v1/models/{model_id}` wyświetla ich listę.
+
+Przesyłanie może zakończyć się niepowodzeniem z trzech powodów. Pusty plik zwraca `error.code: "asset.empty"`. Plik przekraczający limit rozmiaru zwraca `error.code: "asset.too_large"`. Nieobsługiwany przez Protoface typ multimediów zwraca `error.code: "asset.media_type_unsupported"`.
+
+## Zarządzanie zasobami
+
+Zasoby są stronicowane tak samo jak uruchomienia, za pomocą parametrów `limit` i `starting_after`. Pobierz zasób, aby go sprawdzić, pobrać surowe bajty z `/content` lub go usunąć. Usunięcie sprawia, że zasób nie jest dostępny dla przyszłych uruchomień, ale zachowuje historyczne rekordy.
+
+```bash
+curl "https://api.protoface.com/v1/assets?limit=20" \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+
+curl https://api.protoface.com/v1/assets/asset_... \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+
+curl https://api.protoface.com/v1/assets/asset_.../content \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -o reference.png
+
+curl -X DELETE https://api.protoface.com/v1/assets/asset_... \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```

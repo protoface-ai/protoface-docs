@@ -1,0 +1,123 @@
+---
+title: "モデル"
+description: "すべてのモデルのフィールド、操作、リクエストスキーマを確認できます。"
+---
+
+import SupportedModels from '/snippets/ja/supported-models.mdx';
+
+`GET /v1/models` は、すべてのモデルの操作、リクエストスキーマ、受け付けるメディアと返されるメディア、利用可否を示す最新の契約情報です。モデルの追加や廃止に伴って更新されるため、固定リストを使わず、実行時に取得してください。モデルの `id` は `publisher/model` 形式で、`POST /v1/run/{model_id}` のパスにも使用します。
+
+## モデル一覧の取得
+
+```bash
+curl https://api.protoface.com/v1/models \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+`data` 内の各オブジェクトは、1つのモデルの契約情報です。
+
+| フィールド | 意味 |
+| --- | --- |
+| `id` | `POST /v1/run/{model_id}` に指定する値 |
+| `owner` | 提供元。IDの前半部分でもあります |
+| `display_name` / `description` | 人が読むための名前と概要 |
+| `family` | 同じモデルのリビジョンをグループ化します |
+| `aliases` | このモデルに解決される別のID |
+| `tags` | `video`、`generation`、`self-hosted` などの自由形式ラベル |
+| `operations` | 各操作と、その入力ロールおよびパラメーター名 |
+| `request_schemas` | モデルが公開している場合の、操作ごとのJSON Schema |
+| `input_modalities` / `output_modalities` | 受け付けるメディアと返されるメディア |
+| `execution_modes` | モデルの実行方法 |
+| `execution_targets` | `shared`、または容量を予約できる場合は `dedicated` |
+| `pricing` | モデルの計量方法。[計量](#metering)で詳しく説明します |
+| `available` | モデルが実行リクエストを受け付けているかどうか |
+| `revision` / `contract_revision` | モデルのバージョンと契約情報のバージョン |
+| `output_quality_descriptions` | モデルが提供する場合の、品質ティアに関する説明 |
+
+`available` が `false` のモデルは、クレジットを予約する前に実行リクエストを拒否し、`error.code: "model.not_available"` を返します。
+
+## 出力形式でモデルを絞り込む
+
+`output_modalities` で絞り込めます。指定できる値は `video`、`image`、`audio`、`model.3d` です。
+
+```bash
+curl -s https://api.protoface.com/v1/models \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  | jq -r '.data[] | select(.output_modalities | contains(["video"])) | .id'
+```
+
+複数種類のファイルを返すモデルは、該当する複数のフィルターに一致します。
+
+## 1つのモデルを取得する
+
+```bash
+curl https://api.protoface.com/v1/models/minimax/minimax-h3 \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+1つのモデルを取得すると、一覧の項目と同じフィールドが返されます。リクエストの定義には `operations` と `request_schemas` を使用します。
+
+### 操作 {#operations}
+
+`operations` は操作名をキーとします。各操作では、メディア入力をロールとして定義し、パラメーター名とロール間の依存関係を指定します。
+
+```json
+{
+  "operations": {
+    "video.general": {
+      "required_input_roles": ["prompt"],
+      "input_roles": {
+        "prompt": { "types": ["text"], "modalities": ["text"] },
+        "first_frame": { "types": ["asset"], "modalities": ["image"], "max_count": 1 },
+        "last_frame": { "types": ["asset"], "modalities": ["image"], "max_count": 1 },
+        "reference": { "types": ["asset"], "modalities": ["image"], "max_count": 9 }
+      },
+      "parameter_names": ["aspect_ratio", "duration_seconds", "generate_audio", "quality", "style"],
+      "role_dependencies": { "last_frame": ["first_frame"] },
+      "output_modalities": ["video"]
+    }
+  }
+}
+```
+
+`role_dependencies` に違反すると、`error.code: "run.input_role_dependency"` が返されます。この例では、`last_frame` に `first_frame` が必要です。モデルが受け付けない組み合わせの場合は、該当するフィールドを示す `error.code: "run.input_role_conflict"` が返されます。
+
+複数の操作を持つモデルでは、すべてのリクエストに `operation` が必要です。省略すると、有効な操作名とともに `error.code: "run.operation_required"` が返されます。
+
+### リクエストスキーマ {#request-schemas}
+
+`request_schemas` には、型、列挙値、デフォルト値、境界値を含む、操作ごとのJSON Schemaが格納されます。`additionalProperties` は `false` です。そのため、認識されないフィールドは無視されず、拒否されます。
+
+```json
+{
+  "request_schemas": {
+    "video.general": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["prompt"],
+      "properties": {
+        "prompt": { "type": "string" },
+        "duration_seconds": { "type": "integer", "minimum": 4, "maximum": 15, "default": 8 },
+        "quality": { "type": "string", "enum": ["480p", "768p", "2k"], "default": "480p" },
+        "first_frame": { "type": "string", "description": "A public URL, a data URI, or an asset id." }
+      }
+    }
+  }
+}
+```
+
+境界値と列挙値はモデルごとに定義されます。範囲外の値を指定すると、フィールド名を示す `error.code: "run.parameter_invalid"` が返されます。
+
+## 計量 {#metering}
+
+`pricing` はモデルの計量方法を示すもので、料金を示すものではありません。`meter` は、出力時間に基づいて課金する `output_seconds`、または呼び出しごとの固定コストとなる `request` です。
+
+時間ベースで計量するモデルの一部には、`rounding` と `duration_basis` も含まれます。`duration_basis` は、要求された時間と実際に出力された時間のどちらを計量するかを示します。リクエスト単位で計量するモデルには、`minimum_credits` が含まれます。
+
+[クレジットと制限](/ja/reference/quotas)では、実行時に実際に請求される内容を説明しています。
+
+## 対応モデル
+
+以下の表に、種類別の対応推論モデルを示します。最新のモデルについては、[protoface.com/models](https://protoface.com/models?utm_source=docs&utm_medium=referral&utm_campaign=models&utm_content=guides-models)をご覧ください。
+
+<SupportedModels />

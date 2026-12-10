@@ -1,0 +1,72 @@
+---
+title: "アセット"
+description: "ファイルを一度アップロードすれば、複数の生成で再利用できます。"
+---
+
+アセットとは、一度アップロードしてから、その `asset_...` ID を使って任意の生成に渡せるファイルです。
+
+完了した実行では、すべてのファイル出力に `asset_id` が返されるため、結果をダウンロードせずに次の生成へ引き継げます。
+
+## アップロード
+
+`POST /v1/assets` は、`file` と `modality` を含む `multipart/form-data` を受け取ります。アップロード上限は 100 MB で、画像、音声、動画、JSON、バイナリのモデルアーティファクトに対応しています。`schema_uri` と `duration_ms` は任意のフォームフィールドです。
+
+```bash
+curl -X POST https://api.protoface.com/v1/assets \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -F "file=@reference.png;type=image/png" \
+  -F "modality=image"
+```
+
+成功すると `201` と ID が返されます。
+
+```json
+{
+  "id": "asset_...",
+  "object": "asset",
+  "modality": "image",
+  "media_type": "image/png",
+  "status": "ready",
+  "download_url": "https://..."
+}
+```
+
+`status` が `ready` になれば、実行でその ID を使用できます。
+
+ID は、その入力に対してモデルが使用するフィールドに指定します。以下の例では、MiniMax H3 はそのフィールドを `first_frame` と呼びます。
+
+```bash
+curl -X POST https://api.protoface.com/v1/run/minimax/minimax-h3 \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "prompt": "The ceramic lamp turns slowly under a single studio light.",
+    "duration_seconds": 8,
+    "quality": "768p",
+    "aspect_ratio": "16:9",
+    "first_frame": "asset_..."
+  }'
+```
+
+フィールド名はモデルによって異なります。`GET /v1/models/{model_id}` でフィールドを確認できます。
+
+アップロードが失敗する原因は 3 つあります。ファイルが空の場合は `error.code: "asset.empty"` が返されます。ファイルサイズが上限を超える場合は `error.code: "asset.too_large"` が返されます。Protoface が処理できないメディアタイプの場合は `error.code: "asset.media_type_unsupported"` が返されます。
+
+## アセットを管理する
+
+アセットのページネーションは実行と同様で、`limit` と `starting_after` を使用します。アセットを取得して内容を確認したり、`/content` から生のバイトデータを取得したり、削除したりできます。削除すると、そのアセットは今後の実行で使用できなくなりますが、過去の記録は保持されます。
+
+```bash
+curl "https://api.protoface.com/v1/assets?limit=20" \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+
+curl https://api.protoface.com/v1/assets/asset_... \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+
+curl https://api.protoface.com/v1/assets/asset_.../content \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -o reference.png
+
+curl -X DELETE https://api.protoface.com/v1/assets/asset_... \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```

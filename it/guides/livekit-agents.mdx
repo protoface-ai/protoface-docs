@@ -1,0 +1,92 @@
+---
+title: "LiveKit Agents"
+description: "Usa il plugin avatar Protoface in un’app LiveKit Agents per aggiungere un avatar al tuo agente vocale."
+---
+
+Se il tuo agente vocale usa LiveKit Agents, `livekit-plugins-protoface` è il modo più rapido per aggiungere un avatar. Avvia una sessione Protoface e fa entrare l’avatar nella stanza come partecipante, quindi gli trasmette l’audio del tuo agente.
+
+LiveKit gestisce e pubblica il plugin e lo documenta su [docs.livekit.io](https://docs.livekit.io/agents/models/avatar/plugins/protoface/).
+
+Se non usi LiveKit, Protoface funziona con molte altre piattaforme e SDK. Consulta [Altre integrazioni](/it/guides/more-integrations).
+
+## Installazione
+
+```bash
+pip install livekit-plugins-protoface
+```
+
+## Utilizzo di base
+
+Crea un `AvatarSession` e avvialo prima di `session.start(...)`:
+
+```python
+from livekit.plugins import protoface
+
+avatar = protoface.AvatarSession(avatar_id="av_stock_001")
+await avatar.start(session, room=ctx.room)
+
+await session.start(
+    agent=agent,
+    room=ctx.room,
+)
+```
+
+Una volta avviato, il plugin instrada l’audio del tuo agente tramite un LiveKit DataStream indirizzato al partecipante avatar.
+
+## Gestione dei token
+
+`AvatarSession.start(...)` genera un token di stanza a breve durata nel processo dell’agente usando la chiave e il secret API di LiveKit, quindi lo passa a Protoface come `worker_token`. Il secret non lascia mai il processo dell’agente.
+
+## Configurazione
+
+Imposta queste variabili nell’ambiente dell’agente.
+
+| Variabile | Obbligatoria | Utilizzo |
+| --- | --- | --- |
+| `PROTOFACE_API_KEY` | sì | Autentica le chiamate a Protoface. |
+| `PROTOFACE_API_URL` | no | Sostituisce `https://api.protoface.com`. |
+| `LIVEKIT_URL` | sì | Il server LiveKit a cui si connette l’avatar. |
+| `LIVEKIT_API_KEY` | sì | Usata localmente per generare il token della stanza dell’avatar. |
+| `LIVEKIT_API_SECRET` | sì | Usato localmente per generare il token della stanza dell’avatar. Non esporlo ai client. |
+
+In alternativa, passale direttamente:
+
+```python
+avatar = protoface.AvatarSession(
+    avatar_id="av_stock_001",
+    api_key="sk_live_...",
+)
+
+await avatar.start(
+    session,
+    room=ctx.room,
+    livekit_url="wss://your-project.livekit.cloud",
+    livekit_api_key="...",
+    livekit_api_secret="...",
+)
+```
+
+## Opzioni di AvatarSession
+
+| Opzione | Scopo |
+| --- | --- |
+| `avatar_id` | Avatar da visualizzare. Usa un ID della dashboard o di `/v1/avatars`. |
+| `api_key` | Chiave API Protoface. Per impostazione predefinita usa `PROTOFACE_API_KEY`. |
+| `api_url` | URL di base dell’API Protoface. Per impostazione predefinita usa `PROTOFACE_API_URL` o `https://api.protoface.com`. |
+| `avatar_participant_identity` | Identità LiveKit del partecipante avatar. |
+| `avatar_participant_name` | Nome visualizzato LiveKit del partecipante avatar. |
+| `max_duration_seconds` | Limite massimo facoltativo per la sessione Protoface. |
+| `conn_options` | Opzioni LiveKit Agents per timeout di connessione e tentativi. |
+
+## Sessione
+
+`avatar.start(...)` crea una sessione Protoface e assegna il suo ID `sess_...` a `avatar.session_id`. La sessione passa attraverso gli stati `queued`, `starting` e `running`. `first_frame_at` viene impostato quando il primo fotogramma raggiunge la stanza e un partecipante `protoface-avatar-agent` vi pubblica audio e video.
+
+```bash
+curl https://api.protoface.com/v1/sessions/sess_... \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+Una sessione termina con `await avatar.aclose()` o `POST /v1/sessions/{id}/end`, dopo `idle_timeout_seconds` senza audio in ingresso oppure quando raggiunge il limite di durata del tuo piano. Il timeout di inattività predefinito è di 30 secondi e il timer segue l’audio inviato dal tuo agente, non il momento in cui il visitatore smette di parlare.
+
+La fatturazione arrotonda al minuto successivo e `usage.billable_seconds` viene calcolato a posteriori, non aggiornato in tempo reale. [Crediti e limiti](/it/reference/quotas) descrive i limiti.

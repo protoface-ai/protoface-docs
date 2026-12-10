@@ -1,0 +1,84 @@
+---
+title: "Protoface API"
+description: "Недорогие генеративные ИИ-модели и аватары реального времени за одним API."
+---
+
+<div
+  style={{
+    border: "1px solid rgba(12, 13, 14, 0.10)",
+    borderRadius: "12px",
+    marginBottom: "2rem",
+    marginTop: "0.5rem",
+    overflow: "hidden"
+  }}
+>
+  <img
+    src="/images/home/studio-video-still.webp"
+    alt="Кадр из созданного видео Protoface"
+    style={{ display: "block", height: "auto", margin: 0, width: "100%" }}
+  />
+</div>
+
+Protoface — это экономичная платформа для инференса генеративного контента: передовые модели для видео, изображений, речи, музыки, 3D-ресурсов и аватаров реального времени доступны через единый API-ключ. Теперь здесь доступен самый дешёвый
+[API Seedance 2.5](/ru/guides/generate-video).
+
+## Инференс
+
+Чтобы сгенерировать видео, нужно одним запросом запустить задачу, а вторым — получить результат. В примере ниже Seedance 2.5 создаёт восьмисекундное видео с разрешением 720p и синхронизированным звуком.
+
+```bash
+curl -X POST https://api.protoface.com/v1/run/bytedance/seedance-2.5 \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "operation": "video.generate",
+    "prompt": "A wide shot of a sailboat crossing a quiet bay at sunrise.",
+    "duration": 8,
+    "resolution": "720p",
+    "aspect_ratio": "16:9",
+    "generate_audio": true
+  }'
+```
+
+В ответе сразу возвращается ID задачи, а `GET /v1/runs/{id}` выдаёт файл после её завершения.
+
+```json
+{
+  "id": "run_...",
+  "status": "completed",
+  "video": {
+    "url": "https://...",
+    "content_type": "video/mp4",
+    "file_name": "output.mp4"
+  }
+}
+```
+
+Все модели работают по этому принципу. Меняется только тело запроса, которое можно составить по [записи в каталоге моделей](/ru/guides/models). В [кратком руководстве по инференсу MiniMax H3](/ru/guides/model-inference) показана вся последовательность, а в отдельном примере — [преобразование изображения в видео](/ru/guides/image-to-video).
+
+## Реальное время
+
+Protoface Realtime добавляет к голосовому агенту аватар реального времени, анимация которого управляется уже генерируемым аудио. Решение работает на разных языках и с любым пайплайном: как с преобразованием речи в речь, так и с отдельными компонентами STT, LLM и TTS. Используйте плагин LiveKit или Pipecat, другую поддерживаемую платформу либо REST API. В [кратком руководстве по работе в реальном времени](/ru/quickstart) показано, как добавить живой аватар к агенту LiveKit.
+
+## Дальнейшие шаги
+
+<Columns cols={2}>
+  <Card title="Краткое руководство по инференсу" href="/ru/guides/model-inference" icon="rocket">
+    Создайте видео MiniMax H3 с помощью curl, Python или JavaScript.
+  </Card>
+  <Card title="Каталог моделей" href="/ru/guides/models" icon="layers">
+    Просмотрите все модели и ознакомьтесь с требованиями к входным данным.
+  </Card>
+  <Card title="Краткое руководство по работе в реальном времени" href="/ru/quickstart" icon="radio">
+    Запустите агента LiveKit с живым аватаром.
+  </Card>
+  <Card title="Другие интеграции" href="/ru/guides/more-integrations" icon="blocks">
+    Стартовые примеры для Pipecat, Agora, Vapi и других платформ.
+  </Card>
+  <Card title="Аватары" href="/ru/guides/avatars" icon="user-round">
+    Создавайте аватары и управляйте ими для сеансов реального времени.
+  </Card>
+  <Card title="Ошибки" href="/ru/reference/errors" icon="triangle-alert">
+    Стабильные коды ошибок, ограничения частоты запросов и повторы.
+  </Card>
+</Columns>

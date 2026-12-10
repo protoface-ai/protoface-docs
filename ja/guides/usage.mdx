@@ -1,0 +1,39 @@
+---
+title: "使用量"
+description: "日別、操作別、利用面別にアカウントの利用額を確認します。"
+---
+
+`GET /v1/usage` は、精算済みの処理のみを対象に、月単位またはカスタム期間のアカウント全体の合計を返します。アクティブなセッションの情報は反映に遅れがあるため、実行中セッションの制御には使用しないでください。単一の実行中セッションについては、セッションオブジェクトの `usage` を参照してください。
+
+## 当月
+
+```bash
+curl "https://api.protoface.com/v1/usage?period=current_month" \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+`period` には `current_month` または `previous_month` を指定できます。`period_start` および `period_end` との併用はできません。
+
+| フィールド | 意味 |
+| --- | --- |
+| `period_start` / `period_end` | 合計の対象期間 |
+| `credits_charged` | 対象期間内に精算されたクレジット |
+| `by_operation` | `video.general` など、課金対象の操作ごとのクレジット |
+| `by_billing_surface` | `api` や `studio` など、利用面ごとのクレジット内訳 |
+| `daily_credits_by_billing_surface` | 同じ内訳の日別データ |
+| `by_quality` | 品質ティアごとのクレジット |
+| `recent_charges` | 合計の内訳となる個別の課金 |
+| `billable_seconds` / `sessions` | Realtime セッションの時間と件数 |
+| `by_speech_billing_mode` | 音声の課金モードごとの Realtime クレジット |
+| `by_embed` | 埋め込みごとの Realtime クレジット |
+
+`time_zone` に `America/Los_Angeles` などの IANA 名を指定しない場合、日別の集計は UTC になります。
+
+## カスタム期間
+
+```bash
+curl "https://api.protoface.com/v1/usage?period_start=2026-06-01T00:00:00Z&period_end=2026-07-01T00:00:00Z" \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+両方の境界には ISO-8601 形式の UTC 時刻を指定します。`period_start` は期間に含まれ、`period_end` は含まれません。

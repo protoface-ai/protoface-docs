@@ -1,0 +1,27 @@
+---
+title: "为图像添加动画"
+description: "将静态图像用作生成视频片段的起始帧。"
+---
+
+视频模型可以从你提供的静态图像开始生成。图像需要放在该模型用于指定起始帧的字段中，格式可以是公开 URL、数据 URI 或 `asset_...` ID。在下面的示例中，MiniMax H3 将该字段命名为 `first_frame`。
+
+```bash
+curl -X POST https://api.protoface.com/v1/run/minimax/minimax-h3 \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "prompt": "The sailboat holds course as morning light fills the bay.",
+    "duration_seconds": 8,
+    "quality": "768p",
+    "aspect_ratio": "16:9",
+    "first_frame": "https://example.com/sailboat.png"
+  }'
+```
+
+运行完成后，生成的视频片段会出现在 `video.url` 中。
+
+[生成图像](/zh/guides/generate-image)生成的静态图像，其运行结果的 `outputs` 中已包含 `asset_id`。你可以直接将它传给下一次运行，无需下载文件。
+
+不同模型对可组合的输入有所限制。在 MiniMax H3 中，`last_frame` 必须与 `first_frame` 一起使用；单独发送会返回 `error.code: "run.input_role_dependency"`。这两个帧都不能与 `reference`、`reference_video` 或 `audio` 一起使用；同时发送这些输入会返回 `error.code: "run.input_role_conflict"`。
+
+许多模型通过单独的操作 `video.animate` 提供动画生成功能。该操作将静态图像放在 `image` 字段中，并且要求提供 `operation`。请查看所调用模型的[目录条目](/zh/guides/models#operations)。

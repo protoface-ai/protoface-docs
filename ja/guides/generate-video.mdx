@@ -1,0 +1,43 @@
+---
+title: "動画を生成する"
+description: "Seedance 2.5で、音声と同期した動画を生成する方法を説明します。"
+---
+
+テキストから動画を生成する処理は、1回のリクエストで完了します。以下の例では、テキストプロンプトからSeedance 2.5が音声と同期した720pの動画を8秒間生成します。
+
+```bash
+curl -X POST https://api.protoface.com/v1/run/bytedance/seedance-2.5 \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "operation": "video.generate",
+    "prompt": "A wide shot of a sailboat crossing a quiet bay at sunrise.",
+    "duration": 8,
+    "resolution": "720p",
+    "aspect_ratio": "16:9",
+    "generate_audio": true
+  }'
+```
+
+リクエストはすぐに実行IDを返します。`status`が`completed`になると、クリップは`video.url`に保存されます。
+
+```bash
+curl https://api.protoface.com/v1/runs/run_... \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+```json
+{
+  "id": "run_...",
+  "status": "completed",
+  "video": {
+    "url": "https://...",
+    "content_type": "video/mp4",
+    "file_name": "output.mp4"
+  }
+}
+```
+
+コストを抑えた下書きを作成するには、`duration`を短くするか、`resolution`を`480p`に設定します。再生時間と解像度ごとの料金は、[現在のモデル料金](https://protoface.com/pricing)を確認してください。
+
+リクエスト本文は動画モデル間で共通ではありません。Seedance 2.5では`duration`と`resolution`を使用し、`video.generate`を選択するために`operation`が必要です。MiniMax H3では`duration_seconds`と`quality`を使用します。[推論クイックスタート](/ja/guides/model-inference)に、生成手順の全体が記載されています。各リクエスト本文は、[リクエストスキーマ](/ja/guides/models#request-schemas)に基づいて作成してください。

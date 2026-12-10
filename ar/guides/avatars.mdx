@@ -1,0 +1,67 @@
+---
+title: "الشخصيات الرمزية"
+sidebarTitle: "نظرة عامة"
+description: "أنشئ الشخصيات الرمزية واعرضها واستخدمها في جلسات الوقت الفعلي."
+---
+
+تستخدم كل جلسة وقت فعلي شخصية رمزية واحدة. ابدأ بالشخصية الرمزية الجاهزة
+`av_stock_001` للتحقق من إنشاء الجلسة وتوجيه الوسائط،
+ثم انتقل إلى شخصية رمزية مخصصة أنشأتها من لوحة التحكم أو عبر API.
+
+تتم عملية الإنشاء بشكل غير متزامن. حمّل صورة شخصية بصيغة PNG أو JPEG، ويجب أن تصل الشخصية الرمزية إلى `status: "ready"` قبل أن تقبلها الجلسة.
+تتضمن [صور المصدر للشخصيات الرمزية](/ar/guides/avatar-source-images) أمثلة على صور تُنشأ بنجاح وأخرى تفشل.
+
+## إنشاء شخصية رمزية {#create-an-avatar}
+
+```bash
+curl -X POST https://api.protoface.com/v1/avatars \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -F "image=@portrait.png" \
+  -F "name=Demo Avatar"
+```
+
+يجب أن تحتوي الصورة الشخصية على وجه واحد واضح الرؤية ومتجه إلى الأمام، أو على موضوع شبيه بالوجه. تجنب الحجب الشديد والقص المفرط والإضاءة القاسية ووجود وجوه متعددة. يعرض الإنشاء الذي تكون حالته `"failed"` سبب الفشل في `failure_reason`.
+
+## عرض الشخصيات الرمزية
+
+```bash
+curl https://api.protoface.com/v1/avatars \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+## استرداد شخصية رمزية
+
+```bash
+curl https://api.protoface.com/v1/avatars/av_... \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+استطلع نقطة النهاية هذه حتى تصبح قيمة `status` هي `ready` أو `failed`.
+
+## استخدام شخصية رمزية
+
+مرّر معرّف شخصية رمزية جاهزة إلى إضافة LiveKit:
+
+```python
+from livekit.plugins import protoface
+
+avatar = protoface.AvatarSession(avatar_id="av_stock_001")
+```
+
+تبدأ الشخصية الرمزية قبل جلسة الوكيل. بعد بدء التشغيل،
+تحتوي `avatar.session_id` على معرّف Protoface من نمط `sess_...`، ويُظهر
+`GET /v1/sessions/{id}` قيمتي `status` و`usage`. أنهِ الجلسة باستخدام
+`await avatar.aclose()` أو `POST /v1/sessions/{id}/end`.
+يتناول دليل [LiveKit Agents](/ar/guides/livekit-agents) الإضافة بالكامل.
+
+إذا لم تستخدم الإضافة، فأرسل معرّف الشخصية الرمزية في `avatar_id` إلى `POST /v1/sessions`.
+يُوضّح [مرجع API](/api-reference) بنية الطلب.
+
+## حذف شخصية رمزية
+
+```bash
+curl -X DELETE https://api.protoface.com/v1/avatars/av_... \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+يؤدي حذف شخصية رمزية مخصصة إلى إزالة صورة المصدر والأصول التي تم إنشاؤها. تبقى سجلات الجلسات والاستخدام السابقة. لا يمكن حذف الشخصيات الرمزية الجاهزة.

@@ -1,0 +1,73 @@
+---
+title: "Autentisering"
+description: "API-nycklar, behörigheter och var du ska förvara dem."
+---
+
+De flesta anrop behöver en API-nyckel som skickas som en Bearer-token. En nyckel som skapas i [instrumentpanelen](https://app.protoface.com) är en produktionsnyckel för `https://api.protoface.com`, redo att användas utan aktiveringssteg eller miljöbyte. En nyckel täcker både mediegenerering och realtidssessioner.
+
+Hela hemligheten visas en gång när du skapar nyckeln. Spara den då. Nyckellistan visar senare bara `sk_live_` följt av de fyra sista tecknen, till exempel `sk_live_ABCD`. Denna korta identifierare kan inte användas för autentisering. `sk_live_` är det enda prefixet för kunders API-nycklar; det visar inte att ett anrop har autentiserats.
+
+```http
+Authorization: Bearer sk_live_...
+```
+
+Endast `GET /v1/status` och `GET /v1/billing/plans` kräver ingen nyckel. De flesta andra `/v1`-anrop använder Bearer-headern ovan; [Agora](#agora) använder `X-API-Key`. Förvara hela hemligheten i miljön. Ersätt `sk_live_...` i exemplen med hemligheten.
+
+```bash
+export PROTOFACE_API_KEY="sk_live_..."
+```
+
+## Testa nyckeln
+
+`GET /v1/models` returnerar `200` för en fungerande nyckel. Din plan och ditt kreditsaldo begränsar inte det här anropet, inte heller med Free-planen. Otillräckliga krediter för ett avgiftsbelagt anrop ger `402`, inte ett autentiseringsfel.
+
+```bash
+curl https://api.protoface.com/v1/models \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+Raden `-H` krävs. Ett naket `GET https://api.protoface.com/v1/models` utan headern returnerar `401` med `error.code: "missing_authorization"`.
+
+## Agora {#agora}
+
+Agora Generic Avatar-slutpunkterna `POST /v1/agora/session/start` och `DELETE /v1/agora/session/stop` använder samma fullständiga API-nyckel i en annan header:
+
+```http
+X-API-Key: sk_live_...
+```
+
+Skicka hemligheten direkt som headervärde, utan ett `Bearer`-schema. Om `X-API-Key` saknas eller är tom returneras `401` med `error.code: "missing_api_key"`, även om en Authorization-header finns.
+
+## Felsöka autentisering {#troubleshoot-authentication}
+
+Använd det stabila värdet för `error.code` för att välja nästa steg:
+
+| `error.code` | HTTP | Vad du ska kontrollera |
+| --- | --- | --- |
+| `missing_authorization` | 401 | En Bearer-header saknas eller är felaktigt formaterad. Kontrollera att anropet faktiskt skickar `Authorization: Bearer` följt av hela hemligheten, inte den korta identifieraren från instrumentpanelen eller en platshållare. Nyckeln har inte slagits upp. |
+| `missing_api_key` | 401 | Ett Agora-anrop saknar värde för `X-API-Key`. Skicka hela hemligheten i den headern. |
+| `api_key.unknown` | 401 | Den angivna API-nyckeln matchade ingen nyckel. Kontrollera den sparade fullständiga hemligheten och vilken header slutpunkten kräver. |
+| `api_key.revoked` | 401 | Nyckeln har återkallats. Använd en aktiv nyckel. |
+| `api_key.expired` | 401 | Nyckeln har upphört att gälla. Använd en nyckel som inte har upphört att gälla. |
+| `api_key.environment` | 401 | Nyckeln tillhör en annan miljö än värden. Använd en nyckel från `app.protoface.com` med `api.protoface.com`. |
+| `org.suspended` | 403 | Kontot är avstängt. |
+| `api_key.scope_required` | 403 | Nyckeln är giltig men saknar den behörighet som krävs för anropet. Se [Behörigheter](#scopes). |
+
+Att rotera nycklar löser inte `missing_authorization` om anropet fortfarande skickar en saknad eller felaktigt formaterad header. Kontrollera det utgående anropet i processen som gör anropet, inklusive om en proxy eller omdirigering tar bort headern. Granska den lokalt med hemligheten maskerad; dela inte hemligheten eller ett omaskerat anrop med supporten. Ta med `request_id` om du behöver hjälp.
+
+[Autentiseringskoder](/sv/reference/errors#authentication-codes) listar de exakta tolkningsvillkoren. `error.message` ger läsbar kontext, men formuleringen kan ändras.
+
+## Behörigheter {#scopes}
+
+En nyckel är antingen obegränsad och har åtkomst till hela API:et, eller begränsad till namngivna behörigheter. Mediegenerering kräver båda behörigheterna nedan, eftersom det är två separata behörigheter att skapa en körning och läsa dess resultat.
+
+| Behörighet | Åtkomst |
+| --- | --- |
+| `runs:write` | Skapa och avbryta körningar |
+| `runs:read` | Lista körningar, kontrollera status och hämta resultat |
+
+En giltig nyckel utan den behörighet som krävs returnerar `403` med `error.code: "api_key.scope_required"`.
+
+## Webbläsare och inbäddningar
+
+Förvara API-nycklar på serversidan. Allt som skickas till en webbläsare kan läsas. [Inbäddningar](/sv/guides/embeds) låter en besökare nå en avatar direkt med ett offentligt inbäddnings-ID (`emb_...`) som inte ger åtkomst till kontot.

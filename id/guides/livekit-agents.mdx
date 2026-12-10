@@ -1,0 +1,93 @@
+---
+title: "LiveKit Agents"
+description: "Gunakan plugin avatar Protoface di aplikasi LiveKit Agents."
+---
+
+Jika agen suara Anda berjalan di LiveKit Agents, `livekit-plugins-protoface` adalah cara tercepat untuk menambahkan avatar. Plugin ini memulai sesi Protoface dan menggabungkan avatar ke ruang Anda sebagai peserta, lalu mengalirkan audio agen ke avatar.
+
+LiveKit memelihara dan menerbitkan plugin ini, serta mendokumentasikannya di [docs.livekit.io](https://docs.livekit.io/agents/models/avatar/plugins/protoface/).
+
+Jika Anda tidak menggunakan LiveKit, Protoface mendukung lebih banyak platform dan SDK. Lihat [Integrasi lainnya](/id/guides/more-integrations).
+
+## Instal
+
+```bash
+pip install livekit-plugins-protoface
+```
+
+## Penggunaan dasar
+
+Buat `AvatarSession` dan mulai sesi tersebut sebelum `session.start(...)`:
+
+```python
+from livekit.plugins import protoface
+
+avatar = protoface.AvatarSession(avatar_id="av_stock_001")
+await avatar.start(session, room=ctx.room)
+
+await session.start(
+    agent=agent,
+    room=ctx.room,
+)
+```
+
+Setelah dimulai, plugin meneruskan audio agen Anda melalui LiveKit DataStream yang ditujukan ke peserta avatar.
+
+## Penanganan token
+
+`AvatarSession.start(...)` membuat token ruang berumur pendek di proses agen menggunakan kunci API dan secret LiveKit Anda, lalu meneruskannya ke Protoface sebagai `worker_token`. Secret Anda tidak pernah keluar dari proses agen.
+
+## Konfigurasi
+
+Atur variabel berikut di lingkungan agen.
+
+| Variabel | Wajib | Digunakan untuk |
+| --- | --- | --- |
+| `PROTOFACE_API_KEY` | ya | Mengautentikasi panggilan ke Protoface. |
+| `PROTOFACE_API_URL` | tidak | Mengganti `https://api.protoface.com`. |
+| `LIVEKIT_URL` | ya | Server LiveKit tempat avatar bergabung. |
+| `LIVEKIT_API_KEY` | ya | Digunakan secara lokal untuk membuat token ruang avatar. |
+| `LIVEKIT_API_SECRET` | ya | Digunakan secara lokal untuk membuat token ruang avatar. Jangan ungkapkan kepada klien. |
+
+Atau, teruskan variabel tersebut secara langsung:
+
+```python
+avatar = protoface.AvatarSession(
+    avatar_id="av_stock_001",
+    api_key="sk_live_...",
+)
+
+await avatar.start(
+    session,
+    room=ctx.room,
+    livekit_url="wss://your-project.livekit.cloud",
+    livekit_api_key="...",
+    livekit_api_secret="...",
+)
+```
+
+## Opsi AvatarSession
+
+| Opsi | Tujuan |
+| --- | --- |
+| `avatar_id` | Avatar yang akan dirender. Gunakan ID dari dasbor atau `/v1/avatars`. |
+| `api_key` | Kunci API Protoface. Nilai defaultnya adalah `PROTOFACE_API_KEY`. |
+| `api_url` | URL dasar Protoface API. Nilai defaultnya adalah `PROTOFACE_API_URL` atau `https://api.protoface.com`. |
+| `avatar_participant_identity` | Identitas LiveKit untuk peserta avatar. |
+| `avatar_participant_name` | Nama tampilan LiveKit untuk peserta avatar. |
+| `max_duration_seconds` | Batas atas opsional untuk sesi Protoface. |
+| `conn_options` | Opsi batas waktu koneksi dan percobaan ulang LiveKit Agents. |
+
+## Sesi
+
+`avatar.start(...)` membuat sesi Protoface dan menyimpan ID `sess_...`-nya di `avatar.session_id`. Sesi berpindah melalui status `queued`, `starting`, dan `running`. `first_frame_at` diatur saat bingkai pertama tiba di ruang, dan peserta `protoface-avatar-agent` menerbitkan audio dan video ke dalamnya.
+
+```bash
+curl https://api.protoface.com/v1/sessions/sess_... \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+Sesi berakhir setelah `await avatar.aclose()` atau `POST /v1/sessions/{id}/end`, setelah `idle_timeout_seconds` tanpa audio masuk, atau saat mencapai batas durasi paket Anda. Nilai default waktu idle adalah 30 detik, dan pengatur waktunya mengikuti audio yang dikirim agen Anda, bukan saat pengunjung berhenti berbicara.
+
+Tagihan dibulatkan ke atas per menit, dan `usage.billable_seconds` diperbarui setelah sesi selesai, bukan secara langsung.
+[Kredit dan batas](/id/reference/quotas) menjelaskan batasnya.

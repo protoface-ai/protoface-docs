@@ -1,0 +1,46 @@
+---
+title: "Mức sử dụng"
+description: "Xem chi tiêu cấp tài khoản theo ngày, thao tác và bề mặt tính phí."
+---
+
+`GET /v1/usage` trả về tổng mức sử dụng cấp tài khoản trong một tháng hoặc
+khoảng thời gian tùy chỉnh, chỉ tính các tác vụ đã được quyết toán. Dữ liệu
+không bao gồm các phiên đang hoạt động ngay lập tức, vì vậy đừng dùng API
+này để điều khiển phiên trực tiếp. Với một phiên đang chạy, hãy đọc `usage`
+trên đối tượng phiên.
+
+## Tháng hiện tại
+
+```bash
+curl "https://api.protoface.com/v1/usage?period=current_month" \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+`period` chấp nhận `current_month` hoặc `previous_month` và không thể kết
+hợp với `period_start` và `period_end`.
+
+| Trường | Ý nghĩa |
+| --- | --- |
+| `period_start` / `period_end` | Khoảng thời gian được tính tổng |
+| `credits_charged` | Số credit đã quyết toán trong khoảng thời gian |
+| `by_operation` | Số credit cho mỗi thao tác tính phí, chẳng hạn `video.general` |
+| `by_billing_surface` | Số credit được phân tách theo bề mặt, chẳng hạn `api` và `studio` |
+| `daily_credits_by_billing_surface` | Phân tách tương tự, theo từng ngày dương lịch |
+| `by_quality` | Số credit cho mỗi cấp chất lượng |
+| `recent_charges` | Các khoản tính phí riêng lẻ cấu thành tổng số |
+| `billable_seconds` / `sessions` | Thời lượng và số lượng phiên Realtime |
+| `by_speech_billing_mode` | Credit Realtime được phân tách theo chế độ tính phí giọng nói |
+| `by_embed` | Credit Realtime cho mỗi embed |
+
+Các mốc thời gian hằng ngày sử dụng UTC, trừ khi bạn truyền `time_zone` dưới
+dạng tên IANA, chẳng hạn `America/Los_Angeles`.
+
+## Khoảng thời gian tùy chỉnh
+
+```bash
+curl "https://api.protoface.com/v1/usage?period_start=2026-06-01T00:00:00Z&period_end=2026-07-01T00:00:00Z" \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+Cả hai giới hạn đều theo ISO-8601 UTC; `period_start` được tính gồm và
+`period_end` được tính không gồm.

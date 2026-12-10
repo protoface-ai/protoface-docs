@@ -1,0 +1,34 @@
+---
+title: "Conformidade"
+description: "Controles empresariais para retenção e exclusão de dados."
+---
+
+<Info>
+  Tudo nesta página se aplica somente a contas empresariais.
+</Info>
+
+## Retenção de dados personalizada
+
+No painel, abra **Configurações → Enterprise** e defina o **Período de retenção de dados
+(dias)**. Isso controla por quantos dias os dados de chamadas de modelos são
+retidos para novas execuções da API. Limpe o campo para desativar a exclusão automática.
+
+### Realtime
+
+Esses controles de retenção de chamadas de modelos não se aplicam à API Realtime.
+
+## Retenção zero de dados
+
+A [API de exclusão](/api-reference/runs/delete-a-runs-content)
+permite excluir os prompts, o conteúdo da solicitação e os recursos gerados de uma execução.
+Recupere as saídas necessárias e solicite a exclusão assim que a geração
+for concluída para minimizar a retenção do conteúdo das chamadas de modelos. Confira o
+comprovante de exclusão para confirmar a conclusão. Recursos de entrada armazenados
+ou compartilhados separadamente podem exigir exclusão própria.
+
+Os registros de cobrança e de auditoria de exclusão permanecem após a exclusão do conteúdo da execução.
+
+### Realtime
+
+As conversas integradas à nossa API Realtime não retêm áudio dos clientes
+nem usam o áudio dos clientes para treinamento.
