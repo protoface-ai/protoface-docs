@@ -1,0 +1,156 @@
+---
+title: "Hatalar"
+description: "Hata zarfını, kararlı kodları ve yeniden deneme davranışını açıklar."
+---
+
+Başarısız bir istek tek bir `error` nesnesi döndürür. HTTP durumu ve
+`error.code` kararlıdır. `error.message` insanlar tarafından okunabilir
+ve her zaman yeniden ifade edilebilir.
+
+## Hata zarfı
+
+```json
+{
+  "error": {
+    "type": "invalid_request",
+    "code": "run.operation_required",
+    "message": "Model 'openai/gpt-image-2' exposes several operations; set 'operation' to one of: image.edit, image.generate.",
+    "param": "operation",
+    "request_id": "req_01HYZ..."
+  }
+}
+```
+
+| Alan | Tür | Notlar |
+| --- | --- | --- |
+| `type` | string | Kararlı kategori. HTTP durumuyla her zaman bire bir eşleşmez. |
+| `code` | string | Kararlı alt kod (`lower_snake_case` veya noktalı biçim). |
+| `message` | string | İnsanlar tarafından okunabilir. Değişebilir. |
+| `param` | string or null | Noktalı yol biçiminde, hatalı alan. |
+| `request_id` | string | `req_...`. `X-Request-Id` başlığında da bulunur. Destek ekibiyle iletişime geçerken ekleyin. |
+
+## Hata türleri
+
+| HTTP | `error.type` | Durum |
+| --- | --- | --- |
+| 400 | `invalid_request` | Hatalı biçimlendirilmiş JSON, eksik veya geçersiz alan |
+| 401 | `authentication` | Eksik veya hatalı biçimlendirilmiş kimlik doğrulama başlığı ya da reddedilen API anahtarı; [Kimlik doğrulama kodları](#authentication-codes) bölümüne bakın |
+| 402 | `quota_exceeded` | Yeterli kredi yok veya kredi gerektiren bir işlem için faturalandırma etkin değil |
+| 403 | `permission` | Hesap askıya alınmış veya bu anahtar kaynağa erişemiyor |
+| 404 | `not_found` | Kaynak mevcut değil veya bu anahtar tarafından görüntülenemiyor |
+| 409 | `conflict` | Değişen bir gövdeyle aynı `Idempotency-Key` kullanıldı ya da durum çakışması oluştu |
+| 422 | `unprocessable` | Biçim geçerli, anlam geçersiz |
+| 429 | `rate_limit` | Anahtar başına hız sınırı |
+| 429 | `quota_exceeded` | Kuruluş başına eşzamanlılık veya kullanım kotası |
+| 500 | `internal` | Beklenmeyen sunucu hatası |
+| 503 | `service_unavailable` | Kapasite yok veya bakım yapılıyor |
+
+İki hata HTTP `429` durumunu paylaşır ve birbirinin tersi yanıtlar
+gerektirir. `rate_limit`, çok hızlı istek gönderdiğiniz anlamına gelir;
+bu nedenle bekleyip yeniden deneyin. `quota_exceeded` ise bir üst
+sınıra ulaşıldığını belirtir; çalışan bir işlem tamamlanana kadar
+beklemek yardımcı olmaz.
+
+## Kimlik doğrulama kodları {#authentication-codes}
+
+Bu kodlar, Bearer başlığının ayrıştırılamaması ile anahtar arama veya
+izin hatalarını birbirinden ayırır:
+
+| `error.code` | HTTP | Durum |
+| --- | --- | --- |
+| `missing_authorization` | 401 | Bearer uç noktalarında: Authorization başlığı yok, şema `Bearer` değil (büyük-küçük harfe duyarsız), belirteç `sk_live_` ile başlamıyor veya bu öneki 16'dan az karakter izliyor. Anahtar aranmadı. |
+| `missing_api_key` | 401 | Agora uç noktasında `X-API-Key` başlığı yok veya boş. |
+| `api_key.unknown` | 401 | Sağlanan API anahtarı hiçbir anahtarla eşleşmedi. |
+| `api_key.revoked` | 401 | Anahtar iptal edilmiş. |
+| `api_key.expired` | 401 | Anahtarın süresi dolmuş. |
+| `api_key.environment` | 401 | Anahtar, bu ana makineden farklı bir ortama bağlı. |
+| `org.suspended` | 403 | Hesap askıya alınmış. |
+| `api_key.scope_required` | 403 | Anahtar geçerli ancak bu çağrı için gereken kapsamı içermiyor. |
+
+`missing_authorization`, hesap etkinleştirme hatası değil, başlık
+ayrıştırma hatasıdır. Mesajda beklenen başlık açıklanır:
+`Authorization: Bearer sk_live_…`. Koşullu işlemlerde `error.code`
+kullanmaya devam edin; mesaj, kararlı bir sözleşme değil, okunabilir
+bağlam sağlar.
+
+Bearer uç noktalarında kısa pano tanımlayıcısı (`sk_live_` ve ardından
+gelen son dört karakter) ayrıştırma hatası verir. Agora, `X-API-Key`
+değerini doğrudan arar; kısa tanımlayıcı da dahil olmak üzere
+bilinmeyen bir değer `api_key.unknown` döndürür. Oluşturma sırasında
+bir kez gösterilen tam gizli anahtarı kullanın. Gizli anahtarı açığa
+çıkarmadan giden başlığı kontrol etme yöntemi için
+[Kimlik doğrulama](/tr/guides/authentication#troubleshoot-authentication)
+bölümüne bakın.
+
+## Çıkarım kodları
+
+| `error.code` | Durum |
+| --- | --- |
+| `run.operation_required` | Modelin birden fazla işlemi var ve `operation` ayarlanmamış |
+| `run.operation_unsupported` | Bu işlem bu modelde desteklenmiyor |
+| `model.not_available` | Model eksik veya çalıştırma kabul etmiyor |
+| `run.parameter_invalid` | Bir alan modelin sözleşmesini karşılamıyor |
+| `run.field_unsupported` | Modelin şemasında tanımlanmamış bir alan kullanılmış |
+| `run.concurrency_exceeded` | Çok fazla çalıştırma sırada veya çalışıyor |
+| `run.rate_limited` | Bu anahtarla çok fazla çalıştırma isteği gönderilmiş |
+| `insufficient_credit_balance` | Çalıştırmayı ayırmak için yeterli kredi yok (`402`) |
+| `run.not_cancelable` | Çalıştırma tamamlandıktan sonra iptal etme girişimi |
+| `run.metadata_reserved` | `metadata` içinde `protoface_` anahtarı kullanılmış |
+| `run.input_role_dependency` | Bir alan, belirtilmemiş başka bir alanı gerektiriyor |
+| `run.input_role_conflict` | Bu modelde iki alan birlikte kullanılamıyor |
+| `asset.not_available` | `asset_...` girdisi eksik, silinmiş veya başka bir kuruluşa ait |
+| `run.input_url_unreachable` | Girdi URL'sine erişilemedi |
+
+Girdiler, roller denetlenmeden önce çözümlenir; bu nedenle geçersiz bir
+dosya, izin verilmeyen bir birleşimden önce bildirilir. `param`, dizi
+alanları için `reference.0` örneğinde olduğu gibi hatalı girdiyi
+noktalı yol biçiminde gösterir.
+
+`202` yanıtından sonra başarısız olan bir üretimde hata çalıştırma
+üzerine kaydedilir; `status` değeri `failed` olur ve `GET /v1/runs/{id}`
+üzerinde `error` görünür. `/status`, ikinci bir HTTP hatası yerine
+başarısız çalıştırmayı açıklayan normal bir yanıt döndürür.
+
+## Oturum kodları
+
+| `error.code` | Durum |
+| --- | --- |
+| `concurrent_sessions` | Planınız için çok fazla oturum çalışıyor (`429`) |
+| `session_start_rate_limited` | Oturumlar çok hızlı başlatılmış (`429`) |
+| `avatar.not_found` | Bu hesapta böyle bir avatar yok |
+
+## Hız sınırları ve yeniden denemeler
+
+`429` ve `503` yanıtlarında saniye cinsinden `Retry-After` bulunabilir.
+Yeniden denemeden önce belirtilen süre kadar bekleyin. Çalıştırmalar çok
+hızlı gönderildiğinde `run.rate_limited`, oturumlar çok hızlı
+başlatıldığında `session_start_rate_limited` döndürülür. Etkin bir
+çalıştırma tamamlandığında dolu üst sınır boşalır; bu durum `/status`
+üzerinden izlenir. İstekleri yeniden göndermek yerine sıradaki
+çalıştırmaları buradan izleyin. Gövdesi değişen bir yeniden denemede
+yeni bir `Idempotency-Key` gerekir.
+
+## Kota tükenmesi
+
+`error.code`, hangi kaynağın tükendiğini belirtir. Krediler için
+`insufficient_credit_balance` koduyla `402` döndürülür. Eşzamanlı
+oturumlar gibi çalışma zamanı üst sınırları `429` döndürür.
+
+```json
+{
+  "error": {
+    "type": "quota_exceeded",
+    "code": "concurrent_sessions",
+    "message": "Org org_... already has 5 concurrent sessions (max 5).",
+    "param": null,
+    "request_id": "req_..."
+  }
+}
+```
+
+## Olaylar
+
+Etkin olaylar [status.protoface.com](https://status.protoface.com)
+adresinde yayımlanır. Bir istek beklenmedik biçimde başarısız olur ve
+burada listelenmezse hata yanıtındaki `request_id` ile
+[destek ekibiyle](https://protoface.discourse.group/) iletişime geçin.

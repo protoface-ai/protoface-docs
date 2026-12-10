@@ -1,0 +1,85 @@
+---
+title: "點數與限制"
+description: "了解點數預留、並行上限、即時工作階段限制與額度查詢方式。"
+---
+
+API 使用量以點數計費，每點價值 $0.01。各模型費率請參閱
+[protoface.com/pricing](https://www.protoface.com/pricing)。
+
+`GET /v1/billing/plans` 會回傳已公布的方案限制，
+`GET /v1/billing/quota` 則會回傳帳戶目前的額度使用狀況。
+`balance_credits` 是可用點數總額，而 `can_start_session`
+會同時考量可用點數與並行數。
+
+## 模型推論
+
+每次生成都會先從餘額預留
+`credit_estimate.maximum_reserved_credits`。執行完成後會收取該金額，
+若執行失敗則會釋出預留點數。
+
+若在執行開始前取消，會釋出預留點數。若在執行開始後取消，則會收取全部預留金額。若 Protoface 直接拒絕請求，則不會預留點數。
+
+### 並行數
+
+並行數是指可同時執行的工作數量上限。您目前啟用的 Monthly Top Up 金額會決定並行數。
+額外的工作會排入佇列，直到有執行中的工作完成。
+
+| Monthly Top Up 金額 | 並行數 |
+| --- | --- |
+| 關閉，且沒有符合資格的付款 | 1 |
+| 關閉，但有符合資格的付款 | 3 |
+| \$100–\$499.99 | 10 |
+| \$500–\$999.99 | 20 |
+| \$1,000–\$1,999.99 | 30 |
+| \$2,000–\$2,999.99 | 40 |
+| \$3,000 | 50 |
+
+若未啟用 Monthly Top Up，符合資格的付款是指過去 30 天內未退款的點數購買或已付款的發票，或涵蓋目前帳單週期的已付款發票。
+
+非企業用戶最多可有 **5,000 個處理中的請求**（排隊中與執行中合計）。
+企業方案限制另行協議。
+達到處理中請求上限時，會回傳 `429`，並帶有
+`error.code: "run.concurrency_exceeded"`。
+
+每個金鑰每分鐘最多可提交 60 次執行請求；超過此限制時，會回傳 `429`，並帶有 `error.code: "run.rate_limited"`。
+
+需要更高的限制？[聯絡我們](https://protoface.com/enterprise?utm_source=docs&utm_medium=referral&utm_campaign=enterprise&utm_content=reference-quotas)。
+
+## 即時工作階段
+
+您的方案會設定每個工作階段的最長時間，以及（Scale 方案除外）可同時執行的工作階段數。每個工作階段回應都會包含該工作階段實際適用的限制。
+
+| 方案 | 並行工作階段 | 工作階段最長時間 |
+| --- | --- | --- |
+| Free | 1 | 2 分鐘 |
+| Starter | 2 | 10 分鐘 |
+| Launch | 10 | 20 分鐘 |
+| Scale | 不設上限* | 60 分鐘 |
+
+*不設上限表示同時工作階段數沒有人工設定的上限。啟動速率與系統技術限制仍然適用；不設上限不代表保證可達到特定並行數。
+
+在設有上限的方案中，超過並行數時會回傳 `429`，並帶有
+`error.type: "quota_exceeded"` 與 `error.code: "concurrent_sessions"`。
+
+所有方案的工作階段啟動速率都會受到限制，以防止濫用（請參閱下方的建立速率限制）；這只會影響啟動速度，不會改變並行總額度。若正式環境經常觸及啟動速率限制，請
+[聯絡我們](https://protoface.com/enterprise?utm_source=docs&utm_medium=referral&utm_campaign=enterprise&utm_content=reference-quotas) 討論提高啟動速率限制。
+
+| 限制 | 預設值 |
+| --- | --- |
+| 閒置逾時 | 未收到輸入音訊 30 秒後逾時，可設為 1 至 600 秒 |
+| 中繼資料大小 | 8 KB |
+| 建立速率限制 | 每個組織每分鐘 4 個請求 |
+| 冪等性時效 | 24 小時 |
+
+若您傳送 `max_duration_seconds`，Protoface 會套用請求值與方案限制兩者中的較低值。
+
+若要預先規劃容量，可將每日活躍用戶數除以 250，估算並行工作階段數。
+
+## 即時點數
+
+工作階段時間會無條件進位至最接近的分鐘，每分鐘收取 1 點。若餘額為零，建立工作階段時會回傳 `402`，並帶有
+`error.code: "insufficient_credit_balance"`。每月免費點數不會結轉。購買的點數不會過期，且可結轉。
+
+## 中繼資料金鑰
+
+`metadata` 是由客戶管理的 JSON，其中有兩個保留規則。以 `_avatar.` 開頭的工作階段金鑰由 Protoface 管理，保留供支援人員指示使用。以 `protoface_` 開頭的模型執行金鑰會遭拒。

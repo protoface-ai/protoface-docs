@@ -1,0 +1,78 @@
+---
+title: "Tillgångar"
+description: "Ladda upp en fil en gång och återanvänd den i flera genereringar."
+---
+
+En tillgång är en fil som du laddar upp en gång och sedan skickar med i
+valfri generering via dess `asset_...`-ID.
+
+Slutförda körningar returnerar ett `asset_id` för varje filutdata, så du kan kedja ihop genereringar utan att först behöva ladda ned resultatet.
+
+## Ladda upp
+
+`POST /v1/assets` tar emot `multipart/form-data` med `file` och `modality`.
+Uppladdningar får vara högst 100 MB och kan innehålla bilder, ljud, video, JSON och binära modellartefakter. `schema_uri` och `duration_ms` är valfria formulärfält.
+
+```bash
+curl -X POST https://api.protoface.com/v1/assets \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -F "file=@reference.png;type=image/png" \
+  -F "modality=image"
+```
+
+Vid lyckat anrop returneras `201` och ID:t.
+
+```json
+{
+  "id": "asset_...",
+  "object": "asset",
+  "modality": "image",
+  "media_type": "image/png",
+  "status": "ready",
+  "download_url": "https://..."
+}
+```
+
+En körning kan använda ID:t när `status` har värdet `ready`.
+
+ID:t anges i det fält som modellen använder för den indatauppgiften. I
+exemplet nedan kallar MiniMax H3 fältet `first_frame`.
+
+```bash
+curl -X POST https://api.protoface.com/v1/run/minimax/minimax-h3 \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "prompt": "The ceramic lamp turns slowly under a single studio light.",
+    "duration_seconds": 8,
+    "quality": "768p",
+    "aspect_ratio": "16:9",
+    "first_frame": "asset_..."
+  }'
+```
+
+Fältnamnen varierar mellan modeller. `GET /v1/models/{model_id}` listar dem.
+
+Uppladdningar misslyckas av tre skäl. En tom fil ger
+`error.code: "asset.empty"`. En fil som överskrider storleksgränsen ger
+`error.code: "asset.too_large"`. En mediatyp som Protoface inte hanterar ger
+`error.code: "asset.media_type_unsupported"`.
+
+## Hantera tillgångar
+
+Tillgångar pagineras på samma sätt som körningar, med `limit` och `starting_after`. Hämta en tillgång för att granska den, hämta råa byte från `/content` eller ta bort den. När du tar bort en tillgång blir den otillgänglig för framtida körningar, men historiska poster finns kvar.
+
+```bash
+curl "https://api.protoface.com/v1/assets?limit=20" \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+
+curl https://api.protoface.com/v1/assets/asset_... \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+
+curl https://api.protoface.com/v1/assets/asset_.../content \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -o reference.png
+
+curl -X DELETE https://api.protoface.com/v1/assets/asset_... \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```

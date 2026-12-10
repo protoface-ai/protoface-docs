@@ -1,0 +1,93 @@
+---
+title: "Pipecat"
+description: "Pipecatのパイプラインにライブアバターを追加します。"
+---
+
+音声エージェントがPipecat上で動作している場合、`pipecat-protoface`を使うとProtofaceアバターをビデオサービスとして追加できます。ホスト型セッションを開始し、パイプラインからアシスタントの音声を受け取り、同期した音声とビデオのフレームを出力トランスポートに送信します。
+
+Protofaceは公式のPipecatコミュニティプラグインをメンテナンスしており、Pipecatのドキュメントにもサービスが掲載されています。
+[docs.pipecat.ai](https://docs.pipecat.ai/api-reference/server/services/video/protoface)
+
+Pipecat以外をお使いの場合も、Protofaceは多くのプラットフォームやSDKに対応しています。[その他のインテグレーション](/ja/guides/more-integrations)をご覧ください。
+
+## インストール
+
+```bash
+uv add pipecat-protoface
+```
+
+トランスポート、STT、LLM、TTS、またはリアルタイムモデル用のPipecat extrasは、別途インストールしてください。
+
+## 基本的な使い方
+
+APIキーとアバターIDを指定してサービスを作成します。
+
+```python
+import os
+
+from pipecat_protoface import ProtofaceVideoService
+
+protoface = ProtofaceVideoService(
+    api_key=os.environ["PROTOFACE_API_KEY"],
+    avatar_id=os.environ["PROTOFACE_AVATAR_ID"],
+)
+```
+
+次に、TTSの後、`transport.output()`の前に配置します。
+
+```python
+pipeline = Pipeline([
+    transport.input(),
+    stt,
+    context_aggregator.user(),
+    llm,
+    tts,
+    protoface,
+    transport.output(),
+    context_aggregator.assistant(),
+])
+```
+
+`protoface`は、同期したアバターの音声とビデオのフレームを下流に出力します。
+
+## リアルタイム音声対音声
+
+リアルタイムモデルの後、出力トランスポートの前に`protoface`を配置します。
+
+```python
+pipeline = Pipeline([
+    transport.input(),
+    context_aggregator.user(),
+    gemini_live,
+    context_aggregator.assistant(),
+    protoface,
+    transport.output(),
+])
+```
+
+## 設定
+
+Pipecatワーカーの環境に両方の変数を設定してください。
+
+- `PROTOFACE_API_KEY`: Protofaceへの呼び出しを認証します。
+- `PROTOFACE_AVATAR_ID`: レンダリングするアバター。まずは`av_stock_001`を使用するか、`/v1/avatars`からIDを指定してください。
+
+## ProtofaceVideoServiceのオプション
+
+| オプション | 用途 |
+| --- | --- |
+| `api_key` | Protoface APIキー。 |
+| `avatar_id` | レンダリングするアバター。ダッシュボードまたは`/v1/avatars`からIDを指定します。 |
+| `api_url` | Protoface APIのベースURL。デフォルトは`https://api.protoface.com`です。 |
+| `max_duration_seconds` | Protofaceセッションの任意の最大時間。 |
+| `metadata` | Protofaceセッションに付与する、顧客が管理するJSON。 |
+| `settings` | バッファリングとクライアント準備完了状態に関する高度な設定。 |
+
+## ライフサイクル
+
+パイプラインの起動時に`ProtofaceVideoService`がセッションを開始します。セッションは`queued`、`starting`、`running`の順に遷移します。アバターがライブになる前に生成された音声はバッファリングされ、その後ストリーミングされます。パイプラインを停止するとセッションも終了します。課金は分単位で切り上げられ、上限については[クレジットと利用制限](/ja/reference/quotas)をご覧ください。
+
+## 互換性
+
+Pipecat v1.4.0以降およびPython 3.11以降でテスト済みです。
+[プラグインのソース](https://github.com/protoface-ai/protoface-plugin-pipecat)には最新の例と互換性に関する注意事項が記載されています。

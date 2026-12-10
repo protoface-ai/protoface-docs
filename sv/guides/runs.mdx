@@ -1,0 +1,193 @@
+---
+title: "Körningar"
+description: "Skicka in, kontrollera status för, hämta och avbryt en generering."
+---
+
+En körning är en enskild begäran om modellinferens. När du skickar in en körning reserveras krediter från ditt saldo, och du får ett körnings-ID direkt. När körningen är klar innehåller det ID:t den färdiga filen.
+
+## Livscykel
+
+| Status | Betydelse |
+| --- | --- |
+| `queued` | Begäran har godkänts och väntar på att starta |
+| `running` | Generering pågår |
+| `completed` | Utdata är klar |
+| `failed` | Genereringen misslyckades och reservationen återfördes |
+| `canceled` | Avbruten av anroparen |
+
+## Generera
+
+Skicka en platt JSON-kropp till `POST /v1/run/{model_id}`. Modellens [katalogpost](/sv/guides/models) anger vilka fält kroppen kan innehålla.
+
+```bash
+curl -X POST https://api.protoface.com/v1/run/minimax/minimax-h3 \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: product-shot-001" \
+  -d '{
+    "prompt": "A slow camera move around a ceramic lamp in a quiet studio.",
+    "duration_seconds": 8,
+    "quality": "768p",
+    "aspect_ratio": "16:9"
+  }'
+```
+
+Svaret `202` innehåller körnings-ID:t, URL:erna för statuskontroll och hämtning samt en kredituppskattning.
+
+```json
+{
+  "id": "run_...",
+  "object": "run",
+  "model": "minimax/minimax-h3",
+  "model_revision": "2026-08-20",
+  "operation": "video.general",
+  "status": "queued",
+  "queue_position": 0,
+  "credit_estimate": {
+    "pricing_version": "model-2026-08-15",
+    "estimated_credits": 29,
+    "maximum_reserved_credits": 29,
+    "lines": [
+      {
+        "operation": "video.general",
+        "model": "minimax-h3",
+        "meter": "output_seconds",
+        "unit": "second",
+        "quantity": 8,
+        "credits": 29
+      }
+    ]
+  },
+  "status_url": "/v1/runs/run_.../status",
+  "response_url": "/v1/runs/run_...",
+  "created_at": "2026-09-01T07:14:36.347084Z"
+}
+```
+
+`maximum_reserved_credits` är beloppet som reserveras från ditt saldo, och `lines` specificerar det per mätare. `queue_position` blir `null` när körningen startar. [Krediter och gränser](/sv/reference/quotas) beskriver avräkningen.
+
+`metadata` kan innehålla valfri JSON och `external_id` en sträng. Båda kan användas för att koppla en körning till en post i din egen databas. Nycklar som börjar med `protoface_` är reserverade och returnerar `error.code: "run.metadata_reserved"`.
+
+### Åtgärd
+
+En modell med en enda åtgärd använder den som standard. Om en modell har flera åtgärder måste du ange `operation` i begäran. Om fältet utelämnas returneras `error.code: "run.operation_required"`. Om du anger en åtgärd som modellen inte har returneras `error.code: "run.operation_unsupported"`.
+
+## Idempotens {#idempotency}
+
+Använd en `Idempotency-Key` när en begäran kan behöva skickas på nytt. Om du återanvänder nyckeln med samma kropp returneras den ursprungliga körningen. Om du återanvänder den med en annan kropp returneras `409` och `error.type: "conflict"`.
+
+Nyckeln kan vara vilken unik sträng som helst på upp till 255 tecken. Protoface kommer ihåg den i 24 timmar.
+
+## Mediaindata
+
+Modeller som tar emot bilder, video eller ljud kan använda:
+
+- Ett `asset_...`-ID som returneras av `POST /v1/assets` eller en tidigare körning.
+- En offentlig URL.
+- En data-URI.
+
+Använd en URL eller data-URI för engångsindata. Använd ett asset-ID för att återanvända media i flera körningar. [Assets](/sv/guides/assets) beskriver hur du laddar upp och återanvänder dem.
+
+Fältnamn, storleksgränser och maximalt antal filer varierar mellan modeller. `GET /v1/models/{model_id}` innehåller alla tre.
+
+Modeller begränsar också vilka indata som kan skickas tillsammans. Om du utelämnar ett fält som ett annat fält kräver returneras `error.code: "run.input_role_dependency"`. Katalogen anger sådana krav under `role_dependencies`. Om du skickar en kombination som modellen inte tillåter returneras `error.code: "run.input_role_conflict"`. Se [Modeller](/sv/guides/models#operations).
+
+## Status
+
+Använd den enkla status-endpointen medan körningen pågår. Den returnerar `status`, `progress`, `queue_position` och `error`, men inte filen.
+
+Kontrollera status ungefär en gång i sekunden och sluta när `status` blir `completed`, `failed` eller `canceled`.
+
+```bash
+curl https://api.protoface.com/v1/runs/run_.../status \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+## Hämta ett resultat
+
+Hämta hela objektet när körningen är klar:
+
+```bash
+curl https://api.protoface.com/v1/runs/run_... \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+```json
+{
+  "id": "run_...",
+  "object": "run",
+  "model": "minimax/minimax-h3",
+  "model_revision": "2026-08-20",
+  "operation": "video.general",
+  "status": "completed",
+  "progress": 100,
+  "video": {
+    "url": "https://...",
+    "content_type": "video/mp4",
+    "file_name": "output.mp4",
+    "file_size": 3919397
+  },
+  "image": null,
+  "audio": null,
+  "outputs": [
+    {
+      "role": "output",
+      "modality": "video",
+      "type": "asset",
+      "asset_id": "asset_...",
+      "file": {
+        "url": "https://...",
+        "content_type": "video/mp4",
+        "file_name": "output.mp4",
+        "file_size": 3919397
+      },
+      "text": null,
+      "data": null
+    }
+  ],
+  "credits": { "pricing_version": "model-2026-08-15", "reserved": 29, "charged": 29 },
+  "error": null,
+  "metadata": {},
+  "external_id": null,
+  "created_at": "2026-09-01T05:13:51.540770Z",
+  "started_at": "2026-09-01T05:16:40.595801Z",
+  "completed_at": "2026-09-01T05:26:02.667683Z"
+}
+```
+
+`outputs` är det fullständiga resultatet. Varje post har en `modality` och en `type` med värdet `asset`, `text` eller `data`. Värdet finns i motsvarande fält: `file`, `text` eller `data`. Filposter innehåller ett `asset_id` som kan användas i nästa körning.
+
+En enskild fil av en viss modalitet kopieras också till `image`, `video` eller `audio` som en genväg. Resultat med flera delar, text och strukturerade data finns endast i `outputs`.
+
+`credits` registrerar `reserved` och `charged` utifrån `pricing_version` som angavs när körningen skapades. Tiden från `created_at` till `started_at` är kötiden, och tiden från `started_at` till `completed_at` är genereringstiden.
+
+En misslyckad körning behåller `error.code` och `error.message`. En körning utan debitering rapporterar `charged` som `0` och lämnar `reserved` vid det ursprungliga reserverade beloppet.
+
+## Avbryt
+
+Körningar i kö och pågående körningar kan avbrytas.
+
+```bash
+curl -X POST https://api.protoface.com/v1/runs/run_.../cancel \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+Om du avbryter innan arbetet börjar frigörs reservationen och `charged` rapporteras som `0`. Om du avbryter efter att arbetet har börjat debiteras det reserverade beloppet. En körning som redan har slutförts returnerar `409` med `error.code: "run.not_cancelable"`.
+
+## Lista körningar och händelser
+
+Listor returneras med den senaste körningen först och sidindelas med `limit` och `starting_after`, som tar ett körnings-ID. `has_more` och `next_cursor` anger om det finns en sida till.
+
+```bash
+curl "https://api.protoface.com/v1/runs?limit=20" \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+`/events` returnerar en körnings ordnade historik. Den är användbar för detaljerad status och felsökning.
+
+```bash
+curl https://api.protoface.com/v1/runs/run_.../events \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+Händelserna sorteras efter `sequence`. Terminalhändelser (`run.completed`, `run.failed`, `run.canceled`) innehåller `credits_charged` i `data`, vilket gör detta till endpointen för att stämma av faktureringen.

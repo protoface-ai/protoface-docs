@@ -1,0 +1,48 @@
+---
+title: "Создание изображения"
+description: "Создавайте статичные изображения и используйте их как входные данные для другой модели."
+---
+
+Генерация изображения по тексту — это один запрос к модели изображений. Большинство таких моделей поддерживают несколько операций, обычно генерацию и редактирование, поэтому в запросе нужно указать одну из них. Если не указать `operation`, в сообщении об ошибке `error.code: "run.operation_required"` перечисляются допустимые значения.
+
+В примере ниже используется GPT Image 2, для которой вместе с названием операции указываются уровень качества и разрешение.
+
+```bash
+curl -X POST https://api.protoface.com/v1/run/openai/gpt-image-2 \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "operation": "image.generate",
+    "prompt": "A lighthouse in a storm",
+    "quality": "high",
+    "resolution": "2k"
+  }'
+```
+
+После завершения запуска файл появится в `image.url`, а `asset_id` в `outputs` можно сразу передать в другой запуск, как показано в руководстве [Анимация изображения](/ru/guides/image-to-video).
+
+```bash
+curl https://api.protoface.com/v1/runs/run_... \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+```json
+{
+  "id": "run_...",
+  "status": "completed",
+  "image": {
+    "url": "https://...",
+    "content_type": "image/png",
+    "file_name": "output.png"
+  },
+  "outputs": [
+    {
+      "role": "output",
+      "modality": "image",
+      "type": "asset",
+      "asset_id": "asset_...",
+      "file": { "url": "https://...", "content_type": "image/png" }
+    }
+  ]
+}
+```

@@ -1,0 +1,167 @@
+---
+title: "MCP 서버"
+description: "Codex, Claude Code 또는 Cursor에서 미디어를 생성합니다."
+---
+
+`protoface-mcp`는 미디어 생성 API용 MCP 서버입니다. `uvx`를 통해 로컬 머신에서 실행되며 API 키로 인증합니다. 모델, 실행, 에셋을 지원합니다. Realtime 세션과 아바타는 포함되지 않습니다.
+
+[uv](https://docs.astral.sh/uv/)와 [대시보드](https://app.protoface.com)에서 발급한 키가 필요합니다. 키 목록에 표시된 짧은 식별자가 아니라 생성 시 표시된 전체 비밀 키를 내보내세요.
+
+```bash
+export PROTOFACE_API_KEY="sk_live_..."
+```
+
+## 설치
+
+이 내용을 에이전트에 붙여 넣으면 자동으로 설치됩니다.
+
+```text
+Install the Protoface MCP server. It is a stdio server: the command is
+`uvx protoface-mcp@latest` and it needs the environment variable PROTOFACE_API_KEY,
+which is already set in my shell. Register it under the name "protoface"
+at user scope, then call its list_models tool to confirm it works.
+```
+
+또는 다음 명령 하나를 실행하세요.
+
+<CodeGroup>
+
+```bash Codex
+codex mcp add protoface --env PROTOFACE_API_KEY="$PROTOFACE_API_KEY" -- uvx protoface-mcp@latest
+```
+
+```bash Claude Code
+claude mcp add --scope user --env PROTOFACE_API_KEY="$PROTOFACE_API_KEY" protoface -- uvx protoface-mcp@latest
+```
+
+```json Cursor
+// ~/.cursor/mcp.json
+{
+  "mcpServers": {
+    "protoface": {
+      "command": "uvx",
+      "args": ["protoface-mcp@latest"],
+      "env": { "PROTOFACE_API_KEY": "${env:PROTOFACE_API_KEY}" }
+    }
+  }
+}
+```
+
+</CodeGroup>
+
+`@latest`는 MCP 서버가 시작될 때마다 최신 게시 버전을 확인합니다. 기존 설정을 사용하는 경우 명령 인수의 `protoface-mcp`를 `protoface-mcp@latest`로 변경한 다음 MCP 연결을 다시 시작하세요.
+
+에이전트를 다시 시작한 뒤 다음과 같이 요청하세요.
+
+```text
+List the Protoface models and my credit balance.
+```
+
+## 스킬 추가
+
+서버는 도구를 제공합니다. 아래 스킬은 에이전트가 도구를 호출하는 순서를 안내하며, 모든 클라이언트에서 동일한 파일을 사용합니다. `SKILL.md`로 저장하세요.
+
+| 클라이언트 | 경로 |
+| --- | --- |
+| Codex | `~/.agents/skills/protoface-media/SKILL.md` |
+| Claude Code | `~/.claude/skills/protoface-media/SKILL.md` |
+| Cursor | 프로젝트의 `.cursor/skills/protoface-media/SKILL.md` |
+
+```markdown
+---
+name: protoface-media
+description: Generate images, video, and audio with Protoface models. Use when the user wants to create media, check generation status, download results, or manage generation assets and spend.
+---
+
+# Protoface media generation
+
+Requires the `protoface` MCP server and a `PROTOFACE_API_KEY`. If the tools
+are missing, point the user to https://docs.protoface.com/reference/mcp.
+
+## Generating
+
+Every model has its own input schema. Do not guess a payload.
+
+1. `list_models`, then `get_model` on the one you want. Read
+   `request_schemas` (one JSON schema per operation), `operations`, and
+   `pricing`. If a model has several operations, ask which one.
+2. If the payload needs files, `upload_asset` each one first and reference
+   the returned asset ids.
+3. `get_quota_limits` before anything large. State the expected cost.
+4. `submit_run` with a payload that matches the schema. On any retry, reuse
+   the same `idempotency_key` so the run is not charged twice.
+5. Poll `get_run_status` every few seconds until the status is terminal.
+   It is cheaper than `get_run`. `list_run_events` with `after` shows
+   progress on long runs.
+6. `get_run` for `outputs[]`. Each entry has `type`: `asset` (a `file.url`
+   and an `asset_id`), `text`, or `data`. `download_asset` writes an asset
+   to disk.
+
+## Statuses
+
+`queued` (see `queue_position`) and `running` (see `progress`, 0–100) are
+in flight. `completed`, `failed` (see `error`), and `canceled` are final.
+Do not poll a final run.
+
+## Errors
+
+Tool errors start with a stable code in brackets, such as
+`[quota.exceeded]`. Branch on the code. On auth errors ask the user to
+check the configured full secret in `PROTOFACE_API_KEY`.
+`[missing_authorization]` means the Bearer header did not parse, before
+key lookup; check the MCP process's environment and saved configuration,
+then restart the client. Other auth failures have separate codes at
+https://docs.protoface.com/reference/errors#authentication-codes.
+On quota errors report `get_quota_limits` and stop.
+
+## Scope
+
+Media generation only. Realtime sessions, avatars, and embeds are separate
+APIs; send the user to https://docs.protoface.com rather than improvising.
+```
+
+## 프롬프트 예시
+
+```text
+Generate an 8-second video of a sailboat crossing a quiet bay at sunrise.
+```
+
+```text
+Find the cheapest image model and generate a 1024x1024 lighthouse with it.
+```
+
+```text
+Download the outputs of my most recent run to ./outputs/.
+```
+
+```text
+How many credits do I have left, and what did I spend this month?
+```
+
+## 도구
+
+| 그룹 | 도구 |
+| --- | --- |
+| 실행 | `submit_run`, `get_run_status`, `get_run`, `cancel_run`, `list_runs`, `list_run_events` |
+| 모델 | `list_models`, `get_model` |
+| 에셋 | `upload_asset`, `list_assets`, `get_asset`, `download_asset`, `delete_asset` |
+| 계정 | `get_usage_summary`, `list_billing_plans`, `get_quota_limits`, `get_status` |
+
+각 도구는 [API 레퍼런스](/api-reference/index)의 엔드포인트 하나에 대응합니다. 실행이 승인되면 `submit_run`이 예상 크레딧을 보류합니다. 실행이 시작된 뒤 취소가 처리되면 이미 수행된 작업은 환불되지 않습니다. 업로드 파일은 파일당 최대 100 MB입니다.
+
+## 문제 해결
+
+| 증상 | 해결 방법 |
+| --- | --- |
+| `PROTOFACE_API_KEY is not set` | 에이전트를 실행하는 셸에서 키를 내보낸 다음 에이전트를 다시 시작하세요. |
+| `[missing_authorization]` | 클라이언트 프로세스가 파싱 가능한 Bearer 비밀 키를 전송하지 않았습니다. 에이전트를 실행하는 셸에서 전체 키를 내보내세요. MCP 등록 시 `--env`로 키를 저장했다면 해당 값도 업데이트한 다음 에이전트를 다시 시작하세요. [인증](/ko/guides/authentication#troubleshoot-authentication)을 참고하세요. |
+| `[api_key.unknown]` | 토큰은 헤더 파싱을 통과했지만 일치하는 키가 없습니다. 저장된 전체 비밀 키와 MCP 구성의 키 값을 확인하세요. |
+| `[api_key.revoked]` | 키가 폐기되었습니다. [대시보드](https://app.protoface.com)에서 활성 키를 구성한 다음 에이전트를 다시 시작하세요. |
+| `[api_key.expired]` | 만료되지 않은 키를 구성한 다음 에이전트를 다시 시작하세요. |
+| `[api_key.environment]` | `https://api.protoface.com`에 사용할 대시보드 키를 사용하세요. `PROTOFACE_BASE_URL` 재정의 설정이 있는지도 확인하세요. |
+| `[org.suspended]` | 계정이 정지되었습니다. |
+| `[api_key.scope_required]` | 키에 `runs:read` 및 `runs:write` 권한이 필요합니다. [인증](/ko/guides/authentication)을 참고하세요. |
+| `[model.not_found]` | `list_models`를 호출하세요. ID는 정확히 일치해야 하며 카탈로그는 변경될 수 있습니다. |
+| `[connection_error]` | 로컬 머신과 API 사이의 네트워크 문제입니다. [상태 페이지](https://status.protoface.com)를 확인하세요. |
+| 실행 상태가 `queued`에 머무름 | `queue_position`은 앞서 대기 중인 실행 수를 나타냅니다. 계속 폴링하고 다시 제출하지 마세요. |
+| 그 밖의 `[code]` | 인증 실패는 [인증 코드](/ko/reference/errors#authentication-codes)를, 그 밖의 문서화된 코드는 [오류](/ko/reference/errors)를 참고하세요. |

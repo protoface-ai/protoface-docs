@@ -1,0 +1,135 @@
+---
+title: "Realtime 快速入门"
+sidebarTitle: "快速入门"
+description: "为 LiveKit 智能体添加实时数字人。"
+---
+
+<div
+  style={{
+    border: "1px solid rgba(12, 13, 14, 0.10)",
+    borderRadius: "12px",
+    marginBottom: "2rem",
+    marginTop: "0.5rem",
+    overflow: "hidden"
+  }}
+>
+  <img
+    src="/images/home/welcome-avatar-grid.webp"
+    alt="以实时视频平铺方式展示的 Protoface 数字人"
+    style={{ display: "block", height: "auto", margin: 0, width: "100%" }}
+  />
+</div>
+
+Protoface Realtime 可将智能体的音频转换为实时数字人视频。本示例使用 Gemini Live，同样的数字人流程也适用于由独立 STT、LLM 和 TTS 组件构建的智能体。如需查看可克隆并运行的更多示例，请访问[快速入门代码库](https://github.com/protoface-ai/protoface-quickstart)。
+
+## 前提条件
+
+- 从 [app.protoface.com](https://app.protoface.com) 获取 Protoface API 密钥，相关说明请参阅[身份验证](/zh/guides/authentication)。
+- 一个 LiveKit 项目，并准备好 `LIVEKIT_URL`、`LIVEKIT_API_KEY` 和 `LIVEKIT_API_SECRET`。
+- 用于示例实时模型的 Google Gemini API 密钥，并将其设为 `GOOGLE_API_KEY`。
+
+## 1. 安装
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install livekit-plugins-protoface livekit-plugins-google python-dotenv
+```
+
+## 2. 设置环境变量
+
+创建 `.env` 文件：
+
+```bash
+LIVEKIT_URL="wss://your-project.livekit.cloud"
+LIVEKIT_API_KEY="..."
+LIVEKIT_API_SECRET="..."
+
+PROTOFACE_API_KEY="sk_live_..."
+PROTOFACE_AVATAR_ID="av_stock_001"
+
+GOOGLE_API_KEY="..."
+```
+
+## 3. 添加数字人
+
+创建 `agent.py`：
+
+```python
+import os
+
+from dotenv import load_dotenv
+from livekit.agents import (
+    Agent,
+    AgentServer,
+    AgentSession,
+    JobContext,
+    TurnHandlingOptions,
+    cli,
+    room_io,
+)
+from livekit.plugins import google, protoface
+
+load_dotenv()
+
+server = AgentServer()
+AGENT_INSTRUCTIONS = (
+    "You are a friendly AI avatar. "
+    "Keep responses natural, concise, and conversational."
+)
+
+
+@server.rtc_session()
+async def entrypoint(ctx: JobContext):
+    session = AgentSession(
+        llm=google.realtime.RealtimeModel(
+            model=os.getenv("GEMINI_MODEL", "gemini-3.1-flash-live-preview"),
+            voice=os.getenv("GEMINI_VOICE", "Charon"),
+        ),
+        turn_handling=TurnHandlingOptions(
+            interruption={"resume_false_interruption": False},
+        ),
+    )
+
+    avatar = protoface.AvatarSession(
+        avatar_id=os.getenv("PROTOFACE_AVATAR_ID", protoface.DEFAULT_STOCK_AVATAR_ID),
+    )
+    await avatar.start(session, room=ctx.room)
+
+    await session.start(
+        agent=Agent(instructions=AGENT_INSTRUCTIONS),
+        room=ctx.room,
+        # Let Protoface publish the assistant audio.
+        room_options=room_io.RoomOptions(audio_output=False),
+    )
+
+
+if __name__ == "__main__":
+    cli.run_app(server)
+```
+
+## 4. 运行智能体
+
+```bash
+python agent.py start
+```
+
+打开 [Agents Playground](https://agents-playground.livekit.io)，连接到你的 LiveKit 项目，加入房间并与智能体交谈。
+
+## 预期结果
+
+- `protoface-avatar-agent` 参与者加入同一个 LiveKit 房间。
+- 数字人发布音频和视频。
+- `avatar.session_id` 包含 `sess_...` ID；在首帧出现前，该会话依次经过 `queued`、`starting` 和 `running` 状态。
+- 智能体停止时会话结束，也可以调用 `await avatar.aclose()` 结束会话。
+
+## 故障排查
+
+| 症状 | 检查项 |
+| --- | --- |
+| `Protoface API key is required` | 设置 `PROTOFACE_API_KEY`，或将 `api_key` 传给 `AvatarSession`。 |
+| `livekit_url, livekit_api_key, and livekit_api_secret must be set` | 设置这三个 `LIVEKIT_*` 变量，或将它们传给 `avatar.start(...)`。 |
+| 未出现数字人参与者 | 确认智能体连接的 LiveKit 房间与 Playground 相同。 |
+| 数字人已加入但没有声音 | 确认智能体能够生成语音，并且数字人参与者加入了同一个房间。 |
+
+[LiveKit Agents](/zh/guides/livekit-agents)介绍插件选项、会话生命周期以及底层 REST 端点。[数字人](/zh/guides/avatars)介绍如何用自己的数字人替换默认数字人。

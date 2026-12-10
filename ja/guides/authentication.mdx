@@ -1,0 +1,102 @@
+---
+title: "認証"
+description: "APIキーとスコープの使い方、および安全な保管場所について説明します。"
+---
+
+ほとんどのリクエストでは、BearerトークンとしてAPIキーを送信します。
+[ダッシュボード](https://app.protoface.com)で作成したキーは、
+`https://api.protoface.com`で使用できる本番キーです。アクティベーションや
+環境の切り替えは必要ありません。1つのキーで、メディア生成とリアルタイム
+セッションの両方を利用できます。
+
+キーの作成時に表示される完全なシークレットは一度だけです。その場で保存してください。
+後からキー一覧に表示されるのは、`sk_live_`と末尾4文字だけです。
+例: `sk_live_ABCD`。この短い識別子では認証できません。
+`sk_live_`は顧客向けAPIキーの唯一のプレフィックスですが、リクエストの
+認証が成功したことを示すものではありません。
+
+```http
+Authorization: Bearer sk_live_...
+```
+
+`GET /v1/status`と`GET /v1/billing/plans`だけはキーを必要としません。
+その他のほとんどの`/v1`呼び出しでは上記のBearerヘッダーを使用します。
+[Agora](#agora)では`X-API-Key`を使用します。完全なシークレットは環境変数に
+保管してください。例にある`sk_live_...`は、そのシークレットに置き換えます。
+
+```bash
+export PROTOFACE_API_KEY="sk_live_..."
+```
+
+## キーをテストする
+
+`GET /v1/models`は、有効なキーに対して`200`を返します。Freeプランを含め、
+プランやクレジット残高はこの呼び出しの可否に影響しません。課金対象の呼び出しで
+クレジットが不足している場合は、認証エラーではなく`402`が返されます。
+
+```bash
+curl https://api.protoface.com/v1/models \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+`-H`の行は必須です。ヘッダーなしで`GET https://api.protoface.com/v1/models`を
+実行すると、`error.code: "missing_authorization"`を伴う`401`が返されます。
+
+## Agora {#agora}
+
+Agora Generic Avatarのエンドポイント`POST /v1/agora/session/start`と
+`DELETE /v1/agora/session/stop`では、同じ完全なAPIキーを別のヘッダーで使用します。
+
+```http
+X-API-Key: sk_live_...
+```
+
+シークレットは`Bearer`スキームを付けず、ヘッダーの値として直接送信します。
+`X-API-Key`がないか空の場合、Authorizationヘッダーが存在していても
+`error.code: "missing_api_key"`を伴う`401`が返されます。
+
+## 認証のトラブルシューティング {#troubleshoot-authentication}
+
+安定した値である`error.code`を使って、次の対応を判断します。
+
+| `error.code` | HTTP | 確認事項 |
+| --- | --- | --- |
+| `missing_authorization` | 401 | Bearerヘッダーがないか、形式が正しくありません。短いダッシュボード識別子やプレースホルダーではなく、完全なシークレットに続けて`Authorization: Bearer`を実際にリクエストで送信していることを確認してください。キーの照合は行われていません。 |
+| `missing_api_key` | 401 | Agoraの呼び出しに`X-API-Key`の値がありません。このヘッダーに完全なシークレットを送信してください。 |
+| `api_key.unknown` | 401 | 送信されたAPIキーに一致するキーがありません。保存した完全なシークレットと、このエンドポイントで必要なヘッダーを確認してください。 |
+| `api_key.revoked` | 401 | キーは失効しています。有効なキーを使用してください。 |
+| `api_key.expired` | 401 | キーの有効期限が切れています。期限内のキーを使用してください。 |
+| `api_key.environment` | 401 | キーとホストの環境が一致しません。`api.protoface.com`には`app.protoface.com`で作成したキーを使用してください。 |
+| `org.suspended` | 403 | アカウントは停止されています。 |
+| `api_key.scope_required` | 403 | キーは有効ですが、この呼び出しに必要なスコープがありません。[スコープ](#scopes)を参照してください。 |
+
+リクエストでヘッダーが欠落しているか、形式が正しくないままなら、キーを
+ローテーションしても`missing_authorization`は解消されません。呼び出しを行う
+プロセスから送信されるリクエストを確認し、プロキシやリダイレクトによって
+ヘッダーが削除されていないかも調べてください。シークレットを伏せた状態で
+ローカルに確認し、シークレットや伏せ字のないリクエストをサポートに共有しないでください。
+サポートが必要な場合は`request_id`をお知らせください。
+
+[認証エラーコード](/ja/reference/errors#authentication-codes)には、正確な解析条件が
+記載されています。`error.message`は内容を読みやすく示しますが、文言は変更される
+場合があります。
+
+## スコープ {#scopes}
+
+キーは、API全体にアクセスできる制限なしのキーか、名前付きスコープに制限された
+キーのいずれかです。メディア生成には、以下の両方のスコープが必要です。runの作成と
+結果の読み取りは別々の権限だからです。
+
+| Scope | Access |
+| --- | --- |
+| `runs:write` | runの作成とキャンセル |
+| `runs:read` | runの一覧表示、ステータスのポーリング、結果の取得 |
+
+有効なキーでも必要なスコープがない場合は、`error.code: "api_key.scope_required"`を
+伴う`403`が返されます。
+
+## ブラウザーと埋め込み
+
+APIキーはサーバー側に保管してください。ブラウザーに配信されたものは誰でも
+読み取れます。[埋め込み](/ja/guides/embeds)を使うと、アカウントへのアクセス権を
+持たない公開埋め込みID（`emb_...`）で、訪問者がアバターに直接アクセスできます。

@@ -1,0 +1,152 @@
+---
+title: "Errores"
+description: "Formato de errores, códigos estables y comportamiento de reintentos."
+---
+
+Una solicitud fallida devuelve un único objeto `error`. El estado HTTP y
+`error.code` son estables. `error.message` es legible para las personas y
+puede reformularse en cualquier momento.
+
+## El formato del error
+
+```json
+{
+  "error": {
+    "type": "invalid_request",
+    "code": "run.operation_required",
+    "message": "Model 'openai/gpt-image-2' exposes several operations; set 'operation' to one of: image.edit, image.generate.",
+    "param": "operation",
+    "request_id": "req_01HYZ..."
+  }
+}
+```
+
+| Campo | Tipo | Notas |
+| --- | --- | --- |
+| `type` | string | Categoría estable. No siempre corresponde exactamente al estado HTTP. |
+| `code` | string | Subcódigo estable (`lower_snake_case` o con puntos). |
+| `message` | string | Legible para las personas. Puede cambiar. |
+| `param` | string o null | Campo problemático, expresado como una ruta con puntos. |
+| `request_id` | string | `req_...`. También aparece en `X-Request-Id`. Inclúyelo al contactar con soporte. |
+
+## Tipos de error
+
+| HTTP | `error.type` | Cuándo |
+| --- | --- | --- |
+| 400 | `invalid_request` | JSON mal formado, campo ausente o no válido |
+| 401 | `authentication` | Falta el encabezado de autenticación, está mal formado o se rechazó la clave de API; consulta [Códigos de autenticación](#authentication-codes) |
+| 402 | `quota_exceeded` | Créditos insuficientes o facturación inactiva para una acción que requiere créditos |
+| 403 | `permission` | Cuenta suspendida o esta clave no puede acceder al recurso |
+| 404 | `not_found` | El recurso no existe o esta clave no puede verlo |
+| 409 | `conflict` | Mismo `Idempotency-Key` con un cuerpo modificado, o conflicto de estado |
+| 422 | `unprocessable` | Estructura válida, semántica no válida |
+| 429 | `rate_limit` | Límite de solicitudes por clave |
+| 429 | `quota_exceeded` | Límite de concurrencia o cuota de uso por organización |
+| 500 | `internal` | Error inesperado del servidor |
+| 503 | `service_unavailable` | Sin capacidad o en mantenimiento |
+
+Dos errores comparten el estado HTTP `429` y requieren respuestas opuestas. Un
+`rate_limit` significa que estás enviando solicitudes demasiado rápido, así que
+espera y vuelve a intentarlo. Un `quota_exceeded` significa que se alcanzó un
+límite; esperar no ayudará hasta que termine algo que ya está en ejecución.
+
+## Códigos de autenticación {#authentication-codes}
+
+Estos códigos distinguen un error al analizar el encabezado Bearer de un error
+al buscar la clave o comprobar los permisos:
+
+| `error.code` | HTTP | Cuándo |
+| --- | --- | --- |
+| `missing_authorization` | 401 | En los endpoints Bearer: falta el encabezado Authorization, el esquema no es `Bearer` (sin distinguir mayúsculas y minúsculas), el token no empieza por `sk_live_` o hay menos de 16 caracteres después de ese prefijo. No se buscó la clave. |
+| `missing_api_key` | 401 | Falta el encabezado `X-API-Key` o está vacío en un endpoint de Agora. |
+| `api_key.unknown` | 401 | La clave de API proporcionada no coincide con ninguna clave. |
+| `api_key.revoked` | 401 | La clave está revocada. |
+| `api_key.expired` | 401 | La clave ha caducado. |
+| `api_key.environment` | 401 | La clave está asociada a un entorno distinto del de este host. |
+| `org.suspended` | 403 | La cuenta está suspendida. |
+| `api_key.scope_required` | 403 | La clave es válida, pero carece de un ámbito requerido por esta llamada. |
+
+`missing_authorization` indica un error al analizar el encabezado, no un error de
+activación de la cuenta. El mensaje describe el encabezado esperado:
+`Authorization: Bearer sk_live_…`. Basa la lógica en `error.code`;
+el mensaje aporta contexto legible, pero no es un contrato estable.
+
+En los endpoints Bearer, el identificador corto del panel (`sk_live_` más
+los últimos cuatro caracteres) no supera el análisis. Agora busca directamente
+el valor de `X-API-Key`; un valor no reconocido, incluido el identificador
+corto, devuelve `api_key.unknown`. Usa el secreto completo que se muestra una
+sola vez al crearlo. Consulta [Autenticación](/es/guides/authentication#troubleshoot-authentication)
+para saber cómo comprobar el encabezado saliente sin exponer el secreto.
+
+## Códigos de inferencia
+
+| `error.code` | Cuándo |
+| --- | --- |
+| `run.operation_required` | El modelo tiene varias operaciones y no se especificó `operation` |
+| `run.operation_unsupported` | Esa operación no está disponible en este modelo |
+| `model.not_available` | Falta el modelo o no acepta ejecuciones |
+| `run.parameter_invalid` | Un campo no cumple el contrato del modelo |
+| `run.field_unsupported` | El esquema del modelo no define ese campo |
+| `run.concurrency_exceeded` | Hay demasiadas ejecuciones en cola o en curso |
+| `run.rate_limited` | Demasiadas solicitudes de ejecución para esta clave |
+| `insufficient_credit_balance` | No hay créditos suficientes para reservar la ejecución (`402`) |
+| `run.not_cancelable` | Se intentó cancelar después de que la ejecución ya hubiera finalizado |
+| `run.metadata_reserved` | `metadata` usó una clave `protoface_` |
+| `run.input_role_dependency` | Un campo requiere otro campo que se omitió |
+| `run.input_role_conflict` | No se pueden combinar dos campos en este modelo |
+| `asset.not_available` | Falta una entrada `asset_...`, se eliminó o pertenece a otra organización |
+| `run.input_url_unreachable` | No se pudo obtener una URL de entrada |
+
+Las entradas se resuelven antes de comprobar los roles, por lo que se informa de
+un recurso incorrecto antes que de una combinación no permitida. `param` señala
+la entrada problemática mediante una ruta con puntos, como `reference.0` para
+los arrays.
+
+Si una generación falla después del `202`, el error queda registrado en la
+ejecución, cuyo `status` es `failed` y cuyo `error` aparece en `GET /v1/runs/{id}`.
+`/status` devuelve una respuesta normal que describe la ejecución fallida, no
+un segundo error HTTP.
+
+## Códigos de sesión
+
+| `error.code` | Cuándo |
+| --- | --- |
+| `concurrent_sessions` | Hay demasiadas sesiones en ejecución para tu plan (`429`) |
+| `session_start_rate_limited` | Las sesiones se iniciaron demasiado rápido (`429`) |
+| `avatar.not_found` | No hay ningún avatar con ese identificador en esta cuenta |
+
+## Límites de solicitudes y reintentos
+
+Las respuestas `429` y `503` pueden incluir `Retry-After` en segundos. Espera
+ese intervalo antes de volver a intentarlo. Enviar ejecuciones demasiado rápido
+provoca `run.rate_limited`, e iniciar sesiones demasiado rápido provoca
+`session_start_rate_limited`. Un límite completo se libera cuando termina una
+ejecución activa, algo que `/status` refleja. Supervisa allí las ejecuciones en
+cola en lugar de volver a enviarlas. Si el cuerpo cambia, el reintento necesita
+un nuevo `Idempotency-Key`.
+
+## Agotamiento de cuotas
+
+`error.code` identifica el recurso que se agotó. Los créditos insuficientes
+producen `402` con `insufficient_credit_balance`. Los límites de ejecución,
+como el de sesiones simultáneas, producen `429`.
+
+```json
+{
+  "error": {
+    "type": "quota_exceeded",
+    "code": "concurrent_sessions",
+    "message": "Org org_... already has 5 concurrent sessions (max 5).",
+    "param": null,
+    "request_id": "req_..."
+  }
+}
+```
+
+## Incidentes
+
+Los incidentes activos se publican en
+[status.protoface.com](https://status.protoface.com). Si una solicitud falla
+de forma inesperada y no aparece ningún incidente allí, contacta con
+[soporte](https://protoface.discourse.group/) e incluye el `request_id` de
+la respuesta de error.

@@ -1,0 +1,94 @@
+---
+title: "Pipecat"
+description: "在 Pipecat 管線中加入即時虛擬人像，讓語音代理同步輸出音訊與影像畫面。"
+---
+
+如果你的語音代理使用 Pipecat，`pipecat-protoface` 會以影片服務的形式加入 Protoface 虛擬人像。它會啟動託管工作階段，接收管線中的助理語音，並向輸出傳輸層發送同步的音訊與影像畫面。
+
+Protoface 維護官方 Pipecat 社群外掛，而 Pipecat 在
+[docs.pipecat.ai](https://docs.pipecat.ai/api-reference/server/services/video/protoface) 說明了這項服務。
+
+如果你不使用 Pipecat，Protoface 也支援許多其他平台和 SDK。請參閱[其他整合](/zh-tw/guides/more-integrations)。
+
+## 安裝
+
+```bash
+uv add pipecat-protoface
+```
+
+請另外安裝適用於傳輸層、STT、LLM、TTS 或即時模型的 Pipecat 額外套件。
+
+## 基本用法
+
+使用 API 金鑰和虛擬人像 ID 建立服務：
+
+```python
+import os
+
+from pipecat_protoface import ProtofaceVideoService
+
+protoface = ProtofaceVideoService(
+    api_key=os.environ["PROTOFACE_API_KEY"],
+    avatar_id=os.environ["PROTOFACE_AVATAR_ID"],
+)
+```
+
+接著將它放在 TTS 之後、`transport.output()` 之前：
+
+```python
+pipeline = Pipeline([
+    transport.input(),
+    stt,
+    context_aggregator.user(),
+    llm,
+    tts,
+    protoface,
+    transport.output(),
+    context_aggregator.assistant(),
+])
+```
+
+接著，`protoface` 會向下游發送同步的虛擬人像音訊與影像畫面。
+
+## 即時語音對語音
+
+將 `protoface` 放在即時模型之後、輸出傳輸層之前：
+
+```python
+pipeline = Pipeline([
+    transport.input(),
+    context_aggregator.user(),
+    gemini_live,
+    context_aggregator.assistant(),
+    protoface,
+    transport.output(),
+])
+```
+
+## 設定
+
+在 Pipecat 工作程序的環境中設定這兩個變數。
+
+- `PROTOFACE_API_KEY`：用於驗證 Protoface 呼叫。
+- `PROTOFACE_AVATAR_ID`：要轉譯的虛擬人像。可先使用 `av_stock_001`，或使用 `/v1/avatars` 中的 ID。
+
+## ProtofaceVideoService 選項
+
+| 選項 | 用途 |
+| --- | --- |
+| `api_key` | Protoface API 金鑰。 |
+| `avatar_id` | 要轉譯的虛擬人像。使用控制面板或 `/v1/avatars` 中的 ID。 |
+| `api_url` | Protoface API 基礎 URL。預設為 `https://api.protoface.com`。 |
+| `max_duration_seconds` | Protoface 工作階段的選用時間上限。 |
+| `metadata` | 附加至 Protoface 工作階段的客戶自有 JSON。 |
+| `settings` | 進階緩衝與用戶端就緒設定。 |
+
+## 生命週期
+
+`ProtofaceVideoService` 會在管線啟動時開啟工作階段。工作階段會依序進入 `queued`、`starting` 和 `running` 狀態。虛擬人像就緒前產生的語音會先緩衝，再開始串流。停止管線時，工作階段也會結束。計費以分鐘為單位無條件進位，限制上限請參閱[額度與限制](/zh-tw/reference/quotas)。
+
+## 相容性
+
+已通過 Pipecat v1.4.0+ 和 Python 3.11+ 測試。
+[外掛程式原始碼](https://github.com/protoface-ai/protoface-plugin-pipecat)
+提供最新範例與相容性說明。

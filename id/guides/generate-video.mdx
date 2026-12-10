@@ -1,0 +1,52 @@
+---
+title: "Buat video"
+description: "Buat video dengan Seedance 2.5, termasuk audio yang tersinkronisasi."
+---
+
+Teks ke video adalah satu permintaan. Pada contoh di bawah, Seedance 2.5
+menghasilkan video berdurasi delapan detik dengan resolusi 720p dan audio
+yang tersinkronisasi dari prompt teks.
+
+```bash
+curl -X POST https://api.protoface.com/v1/run/bytedance/seedance-2.5 \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "operation": "video.generate",
+    "prompt": "A wide shot of a sailboat crossing a quiet bay at sunrise.",
+    "duration": 8,
+    "resolution": "720p",
+    "aspect_ratio": "16:9",
+    "generate_audio": true
+  }'
+```
+
+Permintaan langsung mengembalikan ID run. Klip tersedia di `video.url`
+setelah `status` mencapai `completed`.
+
+```bash
+curl https://api.protoface.com/v1/runs/run_... \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+```json
+{
+  "id": "run_...",
+  "status": "completed",
+  "video": {
+    "url": "https://...",
+    "content_type": "video/mp4",
+    "file_name": "output.mp4"
+  }
+}
+```
+
+Untuk draf berbiaya lebih rendah, gunakan `duration` yang lebih singkat atau atur `resolution` ke
+`480p`. Lihat [tarif model terkini](https://protoface.com/pricing) untuk
+harga berdasarkan durasi dan resolusi.
+
+Body tidak dapat digunakan lintas model video. Seedance 2.5 menggunakan
+`duration` dan `resolution`, serta memerlukan `operation` untuk memilih
+`video.generate`. MiniMax H3 menggunakan `duration_seconds` dan `quality`; [panduan memulai cepat inferensi](/id/guides/model-inference) menyertakan urutan
+pembuatan lengkap. Susun setiap body berdasarkan
+[skema permintaan](/id/guides/models#request-schemas).

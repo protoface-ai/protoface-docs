@@ -1,0 +1,143 @@
+---
+title: "Mô hình"
+description: "Các trường, thao tác và lược đồ yêu cầu của mọi mô hình."
+---
+
+import SupportedModels from '/snippets/vi/supported-models.mdx';
+
+`GET /v1/models` là hợp đồng trực tiếp cho mọi mô hình: các thao tác,
+lược đồ yêu cầu, loại phương tiện được chấp nhận và trả về, cùng tình trạng khả dụng. Nội dung này
+thay đổi khi mô hình được thêm hoặc ngừng cung cấp, vì vậy hãy đọc dữ liệu lúc chạy thay vì
+cố định một danh sách. `id` của mô hình có dạng
+`publisher/model`, đồng thời cũng là đường dẫn cho
+`POST /v1/run/{model_id}`.
+
+## Liệt kê mô hình
+
+```bash
+curl https://api.protoface.com/v1/models \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+Mỗi đối tượng trong `data` là hợp đồng của một mô hình.
+
+| Trường | Ý nghĩa |
+| --- | --- |
+| `id` | Giá trị dùng cho `POST /v1/run/{model_id}` |
+| `owner` | Nhà phát hành, cũng là nửa đầu của ID |
+| `display_name` / `description` | Tên hiển thị và phần mô tả dễ hiểu |
+| `family` | Nhóm các phiên bản của cùng một mô hình |
+| `aliases` | Các ID khác trỏ đến mô hình này |
+| `tags` | Nhãn tùy ý như `video`, `generation`, `self-hosted` |
+| `operations` | Từng thao tác cùng các vai trò đầu vào và tên tham số |
+| `request_schemas` | JSON Schema cho từng thao tác, nếu mô hình cung cấp |
+| `input_modalities` / `output_modalities` | Loại phương tiện được chấp nhận và trả về |
+| `execution_modes` | Cách mô hình chạy |
+| `execution_targets` | `shared`, hoặc `dedicated` nếu có thể đặt trước dung lượng |
+| `pricing` | Cách tính phí của mô hình, được trình bày chi tiết trong [Tính phí](#metering) |
+| `available` | Mô hình có đang nhận yêu cầu chạy hay không |
+| `revision` / `contract_revision` | Phiên bản mô hình và phiên bản hợp đồng |
+| `output_quality_descriptions` | Ghi chú về các mức chất lượng, nếu mô hình có cung cấp |
+
+Mô hình có `available` được đặt thành `false` sẽ từ chối yêu cầu chạy trước khi giữ chỗ tín dụng,
+trả về `error.code: "model.not_available"`.
+
+## Lọc theo đầu ra của mô hình
+
+Lọc theo `output_modalities`, với các giá trị `video`, `image`,
+`audio` và `model.3d`.
+
+```bash
+curl -s https://api.protoface.com/v1/models \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  | jq -r '.data[] | select(.output_modalities | contains(["video"])) | .id'
+```
+
+Mô hình trả về nhiều loại tệp sẽ khớp với nhiều bộ lọc trong số này.
+
+## Truy xuất một mô hình
+
+```bash
+curl https://api.protoface.com/v1/models/minimax/minimax-h3 \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+Truy xuất một mô hình sẽ trả về các trường giống như mục tương ứng trong danh sách.
+`operations` và `request_schemas` xác định yêu cầu.
+
+### Thao tác {#operations}
+
+`operations` được lập chỉ mục theo tên thao tác. Mỗi thao tác khai báo các đầu vào phương tiện
+theo vai trò, tên tham số và mọi quan hệ phụ thuộc giữa các vai trò.
+
+```json
+{
+  "operations": {
+    "video.general": {
+      "required_input_roles": ["prompt"],
+      "input_roles": {
+        "prompt": { "types": ["text"], "modalities": ["text"] },
+        "first_frame": { "types": ["asset"], "modalities": ["image"], "max_count": 1 },
+        "last_frame": { "types": ["asset"], "modalities": ["image"], "max_count": 1 },
+        "reference": { "types": ["asset"], "modalities": ["image"], "max_count": 9 }
+      },
+      "parameter_names": ["aspect_ratio", "duration_seconds", "generate_audio", "quality", "style"],
+      "role_dependencies": { "last_frame": ["first_frame"] },
+      "output_modalities": ["video"]
+    }
+  }
+}
+```
+
+Vi phạm `role_dependencies` sẽ trả về
+`error.code: "run.input_role_dependency"`. Trong ví dụ này, `last_frame` yêu cầu
+`first_frame`. Tổ hợp mà mô hình không chấp nhận sẽ trả về `error.code: "run.input_role_conflict"`,
+nêu tên các trường liên quan.
+
+Mô hình có nhiều thao tác yêu cầu `operation` trong mọi yêu cầu.
+Nếu thiếu, hệ thống trả về `error.code: "run.operation_required"` cùng các tên hợp lệ.
+
+### Lược đồ yêu cầu {#request-schemas}
+
+`request_schemas` chứa JSON Schema cho từng thao tác, bao gồm
+kiểu dữ liệu, enum, giá trị mặc định và giới hạn. `additionalProperties` là `false`, vì vậy
+trường không được nhận diện sẽ bị từ chối thay vì bị bỏ qua.
+
+```json
+{
+  "request_schemas": {
+    "video.general": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["prompt"],
+      "properties": {
+        "prompt": { "type": "string" },
+        "duration_seconds": { "type": "integer", "minimum": 4, "maximum": 15, "default": 8 },
+        "quality": { "type": "string", "enum": ["480p", "768p", "2k"], "default": "480p" },
+        "first_frame": { "type": "string", "description": "A public URL, a data URI, or an asset id." }
+      }
+    }
+  }
+}
+```
+
+Giới hạn và enum được thiết lập riêng cho từng mô hình; giá trị nằm ngoài các giới hạn đó sẽ trả về
+`error.code: "run.parameter_invalid"`, nêu tên trường.
+
+## Tính phí {#metering}
+
+`pricing` mô tả cách tính phí của mô hình, không phải mức phí. `meter` là
+`output_seconds`, tính phí theo thời lượng đầu ra, hoặc
+`request`, tính phí cố định cho mỗi lần gọi.
+
+Một số mô hình tính phí theo thời lượng còn có `rounding` và `duration_basis`,
+cho biết bộ tính phí tính theo thời lượng được yêu cầu hay thời lượng thực tế được cung cấp. Mô hình tính phí theo yêu cầu có `minimum_credits`.
+
+[Tín dụng và giới hạn](/vi/reference/quotas) giải thích khoản phí thực tế cho một lần chạy.
+
+## Các mô hình được hỗ trợ
+
+Bảng dưới đây liệt kê các mô hình suy luận được hỗ trợ theo loại. Để xem
+các mô hình mới nhất, hãy truy cập [protoface.com/models](https://protoface.com/models?utm_source=docs&utm_medium=referral&utm_campaign=models&utm_content=guides-models).
+
+<SupportedModels />

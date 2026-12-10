@@ -1,0 +1,34 @@
+---
+title: "Efterlevnad"
+description: "Kontroller för lagring och radering av data i företagskonton."
+---
+
+<Info>
+  Allt på den här sidan gäller endast företagskonton.
+</Info>
+
+## Anpassad datalagring
+
+Öppna **Settings → Enterprise** i kontrollpanelen och ange **Data retention
+period (days)**. Detta styr hur många dagar data från modellkörningar sparas
+för nya API-körningar. Rensa värdet för att stänga av automatisk radering.
+
+### Realtime
+
+Dessa inställningar för lagring av data från modellkörningar gäller inte Realtime API.
+
+## Nollagring av data
+
+Med [Deletion API](/api-reference/runs/delete-a-runs-content)
+kan du radera en körnings promptar, innehåll i begäran och genererade resurser.
+Hämta de utdata du behöver och begär sedan radering så snart genereringen
+är klar, för att minimera lagringen av innehåll från modellkörningar. Kontrollera
+raderingskvittot för att bekräfta att raderingen är slutförd. Indataresurser
+som lagras eller delas separat kan behöva raderas separat.
+
+Faktureringsuppgifter och granskningsposter för radering finns kvar efter att körningsinnehåll har raderats.
+
+### Realtime
+
+Konversationer som integreras med vårt Realtime API sparar inte kundljud
+och använder inte kundljud för träning.

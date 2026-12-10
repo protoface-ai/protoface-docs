@@ -1,0 +1,88 @@
+---
+title: "ComfyUI"
+description: "Genera imágenes, videos y audio a partir de tu flujo de trabajo de ComfyUI con Protoface."
+---
+
+La [extensión oficial de Protoface](https://protoface.com/comfyui) añade nodos específicos para cada modelo a ComfyUI.
+La generación se ejecuta a través de Protoface API, por lo que no necesitas descargar
+los pesos de los modelos ni una GPU local para usar los nodos de Protoface. Conecta prompts y
+contenido multimedia de referencia y, después, previsualiza, guarda o pasa los resultados a otro nodo.
+
+Necesitas **ComfyUI 0.41.0 o posterior**, Python **3.10 o posterior** y una clave de API del [panel](https://app.protoface.com). Las generaciones usan tus créditos de API de Protoface con las mismas [tarifas de los modelos](https://protoface.com/pricing).
+La instalación de la extensión es gratuita.
+
+## Instalar con ComfyUI Manager
+
+1. Abre **Extensions** o **Manager** en ComfyUI.
+2. Busca **Protoface** e instala **protoface-nodes**, publicado por
+   **protoface** en [Comfy Registry](https://registry.comfy.org/nodes/protoface-nodes).
+3. Reinicia ComfyUI y vuelve a cargar el navegador.
+4. Haz clic en **Protoface** en la esquina inferior derecha e introduce tu clave de API.
+
+Si Manager no muestra el paquete, actualiza su catálogo. Para consultar las instrucciones de instalación mediante Git, ZIP,
+Windows portable y Desktop, usa la [guía de instalación](https://github.com/protoface-ai/protoface-comfyui/blob/master/docs/installation.md).
+
+La clave permanece en la memoria del servidor de ComfyUI y se excluye de los flujos de trabajo exportados. Vuelve a introducirla después de reiniciar el servidor. Cualquier persona que pueda ejecutar flujos de trabajo en un servidor compartido puede usar la clave configurada.
+
+## Crear tu primera generación
+
+Abre **Templates → the Protoface extension** y elige un flujo de trabajo incluido,
+o busca **Protoface**, el nombre de un modelo como **MiniMax H3** o **LTX 2.5**,
+o una tarea como **Text to Video** en Add Node.
+
+Introduce el prompt, configura los controles del modelo y ejecuta el grafo. Las conexiones nativas para
+imágenes, videos y audio te permiten usar contenido multimedia de referencia y enviar
+los resultados al paso siguiente. **Protoface Reuse Result Asset** pasa
+un resultado existente a otra generación de Protoface sin volver a cargarlo.
+
+La [guía de flujos de trabajo](https://github.com/protoface-ai/protoface-comfyui/tree/master/example_workflows)
+explica las plantillas incluidas para video, contenido multimedia de referencia, reutilización de recursos y recuperación.
+Los nodos de los modelos se pueden buscar tras instalar la extensión;
+Registry y Manager permiten buscar el paquete en sí.
+
+## Solicitar una generación nueva o recuperar una ejecución
+
+Mantén **generation_id** fijo para reutilizar o reanudar la misma solicitud. Increméntalo
+para solicitar una generación nueva de pago. Si cambias el prompt, los controles del modelo
+o las entradas de referencia, también se crea una nueva solicitud. El ID de generación es
+independiente de la semilla aleatoria del modelo.
+
+Si la ejecución se interrumpe, conserva el flujo de trabajo y el ID de generación y, después,
+vuélvelo a ejecutar. **Protoface Resume Run** recupera una ejecución existente mediante su ID de ejecución
+sin enviar otra generación. Conserva el directorio de estado local de la extensión
+a través de las actualizaciones para que pueda recuperar los trabajos registrados. La cancelación
+es de mejor esfuerzo y no garantiza un reembolso.
+
+## Actualizar modelos y la extensión
+
+Para obtener nuevos modelos o controles compatibles, haz clic en **Protoface → Refresh catalog**,
+y, después, reinicia ComfyUI y vuelve a cargar el navegador. Estas actualizaciones no requieren
+reinstalar la extensión. La configuración de Protoface muestra las tareas omitidas que necesitan un adaptador nuevo; las tareas compatibles se siguen cargando.
+
+Para actualizar la extensión, usa Manager para instalar la versión más reciente aprobada de Registry,
+y, después, reinicia y vuelve a cargar. Un nuevo tipo de control o adaptador multimedia puede
+requerir una actualización de la extensión. Mantén instalada una sola copia.
+
+## Uso sin interfaz gráfica y en servicios alojados
+
+Para una configuración persistente o sin interfaz gráfica, establece `PROTOFACE_API_KEY_FILE` en un archivo privado
+que contenga tu clave antes de iniciar ComfyUI. También puedes establecer
+`PROTOFACE_API_KEY` en el entorno del servidor. Mantén las credenciales fuera
+ del JSON del flujo de trabajo. Los flujos de trabajo con formato de API necesitan un `request_scope`
+estable y único para cada flujo de trabajo/nodo; consérvalo al recuperar una solicitud.
+
+La instalación local de ComfyUI y los servicios alojados que permiten nodos personalizados independientes
+pueden usar esta extensión. Los usuarios de Desktop deben seguir las instrucciones para entornos administrados
+de la guía de instalación. **Comfy Cloud no permite instalar actualmente la extensión de Protoface**, y los créditos de Comfy no sirven para pagar las generaciones de Protoface API.
+
+## Solución de problemas
+
+| Problema | Qué comprobar |
+| --- | --- |
+| No aparecen nodos de Protoface | Reinicia y vuelve a cargar, revisa el registro de inicio y confirma que solo haya una copia instalada. |
+| Error de autenticación o de créditos | Vuelve a introducir tu clave de API después de reiniciar y comprueba los créditos de API de tu cuenta. |
+| Falta un modelo nuevo | Actualiza el catálogo, reinicia y vuelve a cargar. Revisa la configuración de Protoface para ver las tareas omitidas. |
+| Se agota el tiempo de espera de una ejecución | Mantén fijo el ID de generación y vuelve a ejecutarla, o usa Resume Run con su ID de ejecución. |
+
+Consulta la [guía completa de solución de problemas](https://github.com/protoface-ai/protoface-comfyui/blob/master/docs/installation.md#troubleshooting).
+Para recibir asistencia, incluye la versión de la extensión y el ID de ejecución, pero nunca tu clave de API.

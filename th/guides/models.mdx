@@ -1,0 +1,143 @@
+---
+title: "โมเดล"
+description: "ดูฟิลด์ การดำเนินการ และสคีมาคำขอของโมเดลแต่ละรายการ"
+---
+
+import SupportedModels from '/snippets/th/supported-models.mdx';
+
+`GET /v1/models` คือสัญญาการใช้งานปัจจุบันของโมเดลทั้งหมด ครอบคลุมการดำเนินการ
+สคีมาคำขอ สื่อที่ยอมรับและส่งคืน รวมถึงสถานะความพร้อมใช้งาน ข้อมูลนี้
+เปลี่ยนแปลงเมื่อมีการเพิ่มหรือเลิกใช้โมเดล จึงควรอ่านขณะรันไทม์แทนการกำหนดรายการ
+ตายตัวไว้ล่วงหน้า ค่า `id` ของโมเดลอยู่ในรูปแบบ `publisher/model` ซึ่งใช้เป็นพาธสำหรับ
+`POST /v1/run/{model_id}` ด้วย
+
+## แสดงรายการโมเดล
+
+```bash
+curl https://api.protoface.com/v1/models \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+แต่ละออบเจ็กต์ใน `data` คือสัญญาการใช้งานของโมเดลหนึ่งรายการ
+
+| ฟิลด์ | ความหมาย |
+| --- | --- |
+| `id` | ค่าที่ใช้กับ `POST /v1/run/{model_id}` |
+| `owner` | ผู้เผยแพร่ ซึ่งเป็นส่วนแรกของ ID ด้วย |
+| `display_name` / `description` | ชื่อและสรุปที่อ่านเข้าใจได้ |
+| `family` | จัดกลุ่มรุ่นต่าง ๆ ของโมเดลเดียวกัน |
+| `aliases` | ID อื่นที่ชี้ไปยังโมเดลนี้ |
+| `tags` | ป้ายกำกับอิสระ เช่น `video`, `generation`, `self-hosted` |
+| `operations` | การดำเนินการแต่ละรายการ พร้อมบทบาทอินพุตและชื่อพารามิเตอร์ |
+| `request_schemas` | JSON Schema สำหรับแต่ละการดำเนินการ หากโมเดลเผยแพร่ไว้ |
+| `input_modalities` / `output_modalities` | สื่อที่ยอมรับและส่งคืน |
+| `execution_modes` | วิธีเรียกใช้โมเดล |
+| `execution_targets` | `shared` หรือ `dedicated` ในกรณีที่จองความจุได้ |
+| `pricing` | วิธีคิดค่าบริการของโมเดล ดูรายละเอียดที่ [การคิดค่าบริการ](#metering) |
+| `available` | ระบุว่าโมเดลรับคำขอรันอยู่หรือไม่ |
+| `revision` / `contract_revision` | เวอร์ชันโมเดลและเวอร์ชันสัญญาการใช้งาน |
+| `output_quality_descriptions` | หมายเหตุเกี่ยวกับระดับคุณภาพ หากโมเดลระบุไว้ |
+
+โมเดลที่ตั้งค่า `available` เป็น `false` จะปฏิเสธคำขอรันก่อนจองเครดิต
+และส่งคืน `error.code: "model.not_available"`
+
+## กรองตามผลลัพธ์ที่โมเดลสร้าง
+
+กรองด้วย `output_modalities` ซึ่งมีค่าเป็น `video`, `image`,
+`audio` และ `model.3d`
+
+```bash
+curl -s https://api.protoface.com/v1/models \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  | jq -r '.data[] | select(.output_modalities | contains(["video"])) | .id'
+```
+
+โมเดลที่ส่งคืนไฟล์ได้มากกว่าหนึ่งชนิดจะตรงกับตัวกรองมากกว่าหนึ่งรายการ
+
+## ดูรายละเอียดโมเดล
+
+```bash
+curl https://api.protoface.com/v1/models/minimax/minimax-h3 \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+การดูโมเดลหนึ่งรายการจะแสดงฟิลด์เดียวกับรายการในผลลัพธ์แบบแสดงรายการ
+`operations` และ `request_schemas` ใช้กำหนดคำขอ
+
+### การดำเนินการ {#operations}
+
+`operations` จัดกลุ่มตามชื่อการดำเนินการ แต่ละรายการระบุอินพุตสื่อในรูปแบบบทบาท
+ชื่อพารามิเตอร์ และการขึ้นต่อกันระหว่างบทบาท (ถ้ามี)
+
+```json
+{
+  "operations": {
+    "video.general": {
+      "required_input_roles": ["prompt"],
+      "input_roles": {
+        "prompt": { "types": ["text"], "modalities": ["text"] },
+        "first_frame": { "types": ["asset"], "modalities": ["image"], "max_count": 1 },
+        "last_frame": { "types": ["asset"], "modalities": ["image"], "max_count": 1 },
+        "reference": { "types": ["asset"], "modalities": ["image"], "max_count": 9 }
+      },
+      "parameter_names": ["aspect_ratio", "duration_seconds", "generate_audio", "quality", "style"],
+      "role_dependencies": { "last_frame": ["first_frame"] },
+      "output_modalities": ["video"]
+    }
+  }
+}
+```
+
+หากละเมิด `role_dependencies` ระบบจะส่งคืน
+`error.code: "run.input_role_dependency"` ในตัวอย่างนี้ `last_frame` ต้องมี
+`first_frame` ด้วย หากระบุชุดค่าที่โมเดลไม่ยอมรับ ระบบจะส่งคืน
+`error.code: "run.input_role_conflict"` พร้อมระบุฟิลด์ที่เกี่ยวข้อง
+
+หากโมเดลมีหลายการดำเนินการ ทุกคำขอต้องระบุ `operation`
+หากไม่ระบุ ระบบจะส่งคืน `error.code: "run.operation_required"` พร้อมชื่อที่ใช้ได้
+
+### สคีมาคำขอ {#request-schemas}
+
+`request_schemas` เก็บ JSON Schema ของการดำเนินการแต่ละรายการ ซึ่งครอบคลุมชนิดข้อมูล
+ค่า enum ค่าเริ่มต้น และขอบเขต `additionalProperties` มีค่าเป็น `false` ดังนั้น
+ระบบจะปฏิเสธฟิลด์ที่ไม่รู้จัก แทนที่จะเพิกเฉย
+
+```json
+{
+  "request_schemas": {
+    "video.general": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["prompt"],
+      "properties": {
+        "prompt": { "type": "string" },
+        "duration_seconds": { "type": "integer", "minimum": 4, "maximum": 15, "default": 8 },
+        "quality": { "type": "string", "enum": ["480p", "768p", "2k"], "default": "480p" },
+        "first_frame": { "type": "string", "description": "A public URL, a data URI, or an asset id." }
+      }
+    }
+  }
+}
+```
+
+ขอบเขตและค่า enum กำหนดแยกตามโมเดล หากระบุค่าที่อยู่นอกขอบเขต ระบบจะส่งคืน
+`error.code: "run.parameter_invalid"` พร้อมระบุฟิลด์
+
+## การคิดค่าบริการ {#metering}
+
+`pricing` อธิบายวิธีคิดค่าบริการของโมเดล ไม่ใช่จำนวนเงินที่เรียกเก็บ `meter` มีค่าเป็น
+`output_seconds` ซึ่งคิดค่าบริการตามระยะเวลาของผลลัพธ์ หรือ `request` ซึ่งคิดราคา
+คงที่ต่อการเรียกใช้
+
+โมเดลบางรายการที่คิดค่าบริการตามระยะเวลายังมี `rounding` และ `duration_basis`
+ซึ่งระบุว่ามิเตอร์นับระยะเวลาที่ร้องขอหรือระยะเวลาที่ส่งมอบ ส่วนโมเดลที่คิดค่าบริการ
+ต่อคำขอจะมี `minimum_credits`
+
+[เครดิตและขีดจำกัด](/th/reference/quotas) อธิบายค่าใช้จ่ายจริงของการรัน
+
+## โมเดลที่รองรับ
+
+ตารางด้านล่างแสดงโมเดลอนุมานที่รองรับ แบ่งตามประเภท ดูโมเดลล่าสุดได้ที่
+[protoface.com/models](https://protoface.com/models?utm_source=docs&utm_medium=referral&utm_campaign=models&utm_content=guides-models)
+
+<SupportedModels />

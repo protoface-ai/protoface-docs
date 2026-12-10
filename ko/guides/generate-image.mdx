@@ -1,0 +1,48 @@
+---
+title: "이미지 생성"
+description: "정지 이미지를 생성하고 다른 모델의 입력으로 재사용합니다."
+---
+
+텍스트-이미지 변환은 이미지 모델에 보내는 단일 요청입니다. 대부분의 이미지 모델은 일반적으로 생성과 편집 등 여러 작업을 제공하므로, 요청에 작업을 지정해야 합니다. `operation`을 생략하면 유효한 작업 이름이 메시지에 포함된 `error.code: "run.operation_required"` 오류가 반환됩니다.
+
+아래 예제에서는 작업 이름과 함께 품질 등급 및 해상도를 지정하는 GPT Image 2를 사용합니다.
+
+```bash
+curl -X POST https://api.protoface.com/v1/run/openai/gpt-image-2 \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "operation": "image.generate",
+    "prompt": "A lighthouse in a storm",
+    "quality": "high",
+    "resolution": "2k"
+  }'
+```
+
+실행이 완료되면 파일은 `image.url`에 저장됩니다. `outputs`의 `asset_id`는 [이미지 애니메이션 만들기](/ko/guides/image-to-video)에서처럼 다른 실행의 입력으로 바로 사용할 수 있습니다.
+
+```bash
+curl https://api.protoface.com/v1/runs/run_... \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+```json
+{
+  "id": "run_...",
+  "status": "completed",
+  "image": {
+    "url": "https://...",
+    "content_type": "image/png",
+    "file_name": "output.png"
+  },
+  "outputs": [
+    {
+      "role": "output",
+      "modality": "image",
+      "type": "asset",
+      "asset_id": "asset_...",
+      "file": { "url": "https://...", "content_type": "image/png" }
+    }
+  ]
+}
+```

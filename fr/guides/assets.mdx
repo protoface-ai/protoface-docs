@@ -1,0 +1,73 @@
+---
+title: "Ressources"
+description: "Téléversez un fichier une fois et réutilisez-le pour plusieurs générations."
+---
+
+Un fichier de ressource est un fichier que vous téléversez une fois, puis transmettez à n’importe quelle génération avec son ID `asset_...`.
+
+Les exécutions terminées renvoient un `asset_id` pour chaque fichier produit. Vous pouvez donc enchaîner les générations sans télécharger d’abord le résultat.
+
+## Téléverser
+
+`POST /v1/assets` attend des données `multipart/form-data` contenant `file` et `modality`.
+La taille des fichiers téléversés est limitée à 100 MB. Les formats image, audio, vidéo, JSON et les artefacts de modèle binaires sont acceptés. `schema_uri` et `duration_ms` sont des champs de formulaire facultatifs.
+
+```bash
+curl -X POST https://api.protoface.com/v1/assets \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -F "file=@reference.png;type=image/png" \
+  -F "modality=image"
+```
+
+En cas de succès, l’API renvoie `201` et l’ID.
+
+```json
+{
+  "id": "asset_...",
+  "object": "asset",
+  "modality": "image",
+  "media_type": "image/png",
+  "status": "ready",
+  "download_url": "https://..."
+}
+```
+
+Une exécution accepte l’ID lorsque `status` indique `ready`.
+
+L’ID doit être placé dans le champ utilisé par le modèle pour cette entrée. Dans l’exemple ci-dessous, MiniMax H3 utilise le champ `first_frame`.
+
+```bash
+curl -X POST https://api.protoface.com/v1/run/minimax/minimax-h3 \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "prompt": "The ceramic lamp turns slowly under a single studio light.",
+    "duration_seconds": 8,
+    "quality": "768p",
+    "aspect_ratio": "16:9",
+    "first_frame": "asset_..."
+  }'
+```
+
+Les noms des champs varient selon le modèle. `GET /v1/models/{model_id}` les répertorie.
+
+Les téléversements échouent pour trois raisons. Un fichier vide renvoie `error.code: "asset.empty"`. Un fichier dépassant la limite de taille renvoie `error.code: "asset.too_large"`. Un type de média non pris en charge par Protoface renvoie `error.code: "asset.media_type_unsupported"`.
+
+## Gérer les ressources
+
+La pagination des ressources fonctionne comme celle des exécutions, avec `limit` et `starting_after`. Récupérez une ressource pour l’inspecter, lisez ses octets bruts depuis `/content` ou supprimez-la. Sa suppression la rend indisponible pour les exécutions futures, sans modifier les enregistrements historiques.
+
+```bash
+curl "https://api.protoface.com/v1/assets?limit=20" \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+
+curl https://api.protoface.com/v1/assets/asset_... \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+
+curl https://api.protoface.com/v1/assets/asset_.../content \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -o reference.png
+
+curl -X DELETE https://api.protoface.com/v1/assets/asset_... \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```

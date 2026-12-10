@@ -1,0 +1,135 @@
+---
+title: "Osadzenia"
+description: "Udostępniaj linki, elementy iframe i własne interfejsy do rozmów na żywo."
+---
+
+Osadzenia pozwalają odwiedzającym rozmawiać z gotowym awatarem — własnym lub standardowym. Protoface hostuje rozmowę, więc nie musisz tworzyć agenta ani umieszczać klucza API na stronie; potrzebujesz tylko publicznego identyfikatora osadzenia.
+
+Wszystkie trzy opcje korzystają z tych samych ustawień, kredytów i limitów.
+
+| Opcja | Działanie |
+| --- | --- |
+| Link do udostępniania | Otwiera stronę hostowaną przez Protoface, którą możesz wysłać dowolnej osobie. |
+| Osadzenie iframe | Umieszcza awatara na stronie Twojej witryny. |
+| Własny interfejs | Opakowuje rozmowę we własny interfejs za pomocą `protoface-client`. |
+
+## Domyślne osadzenie
+
+Każdy gotowy awatar ma domyślne osadzenie, włączone dla dowolnej domeny, dopóki nie zostaną ustawione ograniczenia.
+
+1. Otwórz **Avatars** w [panelu](https://app.protoface.com).
+2. Wybierz gotowego awatara, a następnie **Embed**.
+3. Domyślne osadzenie znajdziesz w sekcji **Current Embed**.
+
+Ten panel umożliwia ustawienie wprowadzenia, położenia, limitów rozmów i ograniczeń domen. Głos i instrukcje są ustawiane dla awatara w sekcji **Avatar Settings** i obowiązują wszędzie, gdzie jest on używany.
+
+## Dodatkowe osadzenia
+
+Opcja **New Embed** tworzy drugą konfigurację dla innej witryny, środowiska lub kampanii. Osadzenie jest domyślnie włączone, a ograniczenia domen są wyłączone.
+
+Aby je ograniczyć, otwórz **Advanced Options**, włącz **Domain Restrictions** i dodaj domeny źródłowe w sekcji **Allowed Website Origins**. Domena źródłowa składa się ze schematu, hosta i opcjonalnego portu. Ścieżki, ciągi zapytań, fragmenty i symbole wieloznaczne są odrzucane.
+
+| Akceptowane | Odrzucane |
+| --- | --- |
+| `https://acme.com` | `https://acme.com/products` |
+| `https://app.acme.com` | `https://acme.com/*` |
+| `http://localhost:3000` | `*.acme.com` |
+
+Dodaj jedną domenę źródłową w każdym wierszu. Każda domena i subdomena jest traktowana oddzielnie, więc `https://acme.com` nie zezwala na `https://www.acme.com`.
+
+Gdy ograniczenia są wyłączone, osadzenie działa w dowolnej witrynie, co ułatwia testowanie. W przypadku osadzeń produkcyjnych ogranicz dostęp do używanych domen źródłowych.
+
+## Link do udostępniania
+
+Link do udostępniania w panelu Embed otwiera stronę hostowaną przez Protoface. Nic nie jest dodawane do Twojej witryny.
+
+## Osadzenie iframe
+
+Skopiuj **Embed Code** z panelu:
+
+```html
+<protoface-avatar embed-public-id="emb_..."></protoface-avatar>
+<script src="https://app.protoface.com/embed-widget.js" async></script>
+```
+
+Przed skopiowaniem ustaw **Placement**. Położenie jest zapisywane w konfiguracji osadzenia, więc obowiązuje wszędzie, gdzie używasz danego identyfikatora. Opcja **Inline** umieszcza element w przepływie dokumentu. Cztery położenia narożne pozostają widoczne podczas przewijania strony.
+
+Osadzenie w układzie inline wypełnia dostępną szerokość, a fragment kodu uwzględnia proporcje obrazu portretowego. Możesz nadpisać oba ustawienia za pomocą CSS.
+
+```css
+protoface-avatar {
+  width: min(100%, 720px);
+  aspect-ratio: 16 / 9;
+}
+```
+
+### Zdarzenia osadzenia
+
+Element `<protoface-avatar>` wywołuje zdarzenia przeglądarki w miarę postępu rozmowy. Możesz ich użyć, aby aktualizować własną stronę. Zdarzenia informują o stanie, ale go nie zmieniają. Osadzenie działa niezależnie od tego, czy nasłuchujesz zdarzeń.
+
+```html
+<p id="avatar-status">Ready to talk</p>
+
+<script>
+  const avatar = document.querySelector("protoface-avatar");
+  const status = document.querySelector("#avatar-status");
+
+  avatar.addEventListener("protoface-avatar:conversation-started", () => {
+    status.textContent = "Conversation started";
+  });
+
+  avatar.addEventListener("protoface-avatar:ended", () => {
+    status.textContent = "Conversation ended";
+  });
+</script>
+```
+
+Nasłuchuj zdarzeń na elemencie lub jego elemencie nadrzędnym. `detail` zawiera dane zdarzenia.
+
+| Zdarzenie | Kiedy jest wywoływane | Przydatne dane `detail` |
+| --- | --- | --- |
+| `protoface-avatar:config-loaded` | Po zakończeniu ładowania ustawień | `enabled`, `avatarName`, `placement` |
+| `protoface-avatar:consent-changed` | Po zmianie stanu pola zgody | `checked` |
+| `protoface-avatar:conversation-started` | Po utworzeniu rozmowy | `room`, `expiresAt` |
+| `protoface-avatar:live` | Po połączeniu rozmowy | `room` |
+| `protoface-avatar:transcript` | Po wypowiedzi odwiedzającego lub awatara (zdarzenie może wystąpić więcej niż raz) | `role`, `content`, `final` |
+| `protoface-avatar:ended` | Po zakończeniu rozmowy | `reason`, `failed` |
+| `protoface-avatar:error` | Gdy osadzenie nie może wykonać działania | `code`, `message` |
+| `protoface-avatar:closed` | Gdy odwiedzający ukryje osadzenie w rogu | `reason` |
+| `protoface-avatar:reopened` | Gdy odwiedzający ponownie otworzy osadzenie w rogu | brak |
+
+W transkrypcji `role` ma wartość `user` lub `agent`, a `final` ma wartość `true`, gdy dana część transkrypcji jest kompletna. `room` identyfikuje konkretną rozmowę.
+
+## Własny interfejs
+
+Korzystając z `protoface-client`, samodzielnie obsługujesz zgodę, elementy sterujące, położenie, transkrypcje, błędy i stan w swoim układzie. Zacznij od [krótkiego przewodnika po rozmowach](https://github.com/protoface-ai/protoface-quickstart-conversations) i zastąp używany w nim identyfikator publiczny identyfikatorem z panelu Embed.
+
+Frontend potrzebuje tylko tego identyfikatora. Ustawienia osadzenia i limity konta nadal są egzekwowane po stronie serwera.
+
+## Co widzą odwiedzający
+
+W iframe i przez link do udostępniania wyświetlany jest portret i wprowadzenie, a następnie prośba o zgodę i dostęp do mikrofonu. Własny interfejs może prezentować te same etapy w swoim projekcie.
+Odwiedzający mogą w dowolnej chwili zakończyć rozmowę, a hostowane interfejsy wyjaśniają, dlaczego osadzenie jest wyłączone, limit został wyczerpany lub wystąpiła awaria.
+
+Protoface udostępnia infrastrukturę awatarów. Odpowiadasz za przekazywanie odwiedzającym odpowiednich informacji o AI, uzyskiwanie wymaganej zgody i przestrzeganie obowiązujących przepisów podczas udostępniania lub osadzania awatara.
+
+## Dostęp i limity
+
+Każda rozmowa zużywa kredyty właściciela osadzenia i wlicza się do jego limitu jednoczesnych sesji.
+
+| Ustawienie | Działanie |
+| --- | --- |
+| Deactivate | Zatrzymuje nowe rozmowy, zachowując ustawienia |
+| Regenerate Link | Tworzy nowy identyfikator publiczny, unieważniając dotychczasowe osadzenia iframe, własne interfejsy i linki do udostępniania |
+| Starts per Hour | Ogranicza liczbę nowych rozmów w ramach osadzenia |
+| Active per Visitor | Ogranicza liczbę jednoczesnych rozmów na odwiedzającego |
+| Max Seconds | Kończy rozmowę po upływie ustawionego czasu, maksymalnie po 3,600 sekundach |
+
+## Rozwiązywanie problemów
+
+| Objaw | Co sprawdzić |
+| --- | --- |
+| Awatar się nie pojawia | Czy osadzenie jest włączone. Jeśli ograniczenia domen są aktywne, sprawdź, czy domena źródłowa strony znajduje się w sekcji **Allowed Website Origins**. |
+| Awatar nie słyszy odwiedzającego | Sprawdź uprawnienia przeglądarki do mikrofonu dla tej domeny źródłowej, a następnie odśwież stronę. |
+| Rozmowa się nie rozpoczyna | Sprawdź ustawienia **Starts per Hour** i **Active per Visitor** oraz saldo kredytów konta. |
+| Stare linki zwracają błąd 404 | Identyfikator publiczny został wygenerowany ponownie. Otwórz **Avatars**, wybierz **Embed** i skopiuj aktualny link do udostępniania lub kod osadzenia. |

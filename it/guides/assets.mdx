@@ -1,0 +1,73 @@
+---
+title: "Risorse"
+description: "Carica un file una volta e riutilizzalo in più generazioni."
+---
+
+Una risorsa è un file che carichi una volta e poi passi a qualsiasi generazione tramite il suo ID `asset_...`.
+
+Le esecuzioni completate restituiscono un `asset_id` per ogni file generato, così puoi concatenare una generazione alla successiva senza dover prima scaricare il risultato.
+
+## Caricamento
+
+`POST /v1/assets` accetta `multipart/form-data` con `file` e `modality`.
+I caricamenti sono limitati a 100 MB e accettano immagini, audio, video, JSON e artefatti binari dei modelli. `schema_uri` e `duration_ms` sono campi del modulo facoltativi.
+
+```bash
+curl -X POST https://api.protoface.com/v1/assets \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -F "file=@reference.png;type=image/png" \
+  -F "modality=image"
+```
+
+In caso di successo, viene restituito `201` e l'ID.
+
+```json
+{
+  "id": "asset_...",
+  "object": "asset",
+  "modality": "image",
+  "media_type": "image/png",
+  "status": "ready",
+  "download_url": "https://..."
+}
+```
+
+Un'esecuzione accetta l'ID quando `status` ha valore `ready`.
+
+L'ID va inserito nel campo che il modello usa per quell'input. Nell'esempio seguente, MiniMax H3 chiama questo campo `first_frame`.
+
+```bash
+curl -X POST https://api.protoface.com/v1/run/minimax/minimax-h3 \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "prompt": "The ceramic lamp turns slowly under a single studio light.",
+    "duration_seconds": 8,
+    "quality": "768p",
+    "aspect_ratio": "16:9",
+    "first_frame": "asset_..."
+  }'
+```
+
+I nomi dei campi variano in base al modello. `GET /v1/models/{model_id}` li elenca.
+
+I caricamenti possono non riuscire per tre motivi. Un file vuoto restituisce `error.code: "asset.empty"`. Un file che supera il limite di dimensione restituisce `error.code: "asset.too_large"`. Un tipo di media non gestito da Protoface restituisce `error.code: "asset.media_type_unsupported"`.
+
+## Gestire le risorse
+
+Le risorse sono paginate come le esecuzioni, con `limit` e `starting_after`. Recuperane una per esaminarla, scaricane i byte grezzi da `/content` oppure eliminala. L'eliminazione rende la risorsa non disponibile per le esecuzioni future, ma lascia intatti i record storici.
+
+```bash
+curl "https://api.protoface.com/v1/assets?limit=20" \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+
+curl https://api.protoface.com/v1/assets/asset_... \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+
+curl https://api.protoface.com/v1/assets/asset_.../content \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -o reference.png
+
+curl -X DELETE https://api.protoface.com/v1/assets/asset_... \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```

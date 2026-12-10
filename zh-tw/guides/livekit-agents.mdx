@@ -1,0 +1,93 @@
+---
+title: "LiveKit Agents"
+description: "在 LiveKit Agents 應用程式中使用 Protoface avatar 外掛程式。"
+---
+
+如果你的語音代理使用 LiveKit Agents，`livekit-plugins-protoface` 是加入 avatar 最快速的方式。它會啟動 Protoface 工作階段，讓 avatar 以參與者身分加入房間，接著將代理的音訊串流傳送給 avatar。
+
+此外掛程式由 LiveKit 維護並發布，相關文件請參閱 [docs.livekit.io](https://docs.livekit.io/agents/models/avatar/plugins/protoface/)。
+
+如果你沒有使用 LiveKit，Protoface 也支援更多平台和 SDK。請參閱[其他整合方式](/zh-tw/guides/more-integrations)。
+
+## 安裝
+
+```bash
+pip install livekit-plugins-protoface
+```
+
+## 基本用法
+
+建立 `AvatarSession`，並在呼叫 `session.start(...)` 前啟動它：
+
+```python
+from livekit.plugins import protoface
+
+avatar = protoface.AvatarSession(avatar_id="av_stock_001")
+await avatar.start(session, room=ctx.room)
+
+await session.start(
+    agent=agent,
+    room=ctx.room,
+)
+```
+
+啟動後，外掛程式會透過 LiveKit DataStream，將代理的音訊傳送給指定的 avatar 參與者。
+
+## Token 處理
+
+`AvatarSession.start(...)` 會在代理程序中，使用你的 LiveKit API 金鑰和密鑰產生短效房間 token，然後以 `worker_token` 傳給 Protoface。你的密鑰不會離開代理程序。
+
+## 設定
+
+在代理環境中設定以下變數。
+
+| 變數 | 必要 | 用途 |
+| --- | --- | --- |
+| `PROTOFACE_API_KEY` | 是 | 驗證對 Protoface 的呼叫。 |
+| `PROTOFACE_API_URL` | 否 | 覆寫 `https://api.protoface.com`。 |
+| `LIVEKIT_URL` | 是 | avatar 加入的 LiveKit 伺服器。 |
+| `LIVEKIT_API_KEY` | 是 | 在本機產生 avatar 房間 token。 |
+| `LIVEKIT_API_SECRET` | 是 | 在本機產生 avatar 房間 token。請勿暴露給用戶端。 |
+
+也可以直接傳入：
+
+```python
+avatar = protoface.AvatarSession(
+    avatar_id="av_stock_001",
+    api_key="sk_live_...",
+)
+
+await avatar.start(
+    session,
+    room=ctx.room,
+    livekit_url="wss://your-project.livekit.cloud",
+    livekit_api_key="...",
+    livekit_api_secret="...",
+)
+```
+
+## AvatarSession 選項
+
+| 選項 | 用途 |
+| --- | --- |
+| `avatar_id` | 要呈現的 avatar。使用控制面板或 `/v1/avatars` 中的 ID。 |
+| `api_key` | Protoface API 金鑰。預設使用 `PROTOFACE_API_KEY`。 |
+| `api_url` | Protoface API 基礎 URL。預設使用 `PROTOFACE_API_URL` 或 `https://api.protoface.com`。 |
+| `avatar_participant_identity` | avatar 參與者在 LiveKit 中的身分。 |
+| `avatar_participant_name` | avatar 參與者在 LiveKit 中的顯示名稱。 |
+| `max_duration_seconds` | Protoface 工作階段的選用時間上限。 |
+| `conn_options` | LiveKit Agents 連線逾時與重試選項。 |
+
+## 工作階段
+
+`avatar.start(...)` 會建立 Protoface 工作階段，並將其 `sess_...` ID 設定到 `avatar.session_id`。工作階段會依序進入 `queued`、`starting` 和 `running` 狀態。第一個影格傳送到房間時會設定 `first_frame_at`，而 `protoface-avatar-agent` 參與者會向房間發布音訊和影片。
+
+```bash
+curl https://api.protoface.com/v1/sessions/sess_... \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+呼叫 `await avatar.aclose()` 或 `POST /v1/sessions/{id}/end` 會結束工作階段；如果沒有輸入音訊，經過 `idle_timeout_seconds` 後也會結束，或在達到方案的時間上限時結束。閒置時間預設為 30 秒，計時依據是代理傳送音訊的時間，而非訪客停止說話的時間。
+
+計費時間會無條件進位至分鐘，`usage.billable_seconds` 會在事後結算，不會即時累計。
+[點數與限制](/zh-tw/reference/quotas)說明各項上限。

@@ -1,0 +1,84 @@
+---
+title: "Protoface API"
+description: "De billigaste generativa AI-modellerna och avatarerna i realtid, samlade bakom ett enda API."
+---
+
+<div
+  style={{
+    border: "1px solid rgba(12, 13, 14, 0.10)",
+    borderRadius: "12px",
+    marginBottom: "2rem",
+    marginTop: "0.5rem",
+    overflow: "hidden"
+  }}
+>
+  <img
+    src="/images/home/studio-video-still.webp"
+    alt="Stillbild från en genererad Protoface-video"
+    style={{ display: "block", height: "auto", margin: 0, width: "100%" }}
+  />
+</div>
+
+Protoface är en kostnadseffektiv plattform för inferens av generativ media med ledande modeller för video, bilder, tal, musik, 3D-tillgångar och avatarer i realtid – allt bakom en enda API-nyckel. Nu med det billigaste
+[Seedance 2.5 API](/sv/guides/generate-video).
+
+## Inferens
+
+Att generera en video kräver ett anrop för att starta den och ett för att hämta resultatet. I exemplet nedan genererar Seedance 2.5 en åtta sekunder lång video i 720p med synkroniserat ljud.
+
+```bash
+curl -X POST https://api.protoface.com/v1/run/bytedance/seedance-2.5 \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "operation": "video.generate",
+    "prompt": "A wide shot of a sailboat crossing a quiet bay at sunrise.",
+    "duration": 8,
+    "resolution": "720p",
+    "aspect_ratio": "16:9",
+    "generate_audio": true
+  }'
+```
+
+Begäran returnerar ett körnings-ID direkt, och `GET /v1/runs/{id}` levererar filen när körningen är klar.
+
+```json
+{
+  "id": "run_...",
+  "status": "completed",
+  "video": {
+    "url": "https://...",
+    "content_type": "video/mp4",
+    "file_name": "output.mp4"
+  }
+}
+```
+
+Alla modeller följer samma mönster. Endast body skiljer sig, och du skapar den utifrån modellens [katalogpost](/sv/guides/models). I [snabbstarten för inferens med MiniMax H3](/sv/guides/model-inference) körs hela sekvensen, med ett separat [exempel på bild-till-video](/sv/guides/image-to-video).
+
+## Realtid
+
+Protoface Realtime lägger till ett ansikte i realtid till din röstagent, styrt av ljudet som agenten redan producerar. Det fungerar på olika språk och med alla pipeline-typer, oavsett om du använder tal-till-tal eller separat STT, LLM och TTS. Använd plugin-programmet för LiveKit eller Pipecat, en annan plattform som stöds eller REST API:t. I [snabbstarten för realtid](/sv/quickstart) läggs en avatar i realtid till i en LiveKit-agent.
+
+## Nästa steg
+
+<Columns cols={2}>
+  <Card title="Snabbstart för inferens" href="/sv/guides/model-inference" icon="rocket">
+    Generera en MiniMax H3-video med curl, Python eller JavaScript.
+  </Card>
+  <Card title="Modellkatalog" href="/sv/guides/models" icon="layers">
+    Bläddra bland alla modeller och läs om indataformatet för var och en.
+  </Card>
+  <Card title="Snabbstart för realtid" href="/sv/quickstart" icon="radio">
+    Kör en LiveKit-agent med en avatar i realtid.
+  </Card>
+  <Card title="Andra integrationer" href="/sv/guides/more-integrations" icon="blocks">
+    Kom igång med Pipecat, Agora, Vapi med flera.
+  </Card>
+  <Card title="Avatarer" href="/sv/guides/avatars" icon="user-round">
+    Skapa och hantera avatarer för sessioner i realtid.
+  </Card>
+  <Card title="Fel" href="/sv/reference/errors" icon="triangle-alert">
+    Stabil felkodslista, hastighetsgränser och återförsök.
+  </Card>
+</Columns>

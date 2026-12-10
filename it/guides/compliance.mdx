@@ -1,0 +1,28 @@
+---
+title: "Conformità"
+description: "Controlli aziendali per la conservazione e l’eliminazione dei dati."
+---
+
+<Info>
+  Tutto ciò che è descritto in questa pagina si applica solo agli account aziendali.
+</Info>
+
+## Conservazione personalizzata dei dati
+
+Nella dashboard, apri **Settings → Enterprise** e imposta il **periodo di conservazione dei dati (giorni)**. Questo parametro controlla per quanti giorni vengono conservati i dati delle chiamate ai modelli per le nuove esecuzioni API. Cancella il valore per disattivare l’eliminazione automatica.
+
+### Realtime
+
+Questi controlli di conservazione delle chiamate ai modelli non si applicano all’API Realtime.
+
+## Conservazione zero dei dati
+
+L’[API di eliminazione](/api-reference/runs/delete-a-runs-content)
+consente di eliminare i prompt, il contenuto delle richieste e gli asset generati di un’esecuzione.
+Recupera gli output necessari, quindi richiedi l’eliminazione non appena la generazione è terminata per ridurre al minimo la conservazione dei contenuti delle chiamate ai modelli. Controlla la ricevuta di eliminazione per confermare il completamento. Gli asset di input archiviati o condivisi separatamente potrebbero richiedere un’eliminazione specifica.
+
+I record di fatturazione e di audit delle eliminazioni rimangono disponibili dopo l’eliminazione del contenuto dell’esecuzione.
+
+### Realtime
+
+Le conversazioni integrate con la nostra API Realtime non conservano l’audio dei clienti né lo utilizzano per l’addestramento.

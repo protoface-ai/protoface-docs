@@ -1,0 +1,184 @@
+---
+title: "Immagini sorgente"
+description: "Requisiti del ritratto per creare correttamente un avatar."
+---
+
+export const Shot = ({ src, alt, verdict, good }) => {
+  const isGood = typeof good === "boolean" ? good : verdict === "Good";
+  return (
+    <div
+      style={{
+        aspectRatio: "1 / 1",
+        border: `2px solid ${isGood ? "#16a34a" : "#dc2626"}`,
+        borderRadius: "12px",
+        overflow: "hidden",
+        position: "relative"
+      }}
+    >
+      <div
+        style={{
+          background: isGood ? "#16a34a" : "#dc2626",
+          borderRadius: "999px",
+          color: "white",
+          fontSize: "12px",
+          fontWeight: 700,
+          left: "12px",
+          padding: "4px 10px",
+          position: "absolute",
+          top: "12px",
+          zIndex: 1
+        }}
+      >
+        {verdict}
+      </div>
+      <img
+        src={src}
+        alt={alt}
+        style={{ display: "block", height: "100%", objectFit: "cover", width: "100%" }}
+      />
+    </div>
+  );
+};
+
+Per creare un avatar basta una singola immagine fissa: una persona reale, un personaggio animato o generato, una mascotte o un soggetto sintetico. Il successo non dipende dal realismo, ma dalla capacità del rilevamento facciale di individuare un insieme completo di tratti.
+
+## Requisiti
+
+Carica un file PNG o JPEG che soddisfi tutti i requisiti seguenti.
+
+- Un solo volto nell'inquadratura, senza altri elementi che distolgano l'attenzione.
+- Un volto o una struttura simile a un volto rivolti direttamente verso la fotocamera, con entrambi gli occhi visibili.
+- Un naso o un ponte nasale ben definito e bocca, mento, guance e fronte visibili.
+- Un volto abbastanza grande da poter essere esaminato, con spazio attorno alla testa per evitare che venga tagliata.
+- Illuminazione uniforme sul volto.
+- Un'immagine pulita, senza interfacce, adesivi, testo o filigrane sovrapposti.
+
+I soggetti stilizzati, le mascotte e i soggetti sintetici seguono gli stessi criteri: due occhi, una zona del naso, una bocca, un mento o una mandibola e una testa vicina al centro dell'inquadratura.
+
+## Esempi adatti
+
+<Columns cols={2}>
+  <Frame caption="Volto ben definito e centrato">
+    <Shot
+      good={true}
+      verdict="Adatto"
+      src="/images/avatar-source-guide/good.webp"
+      alt="Ritratto reale centrato, rivolto in avanti e con illuminazione uniforme"
+    />
+  </Frame>
+
+  <Frame caption="Volto stilizzato ben definito">
+    <Shot
+      good={true}
+      verdict="Adatto"
+      src="/images/avatar-source-guide/good-animated.png"
+      alt="Personaggio animato centrato e rivolto in avanti, con occhi, naso, bocca, mento e fronte visibili"
+    />
+  </Frame>
+
+  <Frame caption="Tratti del volto chiari">
+    <Shot
+      good={true}
+      verdict="Adatto"
+      src="/images/avatar-source-guide/good-animal.png"
+      alt="Mascotte centrata e rivolta in avanti, con una struttura simile a un volto ben riconoscibile"
+    />
+  </Frame>
+
+  <Frame caption="Volto sintetico ben definito">
+    <Shot
+      good={true}
+      verdict="Adatto"
+      src="/images/avatar-source-guide/good-synthetic.png"
+      alt="Personaggio sintetico centrato e rivolto in avanti, con occhi, naso, bocca, mento e fronte ben definiti"
+    />
+  </Frame>
+</Columns>
+
+## Esempi non adatti
+
+Ognuna di queste immagini nasconde il volto in modo diverso e basta una sola di queste condizioni per impedire la creazione dell'avatar.
+
+<Columns cols={2}>
+  <Frame caption="Volto tagliato o coperto">
+    <Shot
+      good={false}
+      verdict="Da evitare"
+      src="/images/avatar-source-guide/bad-cropped.webp"
+      alt="Ritratto ritagliato con il volto parzialmente oscurato"
+    />
+  </Frame>
+
+  <Frame caption="Volto rivolto altrove">
+    <Shot
+      good={false}
+      verdict="Da evitare"
+      src="/images/avatar-source-guide/bad-side-profile.jpg"
+      alt="Ritratto di profilo con il volto rivolto altrove"
+    />
+  </Frame>
+
+  <Frame caption="Volto in ombra">
+    <Shot
+      good={false}
+      verdict="Da evitare"
+      src="/images/avatar-source-guide/bad-harsh-lighting.jpg"
+      alt="Ritratto con forte controluce e ombre profonde sul volto"
+    />
+  </Frame>
+
+  <Frame caption="Volto troppo piccolo per essere riconoscibile">
+    <Shot
+      good={false}
+      verdict="Da evitare"
+      src="/images/avatar-source-guide/bad-animal-full-body.png"
+      alt="Animale a figura intera visto di lato, senza un volto frontale ben definito"
+    />
+  </Frame>
+
+  <Frame caption="Tratti del volto non convenzionali">
+    <Shot
+      good={false}
+      verdict="Da evitare"
+      src="/images/avatar-source-guide/bad-screen-face.png"
+      alt="Personaggio sintetico con un volto a schermo e senza naso, bocca, mento o fronte ben definiti"
+    />
+  </Frame>
+
+  <Frame caption="Più volti poco chiari">
+    <Shot
+      good={false}
+      verdict="Da evitare"
+      src="/images/avatar-source-guide/bad-animated-multiple.png"
+      alt="Immagine animata con più volti, volti tagliati e tratti del viso coperti"
+    />
+  </Frame>
+</Columns>
+
+## In base al soggetto
+
+I requisiti si applicano in modo diverso a seconda del tipo di soggetto.
+
+### Persone reali
+
+Usa un ritratto a mezzo busto, con la persona al centro e rivolta in avanti. Gli occhi, il naso, la bocca, il mento e la fronte devono essere tutti visibili. È preferibile un'espressione neutra o con un lieve sorriso. Evita occhiali da sole, maschere, mani sul volto, capelli che coprono gli occhi, forte controluce, sfocatura dovuta al movimento e ritagli troppo stretti.
+
+### Personaggi animati o generati
+
+I personaggi animati e generati dall'IA funzionano bene se inquadrati come in una foto ritratto. Usa un solo personaggio, centrato e rivolto in avanti, con occhi, naso, bocca, mento e fronte ben visibili e una forma della testa simmetrica. Evita scene d'azione, foto di gruppo, volti parziali, angolazioni di ripresa marcate e oggetti che coprono il volto.
+
+### Animali o mascotte
+
+Gli avatar di animali e mascotte funzionano meglio come ritratti di mascotte dall'aspetto umano, anziché come normali foto di animali domestici. Usa un personaggio rivolto in avanti, con occhi grandi e visibili, muso o naso centrati, bocca ben definita, guance, mento o mandibola e inquadratura a mezzo busto. Evita animali a figura intera, viste laterali, volti minuscoli, sfondi esterni affollati e animali domestici con giocattoli in bocca.
+
+### Personaggi sintetici
+
+I personaggi sintetici funzionano meglio con una struttura del volto simile a quella umana o di una mascotte. Usa un personaggio con due occhi visibili, un ponte nasale o una forma simile a un naso, bocca, mento, fronte e testa simmetrica. Evita volti composti solo da schermi, visiere nere, caschi senza tratti facciali visibili, maschere riflettenti e teste astratte.
+
+## Se la creazione non riesce
+
+Un avatar con `status: "failed"` include il motivo in `failure_reason`. Se non è stato rilevato alcun volto, di solito la soluzione è usare un'immagine sorgente più chiara e frontale, con tratti facciali più definiti, non cambiare soggetto.
+
+Per i personaggi stilizzati, le mascotte e i soggetti sintetici, rendi ogni tentativo più simile a un ritratto: occhi visibili, una zona del naso, una bocca, un mento e una fronte, senza elementi che nascondano il volto o distolgano l'attenzione.
+
+Quando l'immagine soddisfa i requisiti, caricala con [Crea un avatar](/it/guides/avatars#create-an-avatar).

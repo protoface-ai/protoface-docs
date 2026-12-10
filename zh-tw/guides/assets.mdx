@@ -1,0 +1,74 @@
+---
+title: "資產"
+description: "上傳一次檔案，即可在多次生成中重複使用。"
+---
+
+資產是您上傳一次，之後便可透過其 `asset_...` ID 傳入任何生成的檔案。
+
+已完成的執行會在每個檔案輸出中回傳 `asset_id`，因此串接多次生成時，無須先下載結果。
+
+## 上傳
+
+`POST /v1/assets` 接受包含 `file` 和 `modality` 的 `multipart/form-data`。
+上傳檔案上限為 100 MB，並接受圖片、音訊、影片、JSON 和二進位模型產物。
+`schema_uri` 和 `duration_ms` 是選填表單欄位。
+
+```bash
+curl -X POST https://api.protoface.com/v1/assets \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -F "file=@reference.png;type=image/png" \
+  -F "modality=image"
+```
+
+成功時會回傳 `201` 和 ID。
+
+```json
+{
+  "id": "asset_...",
+  "object": "asset",
+  "modality": "image",
+  "media_type": "image/png",
+  "status": "ready",
+  "download_url": "https://..."
+}
+```
+
+`status` 顯示為 `ready` 後，執行即可接受該 ID。
+
+ID 必須放入模型用來接收該輸入的欄位。以下範例中，MiniMax H3 將該欄位命名為 `first_frame`。
+
+```bash
+curl -X POST https://api.protoface.com/v1/run/minimax/minimax-h3 \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "prompt": "The ceramic lamp turns slowly under a single studio light.",
+    "duration_seconds": 8,
+    "quality": "768p",
+    "aspect_ratio": "16:9",
+    "first_frame": "asset_..."
+  }'
+```
+
+欄位名稱因模型而異。`GET /v1/models/{model_id}` 會列出欄位名稱。
+
+上傳失敗有三種原因。空檔案會回傳 `error.code: "asset.empty"`。超過大小上限的檔案會回傳 `error.code: "asset.too_large"`。Protoface 不支援的媒體類型會回傳 `error.code: "asset.media_type_unsupported"`。
+
+## 管理資產
+
+資產會像執行一樣使用 `limit` 和 `starting_after` 分頁。您可以擷取資產以檢視內容、從 `/content` 取得原始位元組，或刪除資產。刪除後，該資產將無法用於後續執行，但歷史記錄仍會保留。
+
+```bash
+curl "https://api.protoface.com/v1/assets?limit=20" \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+
+curl https://api.protoface.com/v1/assets/asset_... \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+
+curl https://api.protoface.com/v1/assets/asset_.../content \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -o reference.png
+
+curl -X DELETE https://api.protoface.com/v1/assets/asset_... \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```

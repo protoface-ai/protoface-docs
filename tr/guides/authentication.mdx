@@ -1,0 +1,73 @@
+---
+title: "Kimlik doğrulama"
+description: "API anahtarlarını, kapsamları ve anahtarları nerede saklamanız gerektiğini öğrenin."
+---
+
+Çoğu istek, Bearer token olarak gönderilen bir API anahtarı gerektirir. [Kontrol panelinde](https://app.protoface.com) oluşturulan anahtar, `https://api.protoface.com` için bir üretim anahtarıdır; etkinleştirme adımı veya ortam değişikliği gerekmeden kullanıma hazırdır. Tek bir anahtar hem medya üretimini hem de gerçek zamanlı oturumları kapsar.
+
+Anahtar oluşturduğunuzda gizli anahtarın tamamı yalnızca bir kez gösterilir. O sırada kaydedin. Anahtar listesinde daha sonra yalnızca `sk_live_` ve son dört karakter gösterilir; örneğin `sk_live_ABCD`. Bu kısa tanımlayıcı kimlik doğrulaması yapamaz. `sk_live_` müşterilere ait API anahtarlarının tek önekidir; bir isteğin kimliğinin başarıyla doğrulandığını göstermez.
+
+```http
+Authorization: Bearer sk_live_...
+```
+
+Yalnızca `GET /v1/status` ve `GET /v1/billing/plans` anahtar gerektirmez. Diğer `/v1` çağrılarının çoğunda yukarıdaki Bearer başlığı kullanılır; [Agora](#agora) ise `X-API-Key` kullanır. Gizli anahtarın tamamını ortamda saklayın. Örneklerdeki `sk_live_...` değerini bu gizli anahtarla değiştirin.
+
+```bash
+export PROTOFACE_API_KEY="sk_live_..."
+```
+
+## Anahtarınızı test edin
+
+`GET /v1/models`, çalışan bir anahtar için `200` döndürür. Free plan dahil olmak üzere planınız ve kredi bakiyeniz bu çağrıyı kısıtlamaz. Faturalandırılan bir çağrıda yetersiz kredi, kimlik doğrulama hatası yerine `402` döndürür.
+
+```bash
+curl https://api.protoface.com/v1/models \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+`-H` satırı gereklidir. Başlık olmadan yapılan yalın `GET https://api.protoface.com/v1/models` isteği, `error.code: "missing_authorization"` ile `401` döndürür.
+
+## Agora {#agora}
+
+Agora Generic Avatar uç noktaları `POST /v1/agora/session/start` ve `DELETE /v1/agora/session/stop`, aynı gizli API anahtarının farklı bir başlıkta gönderilmesini gerektirir:
+
+```http
+X-API-Key: sk_live_...
+```
+
+Gizli anahtarı, `Bearer` şeması olmadan doğrudan başlık değeri olarak gönderin. `Authorization` başlığı mevcut olsa bile `X-API-Key` başlığının olmaması veya boş olması, `error.code: "missing_api_key"` ile `401` döndürür.
+
+## Kimlik doğrulama sorunlarını giderme {#troubleshoot-authentication}
+
+Sonraki adımı belirlemek için kararlı `error.code` değerini kullanın:
+
+| `error.code` | HTTP | Kontrol edilecekler |
+| --- | --- | --- |
+| `missing_authorization` | 401 | Bearer başlığı eksik veya hatalı biçimlendirilmiş. İsteğin, kısa kontrol paneli tanımlayıcısı ya da yer tutucu yerine `Authorization: Bearer` ifadesini ve ardından gizli anahtarın tamamını gerçekten gönderdiğini kontrol edin. Anahtar henüz sorgulanmadı. |
+| `missing_api_key` | 401 | Agora çağrısında `X-API-Key` değeri yok. Gizli anahtarın tamamını bu başlıkta gönderin. |
+| `api_key.unknown` | 401 | Gönderilen API anahtarı mevcut anahtarlardan hiçbiriyle eşleşmedi. Kaydedilmiş gizli anahtarın tamamını ve bu uç noktanın gerektirdiği başlığı kontrol edin. |
+| `api_key.revoked` | 401 | Anahtar iptal edilmiş. Etkin bir anahtar kullanın. |
+| `api_key.expired` | 401 | Anahtarın süresi dolmuş. Süresi dolmamış bir anahtar kullanın. |
+| `api_key.environment` | 401 | Anahtar, ana bilgisayardan farklı bir ortama ait. `app.protoface.com` üzerinden alınmış bir anahtarı `api.protoface.com` ile kullanın. |
+| `org.suspended` | 403 | Hesap askıya alınmış. |
+| `api_key.scope_required` | 403 | Anahtar geçerli ancak bu çağrı için gereken kapsamı içermiyor. [Kapsamlar](#scopes) bölümüne bakın. |
+
+İstek hâlâ eksik veya hatalı biçimlendirilmiş bir başlık gönderiyorsa anahtarları döndürmek `missing_authorization` hatasını çözmez. Çağrıyı yapan süreçte giden isteği kontrol edin; bir proxy veya yönlendirmenin başlığı kaldırıp kaldırmadığını da inceleyin. Gizli anahtarı sansürleyerek yerel olarak inceleyin; gizli anahtarı veya sansürlenmemiş bir isteği destek ekibiyle paylaşmayın. Yardıma ihtiyacınız olursa `request_id` değerini ekleyin.
+
+[Kimlik doğrulama kodları](/tr/reference/errors#authentication-codes), ayrıştırma koşullarını tam olarak listeler. `error.message` okunabilir bağlam sağlar, ancak ifade biçimi değişebilir.
+
+## Kapsamlar {#scopes}
+
+Bir anahtar, tüm API'ye erişim sağlayan sınırsız bir anahtar olabilir veya adı belirtilmiş kapsamlarla sınırlandırılabilir. Medya üretmek için aşağıdaki iki kapsam da gerekir; çünkü bir çalıştırma oluşturmak ve sonucunu okumak ayrı izinlerdir.
+
+| Kapsam | Erişim |
+| --- | --- |
+| `runs:write` | Çalıştırma oluşturma ve iptal etme |
+| `runs:read` | Çalıştırmaları listeleme, durumu sorgulama ve sonuçları alma |
+
+Gerekli kapsamı içermeyen geçerli bir anahtar, `error.code: "api_key.scope_required"` ile `403` döndürür.
+
+## Tarayıcılar ve gömülü içerikler
+
+API anahtarlarını sunucu tarafında tutun. Tarayıcıya gönderilen her şey okunabilir. [Gömülü içerikler](/tr/guides/embeds), hesap erişimi sağlamayan herkese açık bir gömme kimliği (`emb_...`) kullanarak ziyaretçinin bir avatara doğrudan ulaşmasını sağlar.

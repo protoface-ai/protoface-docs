@@ -1,0 +1,180 @@
+---
+title: "Serwer MCP"
+description: "Generuj multimedia z Codex, Claude Code lub Cursor."
+---
+
+`protoface-mcp` to serwer MCP dla API do generowania multimediów. Działa
+na Twoim komputerze za pośrednictwem `uvx` i uwierzytelnia się przy użyciu
+Twojego klucza API. Obsługuje modele, zadania i zasoby. Nie obejmuje sesji
+Realtime ani awatarów.
+
+Potrzebujesz [uv](https://docs.astral.sh/uv/) oraz klucza z
+[panelu](https://app.protoface.com). Wyeksportuj pełny sekret wyświetlony
+podczas tworzenia klucza, a nie jego krótki identyfikator z listy:
+
+```bash
+export PROTOFACE_API_KEY="sk_live_..."
+```
+
+## Instalacja
+
+Wklej to do agenta, a samodzielnie przeprowadzi instalację:
+
+```text
+Install the Protoface MCP server. It is a stdio server: the command is
+`uvx protoface-mcp@latest` and it needs the environment variable PROTOFACE_API_KEY,
+which is already set in my shell. Register it under the name "protoface"
+at user scope, then call its list_models tool to confirm it works.
+```
+
+Możesz też uruchomić jedną komendę:
+
+<CodeGroup>
+
+```bash Codex
+codex mcp add protoface --env PROTOFACE_API_KEY="$PROTOFACE_API_KEY" -- uvx protoface-mcp@latest
+```
+
+```bash Claude Code
+claude mcp add --scope user --env PROTOFACE_API_KEY="$PROTOFACE_API_KEY" protoface -- uvx protoface-mcp@latest
+```
+
+```json Cursor
+// ~/.cursor/mcp.json
+{
+  "mcpServers": {
+    "protoface": {
+      "command": "uvx",
+      "args": ["protoface-mcp@latest"],
+      "env": { "PROTOFACE_API_KEY": "${env:PROTOFACE_API_KEY}" }
+    }
+  }
+}
+```
+
+</CodeGroup>
+
+`@latest` sprawdza najnowszą opublikowaną wersję przy każdym uruchomieniu
+serwera MCP. Jeśli konfiguracja już istnieje, zmień argument komendy z
+`protoface-mcp` na `protoface-mcp@latest`, a następnie uruchom ponownie
+połączenie MCP.
+
+Uruchom ponownie agenta, a następnie zapytaj:
+
+```text
+List the Protoface models and my credit balance.
+```
+
+## Dodawanie umiejętności
+
+Serwer udostępnia narzędzia. Poniższa umiejętność instruuje agenta, w jakiej
+kolejności ich używać, i jest tym samym plikiem dla każdego klienta. Zapisz ją
+jako `SKILL.md`:
+
+| Klient | Ścieżka |
+| --- | --- |
+| Codex | `~/.agents/skills/protoface-media/SKILL.md` |
+| Claude Code | `~/.claude/skills/protoface-media/SKILL.md` |
+| Cursor | `.cursor/skills/protoface-media/SKILL.md` w projekcie |
+
+```markdown
+---
+name: protoface-media
+description: Generate images, video, and audio with Protoface models. Use when the user wants to create media, check generation status, download results, or manage generation assets and spend.
+---
+
+# Protoface media generation
+
+Requires the `protoface` MCP server and a `PROTOFACE_API_KEY`. If the tools
+are missing, point the user to https://docs.protoface.com/reference/mcp.
+
+## Generating
+
+Every model has its own input schema. Do not guess a payload.
+
+1. `list_models`, then `get_model` on the one you want. Read
+   `request_schemas` (one JSON schema per operation), `operations`, and
+   `pricing`. If a model has several operations, ask which one.
+2. If the payload needs files, `upload_asset` each one first and reference
+   the returned asset ids.
+3. `get_quota_limits` before anything large. State the expected cost.
+4. `submit_run` with a payload that matches the schema. On any retry, reuse
+   the same `idempotency_key` so the run is not charged twice.
+5. Poll `get_run_status` every few seconds until the status is terminal.
+   It is cheaper than `get_run`. `list_run_events` with `after` shows
+   progress on long runs.
+6. `get_run` for `outputs[]`. Each entry has `type`: `asset` (a `file.url`
+   and an `asset_id`), `text`, or `data`. `download_asset` writes an asset
+   to disk.
+
+## Statuses
+
+`queued` (see `queue_position`) and `running` (see `progress`, 0–100) are
+in flight. `completed`, `failed` (see `error`), and `canceled` are final.
+Do not poll a final run.
+
+## Errors
+
+Tool errors start with a stable code in brackets, such as
+`[quota.exceeded]`. Branch on the code. On auth errors ask the user to
+check the configured full secret in `PROTOFACE_API_KEY`.
+`[missing_authorization]` means the Bearer header did not parse, before
+key lookup; check the MCP process's environment and saved configuration,
+then restart the client. Other auth failures have separate codes at
+https://docs.protoface.com/reference/errors#authentication-codes.
+On quota errors report `get_quota_limits` and stop.
+
+## Scope
+
+Media generation only. Realtime sessions, avatars, and embeds are separate
+APIs; send the user to https://docs.protoface.com rather than improvising.
+```
+
+## Przykładowe polecenia
+
+```text
+Generate an 8-second video of a sailboat crossing a quiet bay at sunrise.
+```
+
+```text
+Find the cheapest image model and generate a 1024x1024 lighthouse with it.
+```
+
+```text
+Download the outputs of my most recent run to ./outputs/.
+```
+
+```text
+How many credits do I have left, and what did I spend this month?
+```
+
+## Narzędzia
+
+| Grupa | Narzędzia |
+| --- | --- |
+| Zadania | `submit_run`, `get_run_status`, `get_run`, `cancel_run`, `list_runs`, `list_run_events` |
+| Modele | `list_models`, `get_model` |
+| Zasoby | `upload_asset`, `list_assets`, `get_asset`, `download_asset`, `delete_asset` |
+| Konto | `get_usage_summary`, `list_billing_plans`, `get_quota_limits`, `get_status` |
+
+Każde narzędzie odpowiada jednemu endpointowi w [dokumentacji API](/api-reference/index).
+`submit_run` rezerwuje szacowaną liczbę kredytów po zaakceptowaniu zadania. Jeśli
+anulowanie nastąpi po rozpoczęciu zadania, wykonana praca nie zostanie zwrócona.
+Przesyłane pliki mogą mieć maksymalnie 100 MB.
+
+## Rozwiązywanie problemów
+
+| Objaw | Rozwiązanie |
+| --- | --- |
+| `PROTOFACE_API_KEY is not set` | Wyeksportuj klucz w powłoce uruchamiającej agenta, a następnie uruchom go ponownie. |
+| `[missing_authorization]` | Proces klienta nie wysłał poprawnego sekretu Bearer. Wyeksportuj pełny klucz w powłoce uruchamiającej agenta. Jeśli rejestracja MCP zapisała klucz za pomocą `--env`, zaktualizuj również tę wartość, a następnie uruchom agenta ponownie. Zobacz [Uwierzytelnianie](/pl/guides/authentication#troubleshoot-authentication). |
+| `[api_key.unknown]` | Token przeszedł analizę nagłówka, ale nie pasuje do żadnego klucza. Sprawdź zapisany pełny sekret oraz wartość klucza w konfiguracji MCP. |
+| `[api_key.revoked]` | Klucz został unieważniony. Skonfiguruj aktywny klucz z [panelu](https://app.protoface.com), a następnie uruchom agenta ponownie. |
+| `[api_key.expired]` | Skonfiguruj niewygasły klucz, a następnie uruchom agenta ponownie. |
+| `[api_key.environment]` | Użyj klucza z panelu wraz z `https://api.protoface.com`. Sprawdź ewentualne nadpisanie `PROTOFACE_BASE_URL`. |
+| `[org.suspended]` | Konto jest zawieszone. |
+| `[api_key.scope_required]` | Klucz wymaga zakresów `runs:read` i `runs:write`. Zobacz [Uwierzytelnianie](/pl/guides/authentication). |
+| `[model.not_found]` | Wywołaj `list_models`; identyfikatory muszą być dokładne, a katalog może się zmieniać. |
+| `[connection_error]` | Problem z siecią między Twoim komputerem a API. Sprawdź [status](https://status.protoface.com). |
+| Zadanie pozostaje w stanie `queued` | `queue_position` określa liczbę zadań przed nim. Nadal sprawdzaj status; nie wysyłaj go ponownie. |
+| Inny `[code]` | Zapoznaj się z [kodami uwierzytelniania](/pl/reference/errors#authentication-codes), jeśli problem dotyczy uwierzytelniania, albo z sekcją [Błędy](/pl/reference/errors), aby poznać inne udokumentowane kody. |

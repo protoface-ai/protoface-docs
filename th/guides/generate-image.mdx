@@ -1,0 +1,48 @@
+---
+title: "สร้างภาพ"
+description: "สร้างภาพนิ่งและนำไปใช้เป็นอินพุตให้โมเดลอื่น"
+---
+
+การแปลงข้อความเป็นภาพคือการส่งคำขอเพียงครั้งเดียวไปยังโมเดลภาพ โมเดลภาพส่วนใหญ่มีหลายการดำเนินการ โดยทั่วไปคือ generate และ edit ดังนั้นคำขอจึงต้องระบุการดำเนินการอย่างใดอย่างหนึ่ง หากไม่ระบุ `operation` ระบบจะแสดง `error.code: "run.operation_required"` พร้อมรายชื่อค่าที่ใช้ได้ในข้อความ
+
+ตัวอย่างด้านล่างใช้ GPT Image 2 ซึ่งกำหนดระดับคุณภาพและความละเอียดควบคู่กับชื่อการดำเนินการ
+
+```bash
+curl -X POST https://api.protoface.com/v1/run/openai/gpt-image-2 \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "operation": "image.generate",
+    "prompt": "A lighthouse in a storm",
+    "quality": "high",
+    "resolution": "2k"
+  }'
+```
+
+เมื่อการรันเสร็จสิ้น ไฟล์จะอยู่ที่ `image.url` และ `asset_id` ใน `outputs` สามารถส่งต่อให้การรันอื่นได้โดยตรง ดังตัวอย่างใน [สร้างภาพเคลื่อนไหวจากภาพ](/th/guides/image-to-video)
+
+```bash
+curl https://api.protoface.com/v1/runs/run_... \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+```json
+{
+  "id": "run_...",
+  "status": "completed",
+  "image": {
+    "url": "https://...",
+    "content_type": "image/png",
+    "file_name": "output.png"
+  },
+  "outputs": [
+    {
+      "role": "output",
+      "modality": "image",
+      "type": "asset",
+      "asset_id": "asset_...",
+      "file": { "url": "https://...", "content_type": "image/png" }
+    }
+  ]
+}
+```

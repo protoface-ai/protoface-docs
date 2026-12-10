@@ -1,0 +1,93 @@
+---
+title: "LiveKit Agents"
+description: "استخدم إضافة الصور الرمزية من Protoface في تطبيق LiveKit Agents."
+---
+
+إذا كان وكيل الصوت لديك يعمل على LiveKit Agents، فإن `livekit-plugins-protoface` هي أسرع طريقة لإضافة صورة رمزية. تبدأ جلسة Protoface وتضم الصورة الرمزية إلى غرفتك كمشارك، ثم تبث إليها صوت وكيلك.
+
+تتولى LiveKit صيانة الإضافة ونشرها، وتوثّقها في [docs.livekit.io](https://docs.livekit.io/agents/models/avatar/plugins/protoface/).
+
+إذا لم تكن تستخدم LiveKit، فإن Protoface تعمل مع منصات ومجموعات تطوير أكثر بكثير. راجع [عمليات التكامل الأخرى](/ar/guides/more-integrations).
+
+## التثبيت
+
+```bash
+pip install livekit-plugins-protoface
+```
+
+## الاستخدام الأساسي
+
+أنشئ `AvatarSession` وابدأها قبل `session.start(...)`:
+
+```python
+from livekit.plugins import protoface
+
+avatar = protoface.AvatarSession(avatar_id="av_stock_001")
+await avatar.start(session, room=ctx.room)
+
+await session.start(
+    agent=agent,
+    room=ctx.room,
+)
+```
+
+بعد البدء، توجّه الإضافة صوت وكيلك عبر LiveKit DataStream إلى مشارك الصورة الرمزية.
+
+## التعامل مع الرموز
+
+تنشئ `AvatarSession.start(...)` رمز غرفة قصير الأجل داخل عملية الوكيل باستخدام مفتاح LiveKit API وسرّه، ثم تمرره إلى Protoface بوصفه `worker_token`. لا يغادر السرّ عملية الوكيل.
+
+## الإعداد
+
+عيّن هذه المتغيرات في بيئة الوكيل.
+
+| المتغير | مطلوب | الاستخدام |
+| --- | --- | --- |
+| `PROTOFACE_API_KEY` | نعم | يصادق على الطلبات إلى Protoface. |
+| `PROTOFACE_API_URL` | لا | يستبدل `https://api.protoface.com`. |
+| `LIVEKIT_URL` | نعم | خادم LiveKit الذي تنضم إليه الصورة الرمزية. |
+| `LIVEKIT_API_KEY` | نعم | يُستخدم محليًا لإنشاء رمز غرفة الصورة الرمزية. |
+| `LIVEKIT_API_SECRET` | نعم | يُستخدم محليًا لإنشاء رمز غرفة الصورة الرمزية. لا تكشفه للعملاء. |
+
+أو مرّرها مباشرةً:
+
+```python
+avatar = protoface.AvatarSession(
+    avatar_id="av_stock_001",
+    api_key="sk_live_...",
+)
+
+await avatar.start(
+    session,
+    room=ctx.room,
+    livekit_url="wss://your-project.livekit.cloud",
+    livekit_api_key="...",
+    livekit_api_secret="...",
+)
+```
+
+## خيارات AvatarSession
+
+| الخيار | الغرض |
+| --- | --- |
+| `avatar_id` | الصورة الرمزية المطلوب عرضها. استخدم معرّفًا من لوحة التحكم أو `/v1/avatars`. |
+| `api_key` | مفتاح Protoface API. القيمة الافتراضية هي `PROTOFACE_API_KEY`. |
+| `api_url` | عنوان URL الأساسي لـ Protoface API. القيمة الافتراضية هي `PROTOFACE_API_URL` أو `https://api.protoface.com`. |
+| `avatar_participant_identity` | هوية مشارك الصورة الرمزية في LiveKit. |
+| `avatar_participant_name` | اسم العرض لمشارك الصورة الرمزية في LiveKit. |
+| `max_duration_seconds` | حد أعلى اختياري لجلسة Protoface. |
+| `conn_options` | خيارات مهلة الاتصال وإعادة المحاولة في LiveKit Agents. |
+
+## الجلسة
+
+تنشئ `avatar.start(...)` جلسة Protoface وتضع معرّفها `sess_...` في `avatar.session_id`. تمر الجلسة بالحالات `queued` و`starting` و`running`. يُعيّن `first_frame_at` عند وصول الإطار الأول إلى الغرفة، وينشر مشارك `protoface-avatar-agent` الصوت والفيديو فيها.
+
+```bash
+curl https://api.protoface.com/v1/sessions/sess_... \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+تنتهي الجلسة عند تنفيذ `await avatar.aclose()` أو `POST /v1/sessions/{id}/end`، أو بعد انقضاء `idle_timeout_seconds` دون ورود صوت، أو عند بلوغ حد المدة في خطتك. القيمة الافتراضية لمهلة الخمول هي 30 ثانية، ويُحتسب المؤقت وفقًا للصوت الذي يرسله وكيلك، لا وفقًا لتوقف الزائر عن الكلام.
+
+يُقرّب احتساب الفوترة إلى الدقيقة، وتُسوّى قيمة `usage.billable_seconds` لاحقًا بدلًا من تحديثها مباشرةً.
+توضّح [الأرصدة والحدود](/ar/reference/quotas) هذه الحدود.

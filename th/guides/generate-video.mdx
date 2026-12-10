@@ -1,0 +1,52 @@
+---
+title: "สร้างวิดีโอ"
+description: "สร้างวิดีโอด้วย Seedance 2.5 พร้อมเสียงที่ซิงโครไนซ์"
+---
+
+การแปลงข้อความเป็นวิดีโอใช้คำขอเดียว ในตัวอย่างด้านล่าง Seedance 2.5
+สร้างวิดีโอความยาวแปดวินาที ความละเอียด 720p พร้อมเสียงที่ซิงโครไนซ์จาก
+พรอมป์ต์ข้อความ
+
+```bash
+curl -X POST https://api.protoface.com/v1/run/bytedance/seedance-2.5 \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "operation": "video.generate",
+    "prompt": "A wide shot of a sailboat crossing a quiet bay at sunrise.",
+    "duration": 8,
+    "resolution": "720p",
+    "aspect_ratio": "16:9",
+    "generate_audio": true
+  }'
+```
+
+คำขอจะแสดง run ID กลับมาทันที คลิปจะปรากฏใน `video.url`
+เมื่อ `status` มีค่าเป็น `completed`
+
+```bash
+curl https://api.protoface.com/v1/runs/run_... \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+```json
+{
+  "id": "run_...",
+  "status": "completed",
+  "video": {
+    "url": "https://...",
+    "content_type": "video/mp4",
+    "file_name": "output.mp4"
+  }
+}
+```
+
+หากต้องการสร้างฉบับร่างในราคาที่ต่ำลง ให้ใช้ `duration` ที่สั้นลง หรือตั้งค่า `resolution` เป็น
+`480p` ดู[อัตราค่าบริการโมเดลปัจจุบัน](https://protoface.com/pricing) เพื่อดู
+ราคาตามระยะเวลาและความละเอียด
+
+เนื้อหาใน request body ไม่สามารถใช้ข้ามโมเดลวิดีโอได้ Seedance 2.5 ใช้
+`duration` และ `resolution` และต้องระบุ `operation` เพื่อเลือก
+`video.generate` ส่วน MiniMax H3 ใช้ `duration_seconds` และ `quality` โดยมี
+[คู่มือเริ่มต้นใช้งาน inference](/th/guides/model-inference) ที่ระบุลำดับการสร้างวิดีโอทั้งหมด สร้าง request body แต่ละรายการตาม
+[สคีมาของคำขอ](/th/guides/models#request-schemas)

@@ -1,0 +1,91 @@
+---
+title: "Krediter och gränser"
+description: "Läs om kreditreservationer, samtidighetsgränser och sessionsbegränsningar för API-användning."
+---
+
+API-användning debiteras i krediter värda $0.01 styck. Priser per modell finns på
+[protoface.com/pricing](https://www.protoface.com/pricing).
+
+`GET /v1/billing/plans` returnerar publicerade plangränser och
+`GET /v1/billing/quota` visar hur ditt konto ligger till i förhållande till dem.
+`balance_credits` är ditt tillgängliga saldo, och `can_start_session`
+tar hänsyn till både saldot och din samtidighet.
+
+## Modellinferens
+
+En generering reserverar `credit_estimate.maximum_reserved_credits` från
+ditt saldo i förväg. En slutförd körning debiteras det beloppet, och en
+misslyckad körning frigör reservationen.
+
+Om du avbryter innan körningen startar frigörs reservationen. Om du avbryter
+efter att den har startat debiteras hela det reserverade beloppet. En begäran som Protoface avvisar direkt
+reserverar ingenting.
+
+### Samtidighet
+
+Samtidighet är det maximala antalet jobb som kan köras
+samtidigt. Beloppet för din aktiva Monthly Top Up avgör din samtidighet.
+Ytterligare jobb köas tills ett pågående jobb är klart.
+
+| Belopp för Monthly Top Up | Samtidighet |
+| --- | --- |
+| Av, utan kvalificerande betalning | 1 |
+| Av, med kvalificerande betalning | 3 |
+| \$100–\$499.99 | 10 |
+| \$500–\$999.99 | 20 |
+| \$1,000–\$1,999.99 | 30 |
+| \$2,000–\$2,999.99 | 40 |
+| \$3,000 | 50 |
+
+Utan en aktiv Monthly Top Up räknas en kvalificerande betalning som ett återbetalat kreditköp eller en betald faktura från de senaste 30 dagarna, eller en betald faktura som täcker den aktuella faktureringsperioden.
+
+Användare som inte är enterprise-kunder kan ha högst **5,000 pågående begäranden**
+(köade och körande tillsammans). Enterprise-gränser avtalas separat.
+Om gränsen för pågående begäranden nås returneras `429` med
+`error.code: "run.concurrency_exceeded"`.
+
+Körningsbegäranden har separat en gräns på 60 per minut och nyckel. Om den överskrids returneras `429` med `error.code: "run.rate_limited"`.
+
+Behöver du högre gränser? [Kontakta oss](https://protoface.com/enterprise?utm_source=docs&utm_medium=referral&utm_campaign=enterprise&utm_content=reference-quotas).
+
+## Realtime-sessioner
+
+Din plan avgör hur länge varje session varar och — förutom på Scale —
+hur många sessioner du kan köra samtidigt. Varje sessionssvar innehåller de
+gränser som gäller för den sessionen.
+
+| Plan | Samtidiga sessioner | Maximal sessionslängd |
+| --- | --- | --- |
+| Free | 1 | 2 minuter |
+| Starter | 2 | 10 minuter |
+| Launch | 10 | 20 minuter |
+| Scale | Obegränsat* | 60 minuter |
+
+*Obegränsat innebär att det inte finns någon artificiell gräns för samtidiga sessioner. Begränsningar för upptrappning och systemets tekniska gränser gäller fortfarande, och obegränsat innebär inte garanterad samtidighet.
+
+På planer med en gräns returneras `429` med
+`error.type: "quota_exceeded"` och `error.code: "concurrent_sessions"` om samtidighetsgränsen överskrids.
+
+Sessionsstarter begränsas med hastighetsgränser för upptrappning på alla planer för att förhindra missbruk (se gränsen för skapande nedan); detta påverkar endast upptrappningshastigheten, inte din totala samtidighetskvot. Om produktionstrafik ofta når upptrappningsgränserna kan du
+[kontakta oss](https://protoface.com/enterprise?utm_source=docs&utm_medium=referral&utm_campaign=enterprise&utm_content=reference-quotas) för att diskutera högre upptrappningsgränser.
+
+| Gräns | Standardvärde |
+| --- | --- |
+| Tidsgräns för inaktivitet | 30 sekunder utan inkommande ljud, kan ställas in från 1 till 600 |
+| Metadatastorlek | 8 KB |
+| Gräns för skapande | 4 begäranden per minut och organisation |
+| Idempotensfönster | 24 timmar |
+
+Om du skickar `max_duration_seconds` tillämpar Protoface det lägre värdet av din begäran och planens gräns.
+
+För tidig kapacitetsplanering kan du dividera dagliga aktiva användare med 250 för att uppskatta antalet samtidiga sessioner.
+
+## Realtime-krediter
+
+Sessionstid avrundas uppåt till närmaste minut, med en kredit per minut.
+Om ditt saldo är tomt returneras `402` när en session skapas, med
+`error.code: "insufficient_credit_balance"`. Månatliga gratiskrediter förs inte över till nästa period. Köpta krediter förs över utan att förfalla.
+
+## Metadatanycklar
+
+`metadata` är JSON som ägs av kunden och har två reserverade nyckelutrymmen. Sessionsnycklar som börjar med `_avatar.` hanteras av Protoface och är reserverade för användning på uppmaning av supporten. Nycklar för modellkörningar som börjar med `protoface_` avvisas.

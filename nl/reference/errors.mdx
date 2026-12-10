@@ -1,0 +1,154 @@
+---
+title: "Fouten"
+description: "Foutstructuur, stabiele codes en gedrag bij nieuwe pogingen."
+---
+
+Een mislukte aanvraag retourneert één `error`-object. De HTTP-status en
+`error.code` zijn stabiel. `error.message` is leesbaar voor mensen en kan
+op elk moment worden aangepast.
+
+## De foutstructuur
+
+```json
+{
+  "error": {
+    "type": "invalid_request",
+    "code": "run.operation_required",
+    "message": "Model 'openai/gpt-image-2' exposes several operations; set 'operation' to one of: image.edit, image.generate.",
+    "param": "operation",
+    "request_id": "req_01HYZ..."
+  }
+}
+```
+
+| Veld | Type | Opmerkingen |
+| --- | --- | --- |
+| `type` | string | Stabiele categorie. Komt niet altijd één-op-één overeen met de HTTP-status. |
+| `code` | string | Stabiele subcode (`lower_snake_case` of met punten). |
+| `message` | string | Leesbaar voor mensen. Kan veranderen. |
+| `param` | string or null | Veld dat de fout veroorzaakt, als pad met punten. |
+| `request_id` | string | `req_...`. Staat ook in `X-Request-Id`. Vermeld deze waarde wanneer je contact opneemt met support. |
+
+## Fouttypen
+
+| HTTP | `error.type` | Wanneer |
+| --- | --- | --- |
+| 400 | `invalid_request` | Ongeldige JSON, ontbrekend of ongeldig veld |
+| 401 | `authentication` | Ontbrekende of onjuist opgemaakte authenticatieheader, of een afgewezen API-sleutel; zie [Authenticatiecodes](#authentication-codes) |
+| 402 | `quota_exceeded` | Onvoldoende credits, of facturering is inactief voor een actie waarvoor credits vereist zijn |
+| 403 | `permission` | Account opgeschort, of deze sleutel heeft geen toegang tot de resource |
+| 404 | `not_found` | Resource bestaat niet of is niet zichtbaar voor deze sleutel |
+| 409 | `conflict` | Dezelfde `Idempotency-Key` met een gewijzigde body, of een statusconflict |
+| 422 | `unprocessable` | Geldige structuur, ongeldige semantiek |
+| 429 | `rate_limit` | Snelheidslimiet per sleutel |
+| 429 | `quota_exceeded` | Gelijktijdigheids- of gebruiksquotum per organisatie |
+| 500 | `internal` | Onverwachte serverfout |
+| 503 | `service_unavailable` | Geen capaciteit of onderhoud |
+
+Twee fouten delen HTTP `429` en vragen om tegenovergestelde reacties. Een
+`rate_limit` betekent dat je te snel aanvragen doet: wacht even en probeer
+het opnieuw. `quota_exceeded` betekent dat een limiet is bereikt; wachten
+helpt niet totdat een actieve taak is voltooid.
+
+## Authenticatiecodes {#authentication-codes}
+
+Deze codes onderscheiden een fout bij het parsen van een Bearer-header van
+een fout bij het opzoeken van een sleutel of bij de machtigingen:
+
+| `error.code` | HTTP | Wanneer |
+| --- | --- | --- |
+| `missing_authorization` | 401 | Op Bearer-eindpunten: de Authorization-header ontbreekt, het schema is niet `Bearer` (hoofdletterongevoelig), het token begint niet met `sk_live_` of er volgen minder dan 16 tekens na dat voorvoegsel. De sleutel is niet opgezocht. |
+| `missing_api_key` | 401 | De `X-API-Key`-header ontbreekt of is leeg op een Agora-eindpunt. |
+| `api_key.unknown` | 401 | De opgegeven API-sleutel komt niet overeen met een bestaande sleutel. |
+| `api_key.revoked` | 401 | De sleutel is ingetrokken. |
+| `api_key.expired` | 401 | De vervaldatum van de sleutel is verstreken. |
+| `api_key.environment` | 401 | De sleutel is gekoppeld aan een andere omgeving dan deze host. |
+| `org.suspended` | 403 | Het account is opgeschort. |
+| `api_key.scope_required` | 403 | De sleutel is geldig, maar mist een scope die voor deze aanroep vereist is. |
+
+`missing_authorization` is een fout bij het parsen van de header, geen fout
+bij het activeren van een account. Het bericht beschrijft de verwachte
+header: `Authorization: Bearer sk_live_…`. Blijf vertakken op basis van
+`error.code`; het bericht biedt leesbare context, maar is geen stabiel
+contract.
+
+Op Bearer-eindpunten mislukt de korte dashboard-ID (`sk_live_` plus de
+laatste vier tekens) bij het parsen. Agora zoekt de waarde van
+`X-API-Key` rechtstreeks op; een niet-herkende waarde, ook de korte ID,
+retourneert `api_key.unknown`. Gebruik het volledige geheim dat één keer
+wordt weergegeven bij het aanmaken. Zie [Authenticatie](/nl/guides/authentication#troubleshoot-authentication)
+voor informatie over hoe je de uitgaande header controleert zonder het
+geheim bloot te leggen.
+
+## Inferentiecodes
+
+| `error.code` | Wanneer |
+| --- | --- |
+| `run.operation_required` | Het model heeft meerdere bewerkingen en `operation` is niet ingesteld |
+| `run.operation_unsupported` | Deze bewerking is niet beschikbaar voor dit model |
+| `model.not_available` | Het model ontbreekt of accepteert geen uitvoeringen |
+| `run.parameter_invalid` | Een veld voldoet niet aan de vereisten van het model |
+| `run.field_unsupported` | Een veld dat niet in het schema van het model is gedefinieerd |
+| `run.concurrency_exceeded` | Te veel uitvoeringen staan in de wachtrij of zijn actief |
+| `run.rate_limited` | Te veel uitvoeringsaanvragen voor deze sleutel |
+| `insufficient_credit_balance` | Onvoldoende credits om de uitvoering te reserveren (`402`) |
+| `run.not_cancelable` | Annulering aangevraagd nadat de uitvoering al is voltooid |
+| `run.metadata_reserved` | `metadata` bevatte een `protoface_`-sleutel |
+| `run.input_role_dependency` | Een veld vereist een ander veld dat ontbreekt |
+| `run.input_role_conflict` | Twee velden kunnen niet samen voor dit model worden gebruikt |
+| `asset.not_available` | Een invoer van het type `asset_...` ontbreekt, is verwijderd of is eigendom van een andere organisatie |
+| `run.input_url_unreachable` | Een invoer-URL kon niet worden opgehaald |
+
+Invoer wordt verwerkt voordat rollen worden gecontroleerd. Daarom wordt een
+ongeldig asset gemeld vóór een ongeldige combinatie. `param` verwijst met
+een pad met punten naar de invoer die de fout veroorzaakt, zoals
+`reference.0` voor arrays.
+
+Een generatie die na de `202` mislukt, registreert de fout bij de uitvoering.
+Daarbij is `status` gelijk aan `failed` en staat `error` op
+`GET /v1/runs/{id}`. `/status` retourneert een normale reactie met informatie
+over de mislukte uitvoering, geen tweede HTTP-fout.
+
+## Sessiecodes
+
+| `error.code` | Wanneer |
+| --- | --- |
+| `concurrent_sessions` | Er zijn te veel sessies actief voor je abonnement (`429`) |
+| `session_start_rate_limited` | Sessies worden te snel gestart (`429`) |
+| `avatar.not_found` | Er is geen avatar met die naam in dit account |
+
+## Snelheidslimieten en nieuwe pogingen
+
+Reacties met `429` en `503` kunnen `Retry-After` in seconden bevatten.
+Wacht die tijd voordat je het opnieuw probeert. Als je uitvoeringen te snel
+indient, krijg je `run.rate_limited`; als je sessies te snel start,
+`session_start_rate_limited`. Een bereikte limiet wordt opgeheven zodra een
+actieve uitvoering is voltooid; `/status` houdt dit bij. Controleer daar de
+uitvoeringen in de wachtrij in plaats van ze opnieuw in te dienen. Een nieuwe
+poging met een gewijzigde body vereist een nieuwe `Idempotency-Key`.
+
+## Quotum uitgeput
+
+`error.code` geeft aan welke resource is uitgeput. Bij onvoldoende credits
+wordt `402` geretourneerd met `insufficient_credit_balance`. Limieten voor
+uitvoering, zoals het aantal gelijktijdige sessies, resulteren in `429`.
+
+```json
+{
+  "error": {
+    "type": "quota_exceeded",
+    "code": "concurrent_sessions",
+    "message": "Org org_... already has 5 concurrent sessions (max 5).",
+    "param": null,
+    "request_id": "req_..."
+  }
+}
+```
+
+## Incidenten
+
+Actuele incidenten worden gemeld op
+[status.protoface.com](https://status.protoface.com). Als een aanvraag
+onverwacht mislukt en daar niets over staat, neem dan contact op met
+[support](https://protoface.discourse.group/) en vermeld de `request_id` uit
+de foutreactie.

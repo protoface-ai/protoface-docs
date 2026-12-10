@@ -1,0 +1,184 @@
+---
+title: "소스 이미지"
+description: "아바타를 성공적으로 생성하기 위한 인물 이미지 요구 사항입니다."
+---
+
+export const Shot = ({ src, alt, verdict, good }) => {
+  const isGood = typeof good === "boolean" ? good : verdict === "Good";
+  return (
+    <div
+      style={{
+        aspectRatio: "1 / 1",
+        border: `2px solid ${isGood ? "#16a34a" : "#dc2626"}`,
+        borderRadius: "12px",
+        overflow: "hidden",
+        position: "relative"
+      }}
+    >
+      <div
+        style={{
+          background: isGood ? "#16a34a" : "#dc2626",
+          borderRadius: "999px",
+          color: "white",
+          fontSize: "12px",
+          fontWeight: 700,
+          left: "12px",
+          padding: "4px 10px",
+          position: "absolute",
+          top: "12px",
+          zIndex: 1
+        }}
+      >
+        {verdict}
+      </div>
+      <img
+        src={src}
+        alt={alt}
+        style={{ display: "block", height: "100%", objectFit: "cover", width: "100%" }}
+      />
+    </div>
+  );
+};
+
+아바타는 한 장의 정지 이미지로 생성됩니다. 실제 인물, 애니메이션 또는 생성형 캐릭터, 마스코트, 합성 캐릭터 모두 사용할 수 있습니다. 생성 성공 여부를 결정하는 것은 사실성이 아니라 얼굴 감지 기능이 완전한 얼굴 특징을 찾을 수 있는지입니다.
+
+## 요구 사항
+
+다음 조건을 모두 충족하는 PNG 또는 JPEG 이미지를 업로드하세요.
+
+- 프레임 안에 얼굴이 하나만 있고, 시선을 분산시키는 다른 요소가 없습니다.
+- 얼굴 또는 얼굴과 유사한 구조가 카메라를 똑바로 바라보고 양쪽 눈이 보입니다.
+- 코 또는 콧대가 뚜렷하고, 입, 턱, 볼, 이마가 보입니다.
+- 얼굴을 확인할 수 있을 만큼 크고, 머리 주변에 여백이 있어 잘리지 않습니다.
+- 얼굴 전체에 조명이 고르게 비칩니다.
+- UI, 스티커, 텍스트 또는 워터마크가 이미지 위에 겹쳐 있지 않습니다.
+
+스타일화된 캐릭터, 마스코트, 합성 캐릭터도 같은 기준을 충족해야 합니다. 눈 두 개, 코 부분, 입, 턱 또는 턱선이 있고 머리가 프레임 중앙 근처에 있어야 합니다.
+
+## 사용 가능한 이미지
+
+<Columns cols={2}>
+  <Frame caption="중앙에 위치한 뚜렷한 얼굴">
+    <Shot
+      good={true}
+      verdict="적합"
+      src="/images/avatar-source-guide/good.webp"
+      alt="조명이 고르고 중앙에 위치해 정면을 보는 실제 인물 사진"
+    />
+  </Frame>
+
+  <Frame caption="뚜렷한 스타일화 얼굴">
+    <Shot
+      good={true}
+      verdict="적합"
+      src="/images/avatar-source-guide/good-animated.png"
+      alt="눈, 코, 입, 턱, 이마가 보이고 중앙에 위치해 정면을 보는 애니메이션 캐릭터"
+    />
+  </Frame>
+
+  <Frame caption="얼굴 특징이 명확함">
+    <Shot
+      good={true}
+      verdict="적합"
+      src="/images/avatar-source-guide/good-animal.png"
+      alt="얼굴과 유사한 구조가 명확하고 중앙에 위치해 정면을 보는 마스코트"
+    />
+  </Frame>
+
+  <Frame caption="뚜렷한 합성 얼굴">
+    <Shot
+      good={true}
+      verdict="적합"
+      src="/images/avatar-source-guide/good-synthetic.png"
+      alt="눈, 코, 입, 턱, 이마가 뚜렷하고 중앙에 위치해 정면을 보는 합성 캐릭터"
+    />
+  </Frame>
+</Columns>
+
+## 사용하기 어려운 이미지
+
+아래 이미지들은 각각 다른 방식으로 얼굴을 가립니다. 하나만 해당해도 아바타를 생성할 수 없습니다.
+
+<Columns cols={2}>
+  <Frame caption="얼굴이 잘렸거나 가려짐">
+    <Shot
+      good={false}
+      verdict="사용하지 마세요"
+      src="/images/avatar-source-guide/bad-cropped.webp"
+      alt="얼굴 일부가 가려진 채 잘린 인물 사진"
+    />
+  </Frame>
+
+  <Frame caption="얼굴이 다른 쪽을 향함">
+    <Shot
+      good={false}
+      verdict="사용하지 마세요"
+      src="/images/avatar-source-guide/bad-side-profile.jpg"
+      alt="얼굴이 다른 쪽을 향한 측면 인물 사진"
+    />
+  </Frame>
+
+  <Frame caption="얼굴에 그림자가 짐">
+    <Shot
+      good={false}
+      verdict="사용하지 마세요"
+      src="/images/avatar-source-guide/bad-harsh-lighting.jpg"
+      alt="역광이 강하고 얼굴에 짙은 그림자가 있는 인물 사진"
+    />
+  </Frame>
+
+  <Frame caption="얼굴이 너무 작아 식별하기 어려움">
+    <Shot
+      good={false}
+      verdict="사용하지 마세요"
+      src="/images/avatar-source-guide/bad-animal-full-body.png"
+      alt="정면 얼굴이 뚜렷하지 않은 동물의 전신 측면 사진"
+    />
+  </Frame>
+
+  <Frame caption="일반적인 얼굴 특징이 없음">
+    <Shot
+      good={false}
+      verdict="사용하지 마세요"
+      src="/images/avatar-source-guide/bad-screen-face.png"
+      alt="뚜렷한 코, 입, 턱, 이마 없이 화면 형태의 얼굴을 가진 합성 캐릭터"
+    />
+  </Frame>
+
+  <Frame caption="얼굴이 여러 개이거나 불분명함">
+    <Shot
+      good={false}
+      verdict="사용하지 마세요"
+      src="/images/avatar-source-guide/bad-animated-multiple.png"
+      alt="얼굴이 여러 개이고 일부가 잘렸거나 얼굴 특징이 가려진 애니메이션 이미지"
+    />
+  </Frame>
+</Columns>
+
+## 대상별 안내
+
+대상 유형에 따라 요구 사항을 충족하는 방법이 다릅니다.
+
+### 실제 인물
+
+인물이 중앙에서 앞을 바라보는 상반신 사진을 사용하세요. 눈, 코, 입, 턱, 이마가 모두 보여야 하며, 무표정이나 살짝 미소 짓는 표정이 가장 적합합니다. 선글라스, 마스크, 얼굴에 댄 손, 눈을 많이 가리는 머리카락, 강한 역광, 흔들린 사진, 얼굴을 너무 가깝게 자른 사진은 피하세요.
+
+### 애니메이션 또는 생성형 캐릭터
+
+애니메이션 캐릭터와 AI 생성 캐릭터는 인물 사진처럼 구도를 잡으면 잘 작동합니다. 캐릭터 하나만 중앙에 배치하고 정면을 향하게 하며, 눈, 코, 입, 턱, 이마와 좌우 대칭인 머리 형태가 잘 보여야 합니다. 액션 장면, 군중 장면, 얼굴 일부만 보이는 이미지, 극적인 카메라 각도, 얼굴을 가리는 소품은 피하세요.
+
+### 동물 또는 마스코트 캐릭터
+
+동물 및 마스코트 아바타는 일반적인 반려동물 사진보다 사람처럼 보이는 마스코트 인물 사진이 적합합니다. 눈이 크고 잘 보이며, 주둥이 또는 코가 중앙에 있고, 입, 볼, 턱 또는 턱선이 뚜렷한 캐릭터를 정면에서 촬영한 상반신 구도로 사용하세요. 동물 전신 사진, 측면 사진, 작은 얼굴, 복잡한 야외 배경, 장난감을 입에 문 반려동물 사진은 피하세요.
+
+### 합성 캐릭터
+
+합성 캐릭터는 사람 또는 마스코트와 유사한 얼굴 배치일 때 가장 적합합니다. 눈 두 개, 콧대 또는 코와 유사한 형태, 입, 턱, 이마가 보이고 머리가 좌우 대칭인 캐릭터를 사용하세요. 화면만 있는 얼굴, 검은 바이저, 얼굴 구조가 보이지 않는 헬멧, 반사되는 마스크, 추상적인 머리 형태는 피하세요.
+
+## 아바타 생성에 실패한 경우
+
+`status: "failed"` 상태의 아바타에는 `failure_reason`에 실패 원인이 기록됩니다. 얼굴이 감지되지 않았다면 대상만 바꾸기보다 얼굴 구조가 더 뚜렷하고 정면을 향하는 이미지를 사용하는 것이 일반적인 해결 방법입니다.
+
+스타일화된 캐릭터, 마스코트, 합성 캐릭터는 시도할 때마다 인물 사진에 가까운 구도로 조정하세요. 눈, 코 부분, 입, 턱, 이마가 보이고 얼굴을 가리거나 시선을 분산시키는 요소가 없어야 합니다.
+
+조건에 맞는 이미지를 [아바타 만들기](/ko/guides/avatars#create-an-avatar)를 통해 업로드하세요.

@@ -1,0 +1,34 @@
+---
+title: "Compliance"
+description: "Beheer de bewaring en verwijdering van gegevens voor zakelijke accounts."
+---
+
+<Info>
+  Alles op deze pagina geldt alleen voor zakelijke accounts.
+</Info>
+
+## Aangepaste gegevensbewaring
+
+Open in het dashboard **Instellingen → Enterprise** en stel de **Bewaarperiode voor gegevens
+(dagen)** in. Hiermee bepaal je hoeveel dagen gegevens van modelaanroepen
+worden bewaard voor nieuwe API-runs. Wis de waarde om automatische verwijdering uit te schakelen.
+
+### Realtime
+
+Deze instellingen voor de bewaring van modelaanroepen zijn niet van toepassing op de Realtime API.
+
+## Geen gegevens bewaren
+
+Met de [Deletion API](/api-reference/runs/delete-a-runs-content)
+kun je de prompts, aanvraaginhoud en gegenereerde assets van een run verwijderen.
+Haal de benodigde uitvoer op en vraag verwijdering aan zodra de generatie
+is voltooid, zodat inhoud van modelaanroepen zo kort mogelijk wordt bewaard. Controleer het
+verwijderingsbewijs om de voltooiing te bevestigen. Afzonderlijk opgeslagen of gedeelde invoerassets
+moeten mogelijk afzonderlijk worden verwijderd.
+
+Facturatiegegevens en auditgegevens over verwijderingen blijven bewaard nadat de inhoud van een run is verwijderd.
+
+### Realtime
+
+Gesprekken die zijn geïntegreerd met onze Realtime API bewaren geen audio van klanten
+en gebruiken die audio niet voor training.

@@ -1,0 +1,193 @@
+---
+title: "Run"
+description: "Kirim, pantau, ambil, dan batalkan proses generasi."
+---
+
+Satu run adalah satu permintaan inferensi model. Mengirimkannya akan mencadangkan kredit dari saldo Anda dan langsung mengembalikan ID run. Setelah run selesai, ID tersebut mengarah ke file hasil.
+
+## Siklus hidup
+
+| Status | Arti |
+| --- | --- |
+| `queued` | Diterima, menunggu untuk dimulai |
+| `running` | Generasi sedang berlangsung |
+| `completed` | Hasil siap |
+| `failed` | Generasi gagal dan pencadangan kredit dilepas |
+| `canceled` | Dibatalkan oleh pemanggil |
+
+## Menghasilkan
+
+Kirim isi JSON datar ke `POST /v1/run/{model_id}`. [Entri katalog](/id/guides/models) model menentukan kolom yang dapat diterima oleh isi permintaan.
+
+```bash
+curl -X POST https://api.protoface.com/v1/run/minimax/minimax-h3 \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: product-shot-001" \
+  -d '{
+    "prompt": "A slow camera move around a ceramic lamp in a quiet studio.",
+    "duration_seconds": 8,
+    "quality": "768p",
+    "aspect_ratio": "16:9"
+  }'
+```
+
+Respons `202` memuat ID run, URL untuk memantau dan mengambil hasil, serta perkiraan kredit.
+
+```json
+{
+  "id": "run_...",
+  "object": "run",
+  "model": "minimax/minimax-h3",
+  "model_revision": "2026-08-20",
+  "operation": "video.general",
+  "status": "queued",
+  "queue_position": 0,
+  "credit_estimate": {
+    "pricing_version": "model-2026-08-15",
+    "estimated_credits": 29,
+    "maximum_reserved_credits": 29,
+    "lines": [
+      {
+        "operation": "video.general",
+        "model": "minimax-h3",
+        "meter": "output_seconds",
+        "unit": "second",
+        "quantity": 8,
+        "credits": 29
+      }
+    ]
+  },
+  "status_url": "/v1/runs/run_.../status",
+  "response_url": "/v1/runs/run_...",
+  "created_at": "2026-09-01T07:14:36.347084Z"
+}
+```
+
+`maximum_reserved_credits` adalah jumlah yang ditahan dari saldo Anda, sedangkan `lines` merincinya berdasarkan meter. `queue_position` menjadi `null` setelah run dimulai. [Kredit dan batas](/id/reference/quotas) menjelaskan penyelesaian tagihan.
+
+`metadata` menerima JSON arbitrer dan `external_id` menerima string; keduanya menghubungkan run dengan catatan di basis data Anda sendiri. Kunci yang diawali `protoface_` dicadangkan dan akan mengembalikan `error.code: "run.metadata_reserved"`.
+
+### Operasi
+
+Model dengan satu operasi akan menggunakannya secara default. Model dengan beberapa operasi mengharuskan `operation` disertakan dalam permintaan; jika tidak, akan dikembalikan `error.code: "run.operation_required"`. Menyebutkan operasi yang tidak dimiliki model akan mengembalikan `error.code: "run.operation_unsupported"`.
+
+## Idempotensi {#idempotency}
+
+Gunakan `Idempotency-Key` jika permintaan mungkin dicoba ulang. Menggunakan kembali kunci dengan isi permintaan yang sama akan mengembalikan run asli. Menggunakannya kembali dengan isi yang berbeda akan mengembalikan `409` dan `error.type: "conflict"`.
+
+Kunci dapat berupa string unik apa pun hingga 255 karakter, dan Protoface mengingatnya selama 24 jam.
+
+## Input media
+
+Model yang menerima gambar, video, atau audio dapat menggunakan:
+
+- ID `asset_...` yang dikembalikan oleh `POST /v1/assets` atau run sebelumnya.
+- URL publik.
+- URI data.
+
+Gunakan URL atau URI data untuk input sekali pakai. Gunakan ID aset untuk memakai ulang media di beberapa run. [Aset](/id/guides/assets) menjelaskan cara mengunggah dan menggunakannya kembali.
+
+Nama kolom, batas ukuran, dan jumlah maksimum file berbeda-beda menurut model. `GET /v1/models/{model_id}` memuat ketiganya.
+
+Model juga membatasi input yang dapat digunakan secara bersamaan. Tidak menyertakan kolom yang diwajibkan oleh kolom lain akan mengembalikan `error.code: "run.input_role_dependency"`, dan katalog mencantumkan persyaratan tersebut di `role_dependencies`. Mengirim kombinasi yang ditolak model akan mengembalikan `error.code: "run.input_role_conflict"`. Lihat [Model](/id/guides/models#operations).
+
+## Status
+
+Gunakan endpoint status ringan selama run aktif. Endpoint ini mengembalikan `status`, `progress`, `queue_position`, dan `error`, tetapi tidak menyertakan file.
+
+Lakukan polling sekitar sekali per detik, lalu berhenti setelah `status` menjadi `completed`, `failed`, atau `canceled`.
+
+```bash
+curl https://api.protoface.com/v1/runs/run_.../status \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+## Mengambil hasil
+
+Ambil seluruh objek setelah run selesai:
+
+```bash
+curl https://api.protoface.com/v1/runs/run_... \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+```json
+{
+  "id": "run_...",
+  "object": "run",
+  "model": "minimax/minimax-h3",
+  "model_revision": "2026-08-20",
+  "operation": "video.general",
+  "status": "completed",
+  "progress": 100,
+  "video": {
+    "url": "https://...",
+    "content_type": "video/mp4",
+    "file_name": "output.mp4",
+    "file_size": 3919397
+  },
+  "image": null,
+  "audio": null,
+  "outputs": [
+    {
+      "role": "output",
+      "modality": "video",
+      "type": "asset",
+      "asset_id": "asset_...",
+      "file": {
+        "url": "https://...",
+        "content_type": "video/mp4",
+        "file_name": "output.mp4",
+        "file_size": 3919397
+      },
+      "text": null,
+      "data": null
+    }
+  ],
+  "credits": { "pricing_version": "model-2026-08-15", "reserved": 29, "charged": 29 },
+  "error": null,
+  "metadata": {},
+  "external_id": null,
+  "created_at": "2026-09-01T05:13:51.540770Z",
+  "started_at": "2026-09-01T05:16:40.595801Z",
+  "completed_at": "2026-09-01T05:26:02.667683Z"
+}
+```
+
+`outputs` adalah hasil lengkap. Setiap entri memiliki `modality` dan `type` bernilai `asset`, `text`, atau `data`, dengan nilainya berada di kolom `file`, `text`, atau `data` yang sesuai. Entri file memuat `asset_id` untuk diteruskan ke run berikutnya.
+
+Satu file untuk modality tertentu juga disalin ke `image`, `video`, atau `audio` sebagai pintasan. Hasil multi-bagian, teks, dan data terstruktur hanya muncul di `outputs`.
+
+`credits` mencatat `reserved` dan `charged` berdasarkan `pricing_version` yang ditetapkan saat pembuatan. Rentang `created_at` hingga `started_at` adalah waktu antre, sedangkan rentang `started_at` hingga `completed_at` adalah waktu generasi.
+
+Run yang gagal menyimpan `error.code` dan `error.message`. Run yang tidak dikenai biaya melaporkan `charged` sebagai `0` dan mempertahankan `reserved` pada jumlah awal yang ditahan.
+
+## Membatalkan
+
+Run yang mengantre dan sedang berjalan dapat dibatalkan.
+
+```bash
+curl -X POST https://api.protoface.com/v1/runs/run_.../cancel \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+Membatalkan sebelum pekerjaan dimulai akan melepaskan jumlah yang ditahan dan melaporkan `charged` sebagai `0`. Membatalkan setelah pekerjaan dimulai akan mengenakan biaya sebesar jumlah yang dicadangkan. Run yang sudah selesai akan mengembalikan `409` dengan `error.code: "run.not_cancelable"`.
+
+## Mencantumkan run dan peristiwa
+
+Daftar diurutkan dari yang terbaru dan menggunakan paginasi melalui `limit` dan `starting_after`, yang menerima ID run. `has_more` dan `next_cursor` menandakan adanya halaman berikutnya.
+
+```bash
+curl "https://api.protoface.com/v1/runs?limit=20" \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+`/events` mengembalikan riwayat terurut untuk satu run, yang berguna untuk memeriksa kemajuan secara terperinci dan melakukan debugging.
+
+```bash
+curl https://api.protoface.com/v1/runs/run_.../events \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+Peristiwa diurutkan berdasarkan `sequence`. Peristiwa terminal (`run.completed`, `run.failed`, `run.canceled`) menyertakan `credits_charged` di `data`, sehingga endpoint ini dapat digunakan untuk mencocokkan tagihan.

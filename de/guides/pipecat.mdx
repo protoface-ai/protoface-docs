@@ -1,0 +1,91 @@
+---
+title: "Pipecat"
+description: "Füge einem Pipecat-Workflow einen live gerenderten Avatar hinzu."
+---
+
+Wenn dein Sprachagent mit Pipecat läuft, fügt `pipecat-protoface` als Videodienst einen Protoface-Avatar hinzu. Der Dienst startet eine gehostete Sitzung, übernimmt die Sprache des Assistenten aus dem Workflow und gibt synchronisierte Audio- und Videoframes an deinen Ausgabetransport aus.
+
+Protoface pflegt das offizielle Community-Plugin für Pipecat. Pipecat dokumentiert den Dienst unter [docs.pipecat.ai](https://docs.pipecat.ai/api-reference/server/services/video/protoface).
+
+Wenn du Pipecat nicht verwendest, unterstützt Protoface viele weitere Plattformen und SDKs. Weitere Informationen findest du unter [Weitere Integrationen](/de/guides/more-integrations).
+
+## Installation
+
+```bash
+uv add pipecat-protoface
+```
+
+Installiere die Pipecat-Extras für deinen Transport, STT-, LLM-, TTS- oder Realtime-Modell separat.
+
+## Grundlegende Verwendung
+
+Erstelle den Dienst mit einem API-Schlüssel und einer Avatar-ID:
+
+```python
+import os
+
+from pipecat_protoface import ProtofaceVideoService
+
+protoface = ProtofaceVideoService(
+    api_key=os.environ["PROTOFACE_API_KEY"],
+    avatar_id=os.environ["PROTOFACE_AVATAR_ID"],
+)
+```
+
+Füge ihn dann nach TTS und vor `transport.output()` ein:
+
+```python
+pipeline = Pipeline([
+    transport.input(),
+    stt,
+    context_aggregator.user(),
+    llm,
+    tts,
+    protoface,
+    transport.output(),
+    context_aggregator.assistant(),
+])
+```
+
+`protoface` gibt anschließend synchronisierte Audio- und Videoframes des Avatars an die nachfolgenden Komponenten aus.
+
+## Realtime-Speech-to-Speech
+
+Füge `protoface` nach dem Realtime-Modell und vor dem Ausgabetransport ein:
+
+```python
+pipeline = Pipeline([
+    transport.input(),
+    context_aggregator.user(),
+    gemini_live,
+    context_aggregator.assistant(),
+    protoface,
+    transport.output(),
+])
+```
+
+## Konfiguration
+
+Lege beide Variablen in der Umgebung des Pipecat-Workers fest.
+
+- `PROTOFACE_API_KEY`: Authentifiziert Aufrufe an Protoface.
+- `PROTOFACE_AVATAR_ID`: Zu rendernder Avatar. Beginne mit `av_stock_001` oder verwende eine ID aus `/v1/avatars`.
+
+## Optionen von ProtofaceVideoService
+
+| Option | Zweck |
+| --- | --- |
+| `api_key` | Protoface-API-Schlüssel. |
+| `avatar_id` | Zu rendernder Avatar. Verwende eine ID aus dem Dashboard oder `/v1/avatars`. |
+| `api_url` | Basis-URL der Protoface API. Standardmäßig `https://api.protoface.com`. |
+| `max_duration_seconds` | Optionale Obergrenze für die Protoface-Sitzung. |
+| `metadata` | Kundenseitiges JSON, das an die Protoface-Sitzung angehängt wird. |
+| `settings` | Erweiterte Einstellungen für Pufferung und Client-Bereitschaft. |
+
+## Lebenszyklus
+
+`ProtofaceVideoService` öffnet beim Start des Workflows eine Sitzung. Die Sitzung durchläuft die Zustände `queued`, `starting` und `running`. Sprache, die erzeugt wird, bevor der Avatar bereit ist, wird gepuffert und anschließend gestreamt. Beim Beenden des Workflows wird die Sitzung beendet. Die Abrechnung wird auf die nächste Minute aufgerundet. Informationen zu den Obergrenzen findest du unter [Kontingente und Limits](/de/reference/quotas).
+
+## Kompatibilität
+
+Getestet mit Pipecat v1.4.0+ und Python 3.11+. Das [Plugin-Repository](https://github.com/protoface-ai/protoface-plugin-pipecat) enthält aktuelle Beispiele und Kompatibilitätshinweise.

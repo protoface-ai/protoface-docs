@@ -1,0 +1,73 @@
+---
+title: "Authentifizierung"
+description: "Erfahren Sie, wie Sie API-Schlüssel und Scopes verwenden und sicher aufbewahren."
+---
+
+Die meisten Anfragen benötigen einen API-Schlüssel, der als Bearer-Token übermittelt wird. Ein im [Dashboard](https://app.protoface.com) erstellter Schlüssel ist ein Produktionsschlüssel für `https://api.protoface.com` und kann ohne Aktivierung oder Wechsel der Umgebung verwendet werden. Ein Schlüssel gilt sowohl für die Mediengenerierung als auch für Realtime-Sitzungen.
+
+Das vollständige Secret wird beim Erstellen des Schlüssels nur einmal angezeigt. Speichern Sie es zu diesem Zeitpunkt. In der Schlüsselliste werden später nur `sk_live_` und die letzten vier Zeichen angezeigt, zum Beispiel `sk_live_ABCD`. Diese Kurzkennung kann nicht zur Authentifizierung verwendet werden. `sk_live_` ist das einzige Präfix für Kunden-API-Schlüssel; es zeigt nicht an, dass eine Anfrage erfolgreich authentifiziert wurde.
+
+```http
+Authorization: Bearer sk_live_...
+```
+
+Nur `GET /v1/status` und `GET /v1/billing/plans` benötigen keinen Schlüssel. Die meisten anderen `/v1`-Aufrufe verwenden den oben genannten Bearer-Header; [Agora](#agora) verwendet `X-API-Key`. Bewahren Sie das vollständige Secret in der Umgebung auf. Ersetzen Sie `sk_live_...` in Beispielen durch dieses Secret.
+
+```bash
+export PROTOFACE_API_KEY="sk_live_..."
+```
+
+## Schlüssel testen
+
+`GET /v1/models` gibt bei einem funktionierenden Schlüssel `200` zurück. Ihr Tarif und Ihr Guthaben haben keinen Einfluss auf diesen Aufruf, auch nicht beim Free-Tarif. Bei unzureichendem Guthaben gibt ein kostenpflichtiger Aufruf `402` zurück, keinen Authentifizierungsfehler.
+
+```bash
+curl https://api.protoface.com/v1/models \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+Die Zeile mit `-H` ist erforderlich. Ein einfacher Aufruf von `GET https://api.protoface.com/v1/models` ohne Header gibt `401` mit `error.code: "missing_authorization"` zurück.
+
+## Agora {#agora}
+
+Die Agora Generic Avatar-Endpunkte `POST /v1/agora/session/start` und `DELETE /v1/agora/session/stop` verwenden denselben vollständigen API-Schlüssel in einem anderen Header:
+
+```http
+X-API-Key: sk_live_...
+```
+
+Übermitteln Sie das Secret direkt als Headerwert, ohne ein `Bearer`-Schema. Ein fehlender oder leerer `X-API-Key` gibt `401` mit `error.code: "missing_api_key"` zurück, selbst wenn ein Authorization-Header vorhanden ist.
+
+## Authentifizierungsprobleme beheben {#troubleshoot-authentication}
+
+Verwenden Sie den stabilen Wert von `error.code`, um den nächsten Schritt zu bestimmen:
+
+| `error.code` | HTTP | Was ist zu prüfen? |
+| --- | --- | --- |
+| `missing_authorization` | 401 | Ein Bearer-Header fehlt oder ist fehlerhaft. Prüfen Sie, ob die Anfrage tatsächlich `Authorization: Bearer` gefolgt vom vollständigen Secret sendet und nicht die Kurzkennung aus dem Dashboard oder einen Platzhalter. Der Schlüssel wurde noch nicht abgefragt. |
+| `missing_api_key` | 401 | Bei einem Agora-Aufruf fehlt der Wert für `X-API-Key`. Übermitteln Sie das vollständige Secret in diesem Header. |
+| `api_key.unknown` | 401 | Der übermittelte API-Schlüssel stimmt mit keinem Schlüssel überein. Prüfen Sie das gespeicherte vollständige Secret und den für diesen Endpunkt erforderlichen Header. |
+| `api_key.revoked` | 401 | Der Schlüssel wurde widerrufen. Verwenden Sie einen aktiven Schlüssel. |
+| `api_key.expired` | 401 | Der Schlüssel ist abgelaufen. Verwenden Sie einen noch gültigen Schlüssel. |
+| `api_key.environment` | 401 | Der Schlüssel gehört zu einer anderen Umgebung als der Host. Verwenden Sie einen Schlüssel von `app.protoface.com` mit `api.protoface.com`. |
+| `org.suspended` | 403 | Das Konto ist gesperrt. |
+| `api_key.scope_required` | 403 | Der Schlüssel ist gültig, verfügt aber nicht über den für diesen Aufruf erforderlichen Scope. Siehe [Scopes](#scopes). |
+
+Ein Wechsel der Schlüssel behebt `missing_authorization` nicht, wenn die Anfrage weiterhin einen fehlenden oder fehlerhaften Header sendet. Prüfen Sie die ausgehende Anfrage im aufrufenden Prozess und kontrollieren Sie, ob ein Proxy oder eine Weiterleitung den Header entfernt. Untersuchen Sie die Anfrage lokal und schwärzen Sie dabei das Secret. Geben Sie das Secret oder eine ungeschwärzte Anfrage nicht an den Support weiter. Fügen Sie bei Bedarf die `request_id` hinzu.
+
+[Authentifizierungscodes](/de/reference/errors#authentication-codes) enthält die genauen Bedingungen für die Auswertung. `error.message` bietet einen lesbaren Kontext, sein Wortlaut kann sich jedoch ändern.
+
+## Scopes {#scopes}
+
+Ein Schlüssel ist entweder uneingeschränkt und hat Zugriff auf die gesamte API oder auf benannte Scopes beschränkt. Für die Mediengenerierung sind beide folgenden Scopes erforderlich, da das Erstellen eines Runs und das Abrufen seines Ergebnisses getrennte Berechtigungen sind.
+
+| Scope | Zugriff |
+| --- | --- |
+| `runs:write` | Runs erstellen und abbrechen |
+| `runs:read` | Runs auflisten, Status abfragen und Ergebnisse abrufen |
+
+Ein gültiger Schlüssel ohne den erforderlichen Scope gibt `403` mit `error.code: "api_key.scope_required"` zurück.
+
+## Browser und Embeds
+
+Bewahren Sie API-Schlüssel serverseitig auf. Alles, was an einen Browser ausgeliefert wird, kann ausgelesen werden. Mit [Embeds](/de/guides/embeds) können Besucher direkt auf einen Avatar zugreifen. Dabei wird eine öffentliche Embed-ID (`emb_...`) verwendet, die keinen Kontozugriff gewährt.

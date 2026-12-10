@@ -1,0 +1,33 @@
+---
+title: "Tuân thủ"
+description: "Kiểm soát thời gian lưu giữ và xóa dữ liệu dành cho doanh nghiệp."
+---
+
+<Info>
+  Mọi nội dung trên trang này chỉ áp dụng cho tài khoản doanh nghiệp.
+</Info>
+
+## Thời gian lưu giữ dữ liệu tùy chỉnh
+
+Trong bảng điều khiển, mở **Settings → Enterprise** rồi đặt **Thời gian lưu giữ dữ liệu
+(ngày)**. Cài đặt này kiểm soát số ngày dữ liệu về các lần gọi mô hình được
+lưu giữ cho các lần chạy API mới. Xóa giá trị để tắt tính năng xóa tự động.
+
+### Realtime
+
+Các tùy chọn kiểm soát thời gian lưu giữ dữ liệu về lần gọi mô hình này không áp dụng cho Realtime API.
+
+## Không lưu giữ dữ liệu
+
+[Deletion API](/api-reference/runs/delete-a-runs-content)
+cho phép bạn xóa lời nhắc, nội dung yêu cầu và tài sản được tạo của một lần chạy.
+Lấy các đầu ra bạn cần, sau đó yêu cầu xóa ngay khi quá trình tạo hoàn tất để giảm thiểu thời gian lưu giữ
+nội dung về lần gọi mô hình. Kiểm tra biên nhận xóa để xác nhận đã hoàn tất. Các tài sản đầu vào
+được lưu trữ hoặc chia sẻ riêng có thể cần được xóa riêng.
+
+Bản ghi thanh toán và kiểm tra xóa vẫn được lưu sau khi nội dung lần chạy bị xóa.
+
+### Realtime
+
+Các cuộc hội thoại được tích hợp với Realtime API của chúng tôi không lưu giữ âm thanh của khách hàng
+hoặc sử dụng âm thanh của khách hàng để huấn luyện.

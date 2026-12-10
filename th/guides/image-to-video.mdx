@@ -1,0 +1,27 @@
+---
+title: "ทำให้ภาพเคลื่อนไหว"
+description: "ใช้ภาพนิ่งเป็นเฟรมแรกของคลิปที่สร้างขึ้น"
+---
+
+โมเดลวิดีโอสามารถเริ่มต้นจากภาพนิ่งที่คุณระบุได้ โดยใส่ภาพในฟิลด์ที่โมเดลนั้นใช้สำหรับเฟรมแรก ซึ่งระบุได้ด้วย URL สาธารณะ, data URI หรือ ID `asset_...` ในตัวอย่างด้านล่าง MiniMax H3 ใช้ฟิลด์ `first_frame`
+
+```bash
+curl -X POST https://api.protoface.com/v1/run/minimax/minimax-h3 \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "prompt": "The sailboat holds course as morning light fills the bay.",
+    "duration_seconds": 8,
+    "quality": "768p",
+    "aspect_ratio": "16:9",
+    "first_frame": "https://example.com/sailboat.png"
+  }'
+```
+
+เมื่อการรันเสร็จ คลิปจะอยู่ที่ `video.url`
+
+ภาพนิ่งจาก [สร้างภาพ](/th/guides/generate-image) มี `asset_id` อยู่ใน `outputs` ของการรันนั้นแล้ว คุณจึงส่ง ID นี้ไปยังการรันถัดไปได้โดยตรง แทนการดาวน์โหลดไฟล์
+
+โมเดลมีข้อจำกัดเกี่ยวกับอินพุตที่ใช้ร่วมกันได้ สำหรับ MiniMax H3 ค่า `last_frame` ต้องใช้ร่วมกับ `first_frame` และหากส่งเพียงค่าเดียว ระบบจะส่งกลับ `error.code: "run.input_role_dependency"` ทั้งสองเฟรมใช้ร่วมกับ `reference`, `reference_video` หรือ `audio` ไม่ได้ และหากส่งพร้อมกัน ระบบจะส่งกลับ `error.code: "run.input_role_conflict"`
+
+หลายโมเดลมีการทำภาพเคลื่อนไหวเป็น operation แยกต่างหากคือ `video.animate` ซึ่งรับภาพนิ่งผ่าน `image` และต้องระบุ `operation` ตรวจสอบ[รายการแค็ตตาล็อก](/th/guides/models#operations)ของโมเดลที่คุณเรียกใช้

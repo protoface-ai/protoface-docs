@@ -1,0 +1,134 @@
+---
+title: "埋め込み"
+description: "ライブ会話用の共有リンク、iframe、自分で作成したUIの使い方を説明します。"
+---
+
+埋め込みを使うと、すぐに使えるアバター（カスタムまたは標準）と訪問者が会話できます。会話はProtofaceがホストするため、エージェントの構築もページへのAPIキーの埋め込みも不要です。必要なのは公開埋め込みIDだけです。
+
+3つの方法はすべて、同じ設定、クレジット、制限を共有します。
+
+| 方法 | 機能 |
+| --- | --- |
+| 共有リンク | Protofaceがホストするページを開き、誰にでも共有できます。 |
+| iframe埋め込み | 自分のサイトのページにアバターを表示します。 |
+| カスタムUI | `protoface-client`を使って、会話を独自のインターフェースで表示します。 |
+
+## デフォルトの埋め込み
+
+すべてのすぐに使えるアバターにはデフォルトの埋め込みがあり、制限を設定するまではすべてのオリジンで有効です。
+
+1. [ダッシュボード](https://app.protoface.com)で**Avatars**を開きます。
+2. すぐに使えるアバターを選択し、**Embed**を選びます。
+3. **Current Embed**でデフォルトの埋め込みを確認します。
+
+このパネルでは、イントロ、配置、会話の制限、ドメイン制限を設定できます。音声と指示は、アバターの**Avatar Settings**で設定し、そのアバターを使用するすべての場所に適用されます。
+
+## 追加の埋め込み
+
+**New Embed**を選ぶと、別のサイト、環境、キャンペーン向けに2つ目の設定を作成できます。デフォルトで有効になっており、ドメイン制限はオフです。
+
+制限するには、**Advanced Options**を開き、**Domain Restrictions**をオンにして、**Allowed Website Origins**にオリジンを追加します。オリジンはスキーム、ホスト、任意のポートで構成されます。パス、クエリ文字列、フラグメント、ワイルドカードは指定できません。
+
+| 許可される形式 | 拒否される形式 |
+| --- | --- |
+| `https://acme.com` | `https://acme.com/products` |
+| `https://app.acme.com` | `https://acme.com/*` |
+| `http://localhost:3000` | `*.acme.com` |
+
+1行に1つのオリジンを指定します。ドメインとサブドメインはそれぞれ個別に指定する必要があるため、`https://acme.com`を指定しても`https://www.acme.com`は許可されません。
+
+制限がオフの場合、埋め込みはどのウェブサイトでも動作するため、テストに便利です。本番環境では、実際に使用するオリジンに埋め込みを制限してください。
+
+## 共有リンク
+
+Embedパネルの共有リンクを開くと、Protofaceがホストするページが表示されます。サイトへの追加は不要です。
+
+## iframe埋め込み
+
+パネルから**Embed Code**をコピーします。
+
+```html
+<protoface-avatar embed-public-id="emb_..."></protoface-avatar>
+<script src="https://app.protoface.com/embed-widget.js" async></script>
+```
+
+コピーする前に**Placement**を設定してください。配置は埋め込み設定に保存され、そのIDを使用するすべての場所に適用されます。**Inline**は通常のドキュメントフローに表示されます。四隅への配置は、訪問者がスクロールしても表示され続けます。
+
+インライン埋め込みは利用可能な幅いっぱいに広がります。スニペットにはポートレート画像に基づくアスペクト比が設定されています。どちらもCSSで上書きできます。
+
+```css
+protoface-avatar {
+  width: min(100%, 720px);
+  aspect-ratio: 16 / 9;
+}
+```
+
+### 埋め込みイベント
+
+`<protoface-avatar>`要素は会話の進行に応じてブラウザーイベントを発火します。これを使ってページの表示を更新できます。イベントは状態を通知するもので、状態を制御するものではありません。イベントをリッスンしなくても埋め込みは動作します。
+
+```html
+<p id="avatar-status">Ready to talk</p>
+
+<script>
+  const avatar = document.querySelector("protoface-avatar");
+  const status = document.querySelector("#avatar-status");
+
+  avatar.addEventListener("protoface-avatar:conversation-started", () => {
+    status.textContent = "Conversation started";
+  });
+
+  avatar.addEventListener("protoface-avatar:ended", () => {
+    status.textContent = "Conversation ended";
+  });
+</script>
+```
+
+要素またはその親要素でイベントをリッスンします。`detail`にペイロードが含まれます。
+
+| イベント | 発生するタイミング | `detail`に含まれる情報 |
+| --- | --- | --- |
+| `protoface-avatar:config-loaded` | 設定の読み込み完了時 | `enabled`、`avatarName`、`placement` |
+| `protoface-avatar:consent-changed` | 同意チェックボックスの状態変更時 | `checked` |
+| `protoface-avatar:conversation-started` | 会話の作成時 | `room`、`expiresAt` |
+| `protoface-avatar:live` | 会話の接続時 | `room` |
+| `protoface-avatar:transcript` | 訪問者またはアバターの発話時（複数回発火する場合があります） | `role`、`content`、`final` |
+| `protoface-avatar:ended` | 会話の終了時 | `reason`、`failed` |
+| `protoface-avatar:error` | 埋め込みで処理を完了できないとき | `code`、`message` |
+| `protoface-avatar:closed` | 訪問者が四隅配置の埋め込みを非表示にしたとき | `reason` |
+| `protoface-avatar:reopened` | 訪問者が四隅配置の埋め込みを再表示したとき | なし |
+
+トランスクリプトの`role`は`user`または`agent`です。トランスクリプトの該当部分が完成すると、`final`は`true`になります。`room`は個々の会話を識別します。
+
+## カスタムUI
+
+`protoface-client`を使うと、独自のレイアウトで同意、コントロール、配置、トランスクリプト、エラー、ステータスを管理できます。[会話のクイックスタート](https://github.com/protoface-ai/protoface-quickstart-conversations)をベースにして、Embedパネルの公開IDに差し替えてください。
+
+フロントエンドに必要なのはそのIDだけです。埋め込み設定とアカウントの制限は、引き続きサーバー側で適用されます。
+
+## 訪問者に表示される内容
+
+iframeと共有リンクでは、ポートレートとイントロの後に、同意とマイクへのアクセスが表示されます。カスタムUIでは、同じ手順を独自のデザインで表示します。訪問者はいつでも会話を終了できます。また、ホスト型UIでは、埋め込みが無効の場合、上限に達した場合、またはサービスが停止している場合に、その旨が表示されます。
+
+Protofaceはアバターのインフラストラクチャを提供します。アバターを共有または埋め込む際に、適切なAI利用の開示、必要な同意の取得、適用法令の遵守を行う責任はお客様にあります。
+
+## アクセスと制限
+
+すべての会話で埋め込み所有者のクレジットが消費され、同時セッション数の上限にカウントされます。
+
+| 設定 | 効果 |
+| --- | --- |
+| Deactivate | 新しい会話を停止し、設定は保持します |
+| Regenerate Link | 新しい公開IDを発行します。既存のiframe埋め込み、カスタムUI、共有リンクは動作しなくなります |
+| Starts per Hour | 埋め込みで開始できる会話数を制限します |
+| Active per Visitor | 訪問者ごとの同時会話数を制限します |
+| Max Seconds | 設定時間の経過後に会話を終了します。上限は3,600秒です |
+
+## トラブルシューティング
+
+| 症状 | 確認項目 |
+| --- | --- |
+| アバターが表示されない | 埋め込みが有効か確認します。ドメイン制限がオンの場合は、ページのオリジンが**Allowed Website Origins**に登録されているか確認します。 |
+| アバターが訪問者の声を聞き取れない | このオリジンに対するブラウザーのマイク許可を確認してから、ページを再読み込みします。 |
+| 会話が始まらない | **Starts per Hour**、**Active per Visitor**、アカウントのクレジット残高を確認します。 |
+| 古いリンクで404が表示される | 公開IDが再生成されています。**Avatars**を開いて**Embed**を選び、現在の共有リンクまたは埋め込みコードをコピーします。 |

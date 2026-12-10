@@ -1,0 +1,45 @@
+---
+title: "Användning"
+description: "Läs kontots kostnader per dag, åtgärd och gränssnitt."
+---
+
+`GET /v1/usage` returnerar kontots totalsummor för en månad eller ett anpassat
+intervall och räknar endast avslutat arbete. Uppgifterna släpar efter aktiva sessioner, så använd dem inte
+för att styra sessioner i realtid. För en enskild pågående session läser du `usage`
+i sessionsobjektet i stället.
+
+## Aktuell månad
+
+```bash
+curl "https://api.protoface.com/v1/usage?period=current_month" \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+`period` accepterar `current_month` eller `previous_month` och kan inte
+kombineras med `period_start` och `period_end`.
+
+| Fält | Betydelse |
+| --- | --- |
+| `period_start` / `period_end` | Tidsperioden som totalsummorna omfattar |
+| `credits_charged` | Krediter som slutreglerats under perioden |
+| `by_operation` | Krediter per fakturerbar åtgärd, till exempel `video.general` |
+| `by_billing_surface` | Krediter uppdelade per gränssnitt, till exempel `api` och `studio` |
+| `daily_credits_by_billing_surface` | Samma uppdelning per kalenderdag |
+| `by_quality` | Krediter per kvalitetsnivå |
+| `recent_charges` | De enskilda debiteringarna bakom totalsummorna |
+| `billable_seconds` / `sessions` | Realtime-sessionernas tid och antal |
+| `by_speech_billing_mode` | Realtime-krediter uppdelade efter faktureringsläge för tal |
+| `by_embed` | Realtime-krediter per inbäddning |
+
+Dagliga intervall är i UTC, om du inte anger `time_zone` som ett IANA-namn, till exempel
+`America/Los_Angeles`.
+
+## Anpassat intervall
+
+```bash
+curl "https://api.protoface.com/v1/usage?period_start=2026-06-01T00:00:00Z&period_end=2026-07-01T00:00:00Z" \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+Båda gränserna anges i ISO-8601 UTC, där `period_start` är inkluderande och
+`period_end` exkluderande.

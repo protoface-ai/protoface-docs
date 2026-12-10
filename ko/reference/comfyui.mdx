@@ -1,0 +1,59 @@
+---
+title: "ComfyUI"
+description: "Protoface를 사용해 ComfyUI 워크플로에서 이미지, 동영상, 오디오를 생성하는 방법을 알아보세요."
+---
+
+공식 [Protoface 확장 프로그램](https://protoface.com/comfyui)은 ComfyUI에 모델별 노드를 추가합니다.
+생성은 Protoface API를 통해 실행되므로 Protoface 노드에 사용할 모델 가중치를 다운로드하거나 로컬 GPU를 준비할 필요가 없습니다. 프롬프트와 참조 미디어를 연결한 다음 결과를 미리 보고, 저장하거나 다른 노드로 전달하세요.
+
+**ComfyUI 0.41.0 이상**, Python **3.10 이상**, [대시보드](https://app.protoface.com)에서 발급한 API 키가 필요합니다. 생성에는 Protoface API 크레딧이 사용되며, 요금은 동일한 [모델별 요금](https://protoface.com/pricing)이 적용됩니다.
+확장 프로그램은 무료로 설치할 수 있습니다.
+
+## ComfyUI Manager로 설치하기
+
+1. ComfyUI에서 **Extensions** 또는 **Manager**를 엽니다.
+2. **Protoface**를 검색하고 [Comfy Registry](https://registry.comfy.org/nodes/protoface-nodes)에 **protoface**가 게시한 **protoface-nodes**를 설치합니다.
+3. ComfyUI를 다시 시작하고 브라우저를 새로고침합니다.
+4. 오른쪽 아래의 **Protoface**를 클릭하고 API 키를 입력합니다.
+
+Manager에 패키지가 표시되지 않으면 카탈로그를 새로고침하세요. Git, ZIP, Windows portable, Desktop 설치 방법은 [설치 가이드](https://github.com/protoface-ai/protoface-comfyui/blob/master/docs/installation.md)를 참조하세요.
+
+키는 ComfyUI 서버 메모리에 보관되며 내보낸 워크플로에서 제외됩니다. 서버를 다시 시작한 뒤 키를 다시 입력하세요. 공유 서버에서 워크플로를 실행할 수 있는 사용자는 모두 설정된 키를 사용할 수 있습니다.
+
+## 첫 생성 실행하기
+
+**Templates → Protoface 확장 프로그램**을 열고 포함된 워크플로를 선택하거나, Add Node에서 **Protoface**, **MiniMax H3**, **LTX 2.5**와 같은 모델 이름 또는 **Text to Video**와 같은 작업을 검색하세요.
+
+프롬프트를 입력하고 모델 제어 항목을 설정한 다음 그래프를 대기열에 추가합니다. 기본 이미지, 동영상, 오디오 연결을 사용하면 참조 미디어를 활용하고 결과를 다음 단계로 전달할 수 있습니다. **Protoface Reuse Result Asset**은 결과를 다시 업로드하지 않고 기존 결과를 다른 Protoface 생성에 전달합니다.
+
+[워크플로 가이드](https://github.com/protoface-ai/protoface-comfyui/tree/master/example_workflows)에서는 포함된 동영상, 참조 미디어, 에셋 재사용, 복구 템플릿을 설명합니다. 확장 프로그램을 설치하면 모델 노드를 검색할 수 있습니다. Registry와 Manager 검색에서는 패키지 자체를 찾을 수 있습니다.
+
+## 새 생성 요청 또는 실행 복구
+
+동일한 요청을 재사용하거나 재개하려면 **generation_id**를 고정합니다. 새 유료 생성을 요청하려면 값을 증가시킵니다. 프롬프트, 모델 제어 항목 또는 참조 입력을 변경해도 새 요청이 생성됩니다. 생성 ID는 모델의 무작위 시드와 별개입니다.
+
+실행이 중단되면 워크플로와 생성 ID를 유지한 채 다시 대기열에 추가하세요. **Protoface Resume Run**은 새 생성을 제출하지 않고 실행 ID로 기존 실행을 가져옵니다. 기록된 작업을 복구할 수 있도록 업데이트 중에도 확장 프로그램의 로컬 상태 디렉터리를 유지하세요. 취소는 최선의 노력으로 처리되며 환불을 보장하지 않습니다.
+
+## 모델 및 확장 프로그램 업데이트
+
+호환되는 새 모델이나 제어 항목을 사용하려면 **Protoface → Refresh catalog**를 클릭한 다음 ComfyUI를 다시 시작하고 브라우저를 새로고침합니다. 이러한 업데이트에는 확장 프로그램을 다시 설치할 필요가 없습니다. Protoface 설정에는 새 어댑터가 필요한 작업이 표시됩니다. 호환되는 작업은 계속 로드됩니다.
+
+확장 프로그램을 업데이트하려면 Manager에서 승인된 최신 Registry 버전을 설치한 다음 다시 시작하고 새로고침합니다. 새 제어 유형이나 미디어 어댑터를 사용하려면 확장 프로그램 업데이트가 필요할 수 있습니다. 설치된 사본은 하나만 유지하세요.
+
+## 헤드리스 및 호스팅 환경에서 사용하기
+
+지속 실행 또는 헤드리스 환경에서는 ComfyUI를 시작하기 전에 `PROTOFACE_API_KEY_FILE`을 키가 들어 있는 비공개 파일의 경로로 설정하세요. 서버 환경에 `PROTOFACE_API_KEY`를 설정할 수도 있습니다. 자격 증명은 워크플로 JSON에 포함하지 마세요. API 형식 워크플로에는 각 워크플로/노드마다 안정적이고 고유한 `request_scope`가 필요합니다. 요청을 복구할 때도 이 값을 유지하세요.
+
+로컬 ComfyUI와 독립 사용자 지정 노드 설치를 허용하는 호스팅 서비스에서는 이 확장 프로그램을 사용할 수 있습니다. Desktop 사용자는 설치 가이드의 관리형 환경 지침을 따르세요. **Comfy Cloud는 현재 Protoface 확장 프로그램 설치를 허용하지 않습니다.** Comfy 크레딧으로는 Protoface API 생성을 결제할 수 없습니다.
+
+## 문제 해결
+
+| 문제 | 확인할 사항 |
+| --- | --- |
+| Protoface 노드가 표시되지 않음 | 다시 시작하고 새로고침한 뒤 시작 로그를 확인하고 설치된 사본이 하나뿐인지 확인하세요. |
+| 인증 또는 크레딧 오류 | 다시 시작한 뒤 API 키를 다시 입력하고 계정의 API 크레딧을 확인하세요. |
+| 새 모델이 표시되지 않음 | 카탈로그를 새로고침하고 다시 시작한 뒤 새로고침하세요. Protoface 설정에서 건너뛴 작업이 있는지 확인하세요. |
+| 실행 시간 초과 | 생성 ID를 고정한 채 다시 대기열에 추가하거나 실행 ID로 Resume Run을 사용하세요. |
+
+[전체 문제 해결 가이드](https://github.com/protoface-ai/protoface-comfyui/blob/master/docs/installation.md#troubleshooting)를 참조하세요.
+지원 요청에는 확장 프로그램 버전과 실행 ID를 포함하되 API 키는 절대 포함하지 마세요.

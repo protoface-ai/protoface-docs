@@ -1,0 +1,60 @@
+---
+title: "ComfyUI"
+description: "Générez des images, des vidéos et de l’audio à partir de votre workflow ComfyUI avec Protoface."
+---
+
+L’[extension officielle de Protoface](https://protoface.com/comfyui) ajoute à ComfyUI des nœuds spécifiques aux modèles.
+La génération passe par la Protoface API : vous n’avez donc pas besoin de télécharger les poids des modèles ni de disposer d’un GPU local pour utiliser les nœuds Protoface. Reliez des prompts et des médias de référence, puis prévisualisez et enregistrez les résultats, ou transmettez-les à un autre nœud.
+
+Vous avez besoin de **ComfyUI 0.41.0 ou d’une version ultérieure**, de Python **3.10 ou d’une version ultérieure** et d’une clé API disponible depuis le [tableau de bord](https://app.protoface.com). Les générations utilisent vos crédits Protoface API, aux mêmes [tarifs que les modèles](https://protoface.com/pricing).
+L’extension est gratuite à installer.
+
+## Installer avec ComfyUI Manager
+
+1. Ouvrez **Extensions** ou **Manager** dans ComfyUI.
+2. Recherchez **Protoface**, puis installez **protoface-nodes**, publié par
+   **protoface** sur [Comfy Registry](https://registry.comfy.org/nodes/protoface-nodes).
+3. Redémarrez ComfyUI et actualisez le navigateur.
+4. Cliquez sur **Protoface** dans le coin inférieur droit et saisissez votre clé API.
+
+Si le package n’apparaît pas dans Manager, actualisez son catalogue. Pour les instructions d’installation avec Git, ZIP, Windows portable et Desktop, consultez le [guide d’installation](https://github.com/protoface-ai/protoface-comfyui/blob/master/docs/installation.md).
+
+La clé reste dans la mémoire du serveur ComfyUI et n’est pas incluse dans les workflows exportés. Saisissez-la à nouveau après le redémarrage du serveur. Toute personne pouvant exécuter des workflows sur un serveur partagé peut utiliser la clé configurée.
+
+## Effectuer votre première génération
+
+Ouvrez **Templates → l’extension Protoface** et choisissez un workflow fourni, ou recherchez **Protoface**, le nom d’un modèle comme **MiniMax H3** ou **LTX 2.5**, ou une tâche comme **Text to Video** dans Add Node.
+
+Saisissez votre prompt, définissez les paramètres du modèle et mettez le graphe en file d’attente. Les connexions natives pour les images, les vidéos et l’audio vous permettent d’utiliser des médias de référence et de transmettre les résultats à l’étape suivante. **Protoface Reuse Result Asset** transmet un résultat existant à une autre génération Protoface sans le téléverser à nouveau.
+
+Le [guide des workflows](https://github.com/protoface-ai/protoface-comfyui/tree/master/example_workflows) présente les modèles fournis pour la vidéo, les médias de référence, la réutilisation des ressources et la reprise. Les nœuds de modèle deviennent accessibles à la recherche après l’installation de l’extension ; Registry et Manager permettent de rechercher le package lui-même.
+
+## Lancer une nouvelle génération ou reprendre une exécution
+
+Conservez la valeur de **generation_id** pour réutiliser ou reprendre la même requête. Incrémentez-la pour lancer une nouvelle génération payante. Modifier le prompt, les paramètres du modèle ou les entrées de référence crée également une nouvelle requête. L’ID de génération est distinct de la graine aléatoire du modèle.
+
+Si l’exécution est interrompue, conservez le workflow et l’ID de génération, puis remettez-le en file d’attente. **Protoface Resume Run** récupère une exécution existante à partir de son ID sans soumettre une nouvelle génération. Conservez le répertoire d’état local de l’extension lors des mises à jour afin qu’elle puisse récupérer les tâches enregistrées. L’annulation est effectuée au mieux et ne garantit pas de remboursement.
+
+## Mettre à jour les modèles et l’extension
+
+Pour obtenir les nouveaux modèles ou paramètres compatibles, cliquez sur **Protoface → Refresh catalog**, puis redémarrez ComfyUI et actualisez le navigateur. Ces mises à jour ne nécessitent pas de réinstaller l’extension. Les paramètres Protoface répertorient les tâches ignorées qui nécessitent un nouvel adaptateur ; les tâches compatibles continuent de se charger.
+
+Pour mettre à jour l’extension, utilisez Manager afin d’installer la dernière version approuvée sur Registry, puis redémarrez et actualisez. Un nouveau type de paramètre ou un nouvel adaptateur média peut nécessiter une mise à jour de l’extension. Ne conservez qu’une seule copie installée.
+
+## Utilisation sans interface et hébergée
+
+Pour une configuration persistante ou sans interface, définissez `PROTOFACE_API_KEY_FILE` sur un fichier privé contenant votre clé avant de lancer ComfyUI. Vous pouvez également définir `PROTOFACE_API_KEY` dans l’environnement du serveur. Conservez les identifiants en dehors du JSON des workflows. Les workflows au format API nécessitent une valeur `request_scope` stable et unique pour chaque workflow/nœud ; conservez-la lors de la reprise d’une requête.
+
+Les installations locales de ComfyUI et les services hébergés qui autorisent l’utilisation de nœuds personnalisés indépendants peuvent utiliser cette extension. Les utilisateurs de Desktop doivent suivre les instructions relatives aux environnements gérés du guide d’installation. **Comfy Cloud n’autorise actuellement pas l’installation de l’extension Protoface**, et les crédits Comfy ne permettent pas de payer les générations Protoface API.
+
+## Dépannage
+
+| Problème | Vérifications à effectuer |
+| --- | --- |
+| Aucun nœud Protoface | Redémarrez et actualisez, vérifiez le journal de démarrage et confirmez qu’une seule copie est installée. |
+| Erreur d’authentification ou de crédits | Saisissez à nouveau votre clé API après un redémarrage et vérifiez les crédits API de votre compte. |
+| Un nouveau modèle est introuvable | Actualisez le catalogue, redémarrez et actualisez. Vérifiez dans les paramètres Protoface si certaines tâches ont été ignorées. |
+| Une exécution expire | Conservez la même valeur d’ID de génération et remettez la tâche en file d’attente, ou utilisez Resume Run avec son ID d’exécution. |
+
+Consultez le [guide complet de dépannage](https://github.com/protoface-ai/protoface-comfyui/blob/master/docs/installation.md#troubleshooting).
+Pour obtenir de l’aide, indiquez la version de l’extension et l’ID d’exécution, mais jamais votre clé API.

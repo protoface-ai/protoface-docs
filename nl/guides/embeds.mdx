@@ -1,0 +1,134 @@
+---
+title: "Insluitingen"
+description: "Deel links, iframes en aangepaste interfaces voor livegesprekken."
+---
+
+Met insluitingen kunnen bezoekers praten met een kant-en-klare avatar, aangepast of standaard. Protoface host het gesprek, dus je hoeft geen agent te bouwen en er staat geen API-sleutel op de pagina, alleen een openbare insluitings-ID.
+
+Alle drie de opties gebruiken dezelfde instellingen, credits en limieten.
+
+| Optie | Wat het doet |
+| --- | --- |
+| Deelbare link | Opent een door Protoface gehoste pagina die je met iedereen kunt delen. |
+| iframe-insluiting | Plaatst de avatar op een pagina van je site. |
+| Aangepaste interface | Verpakt het gesprek in je eigen interface met `protoface-client`. |
+
+## Standaardinsluiting
+
+Elke kant-en-klare avatar heeft een standaardinsluiting, die op elke origin is ingeschakeld totdat je deze beperkt.
+
+1. Open **Avatars** in het [dashboard](https://app.protoface.com).
+2. Selecteer een kant-en-klare avatar en vervolgens **Embed**.
+3. Je vindt de standaardinsluiting onder **Current Embed**.
+
+In dit paneel stel je de intro, plaatsing, gesprekslimieten en domeinbeperkingen in. De stem en instructies vind je bij de avatar onder **Avatar Settings**; deze gelden overal waar de avatar wordt gebruikt.
+
+## Extra insluitingen
+
+Met **New Embed** maak je een tweede configuratie voor een andere site, omgeving of campagne. Deze is standaard ingeschakeld, zonder domeinbeperkingen.
+
+Je kunt beperkingen instellen via **Advanced Options**. Schakel **Domain Restrictions** in en voeg origins toe onder **Allowed Website Origins**. Een origin bestaat uit een schema, host en optionele poort. Paden, querystrings, fragmenten en jokertekens worden geweigerd.
+
+| Geaccepteerd | Geweigerd |
+| --- | --- |
+| `https://acme.com` | `https://acme.com/products` |
+| `https://app.acme.com` | `https://acme.com/*` |
+| `http://localhost:3000` | `*.acme.com` |
+
+Eén origin per regel. Elk domein en subdomein moet afzonderlijk worden toegevoegd: `https://acme.com` geeft dus geen toegang tot `https://www.acme.com`.
+
+Als beperkingen zijn uitgeschakeld, werkt de insluiting op elke website. Dat is handig tijdens het testen. Beperk insluitingen in productie tot de origins die je daadwerkelijk gebruikt.
+
+## Deelbare link
+
+De deelbare link in het Embed-paneel opent een door Protoface gehoste pagina. Er wordt niets aan je site toegevoegd.
+
+## iframe-insluiting
+
+Kopieer **Embed Code** uit het paneel:
+
+```html
+<protoface-avatar embed-public-id="emb_..."></protoface-avatar>
+<script src="https://app.protoface.com/embed-widget.js" async></script>
+```
+
+Stel **Placement** in voordat je de code kopieert. De plaatsing wordt opgeslagen bij de insluiting en geldt dus overal waar je die ID gebruikt. **Inline** staat in de documentstroom. De vier hoekposities blijven zichtbaar terwijl bezoekers scrollen.
+
+Een inline-insluiting vult de beschikbare breedte. Het fragment bevat een beeldverhouding op basis van de portretafbeelding. Je kunt beide met CSS overschrijven.
+
+```css
+protoface-avatar {
+  width: min(100%, 720px);
+  aspect-ratio: 16 / 9;
+}
+```
+
+### Insluitingsevents
+
+Het element `<protoface-avatar>` verstuurt browser-events naarmate het gesprek vordert. Je kunt deze gebruiken om je eigen pagina bij te werken. Ze geven de status door, maar sturen het gesprek niet aan. De insluiting werkt ook als je niet naar de events luistert.
+
+```html
+<p id="avatar-status">Ready to talk</p>
+
+<script>
+  const avatar = document.querySelector("protoface-avatar");
+  const status = document.querySelector("#avatar-status");
+
+  avatar.addEventListener("protoface-avatar:conversation-started", () => {
+    status.textContent = "Conversation started";
+  });
+
+  avatar.addEventListener("protoface-avatar:ended", () => {
+    status.textContent = "Conversation ended";
+  });
+</script>
+```
+
+Luister op het element of een bovenliggend element. `detail` bevat de payload.
+
+| Event | Wanneer | Handige `detail` |
+| --- | --- | --- |
+| `protoface-avatar:config-loaded` | Instellingen zijn geladen | `enabled`, `avatarName`, `placement` |
+| `protoface-avatar:consent-changed` | Het toestemmingsvakje is gewijzigd | `checked` |
+| `protoface-avatar:conversation-started` | Gesprek is aangemaakt | `room`, `expiresAt` |
+| `protoface-avatar:live` | Gesprek is verbonden | `room` |
+| `protoface-avatar:transcript` | Bezoeker of avatar spreekt (kan meerdere keren worden verstuurd) | `role`, `content`, `final` |
+| `protoface-avatar:ended` | Gesprek is beëindigd | `reason`, `failed` |
+| `protoface-avatar:error` | De insluiting kan een actie niet voltooien | `code`, `message` |
+| `protoface-avatar:closed` | Bezoeker verbergt een insluiting in een hoek | `reason` |
+| `protoface-avatar:reopened` | Bezoeker opent een insluiting in een hoek opnieuw | geen |
+
+Bij transcripties is `role` ofwel `user` of `agent`. `final` is `true` zodra dat deel van het transcript compleet is. `room` identificeert het afzonderlijke gesprek.
+
+## Aangepaste interface
+
+Met `protoface-client` beheer je zelf de toestemming, bedieningselementen, plaatsing, transcripties, fouten en status in je eigen lay-out. Begin met de [snelstart voor gesprekken](https://github.com/protoface-ai/protoface-quickstart-conversations) en vervang de ID door de openbare ID uit het Embed-paneel.
+
+De frontend heeft verder niets nodig dan die ID. Insluitingsinstellingen en accountlimieten blijven server-side van toepassing.
+
+## Wat bezoekers zien
+
+De iframe en deelbare link tonen het portret en de intro, gevolgd door toestemming en toegang tot de microfoon. Een aangepaste interface toont dezelfde stappen in het eigen ontwerp. Bezoekers kunnen een gesprek op elk moment beëindigen. De gehoste interfaces leggen uit wanneer een insluiting is uitgeschakeld, een limiet is bereikt of er een storing is.
+
+Protoface levert avatarinfrastructuur. Je bent verantwoordelijk voor passende AI-meldingen aan bezoekers, vereiste toestemming en naleving van toepasselijke wetgeving bij het delen of insluiten van een avatar.
+
+## Toegang en limieten
+
+Elk gesprek verbruikt credits van de eigenaar van de insluiting en telt mee voor diens limiet voor gelijktijdige sessies.
+
+| Instelling | Effect |
+| --- | --- |
+| Deactiveren | Voorkomt nieuwe gesprekken, instellingen blijven behouden |
+| Link opnieuw genereren | Maakt een nieuwe openbare ID aan, waardoor bestaande iframe-insluitingen, aangepaste interfaces en deelbare links niet meer werken |
+| Starts per Hour | Beperkt het aantal nieuwe gesprekken voor de insluiting |
+| Active per Visitor | Beperkt het aantal gelijktijdige gesprekken per bezoeker |
+| Max Seconds | Beëindigt een gesprek na de ingestelde tijd, tot maximaal 3,600 seconden |
+
+## Problemen oplossen
+
+| Probleem | Controleer |
+| --- | --- |
+| Avatar wordt niet weergegeven | Of de insluiting is ingeschakeld. Als domeinbeperkingen aanstaan, controleer dan of de origin van de pagina onder **Allowed Website Origins** staat. |
+| Avatar kan de bezoeker niet horen | Controleer de microfoontoestemming van de browser voor deze origin en laad de pagina opnieuw. |
+| Gesprek start niet | Controleer **Starts per Hour**, **Active per Visitor** en het creditsaldo van het account. |
+| Oude links geven een 404-fout | De openbare ID is opnieuw gegenereerd. Open **Avatars**, selecteer **Embed** en kopieer de huidige deelbare link of insluitcode. |

@@ -1,0 +1,193 @@
+---
+title: "Esecuzioni"
+description: "Invia, monitora, recupera e annulla una generazione."
+---
+
+Un'esecuzione è una singola richiesta di inferenza a un modello. Inviandola, riservi crediti dal tuo saldo e ricevi subito un ID di esecuzione. Al termine, quell'ID identifica il file generato.
+
+## Ciclo di vita
+
+| Stato | Significato |
+| --- | --- |
+| `queued` | Accettata, in attesa di avvio |
+| `running` | Generazione in corso |
+| `completed` | Output pronto |
+| `failed` | Generazione non riuscita e prenotazione rilasciata |
+| `canceled` | Annullata dal chiamante |
+
+## Generare
+
+Invia un corpo JSON piatto a `POST /v1/run/{model_id}`. La [voce del catalogo](/it/guides/models) del modello definisce i campi accettati dal corpo.
+
+```bash
+curl -X POST https://api.protoface.com/v1/run/minimax/minimax-h3 \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: product-shot-001" \
+  -d '{
+    "prompt": "A slow camera move around a ceramic lamp in a quiet studio.",
+    "duration_seconds": 8,
+    "quality": "768p",
+    "aspect_ratio": "16:9"
+  }'
+```
+
+La risposta `202` include l'ID di esecuzione, gli URL per il monitoraggio e il recupero, e una stima dei crediti.
+
+```json
+{
+  "id": "run_...",
+  "object": "run",
+  "model": "minimax/minimax-h3",
+  "model_revision": "2026-08-20",
+  "operation": "video.general",
+  "status": "queued",
+  "queue_position": 0,
+  "credit_estimate": {
+    "pricing_version": "model-2026-08-15",
+    "estimated_credits": 29,
+    "maximum_reserved_credits": 29,
+    "lines": [
+      {
+        "operation": "video.general",
+        "model": "minimax-h3",
+        "meter": "output_seconds",
+        "unit": "second",
+        "quantity": 8,
+        "credits": 29
+      }
+    ]
+  },
+  "status_url": "/v1/runs/run_.../status",
+  "response_url": "/v1/runs/run_...",
+  "created_at": "2026-09-01T07:14:36.347084Z"
+}
+```
+
+`maximum_reserved_credits` è l'importo prenotato sul saldo, mentre `lines` lo suddivide per contatore. `queue_position` diventa `null` quando l'esecuzione inizia. La pagina [Crediti e limiti](/it/reference/quotas) descrive il conguaglio.
+
+`metadata` accetta JSON arbitrario ed `external_id` una stringa; entrambi permettono di collegare un'esecuzione a un record nel tuo database. Le chiavi che iniziano con `protoface_` sono riservate e restituiscono `error.code: "run.metadata_reserved"`.
+
+### Operazione
+
+Un modello con una sola operazione la usa per impostazione predefinita. Per un modello con più operazioni, la richiesta deve includere `operation`; se manca, viene restituito `error.code: "run.operation_required"`. Se si specifica un'operazione non disponibile per il modello, viene restituito `error.code: "run.operation_unsupported"`.
+
+## Idempotenza {#idempotency}
+
+Usa `Idempotency-Key` quando una richiesta potrebbe essere ritentata. Riutilizzando la chiave con lo stesso corpo viene restituita l'esecuzione originale. Se la riutilizzi con un corpo diverso, viene restituito `409` e `error.type: "conflict"`.
+
+La chiave può essere qualsiasi stringa univoca fino a 255 caratteri e Protoface la conserva per 24 ore.
+
+## Input multimediali
+
+I modelli che accettano immagini, video o audio possono ricevere:
+
+- Un ID `asset_...` restituito da `POST /v1/assets` o da un'esecuzione precedente.
+- Un URL pubblico.
+- Un URI dati.
+
+Per un input occasionale, usa un URL o un URI dati. Per riutilizzare contenuti multimediali tra più esecuzioni, usa un ID asset. La guida [Asset](/it/guides/assets) spiega come caricarli e riutilizzarli.
+
+I nomi dei campi, i limiti di dimensione e il numero massimo di file variano in base al modello. `GET /v1/models/{model_id}` contiene tutte e tre le informazioni.
+
+I modelli impongono anche vincoli sulle combinazioni di input. Se ometti un campo richiesto da un altro, viene restituito `error.code: "run.input_role_dependency"`; il catalogo specifica questi requisiti in `role_dependencies`. Se invii una combinazione non supportata dal modello, viene restituito `error.code: "run.input_role_conflict"`. Consulta [Modelli](/it/guides/models#operations).
+
+## Stato
+
+Usa l'endpoint di stato leggero mentre l'esecuzione è attiva. Restituisce `status`, `progress`, `queue_position` ed `error`, ma non il file.
+
+Esegui il polling circa una volta al secondo e interrompilo quando `status` diventa `completed`, `failed` o `canceled`.
+
+```bash
+curl https://api.protoface.com/v1/runs/run_.../status \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+## Recuperare un risultato
+
+Al termine dell'esecuzione, recupera l'oggetto completo:
+
+```bash
+curl https://api.protoface.com/v1/runs/run_... \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+```json
+{
+  "id": "run_...",
+  "object": "run",
+  "model": "minimax/minimax-h3",
+  "model_revision": "2026-08-20",
+  "operation": "video.general",
+  "status": "completed",
+  "progress": 100,
+  "video": {
+    "url": "https://...",
+    "content_type": "video/mp4",
+    "file_name": "output.mp4",
+    "file_size": 3919397
+  },
+  "image": null,
+  "audio": null,
+  "outputs": [
+    {
+      "role": "output",
+      "modality": "video",
+      "type": "asset",
+      "asset_id": "asset_...",
+      "file": {
+        "url": "https://...",
+        "content_type": "video/mp4",
+        "file_name": "output.mp4",
+        "file_size": 3919397
+      },
+      "text": null,
+      "data": null
+    }
+  ],
+  "credits": { "pricing_version": "model-2026-08-15", "reserved": 29, "charged": 29 },
+  "error": null,
+  "metadata": {},
+  "external_id": null,
+  "created_at": "2026-09-01T05:13:51.540770Z",
+  "started_at": "2026-09-01T05:16:40.595801Z",
+  "completed_at": "2026-09-01T05:26:02.667683Z"
+}
+```
+
+`outputs` contiene il risultato completo. Ogni voce ha un `modality` e un `type` con valore `asset`, `text` o `data`; il valore corrispondente si trova nel campo `file`, `text` o `data`. Le voci di tipo file includono un `asset_id` utilizzabile nell'esecuzione successiva.
+
+Se è presente un solo file per una determinata modalità, questo viene copiato anche in `image`, `video` o `audio` come scorciatoia. I risultati con più parti, il testo e i dati strutturati sono disponibili solo in `outputs`.
+
+`credits` registra gli importi `reserved` e `charged` in base a `pricing_version`, impostato al momento della creazione. L'intervallo da `created_at` a `started_at` corrisponde al tempo in coda; quello da `started_at` a `completed_at` alla generazione.
+
+Un'esecuzione non riuscita mantiene `error.code` ed `error.message`. Se non vengono addebitati crediti, `charged` è `0` e `reserved` mantiene l'importo prenotato inizialmente.
+
+## Annullare
+
+Le esecuzioni in coda o in corso possono essere annullate.
+
+```bash
+curl -X POST https://api.protoface.com/v1/runs/run_.../cancel \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+Se annulli prima dell'inizio del lavoro, l'importo prenotato viene rilasciato e `charged` è `0`. Se annulli dopo l'avvio, viene addebitato l'importo prenotato. Un'esecuzione già completata restituisce `409` con `error.code: "run.not_cancelable"`.
+
+## Elencare esecuzioni ed eventi
+
+Gli elenchi mostrano prima gli elementi più recenti e usano `limit` e `starting_after` per la paginazione; `starting_after` accetta un ID di esecuzione. `has_more` e `next_cursor` indicano la presenza di un'altra pagina.
+
+```bash
+curl "https://api.protoface.com/v1/runs?limit=20" \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+`/events` restituisce la cronologia ordinata di una singola esecuzione, utile per consultare i progressi nel dettaglio e per il debug.
+
+```bash
+curl https://api.protoface.com/v1/runs/run_.../events \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+Gli eventi sono ordinati per `sequence`. Gli eventi terminali (`run.completed`, `run.failed`, `run.canceled`) includono `credits_charged` in `data`, rendendo questo endpoint quello da usare per la riconciliazione della fatturazione.

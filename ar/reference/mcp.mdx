@@ -1,0 +1,177 @@
+---
+title: "خادم MCP"
+description: "أنشئ الوسائط باستخدام Codex أو Claude Code أو Cursor."
+---
+
+`protoface-mcp` هو خادم MCP لواجهة برمجة تطبيقات إنشاء الوسائط. يعمل على
+جهازك عبر `uvx` ويستخدم مفتاح API للمصادقة. يدعم النماذج والمهام والأصول، ولا يشمل
+جلسات Realtime أو الصور الرمزية.
+
+تحتاج إلى [uv](https://docs.astral.sh/uv/) ومفتاح من
+[لوحة المعلومات](https://app.protoface.com). صدّر السر الكامل الذي يظهر عند
+إنشاء المفتاح، وليس المعرّف القصير الظاهر في قائمة المفاتيح:
+
+```bash
+export PROTOFACE_API_KEY="sk_live_..."
+```
+
+## التثبيت
+
+ألصق هذا في وكيلك ليثبّت نفسه:
+
+```text
+Install the Protoface MCP server. It is a stdio server: the command is
+`uvx protoface-mcp@latest` and it needs the environment variable PROTOFACE_API_KEY,
+which is already set in my shell. Register it under the name "protoface"
+at user scope, then call its list_models tool to confirm it works.
+```
+
+أو نفّذ أمرًا واحدًا:
+
+<CodeGroup>
+
+```bash Codex
+codex mcp add protoface --env PROTOFACE_API_KEY="$PROTOFACE_API_KEY" -- uvx protoface-mcp@latest
+```
+
+```bash Claude Code
+claude mcp add --scope user --env PROTOFACE_API_KEY="$PROTOFACE_API_KEY" protoface -- uvx protoface-mcp@latest
+```
+
+```json Cursor
+// ~/.cursor/mcp.json
+{
+  "mcpServers": {
+    "protoface": {
+      "command": "uvx",
+      "args": ["protoface-mcp@latest"],
+      "env": { "PROTOFACE_API_KEY": "${env:PROTOFACE_API_KEY}" }
+    }
+  }
+}
+```
+
+</CodeGroup>
+
+يتحقق `@latest` من أحدث إصدار منشور عند بدء خادم MCP في كل مرة.
+لتحديث إعداد موجود، غيّر وسيطة الأمر من
+`protoface-mcp` إلى `protoface-mcp@latest`، ثم أعد تشغيل اتصال MCP.
+
+أعد تشغيل الوكيل، ثم اطلب:
+
+```text
+List the Protoface models and my credit balance.
+```
+
+## إضافة المهارة
+
+يوفّر الخادم أدوات. وتوضح المهارة أدناه للوكيل ترتيب استدعائها، وهي الملف نفسه
+لكل عميل. احفظها باسم `SKILL.md`:
+
+| العميل | المسار |
+| --- | --- |
+| Codex | `~/.agents/skills/protoface-media/SKILL.md` |
+| Claude Code | `~/.claude/skills/protoface-media/SKILL.md` |
+| Cursor | `.cursor/skills/protoface-media/SKILL.md` في المشروع |
+
+```markdown
+---
+name: protoface-media
+description: Generate images, video, and audio with Protoface models. Use when the user wants to create media, check generation status, download results, or manage generation assets and spend.
+---
+
+# Protoface media generation
+
+Requires the `protoface` MCP server and a `PROTOFACE_API_KEY`. If the tools
+are missing, point the user to https://docs.protoface.com/reference/mcp.
+
+## Generating
+
+Every model has its own input schema. Do not guess a payload.
+
+1. `list_models`, then `get_model` on the one you want. Read
+   `request_schemas` (one JSON schema per operation), `operations`, and
+   `pricing`. If a model has several operations, ask which one.
+2. If the payload needs files, `upload_asset` each one first and reference
+   the returned asset ids.
+3. `get_quota_limits` before anything large. State the expected cost.
+4. `submit_run` with a payload that matches the schema. On any retry, reuse
+   the same `idempotency_key` so the run is not charged twice.
+5. Poll `get_run_status` every few seconds until the status is terminal.
+   It is cheaper than `get_run`. `list_run_events` with `after` shows
+   progress on long runs.
+6. `get_run` for `outputs[]`. Each entry has `type`: `asset` (a `file.url`
+   and an `asset_id`), `text`, or `data`. `download_asset` writes an asset
+   to disk.
+
+## Statuses
+
+`queued` (see `queue_position`) and `running` (see `progress`, 0–100) are
+in flight. `completed`, `failed` (see `error`), and `canceled` are final.
+Do not poll a final run.
+
+## Errors
+
+Tool errors start with a stable code in brackets, such as
+`[quota.exceeded]`. Branch on the code. On auth errors ask the user to
+check the configured full secret in `PROTOFACE_API_KEY`.
+`[missing_authorization]` means the Bearer header did not parse, before
+key lookup; check the MCP process's environment and saved configuration,
+then restart the client. Other auth failures have separate codes at
+https://docs.protoface.com/reference/errors#authentication-codes.
+On quota errors report `get_quota_limits` and stop.
+
+## Scope
+
+Media generation only. Realtime sessions, avatars, and embeds are separate
+APIs; send the user to https://docs.protoface.com rather than improvising.
+```
+
+## أمثلة على الطلبات
+
+```text
+Generate an 8-second video of a sailboat crossing a quiet bay at sunrise.
+```
+
+```text
+Find the cheapest image model and generate a 1024x1024 lighthouse with it.
+```
+
+```text
+Download the outputs of my most recent run to ./outputs/.
+```
+
+```text
+How many credits do I have left, and what did I spend this month?
+```
+
+## الأدوات
+
+| المجموعة | الأدوات |
+| --- | --- |
+| المهام | `submit_run`, `get_run_status`, `get_run`, `cancel_run`, `list_runs`, `list_run_events` |
+| النماذج | `list_models`, `get_model` |
+| الأصول | `upload_asset`, `list_assets`, `get_asset`, `download_asset`, `delete_asset` |
+| الحساب | `get_usage_summary`, `list_billing_plans`, `get_quota_limits`, `get_status` |
+
+تقابل كل أداة نقطة نهاية واحدة في [مرجع API](/api-reference/index).
+تحجز `submit_run` تقدير الرصيد عند قبول المهمة. إذا وصل طلب الإلغاء بعد بدء
+المهمة، فلن يُسترد رصيد العمل المنجز.
+يبلغ الحد الأقصى للتحميل 100 MB لكل ملف.
+
+## استكشاف الأخطاء وإصلاحها
+
+| العَرَض | الحل |
+| --- | --- |
+| `PROTOFACE_API_KEY is not set` | صدّر المفتاح في الصدفة التي تشغّل الوكيل، ثم أعد تشغيله. |
+| `[missing_authorization]` | لم ترسل عملية العميل سر Bearer قابلًا للتحليل. صدّر المفتاح الكامل في الصدفة التي تشغّل الوكيل. إذا كان تسجيل MCP قد حفظ المفتاح باستخدام `--env`، فحدّث تلك القيمة أيضًا، ثم أعد تشغيل الوكيل. راجع [المصادقة](/ar/guides/authentication#troubleshoot-authentication). |
+| `[api_key.unknown]` | اجتاز الرمز تحليل الترويسة، لكنه لم يطابق أي مفتاح. تحقّق من السر الكامل المحفوظ وقيمة المفتاح في إعداد MCP. |
+| `[api_key.revoked]` | أُبطل المفتاح. أعد ضبط مفتاح نشط من [لوحة المعلومات](https://app.protoface.com)، ثم أعد تشغيل الوكيل. |
+| `[api_key.expired]` | أعد ضبط مفتاح غير منتهي الصلاحية، ثم أعد تشغيل الوكيل. |
+| `[api_key.environment]` | استخدم مفتاح لوحة المعلومات مع `https://api.protoface.com`. تحقّق من أي تجاوز للقيمة `PROTOFACE_BASE_URL`. |
+| `[org.suspended]` | الحساب معلّق. |
+| `[api_key.scope_required]` | يحتاج المفتاح إلى `runs:read` و`runs:write`. راجع [المصادقة](/ar/guides/authentication). |
+| `[model.not_found]` | استدعِ `list_models`؛ فالمعرّفات مطابقة تمامًا ويتغير فهرس النماذج. |
+| `[connection_error]` | توجد مشكلة في الشبكة بين جهازك وواجهة API. تحقّق من [الحالة](https://status.protoface.com). |
+| تظل المهمة `queued` | تحصي `queue_position` المهام التي تسبقها. واصل الاستطلاع ولا تعِد إرسالها. |
+| `[code]` آخر | راجع [رموز المصادقة](/ar/reference/errors#authentication-codes) لأخطاء المصادقة، و[الأخطاء](/ar/reference/errors) للرموز الأخرى الموثقة. |

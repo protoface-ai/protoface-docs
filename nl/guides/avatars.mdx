@@ -1,0 +1,76 @@
+---
+title: "Avatars"
+sidebarTitle: "Overzicht"
+description: "Maak avatars, haal ze op en gebruik ze in realtime sessies."
+---
+
+Elke realtime sessie gebruikt één avatar. Begin met de standaardavatar
+`av_stock_001` terwijl je het aanmaken van sessies en de routering van media
+valideert. Schakel daarna over op een aangepaste avatar die je via het dashboard
+of de API maakt.
+
+Het bouwen verloopt asynchroon. Je uploadt een PNG- of JPEG-portret en de
+avatar moet de status `status: "ready"` bereiken voordat een sessie deze
+accepteert.
+[Bronafbeeldingen](/nl/guides/avatar-source-images) bevat voorbeelden van portretten
+die wel en niet succesvol worden verwerkt.
+
+## Een avatar maken {#create-an-avatar}
+
+```bash
+curl -X POST https://api.protoface.com/v1/avatars \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -F "image=@portrait.png" \
+  -F "name=Demo Avatar"
+```
+
+Op het portret moet één duidelijk zichtbaar, naar voren gericht gezicht of
+gezichtachtig onderwerp staan. Vermijd sterke occlusie, extreme uitsneden,
+hard licht en meerdere gezichten. Bij een mislukte bouw met status `"failed"`
+wordt de reden vermeld in `failure_reason`.
+
+## Avatars weergeven
+
+```bash
+curl https://api.protoface.com/v1/avatars \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+## Een avatar ophalen
+
+```bash
+curl https://api.protoface.com/v1/avatars/av_... \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+Poll dit endpoint totdat `status` de waarde `ready` of `failed` heeft.
+
+## Een avatar gebruiken
+
+Geef een avatar-ID met de status `ready` door aan de LiveKit-plugin:
+
+```python
+from livekit.plugins import protoface
+
+avatar = protoface.AvatarSession(avatar_id="av_stock_001")
+```
+
+De avatar start voordat de agentsessie begint. Zodra deze actief is,
+bevat `avatar.session_id` de Protoface-ID `sess_...` en geeft
+`GET /v1/sessions/{id}` de waarden van `status` en `usage` terug. Beëindig de
+sessie met `await avatar.aclose()` of `POST /v1/sessions/{id}/end`.
+[LiveKit Agents](/nl/guides/livekit-agents) behandelt de plugin uitgebreid.
+
+Zonder de plugin geef je de avatar-ID als `avatar_id` door aan
+`POST /v1/sessions`. De aanvraagstructuur staat in de [API-referentie](/api-reference).
+
+## Een avatar verwijderen
+
+```bash
+curl -X DELETE https://api.protoface.com/v1/avatars/av_... \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+Als je een aangepaste avatar verwijdert, worden de bronafbeelding en de
+gegenereerde assets verwijderd. Eerdere sessie- en gebruiksgegevens blijven
+behouden. Standaardavatars kunnen niet worden verwijderd.

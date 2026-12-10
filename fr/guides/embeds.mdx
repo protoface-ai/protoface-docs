@@ -1,0 +1,134 @@
+---
+title: "Intégrations"
+description: "Partagez des liens, intégrez des iframes et créez des interfaces personnalisées pour les conversations en direct."
+---
+
+Les intégrations permettent aux visiteurs de parler à un avatar prêt à l’emploi, personnalisé ou standard. Protoface héberge la conversation : vous n’avez donc aucun agent à créer et aucune clé API à placer sur la page, seulement un ID d’intégration public.
+
+Les trois options partagent les mêmes paramètres, crédits et limites.
+
+| Option | Fonctionnement |
+| --- | --- |
+| Lien de partage | Ouvre une page hébergée par Protoface que vous pouvez envoyer à n’importe qui. |
+| Intégration iframe | Place l’avatar sur une page de votre site. |
+| Interface personnalisée | Intègre la conversation à votre propre interface avec `protoface-client`. |
+
+## Intégration par défaut
+
+Chaque avatar prêt à l’emploi dispose d’une intégration par défaut, activée sur toutes les origines tant qu’elle n’est pas restreinte.
+
+1. Ouvrez **Avatars** dans le [tableau de bord](https://app.protoface.com).
+2. Sélectionnez un avatar prêt à l’emploi, puis **Intégration**.
+3. Repérez l’intégration par défaut sous **Intégration actuelle**.
+
+Ce panneau configure l’introduction, le positionnement, les limites de conversation et les restrictions de domaine. La voix et les instructions se trouvent dans les **Paramètres de l’avatar** et s’appliquent partout où il est utilisé.
+
+## Intégrations supplémentaires
+
+**Nouvelle intégration** crée une configuration supplémentaire pour un autre site, environnement ou campagne. Elle est activée par défaut, sans restriction de domaine.
+
+Pour la restreindre, ouvrez **Options avancées**, activez **Restrictions de domaine**, puis ajoutez des origines dans **Origines de sites Web autorisées**. Une origine comprend le schéma, l’hôte et un port facultatif. Les chemins, chaînes de requête, fragments et jokers sont refusés.
+
+| Accepté | Refusé |
+| --- | --- |
+| `https://acme.com` | `https://acme.com/products` |
+| `https://app.acme.com` | `https://acme.com/*` |
+| `http://localhost:3000` | `*.acme.com` |
+
+Indiquez une origine par ligne. Chaque domaine et sous-domaine est distinct : `https://acme.com` n’autorise donc pas `https://www.acme.com`.
+
+Lorsque les restrictions sont désactivées, l’intégration fonctionne sur n’importe quel site, ce qui est pratique pendant les tests. Limitez les intégrations de production aux origines que vous utilisez réellement.
+
+## Lien de partage
+
+Le lien de partage du panneau Intégration ouvre une page hébergée par Protoface. Rien n’est ajouté à votre site.
+
+## Intégration iframe
+
+Copiez le **Code d’intégration** du panneau :
+
+```html
+<protoface-avatar embed-public-id="emb_..."></protoface-avatar>
+<script src="https://app.protoface.com/embed-widget.js" async></script>
+```
+
+Définissez le **Positionnement** avant de copier le code. Le positionnement est enregistré avec l’intégration et s’applique donc partout où vous utilisez cet ID. **Dans le flux** place l’avatar dans le flux du document. Les quatre positions dans les coins restent visibles pendant le défilement des visiteurs.
+
+Une intégration dans le flux occupe toute la largeur disponible, et l’extrait de code utilise un rapport hauteur/largeur calculé à partir du portrait. Vous pouvez modifier l’un ou l’autre avec CSS.
+
+```css
+protoface-avatar {
+  width: min(100%, 720px);
+  aspect-ratio: 16 / 9;
+}
+```
+
+### Événements de l’intégration
+
+L’élément `<protoface-avatar>` déclenche des événements du navigateur au fil de la conversation, que vous pouvez utiliser pour mettre à jour votre page. Ils signalent l’état sans le contrôler, et l’intégration fonctionne que vous les écoutiez ou non.
+
+```html
+<p id="avatar-status">Ready to talk</p>
+
+<script>
+  const avatar = document.querySelector("protoface-avatar");
+  const status = document.querySelector("#avatar-status");
+
+  avatar.addEventListener("protoface-avatar:conversation-started", () => {
+    status.textContent = "Conversation started";
+  });
+
+  avatar.addEventListener("protoface-avatar:ended", () => {
+    status.textContent = "Conversation ended";
+  });
+</script>
+```
+
+Écoutez les événements sur l’élément ou sur un élément parent. `detail` contient la charge utile.
+
+| Événement | Déclenchement | Valeurs utiles de `detail` |
+| --- | --- | --- |
+| `protoface-avatar:config-loaded` | Fin du chargement des paramètres | `enabled`, `avatarName`, `placement` |
+| `protoface-avatar:consent-changed` | Modification de la case de consentement | `checked` |
+| `protoface-avatar:conversation-started` | Création d’une conversation | `room`, `expiresAt` |
+| `protoface-avatar:live` | Connexion à la conversation | `room` |
+| `protoface-avatar:transcript` | Parole du visiteur ou de l’avatar (peut se déclencher plusieurs fois) | `role`, `content`, `final` |
+| `protoface-avatar:ended` | Fin de la conversation | `reason`, `failed` |
+| `protoface-avatar:error` | L’intégration ne peut pas effectuer une action | `code`, `message` |
+| `protoface-avatar:closed` | Le visiteur masque une intégration dans un coin | `reason` |
+| `protoface-avatar:reopened` | Le visiteur rouvre une intégration dans un coin | aucun |
+
+Dans les transcriptions, `role` vaut `user` ou `agent`, et `final` vaut `true` lorsque cette partie de la transcription est terminée. `room` identifie la conversation concernée.
+
+## Interface personnalisée
+
+Avec `protoface-client`, vous gérez le consentement, les commandes, le positionnement, les transcriptions, les erreurs et l’état dans votre propre interface. Commencez par le [guide de démarrage rapide des conversations](https://github.com/protoface-ai/protoface-quickstart-conversations), puis remplacez l’ID par l’ID public du panneau Intégration.
+
+Le frontend n’a besoin que de cet ID. Les paramètres de l’intégration et les limites du compte restent appliqués côté serveur.
+
+## Ce que voient les visiteurs
+
+L’iframe et le lien de partage affichent le portrait et l’introduction, puis demandent le consentement et l’accès au microphone. Une interface personnalisée présente les mêmes étapes dans son propre design. Les visiteurs peuvent mettre fin à une conversation à tout moment, et les interfaces hébergées expliquent si une intégration est désactivée, si une limite est atteinte ou si le service est indisponible.
+
+Protoface fournit l’infrastructure des avatars. Il vous incombe de fournir aux visiteurs les informations appropriées sur l’IA, d’obtenir le consentement requis et de respecter les lois applicables lorsque vous partagez ou intégrez un avatar.
+
+## Accès et limites
+
+Chaque conversation consomme les crédits du propriétaire de l’intégration et compte dans sa limite de sessions simultanées.
+
+| Paramètre | Effet |
+| --- | --- |
+| Désactiver | Empêche les nouvelles conversations tout en conservant les paramètres |
+| Régénérer le lien | Génère un nouvel ID public et invalide les intégrations iframe, interfaces personnalisées et liens de partage existants |
+| Démarrages par heure | Limite le nombre de nouvelles conversations de l’intégration |
+| Conversations actives par visiteur | Limite le nombre de conversations simultanées par visiteur |
+| Durée maximale en secondes | Met fin à une conversation au bout de la durée définie, jusqu’à 3 600 secondes |
+
+## Dépannage
+
+| Symptôme | Vérification |
+| --- | --- |
+| L’avatar ne s’affiche pas | Vérifiez que l’intégration est activée. Si les restrictions de domaine sont activées, vérifiez que l’origine de la page figure dans **Origines de sites Web autorisées**. |
+| L’avatar n’entend pas le visiteur | Vérifiez l’autorisation d’accès au microphone du navigateur pour cette origine, puis rechargez la page. |
+| La conversation ne démarre pas | Vérifiez **Démarrages par heure**, **Conversations actives par visiteur** et le solde de crédits du compte. |
+| Les anciens liens renvoient une erreur 404 | L’ID public a été régénéré. Ouvrez **Avatars**, sélectionnez **Intégration**, puis copiez le lien de partage ou le code d’intégration actuel. |

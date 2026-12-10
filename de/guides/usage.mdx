@@ -1,0 +1,39 @@
+---
+title: "Nutzung"
+description: "Rufen Sie die Ausgaben Ihres Kontos nach Tag, Vorgang und Abrechnungsoberfläche ab."
+---
+
+`GET /v1/usage` gibt die Gesamtwerte Ihres Kontos für einen Monat oder einen benutzerdefinierten Zeitraum zurück. Berücksichtigt werden nur abgerechnete Vorgänge. Die Daten sind bei laufenden Sitzungen verzögert. Verwenden Sie den Endpunkt daher nicht zur Steuerung aktiver Sitzungen. Für eine einzelne laufende Sitzung lesen Sie stattdessen `usage` im Sitzungsobjekt aus.
+
+## Aktueller Monat
+
+```bash
+curl "https://api.protoface.com/v1/usage?period=current_month" \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+`period` akzeptiert `current_month` oder `previous_month` und kann nicht mit `period_start` und `period_end` kombiniert werden.
+
+| Feld | Bedeutung |
+| --- | --- |
+| `period_start` / `period_end` | Zeitraum, den die Gesamtwerte abdecken |
+| `credits_charged` | Im Zeitraum abgerechnete Credits |
+| `by_operation` | Credits pro abrechenbarem Vorgang, etwa `video.general` |
+| `by_billing_surface` | Aufschlüsselung der Credits nach Abrechnungsoberfläche, etwa `api` und `studio` |
+| `daily_credits_by_billing_surface` | Dieselbe Aufschlüsselung, nach Kalendertag |
+| `by_quality` | Credits pro Qualitätsstufe |
+| `recent_charges` | Einzelne Abrechnungen, aus denen sich die Gesamtwerte zusammensetzen |
+| `billable_seconds` / `sessions` | Dauer und Anzahl der Realtime-Sitzungen |
+| `by_speech_billing_mode` | Aufschlüsselung der Realtime-Credits nach Sprachabrechnungsmodus |
+| `by_embed` | Realtime-Credits pro Embed |
+
+Tageswerte verwenden UTC, sofern Sie `time_zone` nicht als IANA-Zeitzone wie `America/Los_Angeles` übergeben.
+
+## Benutzerdefinierter Zeitraum
+
+```bash
+curl "https://api.protoface.com/v1/usage?period_start=2026-06-01T00:00:00Z&period_end=2026-07-01T00:00:00Z" \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+Beide Grenzen müssen im Format ISO-8601 UTC angegeben werden. `period_start` ist inklusiv, `period_end` exklusiv.

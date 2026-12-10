@@ -1,0 +1,103 @@
+---
+title: "Crédits et limites"
+description: "Découvrez les réservations de crédits, les plafonds de simultanéité et les limites de session de votre compte Protoface."
+---
+
+L’utilisation de l’API est facturée en crédits d’une valeur de $0.01 chacun. Les tarifs par modèle sont indiqués sur
+[protoface.com/pricing](https://www.protoface.com/pricing).
+
+`GET /v1/billing/plans` renvoie les limites publiées des forfaits, et
+`GET /v1/billing/quota` indique où se situe votre compte par rapport à ces limites.
+`balance_credits` correspond à votre solde disponible, et `can_start_session`
+tient compte de ce solde et de votre simultanéité.
+
+## Inférence de modèle
+
+Une génération réserve à l’avance sur votre solde le montant
+`credit_estimate.maximum_reserved_credits`. Une exécution terminée est facturée de ce montant, et une
+exécution échouée libère la réservation.
+
+L’annulation avant le démarrage de l’exécution libère la réservation. L’annulation après
+son démarrage entraîne la facturation du montant total réservé. Une requête que Protoface rejette
+d’emblée ne réserve aucun crédit.
+
+### Simultanéité
+
+La simultanéité correspond au nombre maximal de tâches pouvant s’exécuter
+en même temps. Le montant actif de votre Monthly Top Up détermine votre simultanéité.
+Les tâches supplémentaires sont mises en file d’attente jusqu’à la fin d’une tâche en cours.
+
+| Montant du Monthly Top Up | Simultanéité |
+| --- | --- |
+| Désactivé, sans paiement admissible | 1 |
+| Désactivé, avec un paiement admissible | 3 |
+| \$100–\$499.99 | 10 |
+| \$500–\$999.99 | 20 |
+| \$1,000–\$1,999.99 | 30 |
+| \$2,000–\$2,999.99 | 40 |
+| \$3,000 | 50 |
+
+Sans Monthly Top Up actif, un paiement admissible correspond à un achat de crédits non remboursé
+ou à une facture payée au cours des 30 derniers jours, ou à une facture payée
+couvrant la période de facturation en cours.
+
+Les utilisateurs qui ne sont pas abonnés à une offre entreprise peuvent avoir au maximum **5,000 requêtes en cours**
+(en file d’attente et en cours d’exécution). Les limites des offres entreprise sont définies séparément.
+Atteindre cette limite renvoie `429` avec
+`error.code: "run.concurrency_exceeded"`.
+
+Les soumissions d’exécution sont plafonnées séparément à 60 par minute et par clé ;
+tout dépassement renvoie `429` avec `error.code: "run.rate_limited"`.
+
+Besoin de limites plus élevées ? [Contactez-nous](https://protoface.com/enterprise?utm_source=docs&utm_medium=referral&utm_campaign=enterprise&utm_content=reference-quotas).
+
+## Sessions Realtime
+
+Votre forfait détermine la durée de chaque session et — sauf pour Scale — le
+nombre de sessions que vous pouvez exécuter simultanément. Chaque réponse de session inclut les
+limites effectives de cette session.
+
+| Forfait | Sessions simultanées | Durée maximale de session |
+| --- | --- | --- |
+| Free | 1 | 2 minutes |
+| Starter | 2 | 10 minutes |
+| Launch | 10 | 20 minutes |
+| Scale | Sans plafond* | 60 minutes |
+
+*« Sans plafond » signifie qu’aucune limite artificielle ne s’applique au nombre de sessions simultanées. Les limites de montée en charge et les
+limites techniques du système s’appliquent toujours ; l’absence de plafond ne garantit pas une
+simultanéité donnée.
+
+Pour les forfaits plafonnés, dépasser la simultanéité autorisée renvoie `429` avec
+`error.type: "quota_exceeded"` et `error.code: "concurrent_sessions"`.
+
+Le démarrage des sessions est limité par le débit de montée en charge sur tous les forfaits afin de prévenir les abus (voir la limite de création ci-dessous) ; cela influe uniquement sur la vitesse de montée en charge, et non sur votre
+budget total de simultanéité. Si votre environnement de production atteint fréquemment les limites de montée en charge,
+[contactez-nous](https://protoface.com/enterprise?utm_source=docs&utm_medium=referral&utm_campaign=enterprise&utm_content=reference-quotas) pour discuter de limites de montée en charge
+plus élevées.
+
+| Limite | Valeur par défaut |
+| --- | --- |
+| Délai d’inactivité | 30 secondes sans audio entrant, réglable de 1 à 600 |
+| Taille des métadonnées | 8 KB |
+| Limite de débit de création | 4 requêtes par minute par organisation |
+| Fenêtre d’idempotence | 24 heures |
+
+Si vous envoyez `max_duration_seconds`, Protoface applique la valeur la plus faible entre
+celle de votre requête et la limite de votre forfait.
+
+Pour planifier tôt vos besoins en capacité, divisez le nombre d’utilisateurs actifs quotidiens par 250 afin d’estimer
+le nombre de sessions simultanées.
+
+## Crédits Realtime
+
+La durée des sessions est arrondie à la minute supérieure, à raison d’un crédit par minute.
+Si votre solde est vide, la création d’une session renvoie `402` avec
+`error.code: "insufficient_credit_balance"`. Les crédits mensuels gratuits ne sont pas
+reportés. Les crédits achetés sont reportés sans date d’expiration.
+
+## Clés de métadonnées
+
+`metadata` est un objet JSON appartenant au client, avec deux espaces réservés. Les clés de session
+commençant par `_avatar.` sont gérées par Protoface et réservées à un usage destiné à l’assistance. Les clés des exécutions de modèle commençant par `protoface_` sont
+rejetées.

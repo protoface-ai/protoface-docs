@@ -1,0 +1,96 @@
+---
+title: "ComfyUI"
+description: "Generera bilder, video och ljud från ditt ComfyUI-arbetsflöde med Protoface."
+---
+
+Det officiella [Protoface-tillägget](https://protoface.com/comfyui) lägger till modellspecifika noder i ComfyUI.
+Genereringen körs via Protoface API, så du behöver inte ladda ner
+modellvikter eller ha en lokal GPU för Protoface-noder. Anslut prompter och
+referensmedia och förhandsgranska, spara eller skicka sedan resultaten till en annan nod.
+
+Du behöver **ComfyUI 0.41.0 eller senare**, Python **3.10 eller senare** och en API-
+nyckel från [kontrollpanelen](https://app.protoface.com). Genereringar använder dina
+Protoface API-krediter enligt samma [modellpriser](https://protoface.com/pricing).
+Tillägget är gratis att installera.
+
+## Installera med ComfyUI Manager
+
+1. Öppna **Extensions** eller **Manager** i ComfyUI.
+2. Sök efter **Protoface** och installera **protoface-nodes**, publicerat av
+   **protoface** på [Comfy Registry](https://registry.comfy.org/nodes/protoface-nodes).
+3. Starta om ComfyUI och läs in webbläsaren på nytt.
+4. Klicka på **Protoface** i det nedre högra hörnet och ange din API-nyckel.
+
+Om Manager inte visar paketet kan du uppdatera katalogen. Använd
+[installationsguiden](https://github.com/protoface-ai/protoface-comfyui/blob/master/docs/installation.md)
+för installationsanvisningar för Git, ZIP, Windows portable och Desktop.
+
+Nyckeln finns i ComfyUI-serverns minne och utesluts från exporterade
+arbetsflöden. Ange den på nytt när servern har startats om. Alla som kan köra
+arbetsflöden på en delad server kan använda den konfigurerade nyckeln.
+
+## Skapa din första generering
+
+Öppna **Templates → Protoface-tillägget** och välj ett inkluderat arbetsflöde,
+eller sök efter **Protoface**, ett modellnamn som **MiniMax H3** eller **LTX 2.5**,
+eller en uppgift som **Text to Video** i Add Node.
+
+Ange din prompt, ställ in modellkontrollerna och köa grafen. Inbyggda
+anslutningar för bild, video och ljud gör det möjligt att använda referensmedia och skicka
+resultat vidare till nästa steg. **Protoface Reuse Result Asset** skickar ett
+befintligt resultat till en annan Protoface-generering utan att ladda upp det igen.
+
+[Arbetsflödesguiden](https://github.com/protoface-ai/protoface-comfyui/tree/master/example_workflows)
+beskriver de inkluderade mallarna för video, referensmedia, återanvändning av tillgångar och återställning.
+Modellnoder blir sökbara när du har installerat tillägget;
+sökning i Registry och Manager hittar själva paketet.
+
+## Begär en ny generering eller återställ en körning
+
+Låt **generation_id** vara oförändrat om du vill återanvända eller återuppta samma begäran. Öka
+värdet för att begära en ny betald generering. Ändringar av prompten, modellkontrollerna
+eller referensinmatningarna skapar också en ny begäran. Genererings-ID:t är
+separat från modellens slumpmässiga seed.
+
+Om körningen avbryts bevarar du arbetsflödet och genererings-ID:t och köar det sedan igen.
+**Protoface Resume Run** hämtar en befintlig körning med dess körnings-ID
+utan att skicka in en ny generering. Bevara tilläggets lokala statuskatalog
+mellan uppdateringar så att det kan återställa registrerade jobb. Avbrytning sker
+med bästa möjliga insats och innebär ingen garanti för återbetalning.
+
+## Uppdatera modeller och tillägget
+
+För nya kompatibla modeller eller kontroller klickar du på **Protoface → Refresh catalog**,
+startar sedan om ComfyUI och läser in webbläsaren på nytt. Dessa uppdateringar kräver inte
+att tillägget installeras om. Protoface-inställningarna visar eventuella överhoppade uppgifter
+som kräver en ny adapter; kompatibla uppgifter läses fortfarande in.
+
+Använd Manager för att installera den senaste godkända Registry-versionen av tillägget,
+starta sedan om och läs in på nytt. En ny kontrolltyp eller mediaadapter kan kräva en
+uppdatering av tillägget. Ha bara en installerad kopia.
+
+## Headless-användning och värdbaserad användning
+
+För en beständig eller headless-konfiguration anger du `PROTOFACE_API_KEY_FILE` till en privat
+fil som innehåller din nyckel innan du startar ComfyUI. Du kan också ange
+`PROTOFACE_API_KEY` i servermiljön. Förvara autentiseringsuppgifter utanför
+arbetsflödes-JSON. Arbetsflöden i API-format behöver ett stabilt, unikt `request_scope`
+för varje arbetsflöde/nod. Bevara det när du återställer en begäran.
+
+Lokal ComfyUI och värdtjänster som tillåter fristående anpassade noder
+kan använda det här tillägget. Desktop-användare bör följa instruktionerna för hanterade miljöer
+i installationsguiden. **Comfy Cloud tillåter för närvarande inte
+installation av Protoface-tillägget**, och Comfy-krediter kan inte användas för
+Protoface API-genereringar.
+
+## Felsökning
+
+| Problem | Vad du bör kontrollera |
+| --- | --- |
+| Inga Protoface-noder | Starta om och läs in på nytt, kontrollera startloggen och bekräfta att endast en kopia är installerad. |
+| Autentiserings- eller kreditfel | Ange API-nyckeln igen efter en omstart och kontrollera API-krediterna på kontot. |
+| En ny modell saknas | Uppdatera katalogen, starta om och läs in på nytt. Kontrollera Protoface-inställningarna efter överhoppade uppgifter. |
+| En körning får timeout | Behåll genererings-ID:t och köa igen, eller använd Resume Run med dess körnings-ID. |
+
+Se den [fullständiga felsökningsguiden](https://github.com/protoface-ai/protoface-comfyui/blob/master/docs/installation.md#troubleshooting).
+Kontakta supporten och ange tilläggsversionen och körnings-ID:t, men aldrig din API-nyckel.

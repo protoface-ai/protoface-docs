@@ -1,0 +1,184 @@
+---
+title: "Bronafbeeldingen"
+description: "Portretvereisten voor een geslaagde avatarbuild."
+---
+
+export const Shot = ({ src, alt, verdict, good }) => {
+  const isGood = typeof good === "boolean" ? good : verdict === "Good";
+  return (
+    <div
+      style={{
+        aspectRatio: "1 / 1",
+        border: `2px solid ${isGood ? "#16a34a" : "#dc2626"}`,
+        borderRadius: "12px",
+        overflow: "hidden",
+        position: "relative"
+      }}
+    >
+      <div
+        style={{
+          background: isGood ? "#16a34a" : "#dc2626",
+          borderRadius: "999px",
+          color: "white",
+          fontSize: "12px",
+          fontWeight: 700,
+          left: "12px",
+          padding: "4px 10px",
+          position: "absolute",
+          top: "12px",
+          zIndex: 1
+        }}
+      >
+        {verdict}
+      </div>
+      <img
+        src={src}
+        alt={alt}
+        style={{ display: "block", height: "100%", objectFit: "cover", width: "100%" }}
+      />
+    </div>
+  );
+};
+
+Een avatar wordt opgebouwd uit één stilstaand beeld: een echt persoon, een geanimeerd of gegenereerd personage, een mascotte of iets synthetisch. Niet het realisme bepaalt of de build slaagt, maar of gezichtsdetectie een volledige set gelaatstrekken kan vinden.
+
+## Vereisten
+
+Upload een PNG- of JPEG-afbeelding die aan alle onderstaande eisen voldoet.
+
+- Eén gezicht in beeld, zonder andere elementen die de aandacht afleiden.
+- Een gezicht of gezichtachtige structuur die recht in de camera kijkt, met beide ogen zichtbaar.
+- Een herkenbare neus of neusbrug en een zichtbare mond, kin, wangen en voorhoofd.
+- Een gezicht dat groot genoeg is om te beoordelen, met ruimte rond het hoofd zodat niets wordt afgesneden.
+- Gelijkmatige belichting over het gezicht.
+- Een schone afbeelding, zonder interface-elementen, stickers, tekst of watermerk eroverheen.
+
+Gestileerde, mascotte- en synthetische personages voldoen aan dezelfde voorwaarden: twee ogen, een neusgebied, een mond, een kin of kaak en een hoofd dat ongeveer in het midden van het beeld staat.
+
+## Wat werkt
+
+<Columns cols={2}>
+  <Frame caption="Herkenbaar gezicht in het midden">
+    <Shot
+      good={true}
+      verdict="Goed"
+      src="/images/avatar-source-guide/good.webp"
+      alt="Gecentreerd, recht vooruit kijkend echt portret met gelijkmatige belichting"
+    />
+  </Frame>
+
+  <Frame caption="Herkenbaar gestileerd gezicht">
+    <Shot
+      good={true}
+      verdict="Goed"
+      src="/images/avatar-source-guide/good-animated.png"
+      alt="Gecentreerd, recht vooruit kijkend geanimeerd personage met zichtbare ogen, neus, mond, kin en voorhoofd"
+    />
+  </Frame>
+
+  <Frame caption="Duidelijke gelaatstrekken">
+    <Shot
+      good={true}
+      verdict="Goed"
+      src="/images/avatar-source-guide/good-animal.png"
+      alt="Gecentreerde, recht vooruit kijkende mascotte met een duidelijke gezichtachtige structuur"
+    />
+  </Frame>
+
+  <Frame caption="Herkenbaar synthetisch gezicht">
+    <Shot
+      good={true}
+      verdict="Goed"
+      src="/images/avatar-source-guide/good-synthetic.png"
+      alt="Gecentreerd, recht vooruit kijkend synthetisch personage met duidelijke ogen, neus, mond, kin en voorhoofd"
+    />
+  </Frame>
+</Columns>
+
+## Wat niet werkt
+
+In elk van deze voorbeelden wordt het gezicht op een andere manier verborgen. Eén daarvan is al genoeg om een build te laten mislukken.
+
+<Columns cols={2}>
+  <Frame caption="Gezicht afgesneden of bedekt">
+    <Shot
+      good={false}
+      verdict="Vermijden"
+      src="/images/avatar-source-guide/bad-cropped.webp"
+      alt="Afgesneden portret met een gedeeltelijk bedekt gezicht"
+    />
+  </Frame>
+
+  <Frame caption="Gezicht afgewend">
+    <Shot
+      good={false}
+      verdict="Vermijden"
+      src="/images/avatar-source-guide/bad-side-profile.jpg"
+      alt="Portret in zijaanzicht waarbij het gezicht is afgewend"
+    />
+  </Frame>
+
+  <Frame caption="Gezicht in de schaduw">
+    <Shot
+      good={false}
+      verdict="Vermijden"
+      src="/images/avatar-source-guide/bad-harsh-lighting.jpg"
+      alt="Portret met sterk tegenlicht en diepe schaduwen op het gezicht"
+    />
+  </Frame>
+
+  <Frame caption="Gezicht te klein om te herkennen">
+    <Shot
+      good={false}
+      verdict="Vermijden"
+      src="/images/avatar-source-guide/bad-animal-full-body.png"
+      alt="Dier van top tot teen in zijaanzicht, zonder duidelijk gezicht dat naar voren kijkt"
+    />
+  </Frame>
+
+  <Frame caption="Geen normale gelaatstrekken">
+    <Shot
+      good={false}
+      verdict="Vermijden"
+      src="/images/avatar-source-guide/bad-screen-face.png"
+      alt="Synthetisch personage met een scherm als gezicht en zonder duidelijke neus, mond, kin of voorhoofd"
+    />
+  </Frame>
+
+  <Frame caption="Meerdere onduidelijke gezichten">
+    <Shot
+      good={false}
+      verdict="Vermijden"
+      src="/images/avatar-source-guide/bad-animated-multiple.png"
+      alt="Geanimeerde afbeelding met meerdere gezichten, afgesneden gezichten en bedekte gelaatstrekken"
+    />
+  </Frame>
+</Columns>
+
+## Per type onderwerp
+
+Elk type onderwerp voldoet op een andere manier aan deze vereisten.
+
+### Echte mensen
+
+Gebruik een portret van hoofd en schouders, met de persoon in het midden en naar voren kijkend. De ogen, neus, mond, kin en het voorhoofd moeten allemaal zichtbaar zijn; een neutrale of licht glimlachende uitdrukking werkt het best. Vermijd zonnebrillen, maskers, handen voor het gezicht, haar dat de ogen grotendeels bedekt, sterk tegenlicht, bewegingsonscherpte en krappe uitsneden.
+
+### Geanimeerde of gegenereerde personages
+
+Geanimeerde en met AI gegenereerde personages werken goed wanneer ze zijn gecomponeerd als een portretfoto. Gebruik één personage, naar voren kijkend en in het midden, met duidelijke ogen, neus, mond, kin en voorhoofd, en een symmetrische hoofdvorm. Vermijd actiescènes, groepsfoto's, gedeeltelijk zichtbare gezichten, dramatische camerahoeken en voorwerpen die het gezicht bedekken.
+
+### Dier- of mascottepersonages
+
+Dier- en mascotteavatars werken het best als een mensachtig mascotteportret, niet als een gewone huisdierenfoto. Gebruik een personage dat naar voren kijkt, met grote zichtbare ogen, een gecentreerde snuit of neus, een duidelijke mond en wangen, een kin- of kaakvorm en een uitsnede van hoofd en schouders. Vermijd dieren van top tot teen, zijaanzichten, kleine gezichten, drukke buitenachtergronden en huisdieren met speelgoed in hun bek.
+
+### Synthetische personages
+
+Synthetische personages werken het best met een mensachtige of mascotteachtige gezichtsindeling. Gebruik een personage met twee zichtbare ogen, een neusbrug of neusachtige vorm, een mond, kin en voorhoofd, en een symmetrisch hoofd. Vermijd gezichten die alleen uit een scherm bestaan, zwarte vizieren, helmen zonder zichtbare gezichtsstructuur, reflecterende maskers en abstracte hoofden.
+
+## Als een build mislukt
+
+Een avatar met `status: "failed"` geeft de reden op `failure_reason` weer. Als er geen gezicht is gedetecteerd, is de oplossing meestal een duidelijkere bronafbeelding waarop het gezicht naar voren kijkt en de gelaatstrekken sterker naar voren komen, niet een ander onderwerp.
+
+Maak elke poging voor gestileerde, mascotte- en synthetische personages meer als een portret: met zichtbare ogen, een neusgebied, een mond, een kin en een voorhoofd, zonder iets dat het gezicht verbergt of ervan afleidt.
+
+Als een afbeelding aan de vereisten voldoet, upload je deze met [Een avatar maken](/nl/guides/avatars#create-an-avatar).

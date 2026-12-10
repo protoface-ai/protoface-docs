@@ -1,0 +1,83 @@
+---
+title: "Protoface API"
+description: "하나의 API로 제공되는 가장 저렴한 생성형 AI 모델과 실시간 아바타입니다."
+---
+
+<div
+  style={{
+    border: "1px solid rgba(12, 13, 14, 0.10)",
+    borderRadius: "12px",
+    marginBottom: "2rem",
+    marginTop: "0.5rem",
+    overflow: "hidden"
+  }}
+>
+  <img
+    src="/images/home/studio-video-still.webp"
+    alt="Protoface로 생성한 동영상의 스틸 이미지"
+    style={{ display: "block", height: "auto", margin: 0, width: "100%" }}
+  />
+</div>
+
+Protoface는 단일 API 키로 비디오, 이미지, 음성, 음악, 3D 에셋, 실시간 아바타를 위한 최첨단 모델을 실행하는 비용 효율적인 생성형 미디어 추론 플랫폼입니다. 이제 가장 저렴한 [Seedance 2.5 API](/ko/guides/generate-video)를 제공합니다.
+
+## 추론
+
+비디오 생성은 시작 요청 한 번과 결과를 가져오는 요청 한 번으로 완료됩니다. 아래 예시에서는 Seedance 2.5가 동기화된 오디오가 포함된 720p 비디오를 8초 분량으로 생성합니다.
+
+```bash
+curl -X POST https://api.protoface.com/v1/run/bytedance/seedance-2.5 \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "operation": "video.generate",
+    "prompt": "A wide shot of a sailboat crossing a quiet bay at sunrise.",
+    "duration": 8,
+    "resolution": "720p",
+    "aspect_ratio": "16:9",
+    "generate_audio": true
+  }'
+```
+
+요청은 실행 ID를 즉시 반환하고, 실행이 완료되면 `GET /v1/runs/{id}`에서 파일을 받을 수 있습니다.
+
+```json
+{
+  "id": "run_...",
+  "status": "completed",
+  "video": {
+    "url": "https://...",
+    "content_type": "video/mp4",
+    "file_name": "output.mp4"
+  }
+}
+```
+
+모든 모델이 이 패턴을 따릅니다. 요청 본문만 달라지며, 모델의 [카탈로그 항목](/ko/guides/models)을 참고해 구성하면 됩니다. [MiniMax H3 추론 빠른 시작](/ko/guides/model-inference)에서 전체 흐름을 실행하고, 별도의 [이미지-투-비디오 예시](/ko/guides/image-to-video)도 확인할 수 있습니다.
+
+## 실시간
+
+Protoface Realtime은 음성 에이전트가 이미 생성하는 오디오를 기반으로 실시간 얼굴을 추가합니다. 음성 간 변환 방식이든 STT, LLM, TTS를 분리한 방식이든 언어와 파이프라인에 관계없이 사용할 수 있습니다. LiveKit 또는 Pipecat 플러그인, 지원되는 다른 플랫폼, REST API를 이용하세요. [실시간 빠른 시작](/ko/quickstart)에서는 LiveKit 에이전트에 실시간 아바타를 추가합니다.
+
+## 다음 단계
+
+<Columns cols={2}>
+  <Card title="추론 빠른 시작" href="/ko/guides/model-inference" icon="rocket">
+    curl, Python 또는 JavaScript로 MiniMax H3 비디오를 생성합니다.
+  </Card>
+  <Card title="모델 카탈로그" href="/ko/guides/models" icon="layers">
+    모든 모델을 살펴보고 입력 규격을 확인합니다.
+  </Card>
+  <Card title="실시간 빠른 시작" href="/ko/quickstart" icon="radio">
+    실시간 아바타가 포함된 LiveKit 에이전트를 실행합니다.
+  </Card>
+  <Card title="기타 통합" href="/ko/guides/more-integrations" icon="blocks">
+    Pipecat, Agora, Vapi 등을 위한 시작 가이드입니다.
+  </Card>
+  <Card title="아바타" href="/ko/guides/avatars" icon="user-round">
+    실시간 세션용 아바타를 만들고 관리합니다.
+  </Card>
+  <Card title="오류" href="/ko/reference/errors" icon="triangle-alert">
+    안정적인 오류 코드, 속도 제한 및 재시도 방법을 확인합니다.
+  </Card>
+</Columns>

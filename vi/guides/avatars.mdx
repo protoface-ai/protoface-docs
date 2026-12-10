@@ -1,0 +1,72 @@
+---
+title: "Avatar"
+sidebarTitle: "Tổng quan"
+description: "Tạo, liệt kê và sử dụng avatar trong các phiên realtime."
+---
+
+Mỗi phiên realtime sử dụng một avatar. Bắt đầu với avatar có sẵn
+`av_stock_001` trong khi bạn xác thực việc tạo phiên và định tuyến phương tiện,
+sau đó chuyển sang avatar tùy chỉnh được tạo từ trang tổng quan hoặc API.
+
+Quá trình tạo diễn ra bất đồng bộ. Bạn tải lên ảnh chân dung PNG hoặc JPEG, và
+avatar phải đạt `status: "ready"` trước khi phiên chấp nhận avatar đó.
+[Ảnh nguồn](/vi/guides/avatar-source-images) có các ví dụ về ảnh chân dung
+được xử lý thành công và không thành công.
+
+## Tạo avatar {#create-an-avatar}
+
+```bash
+curl -X POST https://api.protoface.com/v1/avatars \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -F "image=@portrait.png" \
+  -F "name=Demo Avatar"
+```
+
+Ảnh chân dung cần có một khuôn mặt hoặc chủ thể giống khuôn mặt nhìn rõ, hướng thẳng về phía trước.
+Tránh che khuất nhiều, cắt ảnh quá sát, ánh sáng gắt và
+nhiều khuôn mặt. Bản dựng có trạng thái `"failed"` sẽ ghi lý do vào `failure_reason`.
+
+## Liệt kê avatar
+
+```bash
+curl https://api.protoface.com/v1/avatars \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+## Truy xuất avatar
+
+```bash
+curl https://api.protoface.com/v1/avatars/av_... \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+Thăm dò endpoint này cho đến khi `status` đạt `ready` hoặc `failed`.
+
+## Sử dụng avatar
+
+Truyền ID avatar đã sẵn sàng vào plugin LiveKit:
+
+```python
+from livekit.plugins import protoface
+
+avatar = protoface.AvatarSession(avatar_id="av_stock_001")
+```
+
+Avatar khởi chạy trước phiên agent. Khi đang chạy,
+`avatar.session_id` lưu ID `sess_...` của Protoface, còn
+`GET /v1/sessions/{id}` trả về `status` và `usage`. Kết thúc phiên bằng
+`await avatar.aclose()` hoặc `POST /v1/sessions/{id}/end`.
+[LiveKit Agents](/vi/guides/livekit-agents) trình bày đầy đủ về plugin.
+
+Nếu không dùng plugin, truyền ID avatar vào `POST /v1/sessions` dưới dạng
+`avatar_id`. Cấu trúc yêu cầu có trong [Tài liệu tham khảo API](/api-reference).
+
+## Xóa avatar
+
+```bash
+curl -X DELETE https://api.protoface.com/v1/avatars/av_... \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+Xóa avatar tùy chỉnh sẽ xóa ảnh nguồn và các tài sản đã tạo. Bản ghi phiên
+và mức sử dụng trước đây vẫn được giữ lại. Không thể xóa avatar có sẵn.

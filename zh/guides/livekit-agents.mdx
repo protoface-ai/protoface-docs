@@ -1,0 +1,93 @@
+---
+title: "LiveKit Agents"
+description: "在 LiveKit Agents 应用中使用 Protoface 头像插件。"
+---
+
+如果你的语音代理运行在 LiveKit Agents 上，`livekit-plugins-protoface` 是添加头像的最快方式。它会启动 Protoface 会话，并将头像作为参与者加入房间，然后把代理的音频流传输给头像。
+
+该插件由 LiveKit 维护和发布，相关文档见 [docs.livekit.io](https://docs.livekit.io/agents/models/avatar/plugins/protoface/)。
+
+如果你不使用 LiveKit，Protoface 还支持更多平台和 SDK。请参阅[其他集成](/zh/guides/more-integrations)。
+
+## 安装
+
+```bash
+pip install livekit-plugins-protoface
+```
+
+## 基本用法
+
+创建 `AvatarSession`，并在 `session.start(...)` 之前启动它：
+
+```python
+from livekit.plugins import protoface
+
+avatar = protoface.AvatarSession(avatar_id="av_stock_001")
+await avatar.start(session, room=ctx.room)
+
+await session.start(
+    agent=agent,
+    room=ctx.room,
+)
+```
+
+启动后，插件会通过 LiveKit DataStream 将代理音频发送到指定的头像参与者。
+
+## 令牌处理
+
+`AvatarSession.start(...)` 会在代理进程中使用 LiveKit API 密钥和密钥生成一个短期房间令牌，然后将其作为 `worker_token` 传递给 Protoface。你的密钥不会离开代理进程。
+
+## 配置
+
+在代理环境中设置以下变量。
+
+| 变量 | 必需 | 用途 |
+| --- | --- | --- |
+| `PROTOFACE_API_KEY` | 是 | 对 Protoface 调用进行身份验证。 |
+| `PROTOFACE_API_URL` | 否 | 覆盖 `https://api.protoface.com`。 |
+| `LIVEKIT_URL` | 是 | 头像加入的 LiveKit 服务器。 |
+| `LIVEKIT_API_KEY` | 是 | 在本地生成头像房间令牌。 |
+| `LIVEKIT_API_SECRET` | 是 | 在本地生成头像房间令牌。请勿向客户端公开。 |
+
+也可以直接传入这些值：
+
+```python
+avatar = protoface.AvatarSession(
+    avatar_id="av_stock_001",
+    api_key="sk_live_...",
+)
+
+await avatar.start(
+    session,
+    room=ctx.room,
+    livekit_url="wss://your-project.livekit.cloud",
+    livekit_api_key="...",
+    livekit_api_secret="...",
+)
+```
+
+## AvatarSession 选项
+
+| 选项 | 用途 |
+| --- | --- |
+| `avatar_id` | 要渲染的头像。使用控制台或 `/v1/avatars` 中的 ID。 |
+| `api_key` | Protoface API 密钥。默认使用 `PROTOFACE_API_KEY`。 |
+| `api_url` | Protoface API 基础 URL。默认使用 `PROTOFACE_API_URL` 或 `https://api.protoface.com`。 |
+| `avatar_participant_identity` | 头像参与者的 LiveKit 身份标识。 |
+| `avatar_participant_name` | 头像参与者在 LiveKit 中显示的名称。 |
+| `max_duration_seconds` | Protoface 会话的可选时长上限。 |
+| `conn_options` | LiveKit Agents 连接超时和重试选项。 |
+
+## 会话
+
+`avatar.start(...)` 会创建一个 Protoface 会话，并将其 `sess_...` ID 保存到 `avatar.session_id`。会话状态依次为 `queued`、`starting` 和 `running`。首帧到达房间时会设置 `first_frame_at`，`protoface-avatar-agent` 参与者则会向房间发布音频和视频。
+
+```bash
+curl https://api.protoface.com/v1/sessions/sess_... \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+会话会在调用 `await avatar.aclose()` 或 `POST /v1/sessions/{id}/end` 时结束；如果没有收到传入音频，则会在 `idle_timeout_seconds` 后结束；达到套餐时长上限时也会结束。空闲超时默认为 30 秒，计时依据是代理发送音频的时间，而不是访客停止说话的时间。
+
+计费时长按分钟向上取整，`usage.billable_seconds` 会在事后结算，不会实时递增。
+[额度与限制](/zh/reference/quotas)介绍了相关上限。

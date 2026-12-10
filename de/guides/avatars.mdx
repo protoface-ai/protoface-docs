@@ -1,0 +1,77 @@
+---
+title: "Avatare"
+sidebarTitle: "Übersicht"
+description: "Erstellen, listen und verwenden Sie Avatare in Echtzeitsitzungen."
+---
+
+In jeder Echtzeitsitzung läuft ein Avatar. Verwenden Sie zunächst den Standard-Avatar
+`av_stock_001`, während Sie die Sitzungserstellung und Medienweiterleitung
+prüfen. Wechseln Sie anschließend zu einem benutzerdefinierten Avatar, den Sie
+im Dashboard oder über die API erstellen.
+
+Die Erstellung erfolgt asynchron. Sie laden ein PNG- oder JPEG-Porträt hoch. Der
+Avatar muss den Status `status: "ready"` erreichen, bevor eine Sitzung ihn
+verwenden kann.
+[Quellbilder](/de/guides/avatar-source-images) zeigt Beispiele für Porträts,
+aus denen sich Avatare erstellen lassen, und für solche, bei denen die Erstellung fehlschlägt.
+
+## Avatar erstellen {#create-an-avatar}
+
+```bash
+curl -X POST https://api.protoface.com/v1/avatars \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -F "image=@portrait.png" \
+  -F "name=Demo Avatar"
+```
+
+Auf dem Porträt muss ein klar erkennbares, nach vorn gerichtetes Gesicht oder ein
+gesichtsähnliches Motiv zu sehen sein. Vermeiden Sie starke Verdeckungen, extreme
+Bildausschnitte, grelles Licht und mehrere Gesichter. Bei einer fehlgeschlagenen
+Erstellung (`"failed"`) wird der Grund in `failure_reason` angegeben.
+
+## Avatare auflisten
+
+```bash
+curl https://api.protoface.com/v1/avatars \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+## Avatar abrufen
+
+```bash
+curl https://api.protoface.com/v1/avatars/av_... \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+Rufen Sie diesen Endpunkt wiederholt auf, bis `status` den Wert `ready` oder
+`failed` erreicht.
+
+## Avatar verwenden
+
+Übergeben Sie die ID eines einsatzbereiten Avatars an das LiveKit-Plugin:
+
+```python
+from livekit.plugins import protoface
+
+avatar = protoface.AvatarSession(avatar_id="av_stock_001")
+```
+
+Der Avatar startet vor der Agent-Sitzung. Sobald er läuft, enthält
+`avatar.session_id` die Protoface-ID im Format `sess_...`, und
+`GET /v1/sessions/{id}` gibt `status` und `usage` zurück. Beenden Sie die Sitzung mit
+`await avatar.aclose()` oder `POST /v1/sessions/{id}/end`.
+[LiveKit Agents](/de/guides/livekit-agents) enthält eine vollständige Beschreibung des Plugins.
+
+Ohne das Plugin übergeben Sie die Avatar-ID als `avatar_id` an `POST /v1/sessions`.
+Das Format der Anfrage finden Sie in der [API-Referenz](/api-reference).
+
+## Avatar löschen
+
+```bash
+curl -X DELETE https://api.protoface.com/v1/avatars/av_... \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+Beim Löschen eines benutzerdefinierten Avatars werden das Quellbild und die
+erstellten Assets entfernt. Frühere Sitzungs- und Nutzungsdaten bleiben erhalten.
+Standard-Avatare können nicht gelöscht werden.

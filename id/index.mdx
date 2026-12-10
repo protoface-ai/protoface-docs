@@ -1,0 +1,95 @@
+---
+title: "Protoface API"
+description: "Model AI generatif dan avatar real-time termurah tersedia melalui satu API."
+---
+
+<div
+  style={{
+    border: "1px solid rgba(12, 13, 14, 0.10)",
+    borderRadius: "12px",
+    marginBottom: "2rem",
+    marginTop: "0.5rem",
+    overflow: "hidden"
+  }}
+>
+  <img
+    src="/images/home/studio-video-still.webp"
+    alt="Cuplikan dari video yang dihasilkan Protoface"
+    style={{ display: "block", height: "auto", margin: 0, width: "100%" }}
+  />
+</div>
+
+Protoface adalah platform inferensi media generatif yang hemat biaya, dengan
+model terdepan untuk video, gambar, ucapan, musik, aset 3D, dan avatar real-time
+melalui satu kunci API. Kini tersedia API [Seedance 2.5 termurah](/id/guides/generate-video).
+
+## Inferensi
+
+Untuk membuat video, cukup lakukan satu panggilan untuk memulainya dan satu panggilan untuk mengambil
+hasilnya. Pada contoh di bawah, Seedance 2.5 menghasilkan video berdurasi delapan detik
+beresolusi 720p dengan audio tersinkronisasi.
+
+```bash
+curl -X POST https://api.protoface.com/v1/run/bytedance/seedance-2.5 \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "operation": "video.generate",
+    "prompt": "A wide shot of a sailboat crossing a quiet bay at sunrise.",
+    "duration": 8,
+    "resolution": "720p",
+    "aspect_ratio": "16:9",
+    "generate_audio": true
+  }'
+```
+
+Permintaan langsung mengembalikan ID run, dan `GET /v1/runs/{id}` menyediakan
+file setelah run selesai.
+
+```json
+{
+  "id": "run_...",
+  "status": "completed",
+  "video": {
+    "url": "https://...",
+    "content_type": "video/mp4",
+    "file_name": "output.mp4"
+  }
+}
+```
+
+Semua model mengikuti pola ini. Hanya isi permintaannya yang berbeda, dan Anda menyusunnya
+berdasarkan [entri katalog](/id/guides/models) model. [Panduan memulai inferensi MiniMax H3](/id/guides/model-inference)
+menjalankan seluruh rangkaian, dengan [contoh gambar ke video](/id/guides/image-to-video) terpisah.
+
+## Real-time
+
+Protoface Realtime menambahkan wajah real-time ke agen suara Anda, yang digerakkan oleh
+audio yang sudah dihasilkannya. Layanan ini mendukung berbagai bahasa dan semua
+pipeline, baik speech-to-speech maupun STT, LLM, dan TTS yang terpisah. Gunakan
+plugin LiveKit atau Pipecat, platform lain yang didukung, atau REST API.
+[Panduan memulai real-time](/id/quickstart) menambahkan avatar langsung ke agen
+LiveKit.
+
+## Langkah selanjutnya
+
+<Columns cols={2}>
+  <Card title="Panduan memulai inferensi" href="/id/guides/model-inference" icon="rocket">
+    Buat video MiniMax H3 dengan curl, Python, atau JavaScript.
+  </Card>
+  <Card title="Katalog model" href="/id/guides/models" icon="layers">
+    Telusuri semua model dan baca ketentuan inputnya.
+  </Card>
+  <Card title="Panduan memulai real-time" href="/id/quickstart" icon="radio">
+    Jalankan agen LiveKit dengan avatar langsung.
+  </Card>
+  <Card title="Integrasi lainnya" href="/id/guides/more-integrations" icon="blocks">
+    Panduan awal untuk Pipecat, Agora, Vapi, dan lainnya.
+  </Card>
+  <Card title="Avatar" href="/id/guides/avatars" icon="user-round">
+    Buat dan kelola avatar untuk sesi real-time.
+  </Card>
+  <Card title="Error" href="/id/reference/errors" icon="triangle-alert">
+    Kode error stabil, batas laju, dan percobaan ulang.
+  </Card>
+</Columns>

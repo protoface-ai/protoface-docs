@@ -1,0 +1,84 @@
+---
+title: "Protoface API"
+description: "透過單一 API，使用最便宜的生成式 AI 模型與即時虛擬人像。"
+---
+
+<div
+  style={{
+    border: "1px solid rgba(12, 13, 14, 0.10)",
+    borderRadius: "12px",
+    marginBottom: "2rem",
+    marginTop: "0.5rem",
+    overflow: "hidden"
+  }}
+>
+  <img
+    src="/images/home/studio-video-still.webp"
+    alt="生成的 Protoface 影片畫面"
+    style={{ display: "block", height: "auto", margin: 0, width: "100%" }}
+  />
+</div>
+
+Protoface 是高成本效益的生成式媒體推論平台，透過單一 API 金鑰提供影片、影像、語音、音樂、3D 資產與即時虛擬人像等前沿模型。現在提供最便宜的
+[Seedance 2.5 API](/zh-tw/guides/generate-video)。
+
+## 推論
+
+生成影片只需一次呼叫來啟動，再呼叫一次取得結果。在以下範例中，Seedance 2.5 會生成一段 8 秒、720p 且音訊同步的影片。
+
+```bash
+curl -X POST https://api.protoface.com/v1/run/bytedance/seedance-2.5 \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "operation": "video.generate",
+    "prompt": "A wide shot of a sailboat crossing a quiet bay at sunrise.",
+    "duration": 8,
+    "resolution": "720p",
+    "aspect_ratio": "16:9",
+    "generate_audio": true
+  }'
+```
+
+請求會立即傳回執行 ID；執行完成後，`GET /v1/runs/{id}` 會提供影片檔案。
+
+```json
+{
+  "id": "run_...",
+  "status": "completed",
+  "video": {
+    "url": "https://...",
+    "content_type": "video/mp4",
+    "file_name": "output.mp4"
+  }
+}
+```
+
+所有模型都遵循這個模式。只有請求本文會變更，而請求本文是根據模型的[目錄項目](/zh-tw/guides/models)建構而成。[MiniMax H3 推論快速入門](/zh-tw/guides/model-inference)會執行完整流程，另有[影像轉影片範例](/zh-tw/guides/image-to-video)。
+
+## 即時
+
+Protoface Realtime 可為語音代理加入即時人臉，並以代理已產生的音訊驅動。它支援多種語言，也適用於任何處理管線，無論是語音轉語音，或是分開使用 STT、LLM 和 TTS。您可以使用 LiveKit 或 Pipecat 外掛程式、其他支援的平台，或 REST API。[即時快速入門](/zh-tw/quickstart)會為 LiveKit 代理加入即時虛擬人像。
+
+## 後續步驟
+
+<Columns cols={2}>
+  <Card title="推論快速入門" href="/zh-tw/guides/model-inference" icon="rocket">
+    使用 curl、Python 或 JavaScript 生成 MiniMax H3 影片。
+  </Card>
+  <Card title="模型目錄" href="/zh-tw/guides/models" icon="layers">
+    瀏覽所有模型並查看各自的輸入規格。
+  </Card>
+  <Card title="即時快速入門" href="/zh-tw/quickstart" icon="radio">
+    執行搭載即時虛擬人像的 LiveKit 代理。
+  </Card>
+  <Card title="其他整合" href="/zh-tw/guides/more-integrations" icon="blocks">
+    Pipecat、Agora、Vapi 等平台的入門指南。
+  </Card>
+  <Card title="虛擬人像" href="/zh-tw/guides/avatars" icon="user-round">
+    建立及管理即時工作階段使用的虛擬人像。
+  </Card>
+  <Card title="錯誤" href="/zh-tw/reference/errors" icon="triangle-alert">
+    穩定的錯誤碼、速率限制與重試機制。
+  </Card>
+</Columns>

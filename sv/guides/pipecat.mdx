@@ -1,0 +1,91 @@
+---
+title: "Pipecat"
+description: "Lägg till en liveavatar i en Pipecat-pipeline."
+---
+
+Om din röstagent körs på Pipecat lägger `pipecat-protoface` till en Protoface-avatar som videotjänst. Den startar en värdbaserad session, hämtar assistentens tal från pipelinen och skickar synkroniserade ljud- och videobildrutor till din utgångstransport.
+
+Protoface underhåller det officiella Pipecat-communitytillägget, och Pipecat dokumenterar tjänsten på [docs.pipecat.ai](https://docs.pipecat.ai/api-reference/server/services/video/protoface).
+
+Om du inte använder Pipecat fungerar Protoface med många fler plattformar och SDK:er. Se [Andra integrationer](/sv/guides/more-integrations).
+
+## Installera
+
+```bash
+uv add pipecat-protoface
+```
+
+Installera Pipecat-tillägg för din transport, STT, LLM, TTS eller realtidsmodell separat.
+
+## Grundläggande användning
+
+Skapa tjänsten med en API-nyckel och ett avatar-ID:
+
+```python
+import os
+
+from pipecat_protoface import ProtofaceVideoService
+
+protoface = ProtofaceVideoService(
+    api_key=os.environ["PROTOFACE_API_KEY"],
+    avatar_id=os.environ["PROTOFACE_AVATAR_ID"],
+)
+```
+
+Placera den sedan efter TTS och före `transport.output()`:
+
+```python
+pipeline = Pipeline([
+    transport.input(),
+    stt,
+    context_aggregator.user(),
+    llm,
+    tts,
+    protoface,
+    transport.output(),
+    context_aggregator.assistant(),
+])
+```
+
+`protoface` skickar därefter synkroniserade ljud- och videobildrutor för avataren vidare i pipelinen.
+
+## Realtidstal-till-tal
+
+Placera `protoface` efter realtidsmodellen och före utgångstransporten:
+
+```python
+pipeline = Pipeline([
+    transport.input(),
+    context_aggregator.user(),
+    gemini_live,
+    context_aggregator.assistant(),
+    protoface,
+    transport.output(),
+])
+```
+
+## Konfiguration
+
+Ange båda variablerna i Pipecat-arbetarens miljö.
+
+- `PROTOFACE_API_KEY`: Autentiserar anrop till Protoface.
+- `PROTOFACE_AVATAR_ID`: Avatar som ska renderas. Börja med `av_stock_001` eller använd ett ID från `/v1/avatars`.
+
+## Alternativ för ProtofaceVideoService
+
+| Alternativ | Syfte |
+| --- | --- |
+| `api_key` | Protoface API-nyckel. |
+| `avatar_id` | Avatar som ska renderas. Använd ett ID från instrumentpanelen eller `/v1/avatars`. |
+| `api_url` | Bas-URL för Protoface API. Standardvärdet är `https://api.protoface.com`. |
+| `max_duration_seconds` | Valfri övre gräns för Protoface-sessionen. |
+| `metadata` | Kundägd JSON som bifogas Protoface-sessionen. |
+| `settings` | Avancerade inställningar för buffring och klientberedskap. |
+
+## Livscykel
+
+`ProtofaceVideoService` öppnar en session när pipelinen startar. Sessionen går igenom tillstånden `queued`, `starting` och `running`. Tal som produceras innan avataren är aktiv buffras och strömmas sedan. När pipelinen stoppas avslutas sessionen. Debiteringen avrundas uppåt till närmaste minut, och [Krediter och gränser](/sv/reference/quotas) beskriver gränsvärdena.
+
+## Kompatibilitet
+
+Testad med Pipecat v1.4.0+ och Python 3.11+. [Tilläggets källkod](https://github.com/protoface-ai/protoface-plugin-pipecat) innehåller aktuella exempel och kompatibilitetsinformation.

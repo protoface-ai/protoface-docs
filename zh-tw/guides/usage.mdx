@@ -1,0 +1,40 @@
+---
+title: "用量"
+description: "依日期、操作和使用介面查看帳戶層級的支出。"
+---
+
+`GET /v1/usage` 會回傳某個月份或自訂期間的帳戶層級總額，且只計入已結算的工作。資料會晚於進行中的工作階段，因此請勿用於即時工作階段控制。若要查看單一執行中工作階段的用量，請改讀取工作階段物件上的 `usage`。
+
+## 當月
+
+```bash
+curl "https://api.protoface.com/v1/usage?period=current_month" \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+`period` 接受 `current_month` 或 `previous_month`，且不能與 `period_start` 和 `period_end` 一起使用。
+
+| 欄位 | 說明 |
+| --- | --- |
+| `period_start` / `period_end` | 總額涵蓋的期間 |
+| `credits_charged` | 期間內已結算的點數 |
+| `by_operation` | 各計費操作的點數，例如 `video.general` |
+| `by_billing_surface` | 依使用介面拆分的點數，例如 `api` 和 `studio` |
+| `daily_credits_by_billing_surface` | 相同的拆分方式，按日計算 |
+| `by_quality` | 各品質等級的點數 |
+| `recent_charges` | 構成總額的個別費用 |
+| `billable_seconds` / `sessions` | 即時工作階段時間與數量 |
+| `by_speech_billing_mode` | 依語音計費模式拆分的即時點數 |
+| `by_embed` | 各嵌入項目的即時點數 |
+
+每日彙總以 UTC 為準；若要指定時區，請傳入 `time_zone`，並使用 IANA 時區名稱，例如
+`America/Los_Angeles`。
+
+## 自訂期間
+
+```bash
+curl "https://api.protoface.com/v1/usage?period_start=2026-06-01T00:00:00Z&period_end=2026-07-01T00:00:00Z" \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+兩個邊界都使用 ISO-8601 UTC 格式；`period_start` 為包含邊界，`period_end` 為不包含邊界。

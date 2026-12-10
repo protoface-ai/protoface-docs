@@ -1,0 +1,107 @@
+---
+title: "LiveKit Agents"
+description: "Integriere das Protoface-Avatar-Plugin in eine LiveKit Agents-App."
+---
+
+Wenn dein Sprachagent auf LiveKit Agents läuft, ist `livekit-plugins-protoface`
+der schnellste Weg, einen Avatar hinzuzufügen. Das Plugin startet eine Protoface-Sitzung,
+verbindet den Avatar als Teilnehmer mit deinem Raum und streamt anschließend
+das Audio deines Agents an ihn.
+
+LiveKit wartet das Plugin und veröffentlicht es. Die Dokumentation findest du unter
+[docs.livekit.io](https://docs.livekit.io/agents/models/avatar/plugins/protoface/).
+
+Wenn du LiveKit nicht verwendest, funktioniert Protoface mit vielen weiteren Plattformen und
+SDKs. Siehe [Weitere Integrationen](/de/guides/more-integrations).
+
+## Installation
+
+```bash
+pip install livekit-plugins-protoface
+```
+
+## Grundlegende Verwendung
+
+Erstelle eine `AvatarSession` und starte sie vor `session.start(...)`:
+
+```python
+from livekit.plugins import protoface
+
+avatar = protoface.AvatarSession(avatar_id="av_stock_001")
+await avatar.start(session, room=ctx.room)
+
+await session.start(
+    agent=agent,
+    room=ctx.room,
+)
+```
+
+Nach dem Start leitet das Plugin das Audio deines Agents über einen LiveKit-
+DataStream an den Avatar-Teilnehmer weiter.
+
+## Token-Verarbeitung
+
+`AvatarSession.start(...)` erstellt im Agent-Prozess ein kurzlebiges Raumtoken
+mit deinem LiveKit-API-Schlüssel und -Secret und übergibt es anschließend als `worker_token` an Protoface.
+Dein Secret verlässt den Agent-Prozess nie.
+
+## Konfiguration
+
+Lege diese Werte in der Agent-Umgebung fest.
+
+| Variable | Erforderlich | Verwendung |
+| --- | --- | --- |
+| `PROTOFACE_API_KEY` | ja | Authentifiziert Aufrufe an Protoface. |
+| `PROTOFACE_API_URL` | nein | Überschreibt `https://api.protoface.com`. |
+| `LIVEKIT_URL` | ja | Der LiveKit-Server, dem der Avatar beitritt. |
+| `LIVEKIT_API_KEY` | ja | Wird lokal zum Erstellen des Avatar-Raumtokens verwendet. |
+| `LIVEKIT_API_SECRET` | ja | Wird lokal zum Erstellen des Avatar-Raumtokens verwendet. Nicht an Clients weitergeben. |
+
+Alternativ kannst du die Werte direkt übergeben:
+
+```python
+avatar = protoface.AvatarSession(
+    avatar_id="av_stock_001",
+    api_key="sk_live_...",
+)
+
+await avatar.start(
+    session,
+    room=ctx.room,
+    livekit_url="wss://your-project.livekit.cloud",
+    livekit_api_key="...",
+    livekit_api_secret="...",
+)
+```
+
+## Optionen für AvatarSession
+
+| Option | Zweck |
+| --- | --- |
+| `avatar_id` | Zu rendernder Avatar. Verwende eine ID aus dem Dashboard oder `/v1/avatars`. |
+| `api_key` | Protoface-API-Schlüssel. Standardmäßig `PROTOFACE_API_KEY`. |
+| `api_url` | Basis-URL der Protoface API. Standardmäßig `PROTOFACE_API_URL` oder `https://api.protoface.com`. |
+| `avatar_participant_identity` | LiveKit-Identität des Avatar-Teilnehmers. |
+| `avatar_participant_name` | Anzeigename des Avatar-Teilnehmers in LiveKit. |
+| `max_duration_seconds` | Optionale Obergrenze für die Protoface-Sitzung. |
+| `conn_options` | Verbindungs-Timeout- und Wiederholungsoptionen für LiveKit Agents. |
+
+## Sitzung
+
+`avatar.start(...)` erstellt eine Protoface-Sitzung und speichert ihre `sess_...`-ID
+in `avatar.session_id`. Die Sitzung durchläuft die Zustände `queued`, `starting`
+und `running`. `first_frame_at` wird gesetzt, sobald das erste Bild den Raum erreicht,
+und ein `protoface-avatar-agent`-Teilnehmer veröffentlicht Audio und
+Video im Raum.
+
+```bash
+curl https://api.protoface.com/v1/sessions/sess_... \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+Eine Sitzung endet mit `await avatar.aclose()` oder `POST /v1/sessions/{id}/end`,
+nach `idle_timeout_seconds` ohne eingehendes Audio oder wenn die Laufzeitbegrenzung deines Tarifs erreicht ist. Der Standardwert für die Leerlaufzeit beträgt 30 Sekunden. Der Timer richtet sich nach dem Audio, das dein Agent sendet, nicht danach, wann der Besucher aufhört zu sprechen.
+
+Die Abrechnung wird auf volle Minuten aufgerundet. `usage.billable_seconds` wird
+nachträglich berechnet und nicht laufend aktualisiert.
+[Kontingente und Limits](/de/reference/quotas) erläutert die Obergrenzen.

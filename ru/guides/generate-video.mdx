@@ -1,0 +1,43 @@
+---
+title: "Создание видео"
+description: "Создавайте видео с помощью Seedance 2.5, включая синхронизированный звук."
+---
+
+Генерация видео по тексту выполняется одним запросом. В примере ниже Seedance 2.5 создает восьмисекундное видео в разрешении 720p с синхронизированным звуком по текстовому запросу.
+
+```bash
+curl -X POST https://api.protoface.com/v1/run/bytedance/seedance-2.5 \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "operation": "video.generate",
+    "prompt": "A wide shot of a sailboat crossing a quiet bay at sunrise.",
+    "duration": 8,
+    "resolution": "720p",
+    "aspect_ratio": "16:9",
+    "generate_audio": true
+  }'
+```
+
+Запрос сразу возвращает идентификатор запуска. Когда `status` получает значение `completed`, ролик становится доступен по адресу `video.url`.
+
+```bash
+curl https://api.protoface.com/v1/runs/run_... \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+```json
+{
+  "id": "run_...",
+  "status": "completed",
+  "video": {
+    "url": "https://...",
+    "content_type": "video/mp4",
+    "file_name": "output.mp4"
+  }
+}
+```
+
+Чтобы снизить стоимость черновиков, уменьшите значение `duration` или задайте для `resolution` значение `480p`. Актуальные тарифы для каждой длительности и разрешения см. на странице [текущие тарифы моделей](https://protoface.com/pricing).
+
+Тела запросов для разных видеомоделей несовместимы. Seedance 2.5 использует `duration` и `resolution`, а для выбора `video.generate` требует параметр `operation`. MiniMax H3 использует `duration_seconds` и `quality`; в [кратком руководстве по инференсу](/ru/guides/model-inference) приведена полная последовательность генерации. Формируйте тело запроса с учетом [схемы запроса](/ru/guides/models#request-schemas) соответствующей модели.

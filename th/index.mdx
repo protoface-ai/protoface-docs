@@ -1,0 +1,83 @@
+---
+title: "Protoface API"
+description: "แพลตฟอร์มที่รวมโมเดล AI สร้างสรรค์ราคาประหยัดที่สุดและอวาตาร์แบบเรียลไทม์ไว้ใน API เดียว"
+---
+
+<div
+  style={{
+    border: "1px solid rgba(12, 13, 14, 0.10)",
+    borderRadius: "12px",
+    marginBottom: "2rem",
+    marginTop: "0.5rem",
+    overflow: "hidden"
+  }}
+>
+  <img
+    src="/images/home/studio-video-still.webp"
+    alt="ภาพนิ่งจากวิดีโอที่สร้างด้วย Protoface"
+    style={{ display: "block", height: "auto", margin: 0, width: "100%" }}
+  />
+</div>
+
+Protoface คือแพลตฟอร์มประมวลผลสื่อแบบสร้างสรรค์ที่คุ้มค่า ซึ่งให้บริการโมเดลชั้นนำสำหรับวิดีโอ รูปภาพ เสียงพูด เพลง แอสเซ็ต 3D และอวาตาร์แบบเรียลไทม์ผ่าน API key เดียว ตอนนี้มาพร้อม [Seedance 2.5 API](/th/guides/generate-video) ที่ราคาถูกที่สุด
+
+## การประมวลผล
+
+การสร้างวิดีโอใช้การเรียก API หนึ่งครั้งเพื่อเริ่มงาน และอีกหนึ่งครั้งเพื่อดึงผลลัพธ์ ในตัวอย่างด้านล่าง Seedance 2.5 สร้างวิดีโอความยาวแปดวินาที ความละเอียด 720p พร้อมเสียงที่ซิงโครไนซ์กัน
+
+```bash
+curl -X POST https://api.protoface.com/v1/run/bytedance/seedance-2.5 \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "operation": "video.generate",
+    "prompt": "A wide shot of a sailboat crossing a quiet bay at sunrise.",
+    "duration": 8,
+    "resolution": "720p",
+    "aspect_ratio": "16:9",
+    "generate_audio": true
+  }'
+```
+
+คำขอจะแสดง run ID กลับมาทันที และ `GET /v1/runs/{id}` จะส่งไฟล์กลับมาเมื่องานเสร็จสิ้น
+
+```json
+{
+  "id": "run_...",
+  "status": "completed",
+  "video": {
+    "url": "https://...",
+    "content_type": "video/mp4",
+    "file_name": "output.mp4"
+  }
+}
+```
+
+โมเดลทุกรุ่นใช้รูปแบบนี้ โดยเปลี่ยนเฉพาะ body ซึ่งคุณสร้างได้จาก[รายการแค็ตตาล็อกของโมเดล](/th/guides/models) [คู่มือเริ่มต้นการประมวลผล MiniMax H3](/th/guides/model-inference) แสดงลำดับขั้นตอนทั้งหมด พร้อม[ตัวอย่างแปลงรูปภาพเป็นวิดีโอ](/th/guides/image-to-video)แยกต่างหาก
+
+## เรียลไทม์
+
+Protoface Realtime เพิ่มใบหน้าแบบเรียลไทม์ให้กับเอเจนต์เสียงของคุณ โดยขับเคลื่อนด้วยเสียงที่เอเจนต์สร้างอยู่แล้ว รองรับหลายภาษาและใช้ได้กับทุกไปป์ไลน์ ไม่ว่าจะเป็น speech-to-speech หรือแยก STT, LLM และ TTS ใช้ปลั๊กอิน LiveKit หรือ Pipecat แพลตฟอร์มอื่นที่รองรับ หรือ REST API ก็ได้ [คู่มือเริ่มต้นใช้งานเรียลไทม์](/th/quickstart) จะเพิ่มอวาตาร์สดให้กับเอเจนต์ LiveKit
+
+## ขั้นตอนถัดไป
+
+<Columns cols={2}>
+  <Card title="คู่มือเริ่มต้นการประมวลผล" href="/th/guides/model-inference" icon="rocket">
+    สร้างวิดีโอ MiniMax H3 ด้วย curl, Python หรือ JavaScript
+  </Card>
+  <Card title="แค็ตตาล็อกโมเดล" href="/th/guides/models" icon="layers">
+    เรียกดูโมเดลทั้งหมดและอ่านข้อกำหนดอินพุตของแต่ละรุ่น
+  </Card>
+  <Card title="คู่มือเริ่มต้นใช้งานเรียลไทม์" href="/th/quickstart" icon="radio">
+    เรียกใช้เอเจนต์ LiveKit พร้อมอวาตาร์สด
+  </Card>
+  <Card title="การผสานรวมอื่น ๆ" href="/th/guides/more-integrations" icon="blocks">
+    โปรเจกต์เริ่มต้นสำหรับ Pipecat, Agora, Vapi และอื่น ๆ
+  </Card>
+  <Card title="อวาตาร์" href="/th/guides/avatars" icon="user-round">
+    สร้างและจัดการอวาตาร์สำหรับเซสชันเรียลไทม์
+  </Card>
+  <Card title="ข้อผิดพลาด" href="/th/reference/errors" icon="triangle-alert">
+    รหัสข้อผิดพลาดที่เสถียร การจำกัดอัตราการเรียกใช้ และการลองใหม่
+  </Card>
+</Columns>

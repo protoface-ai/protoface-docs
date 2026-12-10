@@ -1,0 +1,93 @@
+---
+title: "LiveKit Agents"
+description: "Dodaj wtyczkę awatara Protoface do aplikacji LiveKit Agents."
+---
+
+Jeśli Twój agent głosowy działa na LiveKit Agents, `livekit-plugins-protoface` to najszybszy sposób na dodanie awatara. Wtyczka rozpoczyna sesję Protoface i dołącza awatara do pokoju jako uczestnika, a następnie przesyła do niego dźwięk agenta.
+
+Wtyczkę rozwija i publikuje LiveKit. Dokumentację znajdziesz na stronie [docs.livekit.io](https://docs.livekit.io/agents/models/avatar/plugins/protoface/).
+
+Jeśli nie korzystasz z LiveKit, Protoface obsługuje wiele innych platform i SDK. Zobacz [Inne integracje](/pl/guides/more-integrations).
+
+## Instalacja
+
+```bash
+pip install livekit-plugins-protoface
+```
+
+## Podstawowe użycie
+
+Utwórz `AvatarSession` i uruchom ją przed wywołaniem `session.start(...)`:
+
+```python
+from livekit.plugins import protoface
+
+avatar = protoface.AvatarSession(avatar_id="av_stock_001")
+await avatar.start(session, room=ctx.room)
+
+await session.start(
+    agent=agent,
+    room=ctx.room,
+)
+```
+
+Po uruchomieniu wtyczka przesyła dźwięk agenta za pośrednictwem LiveKit DataStream adresowanego do uczestnika będącego awatarem.
+
+## Obsługa tokenów
+
+`AvatarSession.start(...)` generuje krótkotrwały token pokoju w procesie agenta na podstawie klucza API i sekretu LiveKit, a następnie przekazuje go do Protoface jako `worker_token`. Sekret nigdy nie opuszcza procesu agenta.
+
+## Konfiguracja
+
+Ustaw te zmienne w środowisku agenta.
+
+| Zmienna | Wymagana | Zastosowanie |
+| --- | --- | --- |
+| `PROTOFACE_API_KEY` | tak | Uwierzytelnia wywołania Protoface. |
+| `PROTOFACE_API_URL` | nie | Zastępuje `https://api.protoface.com`. |
+| `LIVEKIT_URL` | tak | Serwer LiveKit, do którego dołącza awatar. |
+| `LIVEKIT_API_KEY` | tak | Używany lokalnie do wygenerowania tokenu pokoju awatara. |
+| `LIVEKIT_API_SECRET` | tak | Używany lokalnie do wygenerowania tokenu pokoju awatara. Nie udostępniaj go klientom. |
+
+Możesz też przekazać je bezpośrednio:
+
+```python
+avatar = protoface.AvatarSession(
+    avatar_id="av_stock_001",
+    api_key="sk_live_...",
+)
+
+await avatar.start(
+    session,
+    room=ctx.room,
+    livekit_url="wss://your-project.livekit.cloud",
+    livekit_api_key="...",
+    livekit_api_secret="...",
+)
+```
+
+## Opcje AvatarSession
+
+| Opcja | Zastosowanie |
+| --- | --- |
+| `avatar_id` | Awatar do renderowania. Użyj identyfikatora z panelu lub `/v1/avatars`. |
+| `api_key` | Klucz API Protoface. Domyślnie `PROTOFACE_API_KEY`. |
+| `api_url` | Podstawowy adres URL API Protoface. Domyślnie `PROTOFACE_API_URL` lub `https://api.protoface.com`. |
+| `avatar_participant_identity` | Tożsamość uczestnika-awatara w LiveKit. |
+| `avatar_participant_name` | Wyświetlana nazwa uczestnika-awatara w LiveKit. |
+| `max_duration_seconds` | Opcjonalny limit czasu trwania sesji Protoface. |
+| `conn_options` | Opcje limitu czasu połączenia i ponawiania prób w LiveKit Agents. |
+
+## Sesja
+
+`avatar.start(...)` tworzy sesję Protoface i zapisuje jej identyfikator `sess_...` w `avatar.session_id`. Sesja przechodzi przez stany `queued`, `starting` i `running`. Pole `first_frame_at` jest ustawiane, gdy pierwsza klatka dociera do pokoju, a uczestnik `protoface-avatar-agent` publikuje w nim dźwięk i obraz.
+
+```bash
+curl https://api.protoface.com/v1/sessions/sess_... \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+Sesja kończy się po wywołaniu `await avatar.aclose()` lub `POST /v1/sessions/{id}/end`, po upływie `idle_timeout_seconds` bez przychodzącego dźwięku albo po osiągnięciu limitu czasu trwania określonego w Twoim planie. Domyślny limit bezczynności wynosi 30 sekund. Czasomierz uwzględnia dźwięk wysyłany przez agenta, a nie moment, w którym odwiedzający przestaje mówić.
+
+Rozliczenie jest zaokrąglane w górę do pełnej minuty, a `usage.billable_seconds` jest ustalane po zakończeniu sesji, a nie aktualizowane na bieżąco.
+[Limity i kredyty](/pl/reference/quotas) opisują dostępne limity.

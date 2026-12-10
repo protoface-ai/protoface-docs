@@ -1,0 +1,145 @@
+---
+title: "오류"
+description: "오류 응답 형식과 안정적인 코드, 재시도 동작을 설명합니다."
+---
+
+요청이 실패하면 단일 `error` 객체가 반환됩니다. HTTP 상태와
+`error.code`는 안정적으로 유지됩니다. `error.message`는 사람이 읽을 수 있는
+메시지이며 언제든 문구가 바뀔 수 있습니다.
+
+## 오류 응답 형식
+
+```json
+{
+  "error": {
+    "type": "invalid_request",
+    "code": "run.operation_required",
+    "message": "Model 'openai/gpt-image-2' exposes several operations; set 'operation' to one of: image.edit, image.generate.",
+    "param": "operation",
+    "request_id": "req_01HYZ..."
+  }
+}
+```
+
+| 필드 | 유형 | 참고 |
+| --- | --- | --- |
+| `type` | string | 안정적인 범주입니다. HTTP 상태와 항상 일대일로 대응하지는 않습니다. |
+| `code` | string | 안정적인 하위 코드입니다(`lower_snake_case` 또는 점 표기). |
+| `message` | string | 사람이 읽을 수 있는 메시지입니다. 변경될 수 있습니다. |
+| `param` | string or null | 문제가 발생한 필드이며 점 경로로 표시됩니다. |
+| `request_id` | string | `req_...` 형식입니다. `X-Request-Id`에도 포함됩니다. 지원팀에 문의할 때 함께 제공하세요. |
+
+## 오류 유형
+
+| HTTP | `error.type` | 발생 시점 |
+| --- | --- | --- |
+| 400 | `invalid_request` | JSON 형식이 잘못되었거나 필드가 누락되었거나 유효하지 않음 |
+| 401 | `authentication` | 인증 헤더가 없거나 형식이 잘못되었거나 API 키가 거부됨. [인증 코드](#authentication-codes) 참고 |
+| 402 | `quota_exceeded` | 크레딧이 부족하거나 크레딧이 필요한 작업의 결제가 비활성 상태임 |
+| 403 | `permission` | 계정이 정지되었거나 이 키로 리소스에 액세스할 수 없음 |
+| 404 | `not_found` | 리소스가 존재하지 않거나 이 키에 표시되지 않음 |
+| 409 | `conflict` | 본문이 변경된 동일한 `Idempotency-Key`를 사용했거나 상태 충돌이 발생함 |
+| 422 | `unprocessable` | 형식은 유효하지만 의미상 유효하지 않음 |
+| 429 | `rate_limit` | 키별 요청 속도 제한 |
+| 429 | `quota_exceeded` | 조직별 동시 실행 또는 사용량 할당량 |
+| 500 | `internal` | 예상하지 못한 서버 오류 |
+| 503 | `service_unavailable` | 사용 가능한 용량이 없거나 유지보수 중임 |
+
+HTTP `429`를 반환하는 오류 두 가지는 서로 반대되는 대응이 필요합니다.
+`rate_limit`은 요청 속도가 너무 빠르다는 뜻이므로 속도를 늦춘 뒤 재시도하세요.
+`quota_exceeded`는 한도가 모두 사용된 상태이며, 이미 실행 중인 작업이 끝날 때까지
+기다려야 합니다. 요청 속도를 늦춰도 해결되지 않습니다.
+
+## 인증 코드 {#authentication-codes}
+
+다음 코드는 Bearer 헤더 파싱 실패와 키 조회 또는 권한 실패를 구분합니다.
+
+| `error.code` | HTTP | 발생 시점 |
+| --- | --- | --- |
+| `missing_authorization` | 401 | Bearer 엔드포인트에서 Authorization 헤더가 없거나, 스킴이 `Bearer`가 아니거나(대소문자 구분 안 함), 토큰이 `sk_live_`로 시작하지 않거나, 해당 접두사 뒤 문자가 16자 미만인 경우입니다. 키를 조회하지 않았습니다. |
+| `missing_api_key` | 401 | Agora 엔드포인트에서 `X-API-Key` 헤더가 없거나 비어 있습니다. |
+| `api_key.unknown` | 401 | 제공된 API 키와 일치하는 키가 없습니다. |
+| `api_key.revoked` | 401 | 키가 폐기되었습니다. |
+| `api_key.expired` | 401 | 키의 만료 기한이 지났습니다. |
+| `api_key.environment` | 401 | 키가 현재 호스트와 다른 환경에 연결되어 있습니다. |
+| `org.suspended` | 403 | 계정이 정지되었습니다. |
+| `api_key.scope_required` | 403 | 키는 유효하지만 이 호출에 필요한 범위가 없습니다. |
+
+`missing_authorization`은 헤더 파싱 실패이며 계정 활성화 오류가 아닙니다.
+메시지는 필요한 헤더 형식인 `Authorization: Bearer sk_live_…`을 설명합니다.
+계속 `error.code`를 기준으로 분기하세요. 메시지는 사람이 읽을 수 있는 설명이며
+안정적인 계약이 아닙니다.
+
+Bearer 엔드포인트에서는 대시보드에 표시되는 짧은 식별자(`sk_live_`와
+마지막 네 문자)는 파싱에 실패합니다. Agora는 `X-API-Key` 값을 직접 조회합니다.
+인식되지 않은 값은 짧은 식별자를 포함해 `api_key.unknown`을 반환합니다.
+생성 시 한 번만 표시되는 전체 비밀 키를 사용하세요.
+비밀 키를 노출하지 않고 전송 헤더를 확인하는 방법은
+[인증](/ko/guides/authentication#troubleshoot-authentication)을 참고하세요.
+
+## 추론 코드
+
+| `error.code` | 발생 시점 |
+| --- | --- |
+| `run.operation_required` | 모델에 여러 작업이 있지만 `operation`이 설정되지 않음 |
+| `run.operation_unsupported` | 해당 작업을 이 모델에서 지원하지 않음 |
+| `model.not_available` | 모델이 없거나 실행 요청을 받지 않음 |
+| `run.parameter_invalid` | 필드가 모델의 계약을 충족하지 못함 |
+| `run.field_unsupported` | 모델 스키마에 정의되지 않은 필드임 |
+| `run.concurrency_exceeded` | 대기 중이거나 실행 중인 작업이 너무 많음 |
+| `run.rate_limited` | 이 키의 실행 요청이 너무 많음 |
+| `insufficient_credit_balance` | 실행 예약에 필요한 크레딧이 부족함(`402`) |
+| `run.not_cancelable` | 실행이 이미 완료된 후 취소를 요청함 |
+| `run.metadata_reserved` | `metadata`에서 `protoface_` 키를 사용함 |
+| `run.input_role_dependency` | 다른 필드가 필요한 필드가 누락됨 |
+| `run.input_role_conflict` | 이 모델에서 함께 사용할 수 없는 두 필드가 지정됨 |
+| `asset.not_available` | `asset_...` 입력이 없거나 삭제되었거나 다른 조직 소유임 |
+| `run.input_url_unreachable` | 입력 URL을 가져오지 못함 |
+
+역할을 검사하기 전에 입력을 확인하므로 잘못된 에셋이 잘못된 조합보다 먼저 보고됩니다.
+`param`은 문제가 발생한 입력을 점 경로로 가리킵니다. 배열의 경우 `reference.0`과 같습니다.
+
+`202` 응답 이후 생성이 실패하면 실행 기록에 실패가 저장되고,
+`status`는 `failed`가 되며 `GET /v1/runs/{id}`에 `error`가 포함됩니다.
+`/status`는 두 번째 HTTP 오류가 아니라 실패한 실행을 설명하는 정상 응답을 반환합니다.
+
+## 세션 코드
+
+| `error.code` | 발생 시점 |
+| --- | --- |
+| `concurrent_sessions` | 요금제에서 허용하는 동시 실행 세션 수를 초과함(`429`) |
+| `session_start_rate_limited` | 세션을 너무 빠르게 시작함(`429`) |
+| `avatar.not_found` | 이 계정에 해당 아바타가 없음 |
+
+## 요청 속도 제한 및 재시도
+
+`429` 및 `503` 응답에는 초 단위 `Retry-After`가 포함될 수 있습니다. 재시도하기 전에
+해당 시간만큼 기다리세요. 실행을 너무 빠르게 제출하면 `run.rate_limited`가 반환되고,
+세션을 너무 빠르게 시작하면 `session_start_rate_limited`가 반환됩니다. 활성 실행이
+끝나면 한도가 다시 여유를 가지며, `/status`에서 이를 확인할 수 있습니다.
+실행을 다시 제출하지 말고 대기 중인 실행을 모니터링하세요. 본문을 변경해 재시도하려면
+새 `Idempotency-Key`가 필요합니다.
+
+## 할당량 소진
+
+`error.code`는 소진된 리소스를 나타냅니다. 크레딧 부족 시 `insufficient_credit_balance`와
+함께 `402`가 반환됩니다. 동시 세션과 같은 실행 한도를 초과하면 `429`가 반환됩니다.
+
+```json
+{
+  "error": {
+    "type": "quota_exceeded",
+    "code": "concurrent_sessions",
+    "message": "Org org_... already has 5 concurrent sessions (max 5).",
+    "param": null,
+    "request_id": "req_..."
+  }
+}
+```
+
+## 인시던트
+
+진행 중인 인시던트는
+[status.protoface.com](https://status.protoface.com)에 게시됩니다. 요청이 예상치 못하게
+실패했는데 해당 페이지에 공지가 없다면 오류 응답의 `request_id`를 포함해
+[지원팀](https://protoface.discourse.group/)에 문의하세요.

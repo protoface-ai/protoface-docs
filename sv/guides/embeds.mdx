@@ -1,0 +1,166 @@
+---
+title: "Inbäddningar"
+description: "Dela länkar, iframes och anpassade gränssnitt för livekonversationer."
+---
+
+Med inbäddningar kan besökare prata med en färdig avatar, anpassad eller standard. Protoface
+står för konversationen, så du behöver inte bygga någon agent och ingen API-nyckel finns på
+sidan, bara ett offentligt inbäddnings-ID.
+
+Alla tre alternativen delar samma inställningar, krediter och gränser.
+
+| Alternativ | Funktion |
+| --- | --- |
+| Delningslänk | Öppnar en sida som driftas av Protoface och som du kan skicka till vem som helst. |
+| iframe-inbäddning | Visar avataren på en sida på din webbplats. |
+| Anpassat gränssnitt | Omsluter konversationen i ditt eget gränssnitt med `protoface-client`. |
+
+## Standardinbäddning
+
+Varje färdig avatar har en standardinbäddning som är aktiverad på alla ursprung tills den
+begränsas.
+
+1. Öppna **Avatars** i [kontrollpanelen](https://app.protoface.com).
+2. Välj en färdig avatar och sedan **Embed**.
+3. Hitta standardinbäddningen under **Current Embed**.
+
+Den panelen styr introduktionen, placeringen, konversationsgränserna och domänbegränsningarna.
+Röst och instruktioner finns på avataren under **Avatar
+Settings** och gäller överallt där den används.
+
+## Ytterligare inbäddningar
+
+**New Embed** skapar en andra konfiguration för en annan webbplats,
+miljö eller kampanj. Den är aktiverad från början, med domänbegränsningar
+avstängda.
+
+Om du vill begränsa den öppnar du **Advanced Options**, aktiverar **Domain
+Restrictions** och lägger till ursprung under **Allowed Website Origins**. Ett
+ursprung består av schema, värd och valfri port. Sökvägar, frågesträngar,
+fragment och jokertecken avvisas.
+
+| Godkända | Avvisade |
+| --- | --- |
+| `https://acme.com` | `https://acme.com/products` |
+| `https://app.acme.com` | `https://acme.com/*` |
+| `http://localhost:3000` | `*.acme.com` |
+
+Ett ursprung per rad. Varje domän och underdomän är separat, så
+`https://acme.com` tillåter inte `https://www.acme.com`.
+
+När begränsningarna är avstängda fungerar inbäddningen på alla webbplatser, vilket är
+praktiskt vid testning. Begränsa inbäddningar i produktion till de ursprung du
+faktiskt använder.
+
+## Delningslänk
+
+Delningslänken i panelen Embed öppnar en sida som driftas av Protoface. Inget
+läggs till på din webbplats.
+
+## iframe-inbäddning
+
+Kopiera **Embed Code** från panelen:
+
+```html
+<protoface-avatar embed-public-id="emb_..."></protoface-avatar>
+<script src="https://app.protoface.com/embed-widget.js" async></script>
+```
+
+Ange **Placement** innan du kopierar. Placeringen sparas i inbäddningen och
+gäller därför överallt där du använder det ID:t. **Inline** följer dokumentflödet. De
+fyra hörnplaceringarna förblir synliga medan besökare rullar.
+
+En inline-inbäddning fyller den tillgängliga bredden, och kodsnutten innehåller
+ett bildförhållande som hämtats från porträttet. Åsidosätt något av dem med CSS.
+
+```css
+protoface-avatar {
+  width: min(100%, 720px);
+  aspect-ratio: 16 / 9;
+}
+```
+
+### Inbäddningshändelser
+
+Elementet `<protoface-avatar>` skickar ut webbläsarhändelser medan
+konversationen fortskrider, som du kan använda för att uppdatera din egen sida. De
+rapporterar tillstånd men styr det inte, och inbäddningen fungerar oavsett om
+du lyssnar eller inte.
+
+```html
+<p id="avatar-status">Ready to talk</p>
+
+<script>
+  const avatar = document.querySelector("protoface-avatar");
+  const status = document.querySelector("#avatar-status");
+
+  avatar.addEventListener("protoface-avatar:conversation-started", () => {
+    status.textContent = "Conversation started";
+  });
+
+  avatar.addEventListener("protoface-avatar:ended", () => {
+    status.textContent = "Conversation ended";
+  });
+</script>
+```
+
+Lyssna på elementet eller en överordnad nod. `detail` innehåller nyttolasten.
+
+| Händelse | När | Användbart `detail` |
+| --- | --- | --- |
+| `protoface-avatar:config-loaded` | Inställningarna har lästs in | `enabled`, `avatarName`, `placement` |
+| `protoface-avatar:consent-changed` | Kryssrutan för samtycke har ändrats | `checked` |
+| `protoface-avatar:conversation-started` | Konversationen har skapats | `room`, `expiresAt` |
+| `protoface-avatar:live` | Konversationen har anslutits | `room` |
+| `protoface-avatar:transcript` | Besökaren eller avataren talar (kan utlösas flera gånger) | `role`, `content`, `final` |
+| `protoface-avatar:ended` | Konversationen har avslutats | `reason`, `failed` |
+| `protoface-avatar:error` | Inbäddningen kan inte slutföra en åtgärd | `code`, `message` |
+| `protoface-avatar:closed` | Besökaren döljer en hörninbäddning | `reason` |
+| `protoface-avatar:reopened` | Besökaren öppnar en hörninbäddning igen | inget |
+
+I transkriptioner är `role` antingen `user` eller `agent`, och `final` är `true`
+när den delen av transkriptionen är klar. `room` identifierar den
+enskilda konversationen.
+
+## Anpassat gränssnitt
+
+Med `protoface-client` ansvarar du för samtycke, kontroller, placering,
+transkriptioner, fel och status i din egen layout. Börja med
+[snabbstarten för konversationer](https://github.com/protoface-ai/protoface-quickstart-conversations)
+och byt ut mot det offentliga ID:t från panelen Embed.
+
+Frontend behöver inget utöver det ID:t. Inbäddningsinställningar och kontogränser
+gäller fortfarande på serversidan.
+
+## Vad besökare ser
+
+Iframen och delningslänken visar porträttet och introduktionen, följt av samtycke och
+mikrofonåtkomst. Ett anpassat gränssnitt visar samma steg i sin egen design.
+Besökare kan avsluta en konversation när som helst, och de driftade gränssnitten förklarar om en
+inbäddning är inaktiverad, en gräns är nådd eller ett avbrott har inträffat.
+
+Protoface tillhandahåller avatarinfrastruktur. Du ansvarar för lämplig
+information om AI till besökare, nödvändiga samtycken och efterlevnad av tillämpliga
+lagar när du delar eller bäddar in en avatar.
+
+## Åtkomst och gränser
+
+Varje konversation förbrukar inbäddningens ägares krediter och räknas mot
+deras gräns för samtidiga sessioner.
+
+| Kontroll | Effekt |
+| --- | --- |
+| Deactivate | Stoppar nya konversationer och behåller inställningarna |
+| Regenerate Link | Skapar ett nytt offentligt ID, vilket gör befintliga iframe-inbäddningar, anpassade gränssnitt och delningslänkar obrukbara |
+| Starts per Hour | Begränsar antalet nya konversationer för inbäddningen |
+| Active per Visitor | Begränsar antalet samtidiga konversationer per besökare |
+| Max Seconds | Avslutar en konversation efter den angivna tiden, upp till 3,600 sekunder |
+
+## Felsökning
+
+| Symptom | Kontrollera |
+| --- | --- |
+| Avataren visas inte | Att inbäddningen är aktiverad. Om domänbegränsningar är på, kontrollera att sidans ursprung finns under **Allowed Website Origins**. |
+| Avataren hör inte besökaren | Webbläsarens mikrofontillstånd för det här ursprunget och ladda sedan om sidan. |
+| Konversationen startar inte | **Starts per Hour**, **Active per Visitor** och kontots kreditsaldo. |
+| Gamla länkar ger 404 | Det offentliga ID:t har genererats på nytt. Öppna **Avatars**, välj **Embed** och kopiera den aktuella delningslänken eller inbäddningskoden. |

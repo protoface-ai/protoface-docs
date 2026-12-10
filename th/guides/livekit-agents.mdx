@@ -1,0 +1,93 @@
+---
+title: "LiveKit Agents"
+description: "ใช้ปลั๊กอินอวตาร Protoface ในแอป LiveKit Agents เพื่อเพิ่มอวตารให้เอเจนต์เสียง"
+---
+
+หากเอเจนต์เสียงของคุณทำงานบน LiveKit Agents วิธีที่เร็วที่สุดในการเพิ่มอวตารคือใช้ `livekit-plugins-protoface` ปลั๊กอินนี้จะเริ่มเซสชัน Protoface และเพิ่มอวตารเข้าร่วมห้องของคุณในฐานะผู้เข้าร่วม จากนั้นจะสตรีมเสียงจากเอเจนต์ไปยังอวตาร
+
+LiveKit เป็นผู้ดูแลและเผยแพร่ปลั๊กอินนี้ พร้อมจัดทำเอกสารไว้ที่ [docs.livekit.io](https://docs.livekit.io/agents/models/avatar/plugins/protoface/)
+
+หากคุณไม่ได้ใช้ LiveKit, Protoface รองรับแพลตฟอร์มและ SDK อีกมากมาย ดู [การผสานการทำงานอื่น ๆ](/th/guides/more-integrations)
+
+## ติดตั้ง
+
+```bash
+pip install livekit-plugins-protoface
+```
+
+## การใช้งานเบื้องต้น
+
+สร้าง `AvatarSession` แล้วเริ่มต้นก่อนเรียก `session.start(...)`:
+
+```python
+from livekit.plugins import protoface
+
+avatar = protoface.AvatarSession(avatar_id="av_stock_001")
+await avatar.start(session, room=ctx.room)
+
+await session.start(
+    agent=agent,
+    room=ctx.room,
+)
+```
+
+เมื่อเริ่มต้นแล้ว ปลั๊กอินจะส่งเสียงจากเอเจนต์ผ่าน LiveKit DataStream ไปยังผู้เข้าร่วมที่เป็นอวตาร
+
+## การจัดการโทเค็น
+
+`AvatarSession.start(...)` สร้างโทเค็นห้องที่มีอายุสั้นภายในโปรเซสของเอเจนต์ โดยใช้ LiveKit API key และ secret ของคุณ จากนั้นส่งโทเค็นให้ Protoface ในชื่อ `worker_token` secret ของคุณจะไม่ออกจากโปรเซสของเอเจนต์
+
+## การกำหนดค่า
+
+กำหนดค่าตัวแปรเหล่านี้ในสภาพแวดล้อมของเอเจนต์
+
+| ตัวแปร | จำเป็น | ใช้สำหรับ |
+| --- | --- | --- |
+| `PROTOFACE_API_KEY` | ใช่ | ยืนยันการเรียกใช้ Protoface |
+| `PROTOFACE_API_URL` | ไม่ | ใช้แทน `https://api.protoface.com` |
+| `LIVEKIT_URL` | ใช่ | เซิร์ฟเวอร์ LiveKit ที่อวตารจะเข้าร่วม |
+| `LIVEKIT_API_KEY` | ใช่ | ใช้สร้างโทเค็นห้องของอวตารภายในเครื่อง |
+| `LIVEKIT_API_SECRET` | ใช่ | ใช้สร้างโทเค็นห้องของอวตารภายในเครื่อง ห้ามเปิดเผยให้ไคลเอ็นต์ |
+
+หรือส่งค่าเหล่านี้โดยตรง:
+
+```python
+avatar = protoface.AvatarSession(
+    avatar_id="av_stock_001",
+    api_key="sk_live_...",
+)
+
+await avatar.start(
+    session,
+    room=ctx.room,
+    livekit_url="wss://your-project.livekit.cloud",
+    livekit_api_key="...",
+    livekit_api_secret="...",
+)
+```
+
+## ตัวเลือก AvatarSession
+
+| ตัวเลือก | จุดประสงค์ |
+| --- | --- |
+| `avatar_id` | อวตารที่จะแสดงผล ใช้ ID จากแดชบอร์ดหรือ `/v1/avatars` |
+| `api_key` | Protoface API key ค่าเริ่มต้นคือ `PROTOFACE_API_KEY` |
+| `api_url` | URL ฐานของ Protoface API ค่าเริ่มต้นคือ `PROTOFACE_API_URL` หรือ `https://api.protoface.com` |
+| `avatar_participant_identity` | identity ของผู้เข้าร่วมที่เป็นอวตารใน LiveKit |
+| `avatar_participant_name` | ชื่อที่แสดงของผู้เข้าร่วมที่เป็นอวตารใน LiveKit |
+| `max_duration_seconds` | ขีดจำกัดระยะเวลาเซสชัน Protoface ที่กำหนดได้ตามต้องการ |
+| `conn_options` | ตัวเลือกการหมดเวลาและลองเชื่อมต่อใหม่ของ LiveKit Agents |
+
+## เซสชัน
+
+`avatar.start(...)` สร้างเซสชัน Protoface และกำหนด ID `sess_...` ให้กับ `avatar.session_id` เซสชันจะเปลี่ยนสถานะจาก `queued` เป็น `starting` และ `running` โดยกำหนด `first_frame_at` เมื่อเฟรมแรกมาถึงห้อง และผู้เข้าร่วม `protoface-avatar-agent` จะเผยแพร่เสียงและวิดีโอเข้าห้อง
+
+```bash
+curl https://api.protoface.com/v1/sessions/sess_... \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+เซสชันจะสิ้นสุดเมื่อเรียก `await avatar.aclose()` หรือ `POST /v1/sessions/{id}/end` เมื่อไม่มีเสียงขาเข้าเป็นเวลา `idle_timeout_seconds` หรือเมื่อถึงขีดจำกัดระยะเวลาตามแพ็กเกจ ค่าเริ่มต้นของเวลาว่างคือ 30 วินาที และตัวจับเวลาจะอิงตามเสียงที่เอเจนต์ส่ง ไม่ใช่เวลาที่ผู้เยี่ยมหยุดพูด
+
+ระบบปัดเศษการเรียกเก็บเงินขึ้นเป็นนาที และ `usage.billable_seconds` จะสรุปยอดภายหลัง ไม่ได้เพิ่มขึ้นแบบเรียลไทม์
+ดูรายละเอียดขีดจำกัดได้ที่ [เครดิตและขีดจำกัด](/th/reference/quotas)

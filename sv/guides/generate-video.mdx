@@ -1,0 +1,53 @@
+---
+title: "Skapa en video"
+description: "Skapa en video med Seedance 2.5, inklusive synkroniserat ljud."
+---
+
+Text till video är en enda begäran. I exemplet nedan skapar Seedance 2.5
+åtta sekunder 720p-video med synkroniserat ljud utifrån en
+textprompt.
+
+```bash
+curl -X POST https://api.protoface.com/v1/run/bytedance/seedance-2.5 \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "operation": "video.generate",
+    "prompt": "A wide shot of a sailboat crossing a quiet bay at sunrise.",
+    "duration": 8,
+    "resolution": "720p",
+    "aspect_ratio": "16:9",
+    "generate_audio": true
+  }'
+```
+
+Begäran returnerar ett körnings-ID direkt. Klippet visas på `video.url`
+när `status` når `completed`.
+
+```bash
+curl https://api.protoface.com/v1/runs/run_... \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+```json
+{
+  "id": "run_...",
+  "status": "completed",
+  "video": {
+    "url": "https://...",
+    "content_type": "video/mp4",
+    "file_name": "output.mp4"
+  }
+}
+```
+
+Använd en kortare `duration` eller ange `resolution` till
+`480p` för utkast med lägre kostnad. Se [aktuella modellpriser](https://protoface.com/pricing) för
+priser utifrån längd och upplösning.
+
+Begärandekroppar kan inte användas mellan olika videomodeller. Seedance 2.5 använder
+`duration` och `resolution`, och kräver `operation` för att välja
+`video.generate`. MiniMax H3 använder `duration_seconds` och `quality`; dess
+[snabbstart för inferens](/sv/guides/model-inference) innehåller hela
+genereringssekvensen. Skapa varje begärandekropp utifrån dess
+[begärandeschema](/sv/guides/models#request-schemas).

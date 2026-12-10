@@ -1,0 +1,144 @@
+---
+title: "النماذج"
+description: "حقول كل نموذج وعملياته ومخططات الطلبات الخاصة به."
+---
+
+import SupportedModels from '/snippets/ar/supported-models.mdx';
+
+`GET /v1/models` هو المرجع المباشر لعقد كل نموذج: العمليات،
+ومخططات الطلبات، والوسائط المقبولة والمُعادة، ومدى التوفر. يتغير
+مع إضافة النماذج وإيقافها، لذا اقرأه وقت التشغيل بدلًا من تثبيت قائمة
+ثابتة. قيمة `id` للنموذج هي `publisher/model`، وهي أيضًا المسار الخاص بـ
+`POST /v1/run/{model_id}`.
+
+## سرد النماذج
+
+```bash
+curl https://api.protoface.com/v1/models \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+يمثل كل كائن في `data` عقدًا لنموذج واحد.
+
+| الحقل | المعنى |
+| --- | --- |
+| `id` | القيمة المستخدمة في `POST /v1/run/{model_id}` |
+| `owner` | الناشر، وهو أيضًا النصف الأول من المعرّف |
+| `display_name` / `description` | الاسم الملائم للقراءة البشرية والملخص |
+| `family` | يجمع إصدارات النموذج نفسه |
+| `aliases` | معرّفات أخرى تشير إلى هذا النموذج |
+| `tags` | تسميات حرة مثل `video` و`generation` و`self-hosted` |
+| `operations` | كل عملية مع أدوار الإدخال وأسماء المعلمات الخاصة بها |
+| `request_schemas` | مخطط JSON Schema لكل عملية، إذا نشر النموذج مخططًا لها |
+| `input_modalities` / `output_modalities` | الوسائط المقبولة والمُعادة |
+| `execution_modes` | طريقة تشغيل النموذج |
+| `execution_targets` | `shared`، أو `dedicated` عندما يمكن حجز السعة |
+| `pricing` | طريقة احتساب تكلفة النموذج، موضحة بالتفصيل ضمن [الاحتساب](#metering) |
+| `available` | ما إذا كان النموذج يقبل عمليات التشغيل |
+| `revision` / `contract_revision` | إصدار النموذج وإصدار العقد |
+| `output_quality_descriptions` | ملاحظات حول مستويات الجودة، عندما يوفرها النموذج |
+
+إذا كانت قيمة `available` هي `false`، فسيرفض النموذج عمليات التشغيل قبل حجز أي أرصدة،
+ويُرجع `error.code: "model.not_available"`.
+
+## التصفية حسب مخرجات النموذج
+
+صفِّ حسب `output_modalities`، وقيمه هي `video` و`image` و
+`audio` و`model.3d`.
+
+```bash
+curl -s https://api.protoface.com/v1/models \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  | jq -r '.data[] | select(.output_modalities | contains(["video"])) | .id'
+```
+
+يطابق النموذج الذي يُرجع أكثر من نوع واحد من الملفات أكثر من مرشح واحد
+من هذه المرشحات.
+
+## استرجاع نموذج واحد
+
+```bash
+curl https://api.protoface.com/v1/models/minimax/minimax-h3 \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+يعيد استرجاع نموذج واحد الحقول نفسها الموجودة في إدخاله ضمن القائمة.
+ويحدد `operations` و`request_schemas` بنية الطلب.
+
+### العمليات {#operations}
+
+يُفهرس `operations` حسب اسم العملية. وتحدد كل عملية وسائط الإدخال
+بأدوارها، وأسماء معلماتها، وأي تبعيات بين الأدوار.
+
+```json
+{
+  "operations": {
+    "video.general": {
+      "required_input_roles": ["prompt"],
+      "input_roles": {
+        "prompt": { "types": ["text"], "modalities": ["text"] },
+        "first_frame": { "types": ["asset"], "modalities": ["image"], "max_count": 1 },
+        "last_frame": { "types": ["asset"], "modalities": ["image"], "max_count": 1 },
+        "reference": { "types": ["asset"], "modalities": ["image"], "max_count": 9 }
+      },
+      "parameter_names": ["aspect_ratio", "duration_seconds", "generate_audio", "quality", "style"],
+      "role_dependencies": { "last_frame": ["first_frame"] },
+      "output_modalities": ["video"]
+    }
+  }
+}
+```
+
+تؤدي مخالفة `role_dependencies` إلى إرجاع
+`error.code: "run.input_role_dependency"`. في هذا المثال، يتطلب
+`last_frame` وجود `first_frame`. أما التركيبة التي لا يقبلها النموذج فتؤدي إلى إرجاع
+`error.code: "run.input_role_conflict"` مع ذكر الحقول المعنية.
+
+إذا كان للنموذج عدة عمليات، فيجب تضمين `operation` في كل طلب.
+ويؤدي حذفه إلى إرجاع `error.code: "run.operation_required"` مع أسماء العمليات الصالحة.
+
+### مخططات الطلبات {#request-schemas}
+
+يحتوي `request_schemas` على مخطط JSON Schema لكل عملية، بما يشمل
+الأنواع، والقيم المحددة، والقيم الافتراضية، والحدود. قيمة
+`additionalProperties` هي `false`، لذا يُرفض أي حقل غير معروف بدلًا من تجاهله.
+
+```json
+{
+  "request_schemas": {
+    "video.general": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["prompt"],
+      "properties": {
+        "prompt": { "type": "string" },
+        "duration_seconds": { "type": "integer", "minimum": 4, "maximum": 15, "default": 8 },
+        "quality": { "type": "string", "enum": ["480p", "768p", "2k"], "default": "480p" },
+        "first_frame": { "type": "string", "description": "A public URL, a data URI, or an asset id." }
+      }
+    }
+  }
+}
+```
+
+تُحدد الحدود والقيم المحددة لكل نموذج، وتؤدي القيمة التي تقع خارجها إلى إرجاع
+`error.code: "run.parameter_invalid"` مع ذكر الحقل.
+
+## الاحتساب {#metering}
+
+يصف `pricing` طريقة احتساب تكلفة النموذج، لا مقدار ما يفرضه. تكون قيمة `meter`
+إما `output_seconds`، حيث تُحتسب التكلفة حسب مدة المخرجات، أو
+`request`، وهي تكلفة ثابتة لكل استدعاء.
+
+تتضمن بعض النماذج التي تُحتسب تكلفتها حسب المدة أيضًا `rounding` و`duration_basis`،
+وهما يحددان ما إذا كان الاحتساب يعتمد على المدة المطلوبة أو المدة
+المُسلّمة. أما النماذج التي تُحتسب تكلفتها حسب الطلب فتتضمن `minimum_credits`.
+
+يوضح [الأرصدة والحدود](/ar/reference/quotas) الرسوم الفعلية المفروضة على عملية التشغيل.
+
+## النماذج المدعومة
+
+يسرد الجدول أدناه نماذج الاستدلال المدعومة حسب النوع. للاطلاع على أحدث
+النماذج، تفضل بزيارة [protoface.com/models](https://protoface.com/models?utm_source=docs&utm_medium=referral&utm_campaign=models&utm_content=guides-models).
+
+<SupportedModels />

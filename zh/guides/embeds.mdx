@@ -1,0 +1,134 @@
+---
+title: "嵌入"
+description: "分享实时对话的链接、iframe 和自定义界面。"
+---
+
+嵌入功能让访客与现成头像对话，头像可以是自定义的，也可以是预设的。对话由 Protoface 托管，因此无需构建代理，也无需在页面上放置 API 密钥，只需要一个公开的嵌入 ID。
+
+这三种方式使用相同的设置、积分和限制。
+
+| 方式 | 功能 |
+| --- | --- |
+| 分享链接 | 打开由 Protoface 托管的页面，你可以将其发送给任何人。 |
+| iframe 嵌入 | 将头像放到你网站的页面上。 |
+| 自定义 UI | 使用 `protoface-client` 将对话封装在你自己的界面中。 |
+
+## 默认嵌入
+
+每个现成头像都有一个默认嵌入，在受到限制之前，任何来源都可以启用它。
+
+1. 在[控制台](https://app.protoface.com)中打开 **Avatars**。
+2. 选择一个现成头像，然后选择 **Embed**。
+3. 在 **Current Embed** 下找到默认嵌入。
+
+此面板用于设置开场白、位置、对话限制和域名限制。语音和指令位于头像的 **Avatar Settings** 中，并会应用于头像的所有使用场景。
+
+## 其他嵌入
+
+**New Embed** 会为其他网站、环境或活动创建第二组配置。新配置默认启用，且关闭域名限制。
+
+如需限制访问，请打开 **Advanced Options**，启用 **Domain Restrictions**，然后在 **Allowed Website Origins** 下添加来源。来源由协议、主机名和可选端口组成。不允许使用路径、查询字符串、片段和通配符。
+
+| 接受 | 拒绝 |
+| --- | --- |
+| `https://acme.com` | `https://acme.com/products` |
+| `https://app.acme.com` | `https://acme.com/*` |
+| `http://localhost:3000` | `*.acme.com` |
+
+每行填写一个来源。每个域名和子域名都必须单独添加，因此 `https://acme.com` 不包含 `https://www.acme.com`。
+
+关闭限制后，嵌入可以在任何网站上使用，便于测试。生产环境中的嵌入应限制为实际使用的来源。
+
+## 分享链接
+
+Embed 面板中的分享链接会打开由 Protoface 托管的页面。它不会向你的网站添加任何内容。
+
+## iframe 嵌入
+
+从面板中复制 **Embed Code**：
+
+```html
+<protoface-avatar embed-public-id="emb_..."></protoface-avatar>
+<script src="https://app.protoface.com/embed-widget.js" async></script>
+```
+
+复制前先设置 **Placement**。位置会保存在嵌入配置中，因此你在任何地方使用该 ID 时都会应用此设置。**Inline** 会随文档流排列。四种角落位置会在访客滚动时保持可见。
+
+内嵌方式会填满可用宽度，代码片段还会采用根据头像纵横比例设置的宽高比。你可以通过 CSS 覆盖其中任一项。
+
+```css
+protoface-avatar {
+  width: min(100%, 720px);
+  aspect-ratio: 16 / 9;
+}
+```
+
+### 嵌入事件
+
+`<protoface-avatar>` 元素会在对话进行时派发浏览器事件，你可以用这些事件更新自己的页面。事件会报告状态，但不会控制状态；无论你是否监听，嵌入都能正常工作。
+
+```html
+<p id="avatar-status">Ready to talk</p>
+
+<script>
+  const avatar = document.querySelector("protoface-avatar");
+  const status = document.querySelector("#avatar-status");
+
+  avatar.addEventListener("protoface-avatar:conversation-started", () => {
+    status.textContent = "Conversation started";
+  });
+
+  avatar.addEventListener("protoface-avatar:ended", () => {
+    status.textContent = "Conversation ended";
+  });
+</script>
+```
+
+可以在该元素或其父元素上监听事件。负载包含在 `detail` 中。
+
+| 事件 | 触发时机 | 有用的 `detail` 字段 |
+| --- | --- | --- |
+| `protoface-avatar:config-loaded` | 设置加载完成 | `enabled`、`avatarName`、`placement` |
+| `protoface-avatar:consent-changed` | 同意复选框状态更改 | `checked` |
+| `protoface-avatar:conversation-started` | 对话已创建 | `room`、`expiresAt` |
+| `protoface-avatar:live` | 对话已连接 | `room` |
+| `protoface-avatar:transcript` | 访客或头像发言（可能触发多次） | `role`、`content`、`final` |
+| `protoface-avatar:ended` | 对话已结束 | `reason`、`failed` |
+| `protoface-avatar:error` | 嵌入无法完成某项操作 | `code`、`message` |
+| `protoface-avatar:closed` | 访客隐藏角落位置的嵌入 | `reason` |
+| `protoface-avatar:reopened` | 访客重新打开角落位置的嵌入 | 无 |
+
+在转录内容中，`role` 的值为 `user` 或 `agent`；当该部分转录完成后，`final` 的值为 `true`。`room` 用于标识单次对话。
+
+## 自定义 UI
+
+使用 `protoface-client` 后，你可以在自己的布局中处理同意、控件、位置、转录内容、错误和状态。请从[对话快速入门](https://github.com/protoface-ai/protoface-quickstart-conversations)开始，并替换为 Embed 面板中的公开 ID。
+
+前端只需要这个 ID。嵌入设置和账户限制仍会在服务器端生效。
+
+## 访客看到的内容
+
+iframe 和分享链接会显示头像和开场白，接着请求同意和麦克风访问权限。自定义 UI 会以自己的设计呈现相同步骤。访客可以随时结束对话；托管 UI 会说明嵌入已停用、限制已用尽或服务中断等情况。
+
+Protoface 提供头像基础设施。分享或嵌入头像时，你有责任向访客适当披露 AI 的使用情况、取得所需同意，并遵守适用法律。
+
+## 访问权限和限制
+
+每次对话都会消耗嵌入所有者的积分，并计入其并发会话限制。
+
+| 控制项 | 效果 |
+| --- | --- |
+| Deactivate | 停止新对话，但保留设置 |
+| Regenerate Link | 生成新的公开 ID，使现有 iframe 嵌入、自定义 UI 和分享链接失效 |
+| Starts per Hour | 限制此嵌入每小时启动的新对话数 |
+| Active per Visitor | 限制每位访客同时进行的对话数 |
+| Max Seconds | 在设定时长后结束对话，最长为 3,600 秒 |
+
+## 故障排除
+
+| 现象 | 检查项 |
+| --- | --- |
+| 头像未显示 | 检查嵌入是否已启用。如果已启用域名限制，请确认页面来源已添加到 **Allowed Website Origins**。 |
+| 头像听不到访客声音 | 检查浏览器是否允许此来源访问麦克风，然后重新加载页面。 |
+| 对话无法启动 | 检查 **Starts per Hour**、**Active per Visitor** 和账户积分余额。 |
+| 旧链接返回 404 | 公开 ID 已重新生成。打开 **Avatars**，选择 **Embed**，然后复制当前的分享链接或嵌入代码。 |

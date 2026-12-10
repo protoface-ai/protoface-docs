@@ -1,0 +1,120 @@
+---
+title: "Fehler"
+description: "Fehlerformat, stabile Codes und Verhalten bei Wiederholungsversuchen."
+---
+
+Bei einer fehlgeschlagenen Anfrage wird ein einzelnes `error`-Objekt zurückgegeben. HTTP-Status und `error.code` sind stabil. `error.message` ist für Menschen lesbar und kann jederzeit umformuliert werden.
+
+## Fehlerformat
+
+```json
+{
+  "error": {
+    "type": "invalid_request",
+    "code": "run.operation_required",
+    "message": "Model 'openai/gpt-image-2' exposes several operations; set 'operation' to one of: image.edit, image.generate.",
+    "param": "operation",
+    "request_id": "req_01HYZ..."
+  }
+}
+```
+
+| Feld | Typ | Hinweise |
+| --- | --- | --- |
+| `type` | string | Stabile Kategorie. Entspricht nicht immer 1:1 dem HTTP-Status. |
+| `code` | string | Stabiler Untercode (`lower_snake_case` oder mit Punkten). |
+| `message` | string | Für Menschen lesbar. Kann sich ändern. |
+| `param` | string or null | Betroffenes Feld als Punktpfad. |
+| `request_id` | string | `req_...`. Auch im Header `X-Request-Id`. Geben Sie diese ID an, wenn Sie den Support kontaktieren. |
+
+## Fehlertypen
+
+| HTTP | `error.type` | Wann |
+| --- | --- | --- |
+| 400 | `invalid_request` | Ungültiges JSON, fehlendes oder ungültiges Feld |
+| 401 | `authentication` | Fehlender oder fehlerhafter Authentifizierungsheader oder abgelehnter API-Schlüssel; siehe [Authentifizierungscodes](#authentication-codes) |
+| 402 | `quota_exceeded` | Nicht genügend Credits oder inaktive Abrechnung für eine kostenpflichtige Aktion |
+| 403 | `permission` | Konto gesperrt oder dieser Schlüssel kann nicht auf die Ressource zugreifen |
+| 404 | `not_found` | Ressource existiert nicht oder ist für diesen Schlüssel nicht sichtbar |
+| 409 | `conflict` | Derselbe `Idempotency-Key` mit geändertem Body oder ein Statuskonflikt |
+| 422 | `unprocessable` | Gültige Struktur, ungültige Semantik |
+| 429 | `rate_limit` | Ratenlimit pro Schlüssel |
+| 429 | `quota_exceeded` | Parallelitäts- oder Nutzungslimit pro Organisation |
+| 500 | `internal` | Unerwarteter Serverfehler |
+| 503 | `service_unavailable` | Keine Kapazität oder Wartungsarbeiten |
+
+Zwei Fehler verwenden den HTTP-Status `429` und erfordern entgegengesetzte Reaktionen. `rate_limit` bedeutet, dass Sie zu viele Anfragen zu schnell senden. Warten Sie daher und versuchen Sie es erneut. `quota_exceeded` bedeutet, dass ein Limit ausgeschöpft ist. Warten hilft erst, wenn ein bereits laufender Vorgang abgeschlossen ist.
+
+## Authentifizierungscodes {#authentication-codes}
+
+Diese Codes unterscheiden einen Fehler beim Parsen des Bearer-Headers von einem Fehler bei der Schlüsselabfrage oder den Berechtigungen:
+
+| `error.code` | HTTP | Wann |
+| --- | --- | --- |
+| `missing_authorization` | 401 | Bei Bearer-Endpunkten: Der Authorization-Header fehlt, das Schema ist nicht `Bearer` (ohne Beachtung der Groß-/Kleinschreibung), das Token beginnt nicht mit `sk_live_` oder auf dieses Präfix folgen weniger als 16 Zeichen. Der Schlüssel wurde nicht abgefragt. |
+| `missing_api_key` | 401 | Der Header `X-API-Key` fehlt oder ist bei einem Agora-Endpunkt leer. |
+| `api_key.unknown` | 401 | Der angegebene API-Schlüssel stimmt mit keinem Schlüssel überein. |
+| `api_key.revoked` | 401 | Der Schlüssel wurde widerrufen. |
+| `api_key.expired` | 401 | Der Schlüssel ist abgelaufen. |
+| `api_key.environment` | 401 | Der Schlüssel ist an eine andere Umgebung als die dieses Hosts gebunden. |
+| `org.suspended` | 403 | Das Konto ist gesperrt. |
+| `api_key.scope_required` | 403 | Der Schlüssel ist gültig, verfügt aber nicht über einen für diesen Aufruf erforderlichen Scope. |
+
+`missing_authorization` ist ein Fehler beim Parsen des Headers, kein Fehler bei der Kontoaktivierung. Die Meldung beschreibt den erwarteten Header: `Authorization: Bearer sk_live_…`. Verzweigen Sie anhand von `error.code`; die Meldung liefert lesbaren Kontext, ist aber kein stabiler Vertrag.
+
+Bei Bearer-Endpunkten schlägt der kurze Dashboard-Bezeichner (`sk_live_` plus die letzten vier Zeichen) beim Parsen fehl. Agora fragt den Wert von `X-API-Key` direkt ab. Ein unbekannter Wert, einschließlich des kurzen Bezeichners, gibt `api_key.unknown` zurück. Verwenden Sie das vollständige Geheimnis, das bei der Erstellung einmalig angezeigt wird. Unter [Authentifizierung](/de/guides/authentication#troubleshoot-authentication) erfahren Sie, wie Sie den ausgehenden Header prüfen, ohne das Geheimnis offenzulegen.
+
+## Inferenzcodes
+
+| `error.code` | Wann |
+| --- | --- |
+| `run.operation_required` | Das Modell unterstützt mehrere Vorgänge, aber `operation` wurde nicht festgelegt |
+| `run.operation_unsupported` | Das Modell unterstützt diesen Vorgang nicht |
+| `model.not_available` | Das Modell fehlt oder nimmt keine Ausführungen an |
+| `run.parameter_invalid` | Ein Feld verletzt die Vorgaben des Modells |
+| `run.field_unsupported` | Das Feld ist im Schema des Modells nicht definiert |
+| `run.concurrency_exceeded` | Zu viele Ausführungen sind in der Warteschlange oder laufen bereits |
+| `run.rate_limited` | Zu viele Ausführungsanfragen für diesen Schlüssel |
+| `insufficient_credit_balance` | Nicht genügend Credits, um die Ausführung zu reservieren (`402`) |
+| `run.not_cancelable` | Abbruch nach Abschluss der Ausführung |
+| `run.metadata_reserved` | `metadata` verwendet einen `protoface_`-Schlüssel |
+| `run.input_role_dependency` | Für ein Feld ist ein weiteres Feld erforderlich, das nicht angegeben wurde |
+| `run.input_role_conflict` | Zwei Felder können bei diesem Modell nicht kombiniert werden |
+| `asset.not_available` | Eine `asset_...`-Eingabe fehlt, wurde gelöscht oder gehört einer anderen Organisation |
+| `run.input_url_unreachable` | Eine Eingabe-URL konnte nicht abgerufen werden |
+
+Eingaben werden aufgelöst, bevor Rollen geprüft werden. Daher wird ein ungültiges Asset vor einer unzulässigen Kombination gemeldet. `param` verweist als Punktpfad auf die betroffene Eingabe, bei Arrays beispielsweise auf `reference.0`.
+
+Scheitert eine Generierung nach der `202`-Antwort, wird der Fehler bei der Ausführung erfasst. Dort ist `status` auf `failed` gesetzt, und `error` wird von `GET /v1/runs/{id}` zurückgegeben. `/status` liefert eine normale Antwort mit Informationen zur fehlgeschlagenen Ausführung, keinen zweiten HTTP-Fehler.
+
+## Sitzungscodes
+
+| `error.code` | Wann |
+| --- | --- |
+| `concurrent_sessions` | Zu viele Sitzungen laufen gleichzeitig für Ihren Tarif (`429`) |
+| `session_start_rate_limited` | Sitzungen wurden zu schnell gestartet (`429`) |
+| `avatar.not_found` | Für dieses Konto ist kein solcher Avatar vorhanden |
+
+## Ratenlimits und Wiederholungsversuche
+
+Antworten mit `429` und `503` können `Retry-After` in Sekunden enthalten. Warten Sie diese Zeit, bevor Sie es erneut versuchen. Zu schnell eingereichte Ausführungen führen zu `run.rate_limited`, zu schnell gestartete Sitzungen zu `session_start_rate_limited`. Ein ausgeschöpftes Limit wird wieder verfügbar, sobald eine aktive Ausführung abgeschlossen ist. `/status` zeigt den Status an. Überwachen Sie dort die Warteschlange, statt Anfragen erneut einzureichen. Bei einem Wiederholungsversuch mit geändertem Body ist ein neuer `Idempotency-Key` erforderlich.
+
+## Aufgebrauchtes Kontingent
+
+`error.code` benennt die erschöpfte Ressource. Nicht ausreichende Credits führen zu `402` mit `insufficient_credit_balance`. Laufzeitlimits wie die maximale Anzahl gleichzeitiger Sitzungen führen zu `429`.
+
+```json
+{
+  "error": {
+    "type": "quota_exceeded",
+    "code": "concurrent_sessions",
+    "message": "Org org_... already has 5 concurrent sessions (max 5).",
+    "param": null,
+    "request_id": "req_..."
+  }
+}
+```
+
+## Vorfälle
+
+Aktuelle Vorfälle werden auf [status.protoface.com](https://status.protoface.com) veröffentlicht. Wenn eine Anfrage unerwartet fehlschlägt und dort kein Vorfall aufgeführt ist, wenden Sie sich mit der `request_id` aus der Fehlerantwort an den [Support](https://protoface.discourse.group/).

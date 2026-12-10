@@ -1,0 +1,72 @@
+---
+title: "Avatarer"
+sidebarTitle: "Översikt"
+description: "Skapa, lista och använd avatarer i realtidssessioner."
+---
+
+Varje realtidssession använder en avatar. Börja med standardavataren
+`av_stock_001` medan du validerar sessionsskapande och mediaroutning,
+byt sedan till en anpassad avatar som skapats via kontrollpanelen eller API:t.
+
+Skapandet är asynkront. Du laddar upp ett PNG- eller JPEG-porträtt, och
+avataren måste nå `status: "ready"` innan en session kan använda den.
+[Exempelbilder](/sv/guides/avatar-source-images) visar porträtt som kan
+användas och sådana som inte fungerar.
+
+## Skapa en avatar {#create-an-avatar}
+
+```bash
+curl -X POST https://api.protoface.com/v1/avatars \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -F "image=@portrait.png" \
+  -F "name=Demo Avatar"
+```
+
+Porträttet behöver ha ett tydligt synligt, framåtvänd ansikte eller ansiktsliknande
+motiv. Undvik kraftig skymning, extrema beskärningar, hårt ljus och
+flera ansikten. En `"failed"`-körning anger orsaken i `failure_reason`.
+
+## Lista avatarer
+
+```bash
+curl https://api.protoface.com/v1/avatars \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+## Hämta en avatar
+
+```bash
+curl https://api.protoface.com/v1/avatars/av_... \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+Fråga den här endpointen tills `status` blir `ready` eller `failed`.
+
+## Använd en avatar
+
+Skicka ID:t för en färdig avatar till LiveKit-pluginen:
+
+```python
+from livekit.plugins import protoface
+
+avatar = protoface.AvatarSession(avatar_id="av_stock_001")
+```
+
+Avataren startar innan agentsessionen. När den körs innehåller
+`avatar.session_id` Protoface-`sess_...`-ID:t, och
+`GET /v1/sessions/{id}` rapporterar `status` och `usage`. Avsluta den med
+`await avatar.aclose()` eller `POST /v1/sessions/{id}/end`.
+[LiveKit Agents](/sv/guides/livekit-agents) beskriver pluginen i sin helhet.
+
+Utan pluginen skickas avatar-ID:t till `POST /v1/sessions` som
+`avatar_id`. Begärans format finns i [API-referensen](/api-reference).
+
+## Ta bort en avatar
+
+```bash
+curl -X DELETE https://api.protoface.com/v1/avatars/av_... \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+När en anpassad avatar tas bort raderas källbilden och de skapade tillgångarna. Tidigare
+sessions- och användningsposter finns kvar. Standardavatarer kan inte tas bort.

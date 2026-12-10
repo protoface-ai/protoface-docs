@@ -1,0 +1,193 @@
+---
+title: "运行"
+description: "提交、轮询、获取并取消生成任务。"
+---
+
+一次运行是一个模型推理请求。提交请求会从余额中预留额度，并立即返回运行 ID。运行完成后，该 ID 会关联已生成的文件。
+
+## 生命周期
+
+| 状态 | 含义 |
+| --- | --- |
+| `queued` | 已接受，等待开始 |
+| `running` | 正在生成 |
+| `completed` | 输出已就绪 |
+| `failed` | 生成失败，预留额度已释放 |
+| `canceled` | 已由调用方取消 |
+
+## 生成
+
+向 `POST /v1/run/{model_id}` 发送扁平 JSON 请求体。模型的[目录条目](/zh/guides/models)定义了请求体接受哪些字段。
+
+```bash
+curl -X POST https://api.protoface.com/v1/run/minimax/minimax-h3 \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: product-shot-001" \
+  -d '{
+    "prompt": "A slow camera move around a ceramic lamp in a quiet studio.",
+    "duration_seconds": 8,
+    "quality": "768p",
+    "aspect_ratio": "16:9"
+  }'
+```
+
+`202` 响应包含运行 ID、用于轮询和获取结果的 URL，以及额度估算值。
+
+```json
+{
+  "id": "run_...",
+  "object": "run",
+  "model": "minimax/minimax-h3",
+  "model_revision": "2026-08-20",
+  "operation": "video.general",
+  "status": "queued",
+  "queue_position": 0,
+  "credit_estimate": {
+    "pricing_version": "model-2026-08-15",
+    "estimated_credits": 29,
+    "maximum_reserved_credits": 29,
+    "lines": [
+      {
+        "operation": "video.general",
+        "model": "minimax-h3",
+        "meter": "output_seconds",
+        "unit": "second",
+        "quantity": 8,
+        "credits": 29
+      }
+    ]
+  },
+  "status_url": "/v1/runs/run_.../status",
+  "response_url": "/v1/runs/run_...",
+  "created_at": "2026-09-01T07:14:36.347084Z"
+}
+```
+
+`maximum_reserved_credits` 是从余额中预留的额度，`lines` 按计量项列出明细。运行开始后，`queue_position` 会变为 `null`。[额度与限制](/zh/reference/quotas)介绍了结算方式。
+
+`metadata` 接受任意 JSON，`external_id` 接受字符串；两者都可用于将运行关联回你自己数据库中的记录。以 `protoface_` 开头的键为保留键，使用后会返回 `error.code: "run.metadata_reserved"`。
+
+### 操作
+
+只有一个操作的模型会默认使用该操作。包含多个操作的模型要求在请求中提供 `operation`；省略时会返回 `error.code: "run.operation_required"`。指定模型不支持的操作会返回 `error.code: "run.operation_unsupported"`。
+
+## 幂等性 {#idempotency}
+
+如果请求可能重试，请使用 `Idempotency-Key`。使用相同请求体重用该键会返回原始运行。使用不同请求体重用该键会返回 `409` 和 `error.type: "conflict"`。
+
+该键可以是任意唯一字符串，最长 255 个字符；Protoface 会将其保留 24 小时。
+
+## 媒体输入
+
+接受图像、视频或音频的模型可以使用以下输入：
+
+- `POST /v1/assets` 或先前运行返回的 `asset_...` ID。
+- 公共 URL。
+- 数据 URI。
+
+一次性输入可使用 URL 或数据 URI。要在多个运行之间重复使用媒体，请使用资产 ID。[资产](/zh/guides/assets)介绍了上传和重复使用方法。
+
+字段名称、大小限制和文件数量上限因模型而异。`GET /v1/models/{model_id}` 会返回这三项信息。
+
+模型还会限制哪些输入可以同时使用。如果省略了其他字段所依赖的字段，会返回 `error.code: "run.input_role_dependency"`；目录会通过 `role_dependencies` 声明这些要求。如果发送模型不接受的组合，会返回 `error.code: "run.input_role_conflict"`。请参阅[模型](/zh/guides/models#operations)。
+
+## 状态
+
+运行处于活动状态时，请使用轻量级状态端点。它会返回 `status`、`progress`、`queue_position` 和 `error`，但不包含文件。
+
+大约每秒轮询一次；当 `status` 变为 `completed`、`failed` 或 `canceled` 后停止。
+
+```bash
+curl https://api.protoface.com/v1/runs/run_.../status \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+## 获取结果
+
+运行完成后，获取完整对象：
+
+```bash
+curl https://api.protoface.com/v1/runs/run_... \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+```json
+{
+  "id": "run_...",
+  "object": "run",
+  "model": "minimax/minimax-h3",
+  "model_revision": "2026-08-20",
+  "operation": "video.general",
+  "status": "completed",
+  "progress": 100,
+  "video": {
+    "url": "https://...",
+    "content_type": "video/mp4",
+    "file_name": "output.mp4",
+    "file_size": 3919397
+  },
+  "image": null,
+  "audio": null,
+  "outputs": [
+    {
+      "role": "output",
+      "modality": "video",
+      "type": "asset",
+      "asset_id": "asset_...",
+      "file": {
+        "url": "https://...",
+        "content_type": "video/mp4",
+        "file_name": "output.mp4",
+        "file_size": 3919397
+      },
+      "text": null,
+      "data": null
+    }
+  ],
+  "credits": { "pricing_version": "model-2026-08-15", "reserved": 29, "charged": 29 },
+  "error": null,
+  "metadata": {},
+  "external_id": null,
+  "created_at": "2026-09-01T05:13:51.540770Z",
+  "started_at": "2026-09-01T05:16:40.595801Z",
+  "completed_at": "2026-09-01T05:26:02.667683Z"
+}
+```
+
+`outputs` 是完整结果。每个条目都包含 `modality` 和一个值为 `asset`、`text` 或 `data` 的 `type`，对应的值存放在 `file`、`text` 或 `data` 字段中。文件条目包含 `asset_id`，可用于将文件传入下一次运行。
+
+如果某种模态只有一个文件，也会将其复制到 `image`、`video` 或 `audio` 字段，方便直接访问。多部分结果、文本和结构化数据只会出现在 `outputs` 中。
+
+`credits` 会记录创建时设定的 `pricing_version` 对应的 `reserved` 和 `charged`。`created_at` 到 `started_at` 表示排队时间，`started_at` 到 `completed_at` 表示生成时间。
+
+失败的运行会保留 `error.code` 和 `error.message`。未扣费的运行会将 `charged` 设为 `0`，并让 `reserved` 保持为最初预留的额度。
+
+## 取消
+
+可以取消排队中或正在运行的任务。
+
+```bash
+curl -X POST https://api.protoface.com/v1/runs/run_.../cancel \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+在工作开始前取消会释放预留额度，并将 `charged` 设为 `0`。开始后取消则会扣除预留金额。已完成的运行会返回 `409` 和 `error.code: "run.not_cancelable"`。
+
+## 列出运行和事件
+
+列表按时间倒序排列，并使用 `limit` 和 `starting_after` 分页；`starting_after` 接受运行 ID。`has_more` 和 `next_cursor` 用于指示是否还有下一页。
+
+```bash
+curl "https://api.protoface.com/v1/runs?limit=20" \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+`/events` 会返回单次运行按顺序排列的历史记录，可用于查看详细进度和调试。
+
+```bash
+curl https://api.protoface.com/v1/runs/run_.../events \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+事件按 `sequence` 排序。终态事件（`run.completed`、`run.failed`、`run.canceled`）会在 `data` 中包含 `credits_charged`，因此该端点可用于核对账单。

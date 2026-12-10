@@ -1,0 +1,59 @@
+---
+title: "アバター"
+sidebarTitle: "概要"
+description: "リアルタイムセッションでアバターを作成、一覧表示し、使用する方法を説明します。"
+---
+
+すべてのリアルタイムセッションでは、1つのアバターを使用します。セッションの作成とメディアルーティングを検証する間は、標準アバター`av_stock_001`を使い、その後、ダッシュボードまたはAPIから作成したカスタムアバターに切り替えます。
+
+アバターの作成は非同期です。PNGまたはJPEGのポートレートをアップロードし、セッションで使用できるようになる前に、アバターのステータスが`status: "ready"`になる必要があります。[ソース画像](/ja/guides/avatar-source-images)では、作成に成功するポートレートと失敗するポートレートの例を紹介しています。
+
+## アバターを作成する {#create-an-avatar}
+
+```bash
+curl -X POST https://api.protoface.com/v1/avatars \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -F "image=@portrait.png" \
+  -F "name=Demo Avatar"
+```
+
+ポートレートには、はっきりと見える正面向きの顔、または顔に似た被写体が1つ必要です。大きく隠れた部分がある画像、極端にトリミングされた画像、厳しい照明の画像、複数の顔が写った画像は避けてください。作成に失敗すると、`"failed"`の理由が`failure_reason`に記録されます。
+
+## アバターを一覧表示する
+
+```bash
+curl https://api.protoface.com/v1/avatars \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+## アバターを取得する
+
+```bash
+curl https://api.protoface.com/v1/avatars/av_... \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+`status`が`ready`または`failed`になるまで、このエンドポイントをポーリングします。
+
+## アバターを使用する
+
+準備が完了したアバターIDをLiveKitプラグインに渡します。
+
+```python
+from livekit.plugins import protoface
+
+avatar = protoface.AvatarSession(avatar_id="av_stock_001")
+```
+
+アバターはエージェントセッションより先に起動します。起動後、`avatar.session_id`にはProtofaceの`sess_...` IDが入り、`GET /v1/sessions/{id}`で`status`と`usage`を確認できます。`await avatar.aclose()`または`POST /v1/sessions/{id}/end`でセッションを終了します。[LiveKit Agents](/ja/guides/livekit-agents)では、プラグインについて詳しく説明しています。
+
+プラグインを使わない場合は、アバターIDを`POST /v1/sessions`の`avatar_id`として渡します。リクエストの形式については、[APIリファレンス](/api-reference)を参照してください。
+
+## アバターを削除する
+
+```bash
+curl -X DELETE https://api.protoface.com/v1/avatars/av_... \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+カスタムアバターを削除すると、元の画像と作成済みアセットが削除されます。過去のセッション記録と使用量記録は保持されます。標準アバターは削除できません。

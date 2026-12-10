@@ -1,0 +1,43 @@
+---
+title: "生成视频"
+description: "使用 Seedance 2.5 生成视频，并同步生成音频。"
+---
+
+文生视频只需发送一个请求。在下面的示例中，Seedance 2.5 根据文本提示生成一段 720p、时长八秒且带同步音频的视频。
+
+```bash
+curl -X POST https://api.protoface.com/v1/run/bytedance/seedance-2.5 \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "operation": "video.generate",
+    "prompt": "A wide shot of a sailboat crossing a quiet bay at sunrise.",
+    "duration": 8,
+    "resolution": "720p",
+    "aspect_ratio": "16:9",
+    "generate_audio": true
+  }'
+```
+
+请求会立即返回运行 ID。`status` 达到 `completed` 后，可在 `video.url` 获取视频片段。
+
+```bash
+curl https://api.protoface.com/v1/runs/run_... \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+```json
+{
+  "id": "run_...",
+  "status": "completed",
+  "video": {
+    "url": "https://...",
+    "content_type": "video/mp4",
+    "file_name": "output.mp4"
+  }
+}
+```
+
+如需降低草稿成本，可缩短 `duration`，或将 `resolution` 设为 `480p`。请查看[当前模型费率](https://protoface.com/pricing)，了解按时长和分辨率计费的价格。
+
+不同视频模型的请求体不能通用。Seedance 2.5 使用 `duration` 和 `resolution`，并要求通过 `operation` 选择 `video.generate`。MiniMax H3 使用 `duration_seconds` 和 `quality`；其[推理快速入门](/zh/guides/model-inference)包含完整的生成流程。请根据各自的[请求架构](/zh/guides/models#request-schemas)构建请求体。

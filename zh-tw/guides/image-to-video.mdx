@@ -1,0 +1,27 @@
+---
+title: "為圖片製作動畫"
+description: "使用靜態圖片作為生成影片片段的起始畫格。"
+---
+
+影片模型可以從你提供的靜態圖片開始。圖片放在該模型指定的起始畫格欄位中，欄位值可以是公開 URL、資料 URI，或 `asset_...` ID。在下方範例中，MiniMax H3 將該欄位命名為 `first_frame`。
+
+```bash
+curl -X POST https://api.protoface.com/v1/run/minimax/minimax-h3 \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "prompt": "The sailboat holds course as morning light fills the bay.",
+    "duration_seconds": 8,
+    "quality": "768p",
+    "aspect_ratio": "16:9",
+    "first_frame": "https://example.com/sailboat.png"
+  }'
+```
+
+執行完成後，影片片段會出現在 `video.url`。
+
+[生成圖片](/zh-tw/guides/generate-image)產生的靜態圖片，已經在該次執行的 `outputs` 中有 `asset_id`。你可以直接將它傳入下一次執行，無須下載檔案。
+
+模型會限制哪些輸入可以組合使用。在 MiniMax H3 上，`last_frame` 必須搭配 `first_frame`；若單獨傳入，會傳回 `error.code: "run.input_role_dependency"`。這兩個畫格都不能與 `reference`、`reference_video` 或 `audio` 組合使用；若一起傳入，會傳回 `error.code: "run.input_role_conflict"`。
+
+許多模型將動畫功能設為獨立操作 `video.animate`，以 `image` 接收靜態圖片，並要求提供 `operation`。請查看所用模型的[目錄項目](/zh-tw/guides/models#operations)。

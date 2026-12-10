@@ -1,0 +1,149 @@
+---
+title: "Modele"
+description: "Pola, operacje i schematy żądań dla każdego modelu."
+---
+
+import SupportedModels from '/snippets/pl/supported-models.mdx';
+
+`GET /v1/models` to aktualne źródło informacji o każdym modelu: operacjach,
+schematach żądań, akceptowanych i zwracanych typach mediów oraz dostępności. Lista
+zmienia się wraz z dodawaniem i wycofywaniem modeli, dlatego pobieraj ją w czasie
+wykonania zamiast polegać na stałej liście. `id` modelu ma postać
+`publisher/model` i jest również ścieżką dla
+`POST /v1/run/{model_id}`.
+
+## Lista modeli
+
+```bash
+curl https://api.protoface.com/v1/models \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+Każdy obiekt w `data` opisuje kontrakt jednego modelu.
+
+| Pole | Znaczenie |
+| --- | --- |
+| `id` | Wartość używana przez `POST /v1/run/{model_id}` |
+| `owner` | Wydawca, który jest również pierwszą częścią ID |
+| `display_name` / `description` | Czytelna dla człowieka nazwa i opis |
+| `family` | Grupuje wersje tego samego modelu |
+| `aliases` | Inne ID wskazujące na ten model |
+| `tags` | Dowolne etykiety, takie jak `video`, `generation`, `self-hosted` |
+| `operations` | Każda operacja wraz z rolami wejściowymi i nazwami parametrów |
+| `request_schemas` | Schemat JSON dla każdej operacji, jeśli model go udostępnia |
+| `input_modalities` / `output_modalities` | Akceptowane i zwracane typy mediów |
+| `execution_modes` | Sposób uruchamiania modelu |
+| `execution_targets` | `shared` albo `dedicated`, gdy można zarezerwować zasoby |
+| `pricing` | Sposób naliczania opłat przez model, opisany w sekcji [Naliczanie opłat](#metering) |
+| `available` | Informacja, czy model przyjmuje żądania uruchomienia |
+| `revision` / `contract_revision` | Wersja modelu i wersja kontraktu |
+| `output_quality_descriptions` | Informacje o poziomach jakości, jeśli model je udostępnia |
+
+Model z `available` ustawionym na `false` odrzuca żądania uruchomienia przed
+rezerwacją kredytów i zwraca `error.code: "model.not_available"`.
+
+## Filtrowanie według rodzaju generowanych danych
+
+Filtruj według `output_modalities`, których wartości to `video`, `image`,
+`audio` i `model.3d`.
+
+```bash
+curl -s https://api.protoface.com/v1/models \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  | jq -r '.data[] | select(.output_modalities | contains(["video"])) | .id'
+```
+
+Model zwracający więcej niż jeden rodzaj pliku pasuje do więcej niż jednego z tych
+filtrów.
+
+## Pobieranie pojedynczego modelu
+
+```bash
+curl https://api.protoface.com/v1/models/minimax/minimax-h3 \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+Pobranie pojedynczego modelu zwraca te same pola co jego wpis na liście.
+`operations` i `request_schemas` definiują żądanie.
+
+### Operacje {#operations}
+
+`operations` jest mapą, której kluczami są nazwy operacji. Każdy wpis określa role
+wejściowe dla typów mediów, nazwy parametrów oraz ewentualne zależności między
+rolami.
+
+```json
+{
+  "operations": {
+    "video.general": {
+      "required_input_roles": ["prompt"],
+      "input_roles": {
+        "prompt": { "types": ["text"], "modalities": ["text"] },
+        "first_frame": { "types": ["asset"], "modalities": ["image"], "max_count": 1 },
+        "last_frame": { "types": ["asset"], "modalities": ["image"], "max_count": 1 },
+        "reference": { "types": ["asset"], "modalities": ["image"], "max_count": 9 }
+      },
+      "parameter_names": ["aspect_ratio", "duration_seconds", "generate_audio", "quality", "style"],
+      "role_dependencies": { "last_frame": ["first_frame"] },
+      "output_modalities": ["video"]
+    }
+  }
+}
+```
+
+Naruszenie `role_dependencies` zwraca
+`error.code: "run.input_role_dependency"`. W tym przykładzie `last_frame` wymaga
+`first_frame`. Kombinacja, której model nie akceptuje, zwraca
+`error.code: "run.input_role_conflict"` i wskazuje pola, których dotyczy.
+
+Model z kilkoma operacjami wymaga pola `operation` w każdym żądaniu.
+Pominięcie go zwraca `error.code: "run.operation_required"` wraz z poprawnymi
+nazwami.
+
+### Schematy żądań {#request-schemas}
+
+`request_schemas` zawiera schemat JSON dla każdej operacji, obejmujący typy, wartości
+enum, wartości domyślne i ograniczenia. `additionalProperties` ma wartość `false`,
+dlatego nieznane pole zostanie odrzucone, a nie zignorowane.
+
+```json
+{
+  "request_schemas": {
+    "video.general": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["prompt"],
+      "properties": {
+        "prompt": { "type": "string" },
+        "duration_seconds": { "type": "integer", "minimum": 4, "maximum": 15, "default": 8 },
+        "quality": { "type": "string", "enum": ["480p", "768p", "2k"], "default": "480p" },
+        "first_frame": { "type": "string", "description": "A public URL, a data URI, or an asset id." }
+      }
+    }
+  }
+}
+```
+
+Ograniczenia i wartości enum są określane dla każdego modelu. Wartość spoza
+wyznaczonego zakresu zwraca `error.code: "run.parameter_invalid"` i wskazuje pole.
+
+## Naliczanie opłat {#metering}
+
+`pricing` opisuje sposób naliczania opłat przez model, a nie ich wysokość. `meter` ma
+wartość `output_seconds`, gdy opłata jest naliczana za czas trwania danych
+wyjściowych, albo `request`, gdy koszt za wywołanie jest stały.
+
+Niektóre modele rozliczane za czas trwania mają również pola `rounding` i
+`duration_basis`, które określa, czy naliczany jest czas żądany, czy dostarczony.
+Modele rozliczane za żądanie mają pole `minimum_credits`.
+
+W sekcji [Kredyty i limity](/pl/reference/quotas) opisano, jakie opłaty są faktycznie
+naliczane za uruchomienie.
+
+## Obsługiwane modele
+
+Poniższa tabela zawiera obsługiwane modele inferencyjne, pogrupowane według typu.
+Aby zobaczyć najnowsze modele, odwiedź stronę
+[protoface.com/models](https://protoface.com/models?utm_source=docs&utm_medium=referral&utm_campaign=models&utm_content=guides-models).
+
+<SupportedModels />

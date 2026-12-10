@@ -1,0 +1,141 @@
+---
+title: "Realtime 快速入門"
+sidebarTitle: "快速入門"
+description: "將即時虛擬人像加入 LiveKit agent，並透過語音與使用者互動。"
+---
+
+<div
+  style={{
+    border: "1px solid rgba(12, 13, 14, 0.10)",
+    borderRadius: "12px",
+    marginBottom: "2rem",
+    marginTop: "0.5rem",
+    overflow: "hidden"
+  }}
+>
+  <img
+    src="/images/home/welcome-avatar-grid.webp"
+    alt="以即時影片圖格呈現的 Protoface 虛擬人像"
+    style={{ display: "block", height: "auto", margin: 0, width: "100%" }}
+  />
+</div>
+
+Protoface Realtime 會將 agent 的音訊轉換為即時虛擬人像影片。此範例使用 Gemini Live；以獨立 STT、LLM 和 TTS 元件建置的 agent 也適用相同的虛擬人像流程。如需可複製並執行的更多範例，請參閱
+[快速入門 repo](https://github.com/protoface-ai/protoface-quickstart)。
+
+## 先決條件
+
+- 從 [app.protoface.com](https://app.protoface.com) 取得 Protoface API 金鑰，相關說明請參閱[驗證](/zh-tw/guides/authentication)。
+- 一個已設定 `LIVEKIT_URL`、`LIVEKIT_API_KEY` 和
+  `LIVEKIT_API_SECRET` 的 LiveKit 專案。
+- 用於範例即時模型的 Google Gemini API 金鑰，並將其設為
+  `GOOGLE_API_KEY`。
+
+## 1. 安裝
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install livekit-plugins-protoface livekit-plugins-google python-dotenv
+```
+
+## 2. 設定環境變數
+
+建立 `.env` 檔案：
+
+```bash
+LIVEKIT_URL="wss://your-project.livekit.cloud"
+LIVEKIT_API_KEY="..."
+LIVEKIT_API_SECRET="..."
+
+PROTOFACE_API_KEY="sk_live_..."
+PROTOFACE_AVATAR_ID="av_stock_001"
+
+GOOGLE_API_KEY="..."
+```
+
+## 3. 加入虛擬人像
+
+建立 `agent.py`：
+
+```python
+import os
+
+from dotenv import load_dotenv
+from livekit.agents import (
+    Agent,
+    AgentServer,
+    AgentSession,
+    JobContext,
+    TurnHandlingOptions,
+    cli,
+    room_io,
+)
+from livekit.plugins import google, protoface
+
+load_dotenv()
+
+server = AgentServer()
+AGENT_INSTRUCTIONS = (
+    "You are a friendly AI avatar. "
+    "Keep responses natural, concise, and conversational."
+)
+
+
+@server.rtc_session()
+async def entrypoint(ctx: JobContext):
+    session = AgentSession(
+        llm=google.realtime.RealtimeModel(
+            model=os.getenv("GEMINI_MODEL", "gemini-3.1-flash-live-preview"),
+            voice=os.getenv("GEMINI_VOICE", "Charon"),
+        ),
+        turn_handling=TurnHandlingOptions(
+            interruption={"resume_false_interruption": False},
+        ),
+    )
+
+    avatar = protoface.AvatarSession(
+        avatar_id=os.getenv("PROTOFACE_AVATAR_ID", protoface.DEFAULT_STOCK_AVATAR_ID),
+    )
+    await avatar.start(session, room=ctx.room)
+
+    await session.start(
+        agent=Agent(instructions=AGENT_INSTRUCTIONS),
+        room=ctx.room,
+        # Let Protoface publish the assistant audio.
+        room_options=room_io.RoomOptions(audio_output=False),
+    )
+
+
+if __name__ == "__main__":
+    cli.run_app(server)
+```
+
+## 4. 執行 agent
+
+```bash
+python agent.py start
+```
+
+開啟 [Agents Playground](https://agents-playground.livekit.io)，連線至
+LiveKit 專案、加入房間，並與 agent 對話。
+
+## 預期結果
+
+- `protoface-avatar-agent` 參與者加入同一個 LiveKit 房間。
+- 虛擬人像會發布音訊和影片。
+- `avatar.session_id` 會包含 `sess_...` ID；在第一個影格出現前，其狀態會依序經過
+  `queued`、`starting` 和 `running`。
+- agent 停止時，或呼叫 `await avatar.aclose()` 時，工作階段會結束。
+
+## 疑難排解
+
+| 徵狀 | 檢查項目 |
+| --- | --- |
+| `Protoface API key is required` | 設定 `PROTOFACE_API_KEY`，或將 `api_key` 傳入 `AvatarSession`。 |
+| `livekit_url, livekit_api_key, and livekit_api_secret must be set` | 設定三個 `LIVEKIT_*` 變數，或將其傳入 `avatar.start(...)`。 |
+| 沒有虛擬人像參與者出現 | 確認 agent 連線的 LiveKit 房間與 Playground 相同。 |
+| 虛擬人像已加入但沒有聲音 | 確認 agent 能產生語音，且虛擬人像參與者已加入同一個房間。 |
+
+[LiveKit Agents](/zh-tw/guides/livekit-agents) 說明外掛選項、工作階段生命週期，以及底層的 REST 端點。
+[虛擬人像](/zh-tw/guides/avatars) 說明如何以自訂虛擬人像取代預設虛擬人像。

@@ -1,0 +1,93 @@
+---
+title: "LiveKit Agents"
+description: "Voeg de Protoface-avatarplug-in toe aan een LiveKit Agents-app."
+---
+
+Als je spraakagent op LiveKit Agents draait, is `livekit-plugins-protoface` de snelste manier om een avatar toe te voegen. De plug-in start een Protoface-sessie en voegt de avatar als deelnemer aan je ruimte toe. Vervolgens streamt de plug-in de audio van je agent ernaartoe.
+
+LiveKit beheert en publiceert de plug-in en documenteert deze op [docs.livekit.io](https://docs.livekit.io/agents/models/avatar/plugins/protoface/).
+
+Gebruik je LiveKit niet? Protoface werkt met veel meer platforms en SDK's. Bekijk [Andere integraties](/nl/guides/more-integrations).
+
+## Installeren
+
+```bash
+pip install livekit-plugins-protoface
+```
+
+## Basisgebruik
+
+Maak een `AvatarSession` en start deze voordat je `session.start(...)` aanroept:
+
+```python
+from livekit.plugins import protoface
+
+avatar = protoface.AvatarSession(avatar_id="av_stock_001")
+await avatar.start(session, room=ctx.room)
+
+await session.start(
+    agent=agent,
+    room=ctx.room,
+)
+```
+
+Na het starten stuurt de plug-in de audio van je agent via een LiveKit DataStream naar de avatar-deelnemer.
+
+## Tokenbeheer
+
+`AvatarSession.start(...)` maakt in het agentproces een token voor de ruimte met een korte geldigheidsduur aan op basis van je LiveKit API-sleutel en -secret, en geeft dit als `worker_token` door aan Protoface. Je secret verlaat het agentproces nooit.
+
+## Configuratie
+
+Stel deze variabelen in de omgeving van de agent in.
+
+| Variabele | Vereist | Gebruikt voor |
+| --- | --- | --- |
+| `PROTOFACE_API_KEY` | ja | Verifieert aanroepen naar Protoface. |
+| `PROTOFACE_API_URL` | nee | Vervangt `https://api.protoface.com`. |
+| `LIVEKIT_URL` | ja | De LiveKit-server waar de avatar zich bij aansluit. |
+| `LIVEKIT_API_KEY` | ja | Wordt lokaal gebruikt om het token voor de avatar-ruimte aan te maken. |
+| `LIVEKIT_API_SECRET` | ja | Wordt lokaal gebruikt om het token voor de avatar-ruimte aan te maken. Stel deze niet beschikbaar aan clients. |
+
+Je kunt ze ook rechtstreeks doorgeven:
+
+```python
+avatar = protoface.AvatarSession(
+    avatar_id="av_stock_001",
+    api_key="sk_live_...",
+)
+
+await avatar.start(
+    session,
+    room=ctx.room,
+    livekit_url="wss://your-project.livekit.cloud",
+    livekit_api_key="...",
+    livekit_api_secret="...",
+)
+```
+
+## Opties voor AvatarSession
+
+| Optie | Doel |
+| --- | --- |
+| `avatar_id` | De avatar die wordt gerenderd. Gebruik een ID uit het dashboard of `/v1/avatars`. |
+| `api_key` | Protoface API-sleutel. Standaard wordt `PROTOFACE_API_KEY` gebruikt. |
+| `api_url` | Basis-URL van de Protoface API. Standaard wordt `PROTOFACE_API_URL` of `https://api.protoface.com` gebruikt. |
+| `avatar_participant_identity` | LiveKit-identiteit van de avatar-deelnemer. |
+| `avatar_participant_name` | Weergavenaam van de avatar-deelnemer in LiveKit. |
+| `max_duration_seconds` | Optionele maximale duur van de Protoface-sessie. |
+| `conn_options` | Opties voor time-outs en opnieuw proberen bij verbindingen van LiveKit Agents. |
+
+## Sessie
+
+`avatar.start(...)` maakt een Protoface-sessie aan en plaatst de ID `sess_...` in `avatar.session_id`. De sessie doorloopt de statussen `queued`, `starting` en `running`. `first_frame_at` wordt ingesteld wanneer het eerste frame de ruimte bereikt. Een deelnemer met de naam `protoface-avatar-agent` publiceert audio en video naar de ruimte.
+
+```bash
+curl https://api.protoface.com/v1/sessions/sess_... \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+Een sessie eindigt met `await avatar.aclose()` of `POST /v1/sessions/{id}/end`, na `idle_timeout_seconds` zonder inkomende audio, of wanneer de maximale sessieduur van je abonnement is bereikt. De standaardwaarde voor inactiviteit is 30 seconden. De timer houdt rekening met de audio die je agent verstuurt, niet met het moment waarop de bezoeker stopt met spreken.
+
+De facturering wordt naar boven afgerond op hele minuten. `usage.billable_seconds` wordt achteraf bijgewerkt en loopt niet live op.
+[Credits en limieten](/nl/reference/quotas) bevat informatie over de limieten.

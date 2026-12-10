@@ -1,0 +1,3029 @@
+{
+  "version": 1,
+  "locales": {
+    "ar": {
+      "pages": {
+        "guides/assets.mdx": {
+          "sourceHash": "1f5e0fad358d20b5726f77da87ed0a56cb3ba27cf5d0b7859f0bb3d1be745322"
+        },
+        "guides/authentication.mdx": {
+          "sourceHash": "b73fb9286a1d4ebd04e419c38518bd7d994bd385605bf8a0b8940c9830143b81"
+        },
+        "guides/avatar-source-images.mdx": {
+          "sourceHash": "ded784324cbf3da30e7e4d5b6ff910e47fa7da5f15727e79deb76ab5bbd4176a"
+        },
+        "guides/avatars.mdx": {
+          "sourceHash": "8a6d66e693144eaa80da9273465b84e29a2d1241dc051d47af3d4b5597fb9a25"
+        },
+        "guides/compliance.mdx": {
+          "sourceHash": "8140ad36e281ad8e36b81a16662ebe19f55563ad0650a45e92e37cc1f3b2aaed"
+        },
+        "guides/embeds.mdx": {
+          "sourceHash": "6fd2606404e9f76315c1bd67fce466d5fed0196b1a4d7ff8a5fe0fd0bd0db07d"
+        },
+        "guides/generate-image.mdx": {
+          "sourceHash": "0a4f3e4469f5617100b955a6dc897ea04c79f41eb0da8e27cd664acc49e6b3eb"
+        },
+        "guides/generate-video.mdx": {
+          "sourceHash": "0c85a878e8d9584261baf8f345c28854217e40fa518f6deb2cff47791eacd03b"
+        },
+        "guides/image-to-video.mdx": {
+          "sourceHash": "34305bb64a26f190de7d922499da82965be98e7b859e7483d56154e4392c3d7b"
+        },
+        "guides/livekit-agents.mdx": {
+          "sourceHash": "40e8de1bb127ef7b203981f289c1b834669ffd61f114630e800e35d8523574a6"
+        },
+        "guides/model-inference.mdx": {
+          "sourceHash": "f81bc59f38e913841af195d1433c77435ad45cec3b3c6f0123cc623018009ddd"
+        },
+        "guides/models.mdx": {
+          "sourceHash": "608ddd2b27a891e4caf943e02aba1b8ef33ce6a4a444afaaa6059579fb528aa0"
+        },
+        "guides/more-integrations.mdx": {
+          "sourceHash": "755d9145feb31dd8f51cbdac2a000c0abfe5aeb5606210738169335e53c3e61b"
+        },
+        "guides/pipecat.mdx": {
+          "sourceHash": "1600944c236551cced105d8512c39c1597eabe5108c176548be7f1543d1a4679"
+        },
+        "guides/runs.mdx": {
+          "sourceHash": "88f538adb7ce4790ef216bd7c4c8df51f95dfb6b7c0adc740e5818d6d41771d5"
+        },
+        "guides/usage.mdx": {
+          "sourceHash": "c532b3750a1b2ec3b9f25dfc25e4558f17899ca62ce744eb18503726bff4b64c"
+        },
+        "index.mdx": {
+          "sourceHash": "46d66796f1a55c36206838c8dbb75998356180319683c5368a647649532957cd"
+        },
+        "quickstart.mdx": {
+          "sourceHash": "34f7dbfe295e05cb75dc11dc1961d47b6a89b8f5ad49e0554b07317c55d4852d"
+        },
+        "reference/comfyui.mdx": {
+          "sourceHash": "bc2f96f8ecbd1f05961413628c16a9cf0c6f2aae364222ec798b9fdba9596415"
+        },
+        "reference/errors.mdx": {
+          "sourceHash": "f8bca0954098b64f93b677367b461c1138add59e00289c434fa702390fdbe26c"
+        },
+        "reference/mcp.mdx": {
+          "sourceHash": "78e2cf7e1c1af3cbb870b790aa32bdcfde3992ae08800a15c1c132f4d550ba77"
+        },
+        "reference/quotas.mdx": {
+          "sourceHash": "997a6370dd49c228740b6dada94906c6b5dcca842d3817c901860bdcd1993711"
+        }
+      },
+      "ui": {
+        "nav.anchor.Dashboard": {
+          "hash": "67b696468610b879ed7f224dbf6b0861f27e39d20454cb9d7af1ec52d3e5eeaa",
+          "value": "لوحة التحكم"
+        },
+        "nav.anchor.Examples": {
+          "hash": "e68ee04dff59551b7d1ae07a2f8a00dc61d841628948da3d2781630706a05e92",
+          "value": "أمثلة"
+        },
+        "nav.anchor.Main Site": {
+          "hash": "4f968bcbfc47d922f1617681e52b4a6e8229536b8ae790cd6c701cf65225b3f6",
+          "value": "الموقع الرئيسي"
+        },
+        "nav.anchor.Status": {
+          "hash": "920e413c7d411b61ef3e8c63b1cb6ad058d5f95f8b481dbafe60248387d8c355",
+          "value": "الحالة"
+        },
+        "nav.anchor.Support": {
+          "hash": "be91940b79f469101df9a50544b6873aa5509a12f1f93f1cb5e3be3990d344b3",
+          "value": "الدعم"
+        },
+        "nav.group.Account": {
+          "hash": "7e1b0d5641f2640ce9a953ec231eea2c27a2a7633f7d3c273e5735e2b30c10b7",
+          "value": "الحساب"
+        },
+        "nav.group.Avatars": {
+          "hash": "fedfdc14d4f7bbb074125ae1a49a323061f4c58bcc8141c4d69d3cea20f2e048",
+          "value": "الأفاتار"
+        },
+        "nav.group.Examples": {
+          "hash": "e68ee04dff59551b7d1ae07a2f8a00dc61d841628948da3d2781630706a05e92",
+          "value": "أمثلة"
+        },
+        "nav.group.Inference": {
+          "hash": "ae5b8a4c6ac9aa79b9fa5676a05734984afeba28277a24d2f3baffa9354ccc7f",
+          "value": "الاستدلال"
+        },
+        "nav.group.Integrations": {
+          "hash": "090512d93fcc3c0d307d0c5760823992c4670ced80eb4464aa6c97c71b456891",
+          "value": "التكاملات"
+        },
+        "nav.group.Realtime": {
+          "hash": "c8cdbd2d94cf9a22ce917b7df573babc0adbb529bd49c1fb95b99f791eb9d00d",
+          "value": "الوقت الفعلي"
+        },
+        "nav.group.Reference": {
+          "hash": "71bf90935fc231d20126e2087eeb583c6aa419fc3dd1b6847bfe376b9200eaa0",
+          "value": "المرجع"
+        },
+        "nav.navbar.Dashboard": {
+          "hash": "67b696468610b879ed7f224dbf6b0861f27e39d20454cb9d7af1ec52d3e5eeaa",
+          "value": "لوحة التحكم"
+        },
+        "nav.navbar.Support": {
+          "hash": "be91940b79f469101df9a50544b6873aa5509a12f1f93f1cb5e3be3990d344b3",
+          "value": "الدعم"
+        },
+        "nav.tab.API Reference": {
+          "hash": "0b40234a6136f15dedcace3b83580ce8c12f511d2344edcc03075f2dc1852e3d",
+          "value": "مرجع API"
+        },
+        "nav.tab.Docs": {
+          "hash": "7af023c43013b9a53fbff7dd4b5821588bba3319308878229740489152c43f6d",
+          "value": "التوثيق"
+        },
+        "supportedModels.header.Model": {
+          "hash": "5e2c614c23f02239bc03c6c04fcb681950f9e72bf8fdff6be79c79841cbb10c0",
+          "value": "النموذج"
+        },
+        "supportedModels.header.Provider": {
+          "hash": "472590ae974d4c1f44b3780df0b152d9119f076c61bfb3e8cb6affd7889ac0a8",
+          "value": "المزوّد"
+        },
+        "supportedModels.header.Type": {
+          "hash": "baaddf70fb5d432b8bd948ef91d6f910124a6d138edae4d5f000c4610ddc8eae",
+          "value": "النوع"
+        },
+        "supportedModels.type.3D": {
+          "hash": "fcffba9828157b107d2a65ae7dfc288eb1d7ccd70196e2ef2ea88f79f0190b4e",
+          "value": "3D"
+        },
+        "supportedModels.type.Audio": {
+          "hash": "bc1b88907d3b748af99cb9d4ffc07a0118dad5dab21a9dbdcc5a17a09641364a",
+          "value": "صوت"
+        },
+        "supportedModels.type.Image": {
+          "hash": "1aa4cb0bcca76e92e30677e809bb3d4b5c066715ef4d558184e319496bcc5125",
+          "value": "صورة"
+        },
+        "supportedModels.type.Text": {
+          "hash": "71988c4d8e0803ba4519f0b2864c1331c14a1890bf8694e251379177bfedb5c3",
+          "value": "نص"
+        },
+        "supportedModels.type.Video": {
+          "hash": "d534be829e32196b4d1e53b67103cf1e376b1d60071857572598c196abfefbc6",
+          "value": "فيديو"
+        }
+      }
+    },
+    "de": {
+      "pages": {
+        "guides/assets.mdx": {
+          "sourceHash": "1f5e0fad358d20b5726f77da87ed0a56cb3ba27cf5d0b7859f0bb3d1be745322"
+        },
+        "guides/authentication.mdx": {
+          "sourceHash": "b73fb9286a1d4ebd04e419c38518bd7d994bd385605bf8a0b8940c9830143b81"
+        },
+        "guides/avatar-source-images.mdx": {
+          "sourceHash": "ded784324cbf3da30e7e4d5b6ff910e47fa7da5f15727e79deb76ab5bbd4176a"
+        },
+        "guides/avatars.mdx": {
+          "sourceHash": "8a6d66e693144eaa80da9273465b84e29a2d1241dc051d47af3d4b5597fb9a25"
+        },
+        "guides/compliance.mdx": {
+          "sourceHash": "8140ad36e281ad8e36b81a16662ebe19f55563ad0650a45e92e37cc1f3b2aaed"
+        },
+        "guides/embeds.mdx": {
+          "sourceHash": "6fd2606404e9f76315c1bd67fce466d5fed0196b1a4d7ff8a5fe0fd0bd0db07d"
+        },
+        "guides/generate-image.mdx": {
+          "sourceHash": "0a4f3e4469f5617100b955a6dc897ea04c79f41eb0da8e27cd664acc49e6b3eb"
+        },
+        "guides/generate-video.mdx": {
+          "sourceHash": "0c85a878e8d9584261baf8f345c28854217e40fa518f6deb2cff47791eacd03b"
+        },
+        "guides/image-to-video.mdx": {
+          "sourceHash": "34305bb64a26f190de7d922499da82965be98e7b859e7483d56154e4392c3d7b"
+        },
+        "guides/livekit-agents.mdx": {
+          "sourceHash": "40e8de1bb127ef7b203981f289c1b834669ffd61f114630e800e35d8523574a6"
+        },
+        "guides/model-inference.mdx": {
+          "sourceHash": "f81bc59f38e913841af195d1433c77435ad45cec3b3c6f0123cc623018009ddd"
+        },
+        "guides/models.mdx": {
+          "sourceHash": "608ddd2b27a891e4caf943e02aba1b8ef33ce6a4a444afaaa6059579fb528aa0"
+        },
+        "guides/more-integrations.mdx": {
+          "sourceHash": "755d9145feb31dd8f51cbdac2a000c0abfe5aeb5606210738169335e53c3e61b"
+        },
+        "guides/pipecat.mdx": {
+          "sourceHash": "1600944c236551cced105d8512c39c1597eabe5108c176548be7f1543d1a4679"
+        },
+        "guides/runs.mdx": {
+          "sourceHash": "88f538adb7ce4790ef216bd7c4c8df51f95dfb6b7c0adc740e5818d6d41771d5"
+        },
+        "guides/usage.mdx": {
+          "sourceHash": "c532b3750a1b2ec3b9f25dfc25e4558f17899ca62ce744eb18503726bff4b64c"
+        },
+        "index.mdx": {
+          "sourceHash": "46d66796f1a55c36206838c8dbb75998356180319683c5368a647649532957cd"
+        },
+        "quickstart.mdx": {
+          "sourceHash": "34f7dbfe295e05cb75dc11dc1961d47b6a89b8f5ad49e0554b07317c55d4852d"
+        },
+        "reference/comfyui.mdx": {
+          "sourceHash": "bc2f96f8ecbd1f05961413628c16a9cf0c6f2aae364222ec798b9fdba9596415"
+        },
+        "reference/errors.mdx": {
+          "sourceHash": "f8bca0954098b64f93b677367b461c1138add59e00289c434fa702390fdbe26c"
+        },
+        "reference/mcp.mdx": {
+          "sourceHash": "78e2cf7e1c1af3cbb870b790aa32bdcfde3992ae08800a15c1c132f4d550ba77"
+        },
+        "reference/quotas.mdx": {
+          "sourceHash": "997a6370dd49c228740b6dada94906c6b5dcca842d3817c901860bdcd1993711"
+        }
+      },
+      "ui": {
+        "nav.anchor.Dashboard": {
+          "hash": "67b696468610b879ed7f224dbf6b0861f27e39d20454cb9d7af1ec52d3e5eeaa",
+          "value": "Dashboard"
+        },
+        "nav.anchor.Examples": {
+          "hash": "e68ee04dff59551b7d1ae07a2f8a00dc61d841628948da3d2781630706a05e92",
+          "value": "Beispiele"
+        },
+        "nav.anchor.Main Site": {
+          "hash": "4f968bcbfc47d922f1617681e52b4a6e8229536b8ae790cd6c701cf65225b3f6",
+          "value": "Hauptseite"
+        },
+        "nav.anchor.Status": {
+          "hash": "920e413c7d411b61ef3e8c63b1cb6ad058d5f95f8b481dbafe60248387d8c355",
+          "value": "Status"
+        },
+        "nav.anchor.Support": {
+          "hash": "be91940b79f469101df9a50544b6873aa5509a12f1f93f1cb5e3be3990d344b3",
+          "value": "Support"
+        },
+        "nav.group.Account": {
+          "hash": "7e1b0d5641f2640ce9a953ec231eea2c27a2a7633f7d3c273e5735e2b30c10b7",
+          "value": "Konto"
+        },
+        "nav.group.Avatars": {
+          "hash": "fedfdc14d4f7bbb074125ae1a49a323061f4c58bcc8141c4d69d3cea20f2e048",
+          "value": "Avatare"
+        },
+        "nav.group.Examples": {
+          "hash": "e68ee04dff59551b7d1ae07a2f8a00dc61d841628948da3d2781630706a05e92",
+          "value": "Beispiele"
+        },
+        "nav.group.Inference": {
+          "hash": "ae5b8a4c6ac9aa79b9fa5676a05734984afeba28277a24d2f3baffa9354ccc7f",
+          "value": "Inferenz"
+        },
+        "nav.group.Integrations": {
+          "hash": "090512d93fcc3c0d307d0c5760823992c4670ced80eb4464aa6c97c71b456891",
+          "value": "Integrationen"
+        },
+        "nav.group.Realtime": {
+          "hash": "c8cdbd2d94cf9a22ce917b7df573babc0adbb529bd49c1fb95b99f791eb9d00d",
+          "value": "Echtzeit"
+        },
+        "nav.group.Reference": {
+          "hash": "71bf90935fc231d20126e2087eeb583c6aa419fc3dd1b6847bfe376b9200eaa0",
+          "value": "Referenz"
+        },
+        "nav.navbar.Dashboard": {
+          "hash": "67b696468610b879ed7f224dbf6b0861f27e39d20454cb9d7af1ec52d3e5eeaa",
+          "value": "Dashboard"
+        },
+        "nav.navbar.Support": {
+          "hash": "be91940b79f469101df9a50544b6873aa5509a12f1f93f1cb5e3be3990d344b3",
+          "value": "Support"
+        },
+        "nav.tab.API Reference": {
+          "hash": "0b40234a6136f15dedcace3b83580ce8c12f511d2344edcc03075f2dc1852e3d",
+          "value": "API-Referenz"
+        },
+        "nav.tab.Docs": {
+          "hash": "7af023c43013b9a53fbff7dd4b5821588bba3319308878229740489152c43f6d",
+          "value": "Dokumentation"
+        },
+        "supportedModels.header.Model": {
+          "hash": "5e2c614c23f02239bc03c6c04fcb681950f9e72bf8fdff6be79c79841cbb10c0",
+          "value": "Modell"
+        },
+        "supportedModels.header.Provider": {
+          "hash": "472590ae974d4c1f44b3780df0b152d9119f076c61bfb3e8cb6affd7889ac0a8",
+          "value": "Anbieter"
+        },
+        "supportedModels.header.Type": {
+          "hash": "baaddf70fb5d432b8bd948ef91d6f910124a6d138edae4d5f000c4610ddc8eae",
+          "value": "Typ"
+        },
+        "supportedModels.type.3D": {
+          "hash": "fcffba9828157b107d2a65ae7dfc288eb1d7ccd70196e2ef2ea88f79f0190b4e",
+          "value": "3D"
+        },
+        "supportedModels.type.Audio": {
+          "hash": "bc1b88907d3b748af99cb9d4ffc07a0118dad5dab21a9dbdcc5a17a09641364a",
+          "value": "Audio"
+        },
+        "supportedModels.type.Image": {
+          "hash": "1aa4cb0bcca76e92e30677e809bb3d4b5c066715ef4d558184e319496bcc5125",
+          "value": "Bild"
+        },
+        "supportedModels.type.Text": {
+          "hash": "71988c4d8e0803ba4519f0b2864c1331c14a1890bf8694e251379177bfedb5c3",
+          "value": "Text"
+        },
+        "supportedModels.type.Video": {
+          "hash": "d534be829e32196b4d1e53b67103cf1e376b1d60071857572598c196abfefbc6",
+          "value": "Video"
+        }
+      }
+    },
+    "es": {
+      "pages": {
+        "guides/assets.mdx": {
+          "sourceHash": "1f5e0fad358d20b5726f77da87ed0a56cb3ba27cf5d0b7859f0bb3d1be745322"
+        },
+        "guides/authentication.mdx": {
+          "sourceHash": "b73fb9286a1d4ebd04e419c38518bd7d994bd385605bf8a0b8940c9830143b81"
+        },
+        "guides/avatar-source-images.mdx": {
+          "sourceHash": "ded784324cbf3da30e7e4d5b6ff910e47fa7da5f15727e79deb76ab5bbd4176a"
+        },
+        "guides/avatars.mdx": {
+          "sourceHash": "8a6d66e693144eaa80da9273465b84e29a2d1241dc051d47af3d4b5597fb9a25"
+        },
+        "guides/compliance.mdx": {
+          "sourceHash": "8140ad36e281ad8e36b81a16662ebe19f55563ad0650a45e92e37cc1f3b2aaed"
+        },
+        "guides/embeds.mdx": {
+          "sourceHash": "6fd2606404e9f76315c1bd67fce466d5fed0196b1a4d7ff8a5fe0fd0bd0db07d"
+        },
+        "guides/generate-image.mdx": {
+          "sourceHash": "0a4f3e4469f5617100b955a6dc897ea04c79f41eb0da8e27cd664acc49e6b3eb"
+        },
+        "guides/generate-video.mdx": {
+          "sourceHash": "0c85a878e8d9584261baf8f345c28854217e40fa518f6deb2cff47791eacd03b"
+        },
+        "guides/image-to-video.mdx": {
+          "sourceHash": "34305bb64a26f190de7d922499da82965be98e7b859e7483d56154e4392c3d7b"
+        },
+        "guides/livekit-agents.mdx": {
+          "sourceHash": "40e8de1bb127ef7b203981f289c1b834669ffd61f114630e800e35d8523574a6"
+        },
+        "guides/model-inference.mdx": {
+          "sourceHash": "f81bc59f38e913841af195d1433c77435ad45cec3b3c6f0123cc623018009ddd"
+        },
+        "guides/models.mdx": {
+          "sourceHash": "608ddd2b27a891e4caf943e02aba1b8ef33ce6a4a444afaaa6059579fb528aa0"
+        },
+        "guides/more-integrations.mdx": {
+          "sourceHash": "755d9145feb31dd8f51cbdac2a000c0abfe5aeb5606210738169335e53c3e61b"
+        },
+        "guides/pipecat.mdx": {
+          "sourceHash": "1600944c236551cced105d8512c39c1597eabe5108c176548be7f1543d1a4679"
+        },
+        "guides/runs.mdx": {
+          "sourceHash": "88f538adb7ce4790ef216bd7c4c8df51f95dfb6b7c0adc740e5818d6d41771d5"
+        },
+        "guides/usage.mdx": {
+          "sourceHash": "c532b3750a1b2ec3b9f25dfc25e4558f17899ca62ce744eb18503726bff4b64c"
+        },
+        "index.mdx": {
+          "sourceHash": "46d66796f1a55c36206838c8dbb75998356180319683c5368a647649532957cd"
+        },
+        "quickstart.mdx": {
+          "sourceHash": "34f7dbfe295e05cb75dc11dc1961d47b6a89b8f5ad49e0554b07317c55d4852d"
+        },
+        "reference/comfyui.mdx": {
+          "sourceHash": "bc2f96f8ecbd1f05961413628c16a9cf0c6f2aae364222ec798b9fdba9596415"
+        },
+        "reference/errors.mdx": {
+          "sourceHash": "f8bca0954098b64f93b677367b461c1138add59e00289c434fa702390fdbe26c"
+        },
+        "reference/mcp.mdx": {
+          "sourceHash": "78e2cf7e1c1af3cbb870b790aa32bdcfde3992ae08800a15c1c132f4d550ba77"
+        },
+        "reference/quotas.mdx": {
+          "sourceHash": "997a6370dd49c228740b6dada94906c6b5dcca842d3817c901860bdcd1993711"
+        }
+      },
+      "ui": {
+        "nav.anchor.Dashboard": {
+          "hash": "67b696468610b879ed7f224dbf6b0861f27e39d20454cb9d7af1ec52d3e5eeaa",
+          "value": "Panel"
+        },
+        "nav.anchor.Examples": {
+          "hash": "e68ee04dff59551b7d1ae07a2f8a00dc61d841628948da3d2781630706a05e92",
+          "value": "Ejemplos"
+        },
+        "nav.anchor.Main Site": {
+          "hash": "4f968bcbfc47d922f1617681e52b4a6e8229536b8ae790cd6c701cf65225b3f6",
+          "value": "Sitio principal"
+        },
+        "nav.anchor.Status": {
+          "hash": "920e413c7d411b61ef3e8c63b1cb6ad058d5f95f8b481dbafe60248387d8c355",
+          "value": "Estado"
+        },
+        "nav.anchor.Support": {
+          "hash": "be91940b79f469101df9a50544b6873aa5509a12f1f93f1cb5e3be3990d344b3",
+          "value": "Soporte"
+        },
+        "nav.group.Account": {
+          "hash": "7e1b0d5641f2640ce9a953ec231eea2c27a2a7633f7d3c273e5735e2b30c10b7",
+          "value": "Cuenta"
+        },
+        "nav.group.Avatars": {
+          "hash": "fedfdc14d4f7bbb074125ae1a49a323061f4c58bcc8141c4d69d3cea20f2e048",
+          "value": "Avatares"
+        },
+        "nav.group.Examples": {
+          "hash": "e68ee04dff59551b7d1ae07a2f8a00dc61d841628948da3d2781630706a05e92",
+          "value": "Ejemplos"
+        },
+        "nav.group.Inference": {
+          "hash": "ae5b8a4c6ac9aa79b9fa5676a05734984afeba28277a24d2f3baffa9354ccc7f",
+          "value": "Inferencia"
+        },
+        "nav.group.Integrations": {
+          "hash": "090512d93fcc3c0d307d0c5760823992c4670ced80eb4464aa6c97c71b456891",
+          "value": "Integraciones"
+        },
+        "nav.group.Realtime": {
+          "hash": "c8cdbd2d94cf9a22ce917b7df573babc0adbb529bd49c1fb95b99f791eb9d00d",
+          "value": "Tiempo real"
+        },
+        "nav.group.Reference": {
+          "hash": "71bf90935fc231d20126e2087eeb583c6aa419fc3dd1b6847bfe376b9200eaa0",
+          "value": "Referencia"
+        },
+        "nav.navbar.Dashboard": {
+          "hash": "67b696468610b879ed7f224dbf6b0861f27e39d20454cb9d7af1ec52d3e5eeaa",
+          "value": "Panel"
+        },
+        "nav.navbar.Support": {
+          "hash": "be91940b79f469101df9a50544b6873aa5509a12f1f93f1cb5e3be3990d344b3",
+          "value": "Soporte"
+        },
+        "nav.tab.API Reference": {
+          "hash": "0b40234a6136f15dedcace3b83580ce8c12f511d2344edcc03075f2dc1852e3d",
+          "value": "Referencia de API"
+        },
+        "nav.tab.Docs": {
+          "hash": "7af023c43013b9a53fbff7dd4b5821588bba3319308878229740489152c43f6d",
+          "value": "Documentación"
+        },
+        "supportedModels.header.Model": {
+          "hash": "5e2c614c23f02239bc03c6c04fcb681950f9e72bf8fdff6be79c79841cbb10c0",
+          "value": "Modelo"
+        },
+        "supportedModels.header.Provider": {
+          "hash": "472590ae974d4c1f44b3780df0b152d9119f076c61bfb3e8cb6affd7889ac0a8",
+          "value": "Proveedor"
+        },
+        "supportedModels.header.Type": {
+          "hash": "baaddf70fb5d432b8bd948ef91d6f910124a6d138edae4d5f000c4610ddc8eae",
+          "value": "Tipo"
+        },
+        "supportedModels.type.3D": {
+          "hash": "fcffba9828157b107d2a65ae7dfc288eb1d7ccd70196e2ef2ea88f79f0190b4e",
+          "value": "3D"
+        },
+        "supportedModels.type.Audio": {
+          "hash": "bc1b88907d3b748af99cb9d4ffc07a0118dad5dab21a9dbdcc5a17a09641364a",
+          "value": "Audio"
+        },
+        "supportedModels.type.Image": {
+          "hash": "1aa4cb0bcca76e92e30677e809bb3d4b5c066715ef4d558184e319496bcc5125",
+          "value": "Imagen"
+        },
+        "supportedModels.type.Text": {
+          "hash": "71988c4d8e0803ba4519f0b2864c1331c14a1890bf8694e251379177bfedb5c3",
+          "value": "Texto"
+        },
+        "supportedModels.type.Video": {
+          "hash": "d534be829e32196b4d1e53b67103cf1e376b1d60071857572598c196abfefbc6",
+          "value": "Vídeo"
+        }
+      }
+    },
+    "fr": {
+      "pages": {
+        "guides/assets.mdx": {
+          "sourceHash": "1f5e0fad358d20b5726f77da87ed0a56cb3ba27cf5d0b7859f0bb3d1be745322"
+        },
+        "guides/authentication.mdx": {
+          "sourceHash": "b73fb9286a1d4ebd04e419c38518bd7d994bd385605bf8a0b8940c9830143b81"
+        },
+        "guides/avatar-source-images.mdx": {
+          "sourceHash": "ded784324cbf3da30e7e4d5b6ff910e47fa7da5f15727e79deb76ab5bbd4176a"
+        },
+        "guides/avatars.mdx": {
+          "sourceHash": "8a6d66e693144eaa80da9273465b84e29a2d1241dc051d47af3d4b5597fb9a25"
+        },
+        "guides/compliance.mdx": {
+          "sourceHash": "8140ad36e281ad8e36b81a16662ebe19f55563ad0650a45e92e37cc1f3b2aaed"
+        },
+        "guides/embeds.mdx": {
+          "sourceHash": "6fd2606404e9f76315c1bd67fce466d5fed0196b1a4d7ff8a5fe0fd0bd0db07d"
+        },
+        "guides/generate-image.mdx": {
+          "sourceHash": "0a4f3e4469f5617100b955a6dc897ea04c79f41eb0da8e27cd664acc49e6b3eb"
+        },
+        "guides/generate-video.mdx": {
+          "sourceHash": "0c85a878e8d9584261baf8f345c28854217e40fa518f6deb2cff47791eacd03b"
+        },
+        "guides/image-to-video.mdx": {
+          "sourceHash": "34305bb64a26f190de7d922499da82965be98e7b859e7483d56154e4392c3d7b"
+        },
+        "guides/livekit-agents.mdx": {
+          "sourceHash": "40e8de1bb127ef7b203981f289c1b834669ffd61f114630e800e35d8523574a6"
+        },
+        "guides/model-inference.mdx": {
+          "sourceHash": "f81bc59f38e913841af195d1433c77435ad45cec3b3c6f0123cc623018009ddd"
+        },
+        "guides/models.mdx": {
+          "sourceHash": "608ddd2b27a891e4caf943e02aba1b8ef33ce6a4a444afaaa6059579fb528aa0"
+        },
+        "guides/more-integrations.mdx": {
+          "sourceHash": "755d9145feb31dd8f51cbdac2a000c0abfe5aeb5606210738169335e53c3e61b"
+        },
+        "guides/pipecat.mdx": {
+          "sourceHash": "1600944c236551cced105d8512c39c1597eabe5108c176548be7f1543d1a4679"
+        },
+        "guides/runs.mdx": {
+          "sourceHash": "88f538adb7ce4790ef216bd7c4c8df51f95dfb6b7c0adc740e5818d6d41771d5"
+        },
+        "guides/usage.mdx": {
+          "sourceHash": "c532b3750a1b2ec3b9f25dfc25e4558f17899ca62ce744eb18503726bff4b64c"
+        },
+        "index.mdx": {
+          "sourceHash": "46d66796f1a55c36206838c8dbb75998356180319683c5368a647649532957cd"
+        },
+        "quickstart.mdx": {
+          "sourceHash": "34f7dbfe295e05cb75dc11dc1961d47b6a89b8f5ad49e0554b07317c55d4852d"
+        },
+        "reference/comfyui.mdx": {
+          "sourceHash": "bc2f96f8ecbd1f05961413628c16a9cf0c6f2aae364222ec798b9fdba9596415"
+        },
+        "reference/errors.mdx": {
+          "sourceHash": "f8bca0954098b64f93b677367b461c1138add59e00289c434fa702390fdbe26c"
+        },
+        "reference/mcp.mdx": {
+          "sourceHash": "78e2cf7e1c1af3cbb870b790aa32bdcfde3992ae08800a15c1c132f4d550ba77"
+        },
+        "reference/quotas.mdx": {
+          "sourceHash": "997a6370dd49c228740b6dada94906c6b5dcca842d3817c901860bdcd1993711"
+        }
+      },
+      "ui": {
+        "nav.anchor.Dashboard": {
+          "hash": "67b696468610b879ed7f224dbf6b0861f27e39d20454cb9d7af1ec52d3e5eeaa",
+          "value": "Tableau de bord"
+        },
+        "nav.anchor.Examples": {
+          "hash": "e68ee04dff59551b7d1ae07a2f8a00dc61d841628948da3d2781630706a05e92",
+          "value": "Exemples"
+        },
+        "nav.anchor.Main Site": {
+          "hash": "4f968bcbfc47d922f1617681e52b4a6e8229536b8ae790cd6c701cf65225b3f6",
+          "value": "Site principal"
+        },
+        "nav.anchor.Status": {
+          "hash": "920e413c7d411b61ef3e8c63b1cb6ad058d5f95f8b481dbafe60248387d8c355",
+          "value": "État"
+        },
+        "nav.anchor.Support": {
+          "hash": "be91940b79f469101df9a50544b6873aa5509a12f1f93f1cb5e3be3990d344b3",
+          "value": "Assistance"
+        },
+        "nav.group.Account": {
+          "hash": "7e1b0d5641f2640ce9a953ec231eea2c27a2a7633f7d3c273e5735e2b30c10b7",
+          "value": "Compte"
+        },
+        "nav.group.Avatars": {
+          "hash": "fedfdc14d4f7bbb074125ae1a49a323061f4c58bcc8141c4d69d3cea20f2e048",
+          "value": "Avatars"
+        },
+        "nav.group.Examples": {
+          "hash": "e68ee04dff59551b7d1ae07a2f8a00dc61d841628948da3d2781630706a05e92",
+          "value": "Exemples"
+        },
+        "nav.group.Inference": {
+          "hash": "ae5b8a4c6ac9aa79b9fa5676a05734984afeba28277a24d2f3baffa9354ccc7f",
+          "value": "Inférence"
+        },
+        "nav.group.Integrations": {
+          "hash": "090512d93fcc3c0d307d0c5760823992c4670ced80eb4464aa6c97c71b456891",
+          "value": "Intégrations"
+        },
+        "nav.group.Realtime": {
+          "hash": "c8cdbd2d94cf9a22ce917b7df573babc0adbb529bd49c1fb95b99f791eb9d00d",
+          "value": "Temps réel"
+        },
+        "nav.group.Reference": {
+          "hash": "71bf90935fc231d20126e2087eeb583c6aa419fc3dd1b6847bfe376b9200eaa0",
+          "value": "Référence"
+        },
+        "nav.navbar.Dashboard": {
+          "hash": "67b696468610b879ed7f224dbf6b0861f27e39d20454cb9d7af1ec52d3e5eeaa",
+          "value": "Tableau de bord"
+        },
+        "nav.navbar.Support": {
+          "hash": "be91940b79f469101df9a50544b6873aa5509a12f1f93f1cb5e3be3990d344b3",
+          "value": "Assistance"
+        },
+        "nav.tab.API Reference": {
+          "hash": "0b40234a6136f15dedcace3b83580ce8c12f511d2344edcc03075f2dc1852e3d",
+          "value": "Référence de l’API"
+        },
+        "nav.tab.Docs": {
+          "hash": "7af023c43013b9a53fbff7dd4b5821588bba3319308878229740489152c43f6d",
+          "value": "Documentation"
+        },
+        "supportedModels.header.Model": {
+          "hash": "5e2c614c23f02239bc03c6c04fcb681950f9e72bf8fdff6be79c79841cbb10c0",
+          "value": "Modèle"
+        },
+        "supportedModels.header.Provider": {
+          "hash": "472590ae974d4c1f44b3780df0b152d9119f076c61bfb3e8cb6affd7889ac0a8",
+          "value": "Fournisseur"
+        },
+        "supportedModels.header.Type": {
+          "hash": "baaddf70fb5d432b8bd948ef91d6f910124a6d138edae4d5f000c4610ddc8eae",
+          "value": "Type"
+        },
+        "supportedModels.type.3D": {
+          "hash": "fcffba9828157b107d2a65ae7dfc288eb1d7ccd70196e2ef2ea88f79f0190b4e",
+          "value": "3D"
+        },
+        "supportedModels.type.Audio": {
+          "hash": "bc1b88907d3b748af99cb9d4ffc07a0118dad5dab21a9dbdcc5a17a09641364a",
+          "value": "Audio"
+        },
+        "supportedModels.type.Image": {
+          "hash": "1aa4cb0bcca76e92e30677e809bb3d4b5c066715ef4d558184e319496bcc5125",
+          "value": "Image"
+        },
+        "supportedModels.type.Text": {
+          "hash": "71988c4d8e0803ba4519f0b2864c1331c14a1890bf8694e251379177bfedb5c3",
+          "value": "Texte"
+        },
+        "supportedModels.type.Video": {
+          "hash": "d534be829e32196b4d1e53b67103cf1e376b1d60071857572598c196abfefbc6",
+          "value": "Vidéo"
+        }
+      }
+    },
+    "id": {
+      "pages": {
+        "guides/assets.mdx": {
+          "sourceHash": "1f5e0fad358d20b5726f77da87ed0a56cb3ba27cf5d0b7859f0bb3d1be745322"
+        },
+        "guides/authentication.mdx": {
+          "sourceHash": "b73fb9286a1d4ebd04e419c38518bd7d994bd385605bf8a0b8940c9830143b81"
+        },
+        "guides/avatar-source-images.mdx": {
+          "sourceHash": "ded784324cbf3da30e7e4d5b6ff910e47fa7da5f15727e79deb76ab5bbd4176a"
+        },
+        "guides/avatars.mdx": {
+          "sourceHash": "8a6d66e693144eaa80da9273465b84e29a2d1241dc051d47af3d4b5597fb9a25"
+        },
+        "guides/compliance.mdx": {
+          "sourceHash": "8140ad36e281ad8e36b81a16662ebe19f55563ad0650a45e92e37cc1f3b2aaed"
+        },
+        "guides/embeds.mdx": {
+          "sourceHash": "6fd2606404e9f76315c1bd67fce466d5fed0196b1a4d7ff8a5fe0fd0bd0db07d"
+        },
+        "guides/generate-image.mdx": {
+          "sourceHash": "0a4f3e4469f5617100b955a6dc897ea04c79f41eb0da8e27cd664acc49e6b3eb"
+        },
+        "guides/generate-video.mdx": {
+          "sourceHash": "0c85a878e8d9584261baf8f345c28854217e40fa518f6deb2cff47791eacd03b"
+        },
+        "guides/image-to-video.mdx": {
+          "sourceHash": "34305bb64a26f190de7d922499da82965be98e7b859e7483d56154e4392c3d7b"
+        },
+        "guides/livekit-agents.mdx": {
+          "sourceHash": "40e8de1bb127ef7b203981f289c1b834669ffd61f114630e800e35d8523574a6"
+        },
+        "guides/model-inference.mdx": {
+          "sourceHash": "f81bc59f38e913841af195d1433c77435ad45cec3b3c6f0123cc623018009ddd"
+        },
+        "guides/models.mdx": {
+          "sourceHash": "608ddd2b27a891e4caf943e02aba1b8ef33ce6a4a444afaaa6059579fb528aa0"
+        },
+        "guides/more-integrations.mdx": {
+          "sourceHash": "755d9145feb31dd8f51cbdac2a000c0abfe5aeb5606210738169335e53c3e61b"
+        },
+        "guides/pipecat.mdx": {
+          "sourceHash": "1600944c236551cced105d8512c39c1597eabe5108c176548be7f1543d1a4679"
+        },
+        "guides/runs.mdx": {
+          "sourceHash": "88f538adb7ce4790ef216bd7c4c8df51f95dfb6b7c0adc740e5818d6d41771d5"
+        },
+        "guides/usage.mdx": {
+          "sourceHash": "c532b3750a1b2ec3b9f25dfc25e4558f17899ca62ce744eb18503726bff4b64c"
+        },
+        "index.mdx": {
+          "sourceHash": "46d66796f1a55c36206838c8dbb75998356180319683c5368a647649532957cd"
+        },
+        "quickstart.mdx": {
+          "sourceHash": "34f7dbfe295e05cb75dc11dc1961d47b6a89b8f5ad49e0554b07317c55d4852d"
+        },
+        "reference/comfyui.mdx": {
+          "sourceHash": "bc2f96f8ecbd1f05961413628c16a9cf0c6f2aae364222ec798b9fdba9596415"
+        },
+        "reference/errors.mdx": {
+          "sourceHash": "f8bca0954098b64f93b677367b461c1138add59e00289c434fa702390fdbe26c"
+        },
+        "reference/mcp.mdx": {
+          "sourceHash": "78e2cf7e1c1af3cbb870b790aa32bdcfde3992ae08800a15c1c132f4d550ba77"
+        },
+        "reference/quotas.mdx": {
+          "sourceHash": "997a6370dd49c228740b6dada94906c6b5dcca842d3817c901860bdcd1993711"
+        }
+      },
+      "ui": {
+        "nav.anchor.Dashboard": {
+          "hash": "67b696468610b879ed7f224dbf6b0861f27e39d20454cb9d7af1ec52d3e5eeaa",
+          "value": "Dasbor"
+        },
+        "nav.anchor.Examples": {
+          "hash": "e68ee04dff59551b7d1ae07a2f8a00dc61d841628948da3d2781630706a05e92",
+          "value": "Contoh"
+        },
+        "nav.anchor.Main Site": {
+          "hash": "4f968bcbfc47d922f1617681e52b4a6e8229536b8ae790cd6c701cf65225b3f6",
+          "value": "Situs Utama"
+        },
+        "nav.anchor.Status": {
+          "hash": "920e413c7d411b61ef3e8c63b1cb6ad058d5f95f8b481dbafe60248387d8c355",
+          "value": "Status"
+        },
+        "nav.anchor.Support": {
+          "hash": "be91940b79f469101df9a50544b6873aa5509a12f1f93f1cb5e3be3990d344b3",
+          "value": "Dukungan"
+        },
+        "nav.group.Account": {
+          "hash": "7e1b0d5641f2640ce9a953ec231eea2c27a2a7633f7d3c273e5735e2b30c10b7",
+          "value": "Akun"
+        },
+        "nav.group.Avatars": {
+          "hash": "fedfdc14d4f7bbb074125ae1a49a323061f4c58bcc8141c4d69d3cea20f2e048",
+          "value": "Avatar"
+        },
+        "nav.group.Examples": {
+          "hash": "e68ee04dff59551b7d1ae07a2f8a00dc61d841628948da3d2781630706a05e92",
+          "value": "Contoh"
+        },
+        "nav.group.Inference": {
+          "hash": "ae5b8a4c6ac9aa79b9fa5676a05734984afeba28277a24d2f3baffa9354ccc7f",
+          "value": "Inferensi"
+        },
+        "nav.group.Integrations": {
+          "hash": "090512d93fcc3c0d307d0c5760823992c4670ced80eb4464aa6c97c71b456891",
+          "value": "Integrasi"
+        },
+        "nav.group.Realtime": {
+          "hash": "c8cdbd2d94cf9a22ce917b7df573babc0adbb529bd49c1fb95b99f791eb9d00d",
+          "value": "Waktu Nyata"
+        },
+        "nav.group.Reference": {
+          "hash": "71bf90935fc231d20126e2087eeb583c6aa419fc3dd1b6847bfe376b9200eaa0",
+          "value": "Referensi"
+        },
+        "nav.navbar.Dashboard": {
+          "hash": "67b696468610b879ed7f224dbf6b0861f27e39d20454cb9d7af1ec52d3e5eeaa",
+          "value": "Dasbor"
+        },
+        "nav.navbar.Support": {
+          "hash": "be91940b79f469101df9a50544b6873aa5509a12f1f93f1cb5e3be3990d344b3",
+          "value": "Dukungan"
+        },
+        "nav.tab.API Reference": {
+          "hash": "0b40234a6136f15dedcace3b83580ce8c12f511d2344edcc03075f2dc1852e3d",
+          "value": "Referensi API"
+        },
+        "nav.tab.Docs": {
+          "hash": "7af023c43013b9a53fbff7dd4b5821588bba3319308878229740489152c43f6d",
+          "value": "Dokumentasi"
+        },
+        "supportedModels.header.Model": {
+          "hash": "5e2c614c23f02239bc03c6c04fcb681950f9e72bf8fdff6be79c79841cbb10c0",
+          "value": "Model"
+        },
+        "supportedModels.header.Provider": {
+          "hash": "472590ae974d4c1f44b3780df0b152d9119f076c61bfb3e8cb6affd7889ac0a8",
+          "value": "Penyedia"
+        },
+        "supportedModels.header.Type": {
+          "hash": "baaddf70fb5d432b8bd948ef91d6f910124a6d138edae4d5f000c4610ddc8eae",
+          "value": "Tipe"
+        },
+        "supportedModels.type.3D": {
+          "hash": "fcffba9828157b107d2a65ae7dfc288eb1d7ccd70196e2ef2ea88f79f0190b4e",
+          "value": "3D"
+        },
+        "supportedModels.type.Audio": {
+          "hash": "bc1b88907d3b748af99cb9d4ffc07a0118dad5dab21a9dbdcc5a17a09641364a",
+          "value": "Audio"
+        },
+        "supportedModels.type.Image": {
+          "hash": "1aa4cb0bcca76e92e30677e809bb3d4b5c066715ef4d558184e319496bcc5125",
+          "value": "Gambar"
+        },
+        "supportedModels.type.Text": {
+          "hash": "71988c4d8e0803ba4519f0b2864c1331c14a1890bf8694e251379177bfedb5c3",
+          "value": "Teks"
+        },
+        "supportedModels.type.Video": {
+          "hash": "d534be829e32196b4d1e53b67103cf1e376b1d60071857572598c196abfefbc6",
+          "value": "Video"
+        }
+      }
+    },
+    "it": {
+      "pages": {
+        "guides/assets.mdx": {
+          "sourceHash": "1f5e0fad358d20b5726f77da87ed0a56cb3ba27cf5d0b7859f0bb3d1be745322"
+        },
+        "guides/authentication.mdx": {
+          "sourceHash": "b73fb9286a1d4ebd04e419c38518bd7d994bd385605bf8a0b8940c9830143b81"
+        },
+        "guides/avatar-source-images.mdx": {
+          "sourceHash": "ded784324cbf3da30e7e4d5b6ff910e47fa7da5f15727e79deb76ab5bbd4176a"
+        },
+        "guides/avatars.mdx": {
+          "sourceHash": "8a6d66e693144eaa80da9273465b84e29a2d1241dc051d47af3d4b5597fb9a25"
+        },
+        "guides/compliance.mdx": {
+          "sourceHash": "8140ad36e281ad8e36b81a16662ebe19f55563ad0650a45e92e37cc1f3b2aaed"
+        },
+        "guides/embeds.mdx": {
+          "sourceHash": "6fd2606404e9f76315c1bd67fce466d5fed0196b1a4d7ff8a5fe0fd0bd0db07d"
+        },
+        "guides/generate-image.mdx": {
+          "sourceHash": "0a4f3e4469f5617100b955a6dc897ea04c79f41eb0da8e27cd664acc49e6b3eb"
+        },
+        "guides/generate-video.mdx": {
+          "sourceHash": "0c85a878e8d9584261baf8f345c28854217e40fa518f6deb2cff47791eacd03b"
+        },
+        "guides/image-to-video.mdx": {
+          "sourceHash": "34305bb64a26f190de7d922499da82965be98e7b859e7483d56154e4392c3d7b"
+        },
+        "guides/livekit-agents.mdx": {
+          "sourceHash": "40e8de1bb127ef7b203981f289c1b834669ffd61f114630e800e35d8523574a6"
+        },
+        "guides/model-inference.mdx": {
+          "sourceHash": "f81bc59f38e913841af195d1433c77435ad45cec3b3c6f0123cc623018009ddd"
+        },
+        "guides/models.mdx": {
+          "sourceHash": "608ddd2b27a891e4caf943e02aba1b8ef33ce6a4a444afaaa6059579fb528aa0"
+        },
+        "guides/more-integrations.mdx": {
+          "sourceHash": "755d9145feb31dd8f51cbdac2a000c0abfe5aeb5606210738169335e53c3e61b"
+        },
+        "guides/pipecat.mdx": {
+          "sourceHash": "1600944c236551cced105d8512c39c1597eabe5108c176548be7f1543d1a4679"
+        },
+        "guides/runs.mdx": {
+          "sourceHash": "88f538adb7ce4790ef216bd7c4c8df51f95dfb6b7c0adc740e5818d6d41771d5"
+        },
+        "guides/usage.mdx": {
+          "sourceHash": "c532b3750a1b2ec3b9f25dfc25e4558f17899ca62ce744eb18503726bff4b64c"
+        },
+        "index.mdx": {
+          "sourceHash": "46d66796f1a55c36206838c8dbb75998356180319683c5368a647649532957cd"
+        },
+        "quickstart.mdx": {
+          "sourceHash": "34f7dbfe295e05cb75dc11dc1961d47b6a89b8f5ad49e0554b07317c55d4852d"
+        },
+        "reference/comfyui.mdx": {
+          "sourceHash": "bc2f96f8ecbd1f05961413628c16a9cf0c6f2aae364222ec798b9fdba9596415"
+        },
+        "reference/errors.mdx": {
+          "sourceHash": "f8bca0954098b64f93b677367b461c1138add59e00289c434fa702390fdbe26c"
+        },
+        "reference/mcp.mdx": {
+          "sourceHash": "78e2cf7e1c1af3cbb870b790aa32bdcfde3992ae08800a15c1c132f4d550ba77"
+        },
+        "reference/quotas.mdx": {
+          "sourceHash": "997a6370dd49c228740b6dada94906c6b5dcca842d3817c901860bdcd1993711"
+        }
+      },
+      "ui": {
+        "nav.anchor.Dashboard": {
+          "hash": "67b696468610b879ed7f224dbf6b0861f27e39d20454cb9d7af1ec52d3e5eeaa",
+          "value": "Dashboard"
+        },
+        "nav.anchor.Examples": {
+          "hash": "e68ee04dff59551b7d1ae07a2f8a00dc61d841628948da3d2781630706a05e92",
+          "value": "Esempi"
+        },
+        "nav.anchor.Main Site": {
+          "hash": "4f968bcbfc47d922f1617681e52b4a6e8229536b8ae790cd6c701cf65225b3f6",
+          "value": "Sito principale"
+        },
+        "nav.anchor.Status": {
+          "hash": "920e413c7d411b61ef3e8c63b1cb6ad058d5f95f8b481dbafe60248387d8c355",
+          "value": "Stato"
+        },
+        "nav.anchor.Support": {
+          "hash": "be91940b79f469101df9a50544b6873aa5509a12f1f93f1cb5e3be3990d344b3",
+          "value": "Assistenza"
+        },
+        "nav.group.Account": {
+          "hash": "7e1b0d5641f2640ce9a953ec231eea2c27a2a7633f7d3c273e5735e2b30c10b7",
+          "value": "Account"
+        },
+        "nav.group.Avatars": {
+          "hash": "fedfdc14d4f7bbb074125ae1a49a323061f4c58bcc8141c4d69d3cea20f2e048",
+          "value": "Avatar"
+        },
+        "nav.group.Examples": {
+          "hash": "e68ee04dff59551b7d1ae07a2f8a00dc61d841628948da3d2781630706a05e92",
+          "value": "Esempi"
+        },
+        "nav.group.Inference": {
+          "hash": "ae5b8a4c6ac9aa79b9fa5676a05734984afeba28277a24d2f3baffa9354ccc7f",
+          "value": "Inferenza"
+        },
+        "nav.group.Integrations": {
+          "hash": "090512d93fcc3c0d307d0c5760823992c4670ced80eb4464aa6c97c71b456891",
+          "value": "Integrazioni"
+        },
+        "nav.group.Realtime": {
+          "hash": "c8cdbd2d94cf9a22ce917b7df573babc0adbb529bd49c1fb95b99f791eb9d00d",
+          "value": "In tempo reale"
+        },
+        "nav.group.Reference": {
+          "hash": "71bf90935fc231d20126e2087eeb583c6aa419fc3dd1b6847bfe376b9200eaa0",
+          "value": "Riferimenti"
+        },
+        "nav.navbar.Dashboard": {
+          "hash": "67b696468610b879ed7f224dbf6b0861f27e39d20454cb9d7af1ec52d3e5eeaa",
+          "value": "Dashboard"
+        },
+        "nav.navbar.Support": {
+          "hash": "be91940b79f469101df9a50544b6873aa5509a12f1f93f1cb5e3be3990d344b3",
+          "value": "Assistenza"
+        },
+        "nav.tab.API Reference": {
+          "hash": "0b40234a6136f15dedcace3b83580ce8c12f511d2344edcc03075f2dc1852e3d",
+          "value": "Riferimento API"
+        },
+        "nav.tab.Docs": {
+          "hash": "7af023c43013b9a53fbff7dd4b5821588bba3319308878229740489152c43f6d",
+          "value": "Documentazione"
+        },
+        "supportedModels.header.Model": {
+          "hash": "5e2c614c23f02239bc03c6c04fcb681950f9e72bf8fdff6be79c79841cbb10c0",
+          "value": "Modello"
+        },
+        "supportedModels.header.Provider": {
+          "hash": "472590ae974d4c1f44b3780df0b152d9119f076c61bfb3e8cb6affd7889ac0a8",
+          "value": "Fornitore"
+        },
+        "supportedModels.header.Type": {
+          "hash": "baaddf70fb5d432b8bd948ef91d6f910124a6d138edae4d5f000c4610ddc8eae",
+          "value": "Tipo"
+        },
+        "supportedModels.type.3D": {
+          "hash": "fcffba9828157b107d2a65ae7dfc288eb1d7ccd70196e2ef2ea88f79f0190b4e",
+          "value": "3D"
+        },
+        "supportedModels.type.Audio": {
+          "hash": "bc1b88907d3b748af99cb9d4ffc07a0118dad5dab21a9dbdcc5a17a09641364a",
+          "value": "Audio"
+        },
+        "supportedModels.type.Image": {
+          "hash": "1aa4cb0bcca76e92e30677e809bb3d4b5c066715ef4d558184e319496bcc5125",
+          "value": "Immagine"
+        },
+        "supportedModels.type.Text": {
+          "hash": "71988c4d8e0803ba4519f0b2864c1331c14a1890bf8694e251379177bfedb5c3",
+          "value": "Testo"
+        },
+        "supportedModels.type.Video": {
+          "hash": "d534be829e32196b4d1e53b67103cf1e376b1d60071857572598c196abfefbc6",
+          "value": "Video"
+        }
+      }
+    },
+    "ja": {
+      "pages": {
+        "guides/assets.mdx": {
+          "sourceHash": "1f5e0fad358d20b5726f77da87ed0a56cb3ba27cf5d0b7859f0bb3d1be745322"
+        },
+        "guides/authentication.mdx": {
+          "sourceHash": "b73fb9286a1d4ebd04e419c38518bd7d994bd385605bf8a0b8940c9830143b81"
+        },
+        "guides/avatar-source-images.mdx": {
+          "sourceHash": "ded784324cbf3da30e7e4d5b6ff910e47fa7da5f15727e79deb76ab5bbd4176a"
+        },
+        "guides/avatars.mdx": {
+          "sourceHash": "8a6d66e693144eaa80da9273465b84e29a2d1241dc051d47af3d4b5597fb9a25"
+        },
+        "guides/compliance.mdx": {
+          "sourceHash": "8140ad36e281ad8e36b81a16662ebe19f55563ad0650a45e92e37cc1f3b2aaed"
+        },
+        "guides/embeds.mdx": {
+          "sourceHash": "6fd2606404e9f76315c1bd67fce466d5fed0196b1a4d7ff8a5fe0fd0bd0db07d"
+        },
+        "guides/generate-image.mdx": {
+          "sourceHash": "0a4f3e4469f5617100b955a6dc897ea04c79f41eb0da8e27cd664acc49e6b3eb"
+        },
+        "guides/generate-video.mdx": {
+          "sourceHash": "0c85a878e8d9584261baf8f345c28854217e40fa518f6deb2cff47791eacd03b"
+        },
+        "guides/image-to-video.mdx": {
+          "sourceHash": "34305bb64a26f190de7d922499da82965be98e7b859e7483d56154e4392c3d7b"
+        },
+        "guides/livekit-agents.mdx": {
+          "sourceHash": "40e8de1bb127ef7b203981f289c1b834669ffd61f114630e800e35d8523574a6"
+        },
+        "guides/model-inference.mdx": {
+          "sourceHash": "f81bc59f38e913841af195d1433c77435ad45cec3b3c6f0123cc623018009ddd"
+        },
+        "guides/models.mdx": {
+          "sourceHash": "608ddd2b27a891e4caf943e02aba1b8ef33ce6a4a444afaaa6059579fb528aa0"
+        },
+        "guides/more-integrations.mdx": {
+          "sourceHash": "755d9145feb31dd8f51cbdac2a000c0abfe5aeb5606210738169335e53c3e61b"
+        },
+        "guides/pipecat.mdx": {
+          "sourceHash": "1600944c236551cced105d8512c39c1597eabe5108c176548be7f1543d1a4679"
+        },
+        "guides/runs.mdx": {
+          "sourceHash": "88f538adb7ce4790ef216bd7c4c8df51f95dfb6b7c0adc740e5818d6d41771d5"
+        },
+        "guides/usage.mdx": {
+          "sourceHash": "c532b3750a1b2ec3b9f25dfc25e4558f17899ca62ce744eb18503726bff4b64c"
+        },
+        "index.mdx": {
+          "sourceHash": "46d66796f1a55c36206838c8dbb75998356180319683c5368a647649532957cd"
+        },
+        "quickstart.mdx": {
+          "sourceHash": "34f7dbfe295e05cb75dc11dc1961d47b6a89b8f5ad49e0554b07317c55d4852d"
+        },
+        "reference/comfyui.mdx": {
+          "sourceHash": "bc2f96f8ecbd1f05961413628c16a9cf0c6f2aae364222ec798b9fdba9596415"
+        },
+        "reference/errors.mdx": {
+          "sourceHash": "f8bca0954098b64f93b677367b461c1138add59e00289c434fa702390fdbe26c"
+        },
+        "reference/mcp.mdx": {
+          "sourceHash": "78e2cf7e1c1af3cbb870b790aa32bdcfde3992ae08800a15c1c132f4d550ba77"
+        },
+        "reference/quotas.mdx": {
+          "sourceHash": "997a6370dd49c228740b6dada94906c6b5dcca842d3817c901860bdcd1993711"
+        }
+      },
+      "ui": {
+        "nav.anchor.Dashboard": {
+          "hash": "67b696468610b879ed7f224dbf6b0861f27e39d20454cb9d7af1ec52d3e5eeaa",
+          "value": "ダッシュボード"
+        },
+        "nav.anchor.Examples": {
+          "hash": "e68ee04dff59551b7d1ae07a2f8a00dc61d841628948da3d2781630706a05e92",
+          "value": "サンプル"
+        },
+        "nav.anchor.Main Site": {
+          "hash": "4f968bcbfc47d922f1617681e52b4a6e8229536b8ae790cd6c701cf65225b3f6",
+          "value": "メインサイト"
+        },
+        "nav.anchor.Status": {
+          "hash": "920e413c7d411b61ef3e8c63b1cb6ad058d5f95f8b481dbafe60248387d8c355",
+          "value": "ステータス"
+        },
+        "nav.anchor.Support": {
+          "hash": "be91940b79f469101df9a50544b6873aa5509a12f1f93f1cb5e3be3990d344b3",
+          "value": "サポート"
+        },
+        "nav.group.Account": {
+          "hash": "7e1b0d5641f2640ce9a953ec231eea2c27a2a7633f7d3c273e5735e2b30c10b7",
+          "value": "アカウント"
+        },
+        "nav.group.Avatars": {
+          "hash": "fedfdc14d4f7bbb074125ae1a49a323061f4c58bcc8141c4d69d3cea20f2e048",
+          "value": "アバター"
+        },
+        "nav.group.Examples": {
+          "hash": "e68ee04dff59551b7d1ae07a2f8a00dc61d841628948da3d2781630706a05e92",
+          "value": "サンプル"
+        },
+        "nav.group.Inference": {
+          "hash": "ae5b8a4c6ac9aa79b9fa5676a05734984afeba28277a24d2f3baffa9354ccc7f",
+          "value": "推論"
+        },
+        "nav.group.Integrations": {
+          "hash": "090512d93fcc3c0d307d0c5760823992c4670ced80eb4464aa6c97c71b456891",
+          "value": "インテグレーション"
+        },
+        "nav.group.Realtime": {
+          "hash": "c8cdbd2d94cf9a22ce917b7df573babc0adbb529bd49c1fb95b99f791eb9d00d",
+          "value": "リアルタイム"
+        },
+        "nav.group.Reference": {
+          "hash": "71bf90935fc231d20126e2087eeb583c6aa419fc3dd1b6847bfe376b9200eaa0",
+          "value": "リファレンス"
+        },
+        "nav.navbar.Dashboard": {
+          "hash": "67b696468610b879ed7f224dbf6b0861f27e39d20454cb9d7af1ec52d3e5eeaa",
+          "value": "ダッシュボード"
+        },
+        "nav.navbar.Support": {
+          "hash": "be91940b79f469101df9a50544b6873aa5509a12f1f93f1cb5e3be3990d344b3",
+          "value": "サポート"
+        },
+        "nav.tab.API Reference": {
+          "hash": "0b40234a6136f15dedcace3b83580ce8c12f511d2344edcc03075f2dc1852e3d",
+          "value": "APIリファレンス"
+        },
+        "nav.tab.Docs": {
+          "hash": "7af023c43013b9a53fbff7dd4b5821588bba3319308878229740489152c43f6d",
+          "value": "ドキュメント"
+        },
+        "supportedModels.header.Model": {
+          "hash": "5e2c614c23f02239bc03c6c04fcb681950f9e72bf8fdff6be79c79841cbb10c0",
+          "value": "モデル"
+        },
+        "supportedModels.header.Provider": {
+          "hash": "472590ae974d4c1f44b3780df0b152d9119f076c61bfb3e8cb6affd7889ac0a8",
+          "value": "プロバイダー"
+        },
+        "supportedModels.header.Type": {
+          "hash": "baaddf70fb5d432b8bd948ef91d6f910124a6d138edae4d5f000c4610ddc8eae",
+          "value": "タイプ"
+        },
+        "supportedModels.type.3D": {
+          "hash": "fcffba9828157b107d2a65ae7dfc288eb1d7ccd70196e2ef2ea88f79f0190b4e",
+          "value": "3D"
+        },
+        "supportedModels.type.Audio": {
+          "hash": "bc1b88907d3b748af99cb9d4ffc07a0118dad5dab21a9dbdcc5a17a09641364a",
+          "value": "音声"
+        },
+        "supportedModels.type.Image": {
+          "hash": "1aa4cb0bcca76e92e30677e809bb3d4b5c066715ef4d558184e319496bcc5125",
+          "value": "画像"
+        },
+        "supportedModels.type.Text": {
+          "hash": "71988c4d8e0803ba4519f0b2864c1331c14a1890bf8694e251379177bfedb5c3",
+          "value": "テキスト"
+        },
+        "supportedModels.type.Video": {
+          "hash": "d534be829e32196b4d1e53b67103cf1e376b1d60071857572598c196abfefbc6",
+          "value": "動画"
+        }
+      }
+    },
+    "ko": {
+      "pages": {
+        "guides/assets.mdx": {
+          "sourceHash": "1f5e0fad358d20b5726f77da87ed0a56cb3ba27cf5d0b7859f0bb3d1be745322"
+        },
+        "guides/authentication.mdx": {
+          "sourceHash": "b73fb9286a1d4ebd04e419c38518bd7d994bd385605bf8a0b8940c9830143b81"
+        },
+        "guides/avatar-source-images.mdx": {
+          "sourceHash": "ded784324cbf3da30e7e4d5b6ff910e47fa7da5f15727e79deb76ab5bbd4176a"
+        },
+        "guides/avatars.mdx": {
+          "sourceHash": "8a6d66e693144eaa80da9273465b84e29a2d1241dc051d47af3d4b5597fb9a25"
+        },
+        "guides/compliance.mdx": {
+          "sourceHash": "8140ad36e281ad8e36b81a16662ebe19f55563ad0650a45e92e37cc1f3b2aaed"
+        },
+        "guides/embeds.mdx": {
+          "sourceHash": "6fd2606404e9f76315c1bd67fce466d5fed0196b1a4d7ff8a5fe0fd0bd0db07d"
+        },
+        "guides/generate-image.mdx": {
+          "sourceHash": "0a4f3e4469f5617100b955a6dc897ea04c79f41eb0da8e27cd664acc49e6b3eb"
+        },
+        "guides/generate-video.mdx": {
+          "sourceHash": "0c85a878e8d9584261baf8f345c28854217e40fa518f6deb2cff47791eacd03b"
+        },
+        "guides/image-to-video.mdx": {
+          "sourceHash": "34305bb64a26f190de7d922499da82965be98e7b859e7483d56154e4392c3d7b"
+        },
+        "guides/livekit-agents.mdx": {
+          "sourceHash": "40e8de1bb127ef7b203981f289c1b834669ffd61f114630e800e35d8523574a6"
+        },
+        "guides/model-inference.mdx": {
+          "sourceHash": "f81bc59f38e913841af195d1433c77435ad45cec3b3c6f0123cc623018009ddd"
+        },
+        "guides/models.mdx": {
+          "sourceHash": "608ddd2b27a891e4caf943e02aba1b8ef33ce6a4a444afaaa6059579fb528aa0"
+        },
+        "guides/more-integrations.mdx": {
+          "sourceHash": "755d9145feb31dd8f51cbdac2a000c0abfe5aeb5606210738169335e53c3e61b"
+        },
+        "guides/pipecat.mdx": {
+          "sourceHash": "1600944c236551cced105d8512c39c1597eabe5108c176548be7f1543d1a4679"
+        },
+        "guides/runs.mdx": {
+          "sourceHash": "88f538adb7ce4790ef216bd7c4c8df51f95dfb6b7c0adc740e5818d6d41771d5"
+        },
+        "guides/usage.mdx": {
+          "sourceHash": "c532b3750a1b2ec3b9f25dfc25e4558f17899ca62ce744eb18503726bff4b64c"
+        },
+        "index.mdx": {
+          "sourceHash": "46d66796f1a55c36206838c8dbb75998356180319683c5368a647649532957cd"
+        },
+        "quickstart.mdx": {
+          "sourceHash": "34f7dbfe295e05cb75dc11dc1961d47b6a89b8f5ad49e0554b07317c55d4852d"
+        },
+        "reference/comfyui.mdx": {
+          "sourceHash": "bc2f96f8ecbd1f05961413628c16a9cf0c6f2aae364222ec798b9fdba9596415"
+        },
+        "reference/errors.mdx": {
+          "sourceHash": "f8bca0954098b64f93b677367b461c1138add59e00289c434fa702390fdbe26c"
+        },
+        "reference/mcp.mdx": {
+          "sourceHash": "78e2cf7e1c1af3cbb870b790aa32bdcfde3992ae08800a15c1c132f4d550ba77"
+        },
+        "reference/quotas.mdx": {
+          "sourceHash": "997a6370dd49c228740b6dada94906c6b5dcca842d3817c901860bdcd1993711"
+        }
+      },
+      "ui": {
+        "nav.anchor.Dashboard": {
+          "hash": "67b696468610b879ed7f224dbf6b0861f27e39d20454cb9d7af1ec52d3e5eeaa",
+          "value": "대시보드"
+        },
+        "nav.anchor.Examples": {
+          "hash": "e68ee04dff59551b7d1ae07a2f8a00dc61d841628948da3d2781630706a05e92",
+          "value": "예제"
+        },
+        "nav.anchor.Main Site": {
+          "hash": "4f968bcbfc47d922f1617681e52b4a6e8229536b8ae790cd6c701cf65225b3f6",
+          "value": "메인 사이트"
+        },
+        "nav.anchor.Status": {
+          "hash": "920e413c7d411b61ef3e8c63b1cb6ad058d5f95f8b481dbafe60248387d8c355",
+          "value": "상태"
+        },
+        "nav.anchor.Support": {
+          "hash": "be91940b79f469101df9a50544b6873aa5509a12f1f93f1cb5e3be3990d344b3",
+          "value": "지원"
+        },
+        "nav.group.Account": {
+          "hash": "7e1b0d5641f2640ce9a953ec231eea2c27a2a7633f7d3c273e5735e2b30c10b7",
+          "value": "계정"
+        },
+        "nav.group.Avatars": {
+          "hash": "fedfdc14d4f7bbb074125ae1a49a323061f4c58bcc8141c4d69d3cea20f2e048",
+          "value": "아바타"
+        },
+        "nav.group.Examples": {
+          "hash": "e68ee04dff59551b7d1ae07a2f8a00dc61d841628948da3d2781630706a05e92",
+          "value": "예제"
+        },
+        "nav.group.Inference": {
+          "hash": "ae5b8a4c6ac9aa79b9fa5676a05734984afeba28277a24d2f3baffa9354ccc7f",
+          "value": "추론"
+        },
+        "nav.group.Integrations": {
+          "hash": "090512d93fcc3c0d307d0c5760823992c4670ced80eb4464aa6c97c71b456891",
+          "value": "통합"
+        },
+        "nav.group.Realtime": {
+          "hash": "c8cdbd2d94cf9a22ce917b7df573babc0adbb529bd49c1fb95b99f791eb9d00d",
+          "value": "실시간"
+        },
+        "nav.group.Reference": {
+          "hash": "71bf90935fc231d20126e2087eeb583c6aa419fc3dd1b6847bfe376b9200eaa0",
+          "value": "레퍼런스"
+        },
+        "nav.navbar.Dashboard": {
+          "hash": "67b696468610b879ed7f224dbf6b0861f27e39d20454cb9d7af1ec52d3e5eeaa",
+          "value": "대시보드"
+        },
+        "nav.navbar.Support": {
+          "hash": "be91940b79f469101df9a50544b6873aa5509a12f1f93f1cb5e3be3990d344b3",
+          "value": "지원"
+        },
+        "nav.tab.API Reference": {
+          "hash": "0b40234a6136f15dedcace3b83580ce8c12f511d2344edcc03075f2dc1852e3d",
+          "value": "API 레퍼런스"
+        },
+        "nav.tab.Docs": {
+          "hash": "7af023c43013b9a53fbff7dd4b5821588bba3319308878229740489152c43f6d",
+          "value": "문서"
+        },
+        "supportedModels.header.Model": {
+          "hash": "5e2c614c23f02239bc03c6c04fcb681950f9e72bf8fdff6be79c79841cbb10c0",
+          "value": "모델"
+        },
+        "supportedModels.header.Provider": {
+          "hash": "472590ae974d4c1f44b3780df0b152d9119f076c61bfb3e8cb6affd7889ac0a8",
+          "value": "제공업체"
+        },
+        "supportedModels.header.Type": {
+          "hash": "baaddf70fb5d432b8bd948ef91d6f910124a6d138edae4d5f000c4610ddc8eae",
+          "value": "유형"
+        },
+        "supportedModels.type.3D": {
+          "hash": "fcffba9828157b107d2a65ae7dfc288eb1d7ccd70196e2ef2ea88f79f0190b4e",
+          "value": "3D"
+        },
+        "supportedModels.type.Audio": {
+          "hash": "bc1b88907d3b748af99cb9d4ffc07a0118dad5dab21a9dbdcc5a17a09641364a",
+          "value": "오디오"
+        },
+        "supportedModels.type.Image": {
+          "hash": "1aa4cb0bcca76e92e30677e809bb3d4b5c066715ef4d558184e319496bcc5125",
+          "value": "이미지"
+        },
+        "supportedModels.type.Text": {
+          "hash": "71988c4d8e0803ba4519f0b2864c1331c14a1890bf8694e251379177bfedb5c3",
+          "value": "텍스트"
+        },
+        "supportedModels.type.Video": {
+          "hash": "d534be829e32196b4d1e53b67103cf1e376b1d60071857572598c196abfefbc6",
+          "value": "동영상"
+        }
+      }
+    },
+    "nl": {
+      "pages": {
+        "guides/assets.mdx": {
+          "sourceHash": "1f5e0fad358d20b5726f77da87ed0a56cb3ba27cf5d0b7859f0bb3d1be745322"
+        },
+        "guides/authentication.mdx": {
+          "sourceHash": "b73fb9286a1d4ebd04e419c38518bd7d994bd385605bf8a0b8940c9830143b81"
+        },
+        "guides/avatar-source-images.mdx": {
+          "sourceHash": "ded784324cbf3da30e7e4d5b6ff910e47fa7da5f15727e79deb76ab5bbd4176a"
+        },
+        "guides/avatars.mdx": {
+          "sourceHash": "8a6d66e693144eaa80da9273465b84e29a2d1241dc051d47af3d4b5597fb9a25"
+        },
+        "guides/compliance.mdx": {
+          "sourceHash": "8140ad36e281ad8e36b81a16662ebe19f55563ad0650a45e92e37cc1f3b2aaed"
+        },
+        "guides/embeds.mdx": {
+          "sourceHash": "6fd2606404e9f76315c1bd67fce466d5fed0196b1a4d7ff8a5fe0fd0bd0db07d"
+        },
+        "guides/generate-image.mdx": {
+          "sourceHash": "0a4f3e4469f5617100b955a6dc897ea04c79f41eb0da8e27cd664acc49e6b3eb"
+        },
+        "guides/generate-video.mdx": {
+          "sourceHash": "0c85a878e8d9584261baf8f345c28854217e40fa518f6deb2cff47791eacd03b"
+        },
+        "guides/image-to-video.mdx": {
+          "sourceHash": "34305bb64a26f190de7d922499da82965be98e7b859e7483d56154e4392c3d7b"
+        },
+        "guides/livekit-agents.mdx": {
+          "sourceHash": "40e8de1bb127ef7b203981f289c1b834669ffd61f114630e800e35d8523574a6"
+        },
+        "guides/model-inference.mdx": {
+          "sourceHash": "f81bc59f38e913841af195d1433c77435ad45cec3b3c6f0123cc623018009ddd"
+        },
+        "guides/models.mdx": {
+          "sourceHash": "608ddd2b27a891e4caf943e02aba1b8ef33ce6a4a444afaaa6059579fb528aa0"
+        },
+        "guides/more-integrations.mdx": {
+          "sourceHash": "755d9145feb31dd8f51cbdac2a000c0abfe5aeb5606210738169335e53c3e61b"
+        },
+        "guides/pipecat.mdx": {
+          "sourceHash": "1600944c236551cced105d8512c39c1597eabe5108c176548be7f1543d1a4679"
+        },
+        "guides/runs.mdx": {
+          "sourceHash": "88f538adb7ce4790ef216bd7c4c8df51f95dfb6b7c0adc740e5818d6d41771d5"
+        },
+        "guides/usage.mdx": {
+          "sourceHash": "c532b3750a1b2ec3b9f25dfc25e4558f17899ca62ce744eb18503726bff4b64c"
+        },
+        "index.mdx": {
+          "sourceHash": "46d66796f1a55c36206838c8dbb75998356180319683c5368a647649532957cd"
+        },
+        "quickstart.mdx": {
+          "sourceHash": "34f7dbfe295e05cb75dc11dc1961d47b6a89b8f5ad49e0554b07317c55d4852d"
+        },
+        "reference/comfyui.mdx": {
+          "sourceHash": "bc2f96f8ecbd1f05961413628c16a9cf0c6f2aae364222ec798b9fdba9596415"
+        },
+        "reference/errors.mdx": {
+          "sourceHash": "f8bca0954098b64f93b677367b461c1138add59e00289c434fa702390fdbe26c"
+        },
+        "reference/mcp.mdx": {
+          "sourceHash": "78e2cf7e1c1af3cbb870b790aa32bdcfde3992ae08800a15c1c132f4d550ba77"
+        },
+        "reference/quotas.mdx": {
+          "sourceHash": "997a6370dd49c228740b6dada94906c6b5dcca842d3817c901860bdcd1993711"
+        }
+      },
+      "ui": {
+        "nav.anchor.Dashboard": {
+          "hash": "67b696468610b879ed7f224dbf6b0861f27e39d20454cb9d7af1ec52d3e5eeaa",
+          "value": "Dashboard"
+        },
+        "nav.anchor.Examples": {
+          "hash": "e68ee04dff59551b7d1ae07a2f8a00dc61d841628948da3d2781630706a05e92",
+          "value": "Voorbeelden"
+        },
+        "nav.anchor.Main Site": {
+          "hash": "4f968bcbfc47d922f1617681e52b4a6e8229536b8ae790cd6c701cf65225b3f6",
+          "value": "Hoofdpagina"
+        },
+        "nav.anchor.Status": {
+          "hash": "920e413c7d411b61ef3e8c63b1cb6ad058d5f95f8b481dbafe60248387d8c355",
+          "value": "Status"
+        },
+        "nav.anchor.Support": {
+          "hash": "be91940b79f469101df9a50544b6873aa5509a12f1f93f1cb5e3be3990d344b3",
+          "value": "Ondersteuning"
+        },
+        "nav.group.Account": {
+          "hash": "7e1b0d5641f2640ce9a953ec231eea2c27a2a7633f7d3c273e5735e2b30c10b7",
+          "value": "Account"
+        },
+        "nav.group.Avatars": {
+          "hash": "fedfdc14d4f7bbb074125ae1a49a323061f4c58bcc8141c4d69d3cea20f2e048",
+          "value": "Avatars"
+        },
+        "nav.group.Examples": {
+          "hash": "e68ee04dff59551b7d1ae07a2f8a00dc61d841628948da3d2781630706a05e92",
+          "value": "Voorbeelden"
+        },
+        "nav.group.Inference": {
+          "hash": "ae5b8a4c6ac9aa79b9fa5676a05734984afeba28277a24d2f3baffa9354ccc7f",
+          "value": "Inferentie"
+        },
+        "nav.group.Integrations": {
+          "hash": "090512d93fcc3c0d307d0c5760823992c4670ced80eb4464aa6c97c71b456891",
+          "value": "Integraties"
+        },
+        "nav.group.Realtime": {
+          "hash": "c8cdbd2d94cf9a22ce917b7df573babc0adbb529bd49c1fb95b99f791eb9d00d",
+          "value": "Realtime"
+        },
+        "nav.group.Reference": {
+          "hash": "71bf90935fc231d20126e2087eeb583c6aa419fc3dd1b6847bfe376b9200eaa0",
+          "value": "Referentie"
+        },
+        "nav.navbar.Dashboard": {
+          "hash": "67b696468610b879ed7f224dbf6b0861f27e39d20454cb9d7af1ec52d3e5eeaa",
+          "value": "Dashboard"
+        },
+        "nav.navbar.Support": {
+          "hash": "be91940b79f469101df9a50544b6873aa5509a12f1f93f1cb5e3be3990d344b3",
+          "value": "Ondersteuning"
+        },
+        "nav.tab.API Reference": {
+          "hash": "0b40234a6136f15dedcace3b83580ce8c12f511d2344edcc03075f2dc1852e3d",
+          "value": "API-referentie"
+        },
+        "nav.tab.Docs": {
+          "hash": "7af023c43013b9a53fbff7dd4b5821588bba3319308878229740489152c43f6d",
+          "value": "Documentatie"
+        },
+        "supportedModels.header.Model": {
+          "hash": "5e2c614c23f02239bc03c6c04fcb681950f9e72bf8fdff6be79c79841cbb10c0",
+          "value": "Model"
+        },
+        "supportedModels.header.Provider": {
+          "hash": "472590ae974d4c1f44b3780df0b152d9119f076c61bfb3e8cb6affd7889ac0a8",
+          "value": "Provider"
+        },
+        "supportedModels.header.Type": {
+          "hash": "baaddf70fb5d432b8bd948ef91d6f910124a6d138edae4d5f000c4610ddc8eae",
+          "value": "Type"
+        },
+        "supportedModels.type.3D": {
+          "hash": "fcffba9828157b107d2a65ae7dfc288eb1d7ccd70196e2ef2ea88f79f0190b4e",
+          "value": "3D"
+        },
+        "supportedModels.type.Audio": {
+          "hash": "bc1b88907d3b748af99cb9d4ffc07a0118dad5dab21a9dbdcc5a17a09641364a",
+          "value": "Audio"
+        },
+        "supportedModels.type.Image": {
+          "hash": "1aa4cb0bcca76e92e30677e809bb3d4b5c066715ef4d558184e319496bcc5125",
+          "value": "Afbeelding"
+        },
+        "supportedModels.type.Text": {
+          "hash": "71988c4d8e0803ba4519f0b2864c1331c14a1890bf8694e251379177bfedb5c3",
+          "value": "Tekst"
+        },
+        "supportedModels.type.Video": {
+          "hash": "d534be829e32196b4d1e53b67103cf1e376b1d60071857572598c196abfefbc6",
+          "value": "Video"
+        }
+      }
+    },
+    "pl": {
+      "pages": {
+        "guides/assets.mdx": {
+          "sourceHash": "1f5e0fad358d20b5726f77da87ed0a56cb3ba27cf5d0b7859f0bb3d1be745322"
+        },
+        "guides/authentication.mdx": {
+          "sourceHash": "b73fb9286a1d4ebd04e419c38518bd7d994bd385605bf8a0b8940c9830143b81"
+        },
+        "guides/avatar-source-images.mdx": {
+          "sourceHash": "ded784324cbf3da30e7e4d5b6ff910e47fa7da5f15727e79deb76ab5bbd4176a"
+        },
+        "guides/avatars.mdx": {
+          "sourceHash": "8a6d66e693144eaa80da9273465b84e29a2d1241dc051d47af3d4b5597fb9a25"
+        },
+        "guides/compliance.mdx": {
+          "sourceHash": "8140ad36e281ad8e36b81a16662ebe19f55563ad0650a45e92e37cc1f3b2aaed"
+        },
+        "guides/embeds.mdx": {
+          "sourceHash": "6fd2606404e9f76315c1bd67fce466d5fed0196b1a4d7ff8a5fe0fd0bd0db07d"
+        },
+        "guides/generate-image.mdx": {
+          "sourceHash": "0a4f3e4469f5617100b955a6dc897ea04c79f41eb0da8e27cd664acc49e6b3eb"
+        },
+        "guides/generate-video.mdx": {
+          "sourceHash": "0c85a878e8d9584261baf8f345c28854217e40fa518f6deb2cff47791eacd03b"
+        },
+        "guides/image-to-video.mdx": {
+          "sourceHash": "34305bb64a26f190de7d922499da82965be98e7b859e7483d56154e4392c3d7b"
+        },
+        "guides/livekit-agents.mdx": {
+          "sourceHash": "40e8de1bb127ef7b203981f289c1b834669ffd61f114630e800e35d8523574a6"
+        },
+        "guides/model-inference.mdx": {
+          "sourceHash": "f81bc59f38e913841af195d1433c77435ad45cec3b3c6f0123cc623018009ddd"
+        },
+        "guides/models.mdx": {
+          "sourceHash": "608ddd2b27a891e4caf943e02aba1b8ef33ce6a4a444afaaa6059579fb528aa0"
+        },
+        "guides/more-integrations.mdx": {
+          "sourceHash": "755d9145feb31dd8f51cbdac2a000c0abfe5aeb5606210738169335e53c3e61b"
+        },
+        "guides/pipecat.mdx": {
+          "sourceHash": "1600944c236551cced105d8512c39c1597eabe5108c176548be7f1543d1a4679"
+        },
+        "guides/runs.mdx": {
+          "sourceHash": "88f538adb7ce4790ef216bd7c4c8df51f95dfb6b7c0adc740e5818d6d41771d5"
+        },
+        "guides/usage.mdx": {
+          "sourceHash": "c532b3750a1b2ec3b9f25dfc25e4558f17899ca62ce744eb18503726bff4b64c"
+        },
+        "index.mdx": {
+          "sourceHash": "46d66796f1a55c36206838c8dbb75998356180319683c5368a647649532957cd"
+        },
+        "quickstart.mdx": {
+          "sourceHash": "34f7dbfe295e05cb75dc11dc1961d47b6a89b8f5ad49e0554b07317c55d4852d"
+        },
+        "reference/comfyui.mdx": {
+          "sourceHash": "bc2f96f8ecbd1f05961413628c16a9cf0c6f2aae364222ec798b9fdba9596415"
+        },
+        "reference/errors.mdx": {
+          "sourceHash": "f8bca0954098b64f93b677367b461c1138add59e00289c434fa702390fdbe26c"
+        },
+        "reference/mcp.mdx": {
+          "sourceHash": "78e2cf7e1c1af3cbb870b790aa32bdcfde3992ae08800a15c1c132f4d550ba77"
+        },
+        "reference/quotas.mdx": {
+          "sourceHash": "997a6370dd49c228740b6dada94906c6b5dcca842d3817c901860bdcd1993711"
+        }
+      },
+      "ui": {
+        "nav.anchor.Dashboard": {
+          "hash": "67b696468610b879ed7f224dbf6b0861f27e39d20454cb9d7af1ec52d3e5eeaa",
+          "value": "Panel główny"
+        },
+        "nav.anchor.Examples": {
+          "hash": "e68ee04dff59551b7d1ae07a2f8a00dc61d841628948da3d2781630706a05e92",
+          "value": "Przykłady"
+        },
+        "nav.anchor.Main Site": {
+          "hash": "4f968bcbfc47d922f1617681e52b4a6e8229536b8ae790cd6c701cf65225b3f6",
+          "value": "Strona główna"
+        },
+        "nav.anchor.Status": {
+          "hash": "920e413c7d411b61ef3e8c63b1cb6ad058d5f95f8b481dbafe60248387d8c355",
+          "value": "Status"
+        },
+        "nav.anchor.Support": {
+          "hash": "be91940b79f469101df9a50544b6873aa5509a12f1f93f1cb5e3be3990d344b3",
+          "value": "Pomoc"
+        },
+        "nav.group.Account": {
+          "hash": "7e1b0d5641f2640ce9a953ec231eea2c27a2a7633f7d3c273e5735e2b30c10b7",
+          "value": "Konto"
+        },
+        "nav.group.Avatars": {
+          "hash": "fedfdc14d4f7bbb074125ae1a49a323061f4c58bcc8141c4d69d3cea20f2e048",
+          "value": "Awatary"
+        },
+        "nav.group.Examples": {
+          "hash": "e68ee04dff59551b7d1ae07a2f8a00dc61d841628948da3d2781630706a05e92",
+          "value": "Przykłady"
+        },
+        "nav.group.Inference": {
+          "hash": "ae5b8a4c6ac9aa79b9fa5676a05734984afeba28277a24d2f3baffa9354ccc7f",
+          "value": "Inferencja"
+        },
+        "nav.group.Integrations": {
+          "hash": "090512d93fcc3c0d307d0c5760823992c4670ced80eb4464aa6c97c71b456891",
+          "value": "Integracje"
+        },
+        "nav.group.Realtime": {
+          "hash": "c8cdbd2d94cf9a22ce917b7df573babc0adbb529bd49c1fb95b99f791eb9d00d",
+          "value": "Czas rzeczywisty"
+        },
+        "nav.group.Reference": {
+          "hash": "71bf90935fc231d20126e2087eeb583c6aa419fc3dd1b6847bfe376b9200eaa0",
+          "value": "Dokumentacja referencyjna"
+        },
+        "nav.navbar.Dashboard": {
+          "hash": "67b696468610b879ed7f224dbf6b0861f27e39d20454cb9d7af1ec52d3e5eeaa",
+          "value": "Panel główny"
+        },
+        "nav.navbar.Support": {
+          "hash": "be91940b79f469101df9a50544b6873aa5509a12f1f93f1cb5e3be3990d344b3",
+          "value": "Pomoc"
+        },
+        "nav.tab.API Reference": {
+          "hash": "0b40234a6136f15dedcace3b83580ce8c12f511d2344edcc03075f2dc1852e3d",
+          "value": "Dokumentacja API"
+        },
+        "nav.tab.Docs": {
+          "hash": "7af023c43013b9a53fbff7dd4b5821588bba3319308878229740489152c43f6d",
+          "value": "Dokumentacja"
+        },
+        "supportedModels.header.Model": {
+          "hash": "5e2c614c23f02239bc03c6c04fcb681950f9e72bf8fdff6be79c79841cbb10c0",
+          "value": "Model"
+        },
+        "supportedModels.header.Provider": {
+          "hash": "472590ae974d4c1f44b3780df0b152d9119f076c61bfb3e8cb6affd7889ac0a8",
+          "value": "Dostawca"
+        },
+        "supportedModels.header.Type": {
+          "hash": "baaddf70fb5d432b8bd948ef91d6f910124a6d138edae4d5f000c4610ddc8eae",
+          "value": "Typ"
+        },
+        "supportedModels.type.3D": {
+          "hash": "fcffba9828157b107d2a65ae7dfc288eb1d7ccd70196e2ef2ea88f79f0190b4e",
+          "value": "3D"
+        },
+        "supportedModels.type.Audio": {
+          "hash": "bc1b88907d3b748af99cb9d4ffc07a0118dad5dab21a9dbdcc5a17a09641364a",
+          "value": "Dźwięk"
+        },
+        "supportedModels.type.Image": {
+          "hash": "1aa4cb0bcca76e92e30677e809bb3d4b5c066715ef4d558184e319496bcc5125",
+          "value": "Obraz"
+        },
+        "supportedModels.type.Text": {
+          "hash": "71988c4d8e0803ba4519f0b2864c1331c14a1890bf8694e251379177bfedb5c3",
+          "value": "Tekst"
+        },
+        "supportedModels.type.Video": {
+          "hash": "d534be829e32196b4d1e53b67103cf1e376b1d60071857572598c196abfefbc6",
+          "value": "Wideo"
+        }
+      }
+    },
+    "pt": {
+      "pages": {
+        "guides/assets.mdx": {
+          "sourceHash": "1f5e0fad358d20b5726f77da87ed0a56cb3ba27cf5d0b7859f0bb3d1be745322"
+        },
+        "guides/authentication.mdx": {
+          "sourceHash": "b73fb9286a1d4ebd04e419c38518bd7d994bd385605bf8a0b8940c9830143b81"
+        },
+        "guides/avatar-source-images.mdx": {
+          "sourceHash": "ded784324cbf3da30e7e4d5b6ff910e47fa7da5f15727e79deb76ab5bbd4176a"
+        },
+        "guides/avatars.mdx": {
+          "sourceHash": "8a6d66e693144eaa80da9273465b84e29a2d1241dc051d47af3d4b5597fb9a25"
+        },
+        "guides/compliance.mdx": {
+          "sourceHash": "8140ad36e281ad8e36b81a16662ebe19f55563ad0650a45e92e37cc1f3b2aaed"
+        },
+        "guides/embeds.mdx": {
+          "sourceHash": "6fd2606404e9f76315c1bd67fce466d5fed0196b1a4d7ff8a5fe0fd0bd0db07d"
+        },
+        "guides/generate-image.mdx": {
+          "sourceHash": "0a4f3e4469f5617100b955a6dc897ea04c79f41eb0da8e27cd664acc49e6b3eb"
+        },
+        "guides/generate-video.mdx": {
+          "sourceHash": "0c85a878e8d9584261baf8f345c28854217e40fa518f6deb2cff47791eacd03b"
+        },
+        "guides/image-to-video.mdx": {
+          "sourceHash": "34305bb64a26f190de7d922499da82965be98e7b859e7483d56154e4392c3d7b"
+        },
+        "guides/livekit-agents.mdx": {
+          "sourceHash": "40e8de1bb127ef7b203981f289c1b834669ffd61f114630e800e35d8523574a6"
+        },
+        "guides/model-inference.mdx": {
+          "sourceHash": "f81bc59f38e913841af195d1433c77435ad45cec3b3c6f0123cc623018009ddd"
+        },
+        "guides/models.mdx": {
+          "sourceHash": "608ddd2b27a891e4caf943e02aba1b8ef33ce6a4a444afaaa6059579fb528aa0"
+        },
+        "guides/more-integrations.mdx": {
+          "sourceHash": "755d9145feb31dd8f51cbdac2a000c0abfe5aeb5606210738169335e53c3e61b"
+        },
+        "guides/pipecat.mdx": {
+          "sourceHash": "1600944c236551cced105d8512c39c1597eabe5108c176548be7f1543d1a4679"
+        },
+        "guides/runs.mdx": {
+          "sourceHash": "88f538adb7ce4790ef216bd7c4c8df51f95dfb6b7c0adc740e5818d6d41771d5"
+        },
+        "guides/usage.mdx": {
+          "sourceHash": "c532b3750a1b2ec3b9f25dfc25e4558f17899ca62ce744eb18503726bff4b64c"
+        },
+        "index.mdx": {
+          "sourceHash": "46d66796f1a55c36206838c8dbb75998356180319683c5368a647649532957cd"
+        },
+        "quickstart.mdx": {
+          "sourceHash": "34f7dbfe295e05cb75dc11dc1961d47b6a89b8f5ad49e0554b07317c55d4852d"
+        },
+        "reference/comfyui.mdx": {
+          "sourceHash": "bc2f96f8ecbd1f05961413628c16a9cf0c6f2aae364222ec798b9fdba9596415"
+        },
+        "reference/errors.mdx": {
+          "sourceHash": "f8bca0954098b64f93b677367b461c1138add59e00289c434fa702390fdbe26c"
+        },
+        "reference/mcp.mdx": {
+          "sourceHash": "78e2cf7e1c1af3cbb870b790aa32bdcfde3992ae08800a15c1c132f4d550ba77"
+        },
+        "reference/quotas.mdx": {
+          "sourceHash": "997a6370dd49c228740b6dada94906c6b5dcca842d3817c901860bdcd1993711"
+        }
+      },
+      "ui": {
+        "nav.anchor.Dashboard": {
+          "hash": "67b696468610b879ed7f224dbf6b0861f27e39d20454cb9d7af1ec52d3e5eeaa",
+          "value": "Painel"
+        },
+        "nav.anchor.Examples": {
+          "hash": "e68ee04dff59551b7d1ae07a2f8a00dc61d841628948da3d2781630706a05e92",
+          "value": "Exemplos"
+        },
+        "nav.anchor.Main Site": {
+          "hash": "4f968bcbfc47d922f1617681e52b4a6e8229536b8ae790cd6c701cf65225b3f6",
+          "value": "Site principal"
+        },
+        "nav.anchor.Status": {
+          "hash": "920e413c7d411b61ef3e8c63b1cb6ad058d5f95f8b481dbafe60248387d8c355",
+          "value": "Status"
+        },
+        "nav.anchor.Support": {
+          "hash": "be91940b79f469101df9a50544b6873aa5509a12f1f93f1cb5e3be3990d344b3",
+          "value": "Suporte"
+        },
+        "nav.group.Account": {
+          "hash": "7e1b0d5641f2640ce9a953ec231eea2c27a2a7633f7d3c273e5735e2b30c10b7",
+          "value": "Conta"
+        },
+        "nav.group.Avatars": {
+          "hash": "fedfdc14d4f7bbb074125ae1a49a323061f4c58bcc8141c4d69d3cea20f2e048",
+          "value": "Avatares"
+        },
+        "nav.group.Examples": {
+          "hash": "e68ee04dff59551b7d1ae07a2f8a00dc61d841628948da3d2781630706a05e92",
+          "value": "Exemplos"
+        },
+        "nav.group.Inference": {
+          "hash": "ae5b8a4c6ac9aa79b9fa5676a05734984afeba28277a24d2f3baffa9354ccc7f",
+          "value": "Inferência"
+        },
+        "nav.group.Integrations": {
+          "hash": "090512d93fcc3c0d307d0c5760823992c4670ced80eb4464aa6c97c71b456891",
+          "value": "Integrações"
+        },
+        "nav.group.Realtime": {
+          "hash": "c8cdbd2d94cf9a22ce917b7df573babc0adbb529bd49c1fb95b99f791eb9d00d",
+          "value": "Tempo real"
+        },
+        "nav.group.Reference": {
+          "hash": "71bf90935fc231d20126e2087eeb583c6aa419fc3dd1b6847bfe376b9200eaa0",
+          "value": "Referência"
+        },
+        "nav.navbar.Dashboard": {
+          "hash": "67b696468610b879ed7f224dbf6b0861f27e39d20454cb9d7af1ec52d3e5eeaa",
+          "value": "Painel"
+        },
+        "nav.navbar.Support": {
+          "hash": "be91940b79f469101df9a50544b6873aa5509a12f1f93f1cb5e3be3990d344b3",
+          "value": "Suporte"
+        },
+        "nav.tab.API Reference": {
+          "hash": "0b40234a6136f15dedcace3b83580ce8c12f511d2344edcc03075f2dc1852e3d",
+          "value": "Referência da API"
+        },
+        "nav.tab.Docs": {
+          "hash": "7af023c43013b9a53fbff7dd4b5821588bba3319308878229740489152c43f6d",
+          "value": "Documentação"
+        },
+        "supportedModels.header.Model": {
+          "hash": "5e2c614c23f02239bc03c6c04fcb681950f9e72bf8fdff6be79c79841cbb10c0",
+          "value": "Modelo"
+        },
+        "supportedModels.header.Provider": {
+          "hash": "472590ae974d4c1f44b3780df0b152d9119f076c61bfb3e8cb6affd7889ac0a8",
+          "value": "Provedor"
+        },
+        "supportedModels.header.Type": {
+          "hash": "baaddf70fb5d432b8bd948ef91d6f910124a6d138edae4d5f000c4610ddc8eae",
+          "value": "Tipo"
+        },
+        "supportedModels.type.3D": {
+          "hash": "fcffba9828157b107d2a65ae7dfc288eb1d7ccd70196e2ef2ea88f79f0190b4e",
+          "value": "3D"
+        },
+        "supportedModels.type.Audio": {
+          "hash": "bc1b88907d3b748af99cb9d4ffc07a0118dad5dab21a9dbdcc5a17a09641364a",
+          "value": "Áudio"
+        },
+        "supportedModels.type.Image": {
+          "hash": "1aa4cb0bcca76e92e30677e809bb3d4b5c066715ef4d558184e319496bcc5125",
+          "value": "Imagem"
+        },
+        "supportedModels.type.Text": {
+          "hash": "71988c4d8e0803ba4519f0b2864c1331c14a1890bf8694e251379177bfedb5c3",
+          "value": "Texto"
+        },
+        "supportedModels.type.Video": {
+          "hash": "d534be829e32196b4d1e53b67103cf1e376b1d60071857572598c196abfefbc6",
+          "value": "Vídeo"
+        }
+      }
+    },
+    "ru": {
+      "pages": {
+        "guides/assets.mdx": {
+          "sourceHash": "1f5e0fad358d20b5726f77da87ed0a56cb3ba27cf5d0b7859f0bb3d1be745322"
+        },
+        "guides/authentication.mdx": {
+          "sourceHash": "b73fb9286a1d4ebd04e419c38518bd7d994bd385605bf8a0b8940c9830143b81"
+        },
+        "guides/avatar-source-images.mdx": {
+          "sourceHash": "ded784324cbf3da30e7e4d5b6ff910e47fa7da5f15727e79deb76ab5bbd4176a"
+        },
+        "guides/avatars.mdx": {
+          "sourceHash": "8a6d66e693144eaa80da9273465b84e29a2d1241dc051d47af3d4b5597fb9a25"
+        },
+        "guides/compliance.mdx": {
+          "sourceHash": "8140ad36e281ad8e36b81a16662ebe19f55563ad0650a45e92e37cc1f3b2aaed"
+        },
+        "guides/embeds.mdx": {
+          "sourceHash": "6fd2606404e9f76315c1bd67fce466d5fed0196b1a4d7ff8a5fe0fd0bd0db07d"
+        },
+        "guides/generate-image.mdx": {
+          "sourceHash": "0a4f3e4469f5617100b955a6dc897ea04c79f41eb0da8e27cd664acc49e6b3eb"
+        },
+        "guides/generate-video.mdx": {
+          "sourceHash": "0c85a878e8d9584261baf8f345c28854217e40fa518f6deb2cff47791eacd03b"
+        },
+        "guides/image-to-video.mdx": {
+          "sourceHash": "34305bb64a26f190de7d922499da82965be98e7b859e7483d56154e4392c3d7b"
+        },
+        "guides/livekit-agents.mdx": {
+          "sourceHash": "40e8de1bb127ef7b203981f289c1b834669ffd61f114630e800e35d8523574a6"
+        },
+        "guides/model-inference.mdx": {
+          "sourceHash": "f81bc59f38e913841af195d1433c77435ad45cec3b3c6f0123cc623018009ddd"
+        },
+        "guides/models.mdx": {
+          "sourceHash": "608ddd2b27a891e4caf943e02aba1b8ef33ce6a4a444afaaa6059579fb528aa0"
+        },
+        "guides/more-integrations.mdx": {
+          "sourceHash": "755d9145feb31dd8f51cbdac2a000c0abfe5aeb5606210738169335e53c3e61b"
+        },
+        "guides/pipecat.mdx": {
+          "sourceHash": "1600944c236551cced105d8512c39c1597eabe5108c176548be7f1543d1a4679"
+        },
+        "guides/runs.mdx": {
+          "sourceHash": "88f538adb7ce4790ef216bd7c4c8df51f95dfb6b7c0adc740e5818d6d41771d5"
+        },
+        "guides/usage.mdx": {
+          "sourceHash": "c532b3750a1b2ec3b9f25dfc25e4558f17899ca62ce744eb18503726bff4b64c"
+        },
+        "index.mdx": {
+          "sourceHash": "46d66796f1a55c36206838c8dbb75998356180319683c5368a647649532957cd"
+        },
+        "quickstart.mdx": {
+          "sourceHash": "34f7dbfe295e05cb75dc11dc1961d47b6a89b8f5ad49e0554b07317c55d4852d"
+        },
+        "reference/comfyui.mdx": {
+          "sourceHash": "bc2f96f8ecbd1f05961413628c16a9cf0c6f2aae364222ec798b9fdba9596415"
+        },
+        "reference/errors.mdx": {
+          "sourceHash": "f8bca0954098b64f93b677367b461c1138add59e00289c434fa702390fdbe26c"
+        },
+        "reference/mcp.mdx": {
+          "sourceHash": "78e2cf7e1c1af3cbb870b790aa32bdcfde3992ae08800a15c1c132f4d550ba77"
+        },
+        "reference/quotas.mdx": {
+          "sourceHash": "997a6370dd49c228740b6dada94906c6b5dcca842d3817c901860bdcd1993711"
+        }
+      },
+      "ui": {
+        "nav.anchor.Dashboard": {
+          "hash": "67b696468610b879ed7f224dbf6b0861f27e39d20454cb9d7af1ec52d3e5eeaa",
+          "value": "Панель управления"
+        },
+        "nav.anchor.Examples": {
+          "hash": "e68ee04dff59551b7d1ae07a2f8a00dc61d841628948da3d2781630706a05e92",
+          "value": "Примеры"
+        },
+        "nav.anchor.Main Site": {
+          "hash": "4f968bcbfc47d922f1617681e52b4a6e8229536b8ae790cd6c701cf65225b3f6",
+          "value": "Главный сайт"
+        },
+        "nav.anchor.Status": {
+          "hash": "920e413c7d411b61ef3e8c63b1cb6ad058d5f95f8b481dbafe60248387d8c355",
+          "value": "Статус"
+        },
+        "nav.anchor.Support": {
+          "hash": "be91940b79f469101df9a50544b6873aa5509a12f1f93f1cb5e3be3990d344b3",
+          "value": "Поддержка"
+        },
+        "nav.group.Account": {
+          "hash": "7e1b0d5641f2640ce9a953ec231eea2c27a2a7633f7d3c273e5735e2b30c10b7",
+          "value": "Аккаунт"
+        },
+        "nav.group.Avatars": {
+          "hash": "fedfdc14d4f7bbb074125ae1a49a323061f4c58bcc8141c4d69d3cea20f2e048",
+          "value": "Аватары"
+        },
+        "nav.group.Examples": {
+          "hash": "e68ee04dff59551b7d1ae07a2f8a00dc61d841628948da3d2781630706a05e92",
+          "value": "Примеры"
+        },
+        "nav.group.Inference": {
+          "hash": "ae5b8a4c6ac9aa79b9fa5676a05734984afeba28277a24d2f3baffa9354ccc7f",
+          "value": "Инференс"
+        },
+        "nav.group.Integrations": {
+          "hash": "090512d93fcc3c0d307d0c5760823992c4670ced80eb4464aa6c97c71b456891",
+          "value": "Интеграции"
+        },
+        "nav.group.Realtime": {
+          "hash": "c8cdbd2d94cf9a22ce917b7df573babc0adbb529bd49c1fb95b99f791eb9d00d",
+          "value": "В реальном времени"
+        },
+        "nav.group.Reference": {
+          "hash": "71bf90935fc231d20126e2087eeb583c6aa419fc3dd1b6847bfe376b9200eaa0",
+          "value": "Справочник"
+        },
+        "nav.navbar.Dashboard": {
+          "hash": "67b696468610b879ed7f224dbf6b0861f27e39d20454cb9d7af1ec52d3e5eeaa",
+          "value": "Панель управления"
+        },
+        "nav.navbar.Support": {
+          "hash": "be91940b79f469101df9a50544b6873aa5509a12f1f93f1cb5e3be3990d344b3",
+          "value": "Поддержка"
+        },
+        "nav.tab.API Reference": {
+          "hash": "0b40234a6136f15dedcace3b83580ce8c12f511d2344edcc03075f2dc1852e3d",
+          "value": "Справочник API"
+        },
+        "nav.tab.Docs": {
+          "hash": "7af023c43013b9a53fbff7dd4b5821588bba3319308878229740489152c43f6d",
+          "value": "Документация"
+        },
+        "supportedModels.header.Model": {
+          "hash": "5e2c614c23f02239bc03c6c04fcb681950f9e72bf8fdff6be79c79841cbb10c0",
+          "value": "Модель"
+        },
+        "supportedModels.header.Provider": {
+          "hash": "472590ae974d4c1f44b3780df0b152d9119f076c61bfb3e8cb6affd7889ac0a8",
+          "value": "Провайдер"
+        },
+        "supportedModels.header.Type": {
+          "hash": "baaddf70fb5d432b8bd948ef91d6f910124a6d138edae4d5f000c4610ddc8eae",
+          "value": "Тип"
+        },
+        "supportedModels.type.3D": {
+          "hash": "fcffba9828157b107d2a65ae7dfc288eb1d7ccd70196e2ef2ea88f79f0190b4e",
+          "value": "3D"
+        },
+        "supportedModels.type.Audio": {
+          "hash": "bc1b88907d3b748af99cb9d4ffc07a0118dad5dab21a9dbdcc5a17a09641364a",
+          "value": "Аудио"
+        },
+        "supportedModels.type.Image": {
+          "hash": "1aa4cb0bcca76e92e30677e809bb3d4b5c066715ef4d558184e319496bcc5125",
+          "value": "Изображение"
+        },
+        "supportedModels.type.Text": {
+          "hash": "71988c4d8e0803ba4519f0b2864c1331c14a1890bf8694e251379177bfedb5c3",
+          "value": "Текст"
+        },
+        "supportedModels.type.Video": {
+          "hash": "d534be829e32196b4d1e53b67103cf1e376b1d60071857572598c196abfefbc6",
+          "value": "Видео"
+        }
+      }
+    },
+    "sv": {
+      "pages": {
+        "guides/assets.mdx": {
+          "sourceHash": "1f5e0fad358d20b5726f77da87ed0a56cb3ba27cf5d0b7859f0bb3d1be745322"
+        },
+        "guides/authentication.mdx": {
+          "sourceHash": "b73fb9286a1d4ebd04e419c38518bd7d994bd385605bf8a0b8940c9830143b81"
+        },
+        "guides/avatar-source-images.mdx": {
+          "sourceHash": "ded784324cbf3da30e7e4d5b6ff910e47fa7da5f15727e79deb76ab5bbd4176a"
+        },
+        "guides/avatars.mdx": {
+          "sourceHash": "8a6d66e693144eaa80da9273465b84e29a2d1241dc051d47af3d4b5597fb9a25"
+        },
+        "guides/compliance.mdx": {
+          "sourceHash": "8140ad36e281ad8e36b81a16662ebe19f55563ad0650a45e92e37cc1f3b2aaed"
+        },
+        "guides/embeds.mdx": {
+          "sourceHash": "6fd2606404e9f76315c1bd67fce466d5fed0196b1a4d7ff8a5fe0fd0bd0db07d"
+        },
+        "guides/generate-image.mdx": {
+          "sourceHash": "0a4f3e4469f5617100b955a6dc897ea04c79f41eb0da8e27cd664acc49e6b3eb"
+        },
+        "guides/generate-video.mdx": {
+          "sourceHash": "0c85a878e8d9584261baf8f345c28854217e40fa518f6deb2cff47791eacd03b"
+        },
+        "guides/image-to-video.mdx": {
+          "sourceHash": "34305bb64a26f190de7d922499da82965be98e7b859e7483d56154e4392c3d7b"
+        },
+        "guides/livekit-agents.mdx": {
+          "sourceHash": "40e8de1bb127ef7b203981f289c1b834669ffd61f114630e800e35d8523574a6"
+        },
+        "guides/model-inference.mdx": {
+          "sourceHash": "f81bc59f38e913841af195d1433c77435ad45cec3b3c6f0123cc623018009ddd"
+        },
+        "guides/models.mdx": {
+          "sourceHash": "608ddd2b27a891e4caf943e02aba1b8ef33ce6a4a444afaaa6059579fb528aa0"
+        },
+        "guides/more-integrations.mdx": {
+          "sourceHash": "755d9145feb31dd8f51cbdac2a000c0abfe5aeb5606210738169335e53c3e61b"
+        },
+        "guides/pipecat.mdx": {
+          "sourceHash": "1600944c236551cced105d8512c39c1597eabe5108c176548be7f1543d1a4679"
+        },
+        "guides/runs.mdx": {
+          "sourceHash": "88f538adb7ce4790ef216bd7c4c8df51f95dfb6b7c0adc740e5818d6d41771d5"
+        },
+        "guides/usage.mdx": {
+          "sourceHash": "c532b3750a1b2ec3b9f25dfc25e4558f17899ca62ce744eb18503726bff4b64c"
+        },
+        "index.mdx": {
+          "sourceHash": "46d66796f1a55c36206838c8dbb75998356180319683c5368a647649532957cd"
+        },
+        "quickstart.mdx": {
+          "sourceHash": "34f7dbfe295e05cb75dc11dc1961d47b6a89b8f5ad49e0554b07317c55d4852d"
+        },
+        "reference/comfyui.mdx": {
+          "sourceHash": "bc2f96f8ecbd1f05961413628c16a9cf0c6f2aae364222ec798b9fdba9596415"
+        },
+        "reference/errors.mdx": {
+          "sourceHash": "f8bca0954098b64f93b677367b461c1138add59e00289c434fa702390fdbe26c"
+        },
+        "reference/mcp.mdx": {
+          "sourceHash": "78e2cf7e1c1af3cbb870b790aa32bdcfde3992ae08800a15c1c132f4d550ba77"
+        },
+        "reference/quotas.mdx": {
+          "sourceHash": "997a6370dd49c228740b6dada94906c6b5dcca842d3817c901860bdcd1993711"
+        }
+      },
+      "ui": {
+        "nav.anchor.Dashboard": {
+          "hash": "67b696468610b879ed7f224dbf6b0861f27e39d20454cb9d7af1ec52d3e5eeaa",
+          "value": "Instrumentpanel"
+        },
+        "nav.anchor.Examples": {
+          "hash": "e68ee04dff59551b7d1ae07a2f8a00dc61d841628948da3d2781630706a05e92",
+          "value": "Exempel"
+        },
+        "nav.anchor.Main Site": {
+          "hash": "4f968bcbfc47d922f1617681e52b4a6e8229536b8ae790cd6c701cf65225b3f6",
+          "value": "Huvudwebbplats"
+        },
+        "nav.anchor.Status": {
+          "hash": "920e413c7d411b61ef3e8c63b1cb6ad058d5f95f8b481dbafe60248387d8c355",
+          "value": "Status"
+        },
+        "nav.anchor.Support": {
+          "hash": "be91940b79f469101df9a50544b6873aa5509a12f1f93f1cb5e3be3990d344b3",
+          "value": "Support"
+        },
+        "nav.group.Account": {
+          "hash": "7e1b0d5641f2640ce9a953ec231eea2c27a2a7633f7d3c273e5735e2b30c10b7",
+          "value": "Konto"
+        },
+        "nav.group.Avatars": {
+          "hash": "fedfdc14d4f7bbb074125ae1a49a323061f4c58bcc8141c4d69d3cea20f2e048",
+          "value": "Avatarer"
+        },
+        "nav.group.Examples": {
+          "hash": "e68ee04dff59551b7d1ae07a2f8a00dc61d841628948da3d2781630706a05e92",
+          "value": "Exempel"
+        },
+        "nav.group.Inference": {
+          "hash": "ae5b8a4c6ac9aa79b9fa5676a05734984afeba28277a24d2f3baffa9354ccc7f",
+          "value": "Inferens"
+        },
+        "nav.group.Integrations": {
+          "hash": "090512d93fcc3c0d307d0c5760823992c4670ced80eb4464aa6c97c71b456891",
+          "value": "Integrationer"
+        },
+        "nav.group.Realtime": {
+          "hash": "c8cdbd2d94cf9a22ce917b7df573babc0adbb529bd49c1fb95b99f791eb9d00d",
+          "value": "Realtid"
+        },
+        "nav.group.Reference": {
+          "hash": "71bf90935fc231d20126e2087eeb583c6aa419fc3dd1b6847bfe376b9200eaa0",
+          "value": "Referens"
+        },
+        "nav.navbar.Dashboard": {
+          "hash": "67b696468610b879ed7f224dbf6b0861f27e39d20454cb9d7af1ec52d3e5eeaa",
+          "value": "Instrumentpanel"
+        },
+        "nav.navbar.Support": {
+          "hash": "be91940b79f469101df9a50544b6873aa5509a12f1f93f1cb5e3be3990d344b3",
+          "value": "Support"
+        },
+        "nav.tab.API Reference": {
+          "hash": "0b40234a6136f15dedcace3b83580ce8c12f511d2344edcc03075f2dc1852e3d",
+          "value": "API-referens"
+        },
+        "nav.tab.Docs": {
+          "hash": "7af023c43013b9a53fbff7dd4b5821588bba3319308878229740489152c43f6d",
+          "value": "Dokumentation"
+        },
+        "supportedModels.header.Model": {
+          "hash": "5e2c614c23f02239bc03c6c04fcb681950f9e72bf8fdff6be79c79841cbb10c0",
+          "value": "Modell"
+        },
+        "supportedModels.header.Provider": {
+          "hash": "472590ae974d4c1f44b3780df0b152d9119f076c61bfb3e8cb6affd7889ac0a8",
+          "value": "Leverantör"
+        },
+        "supportedModels.header.Type": {
+          "hash": "baaddf70fb5d432b8bd948ef91d6f910124a6d138edae4d5f000c4610ddc8eae",
+          "value": "Typ"
+        },
+        "supportedModels.type.3D": {
+          "hash": "fcffba9828157b107d2a65ae7dfc288eb1d7ccd70196e2ef2ea88f79f0190b4e",
+          "value": "3D"
+        },
+        "supportedModels.type.Audio": {
+          "hash": "bc1b88907d3b748af99cb9d4ffc07a0118dad5dab21a9dbdcc5a17a09641364a",
+          "value": "Ljud"
+        },
+        "supportedModels.type.Image": {
+          "hash": "1aa4cb0bcca76e92e30677e809bb3d4b5c066715ef4d558184e319496bcc5125",
+          "value": "Bild"
+        },
+        "supportedModels.type.Text": {
+          "hash": "71988c4d8e0803ba4519f0b2864c1331c14a1890bf8694e251379177bfedb5c3",
+          "value": "Text"
+        },
+        "supportedModels.type.Video": {
+          "hash": "d534be829e32196b4d1e53b67103cf1e376b1d60071857572598c196abfefbc6",
+          "value": "Video"
+        }
+      }
+    },
+    "th": {
+      "pages": {
+        "guides/assets.mdx": {
+          "sourceHash": "1f5e0fad358d20b5726f77da87ed0a56cb3ba27cf5d0b7859f0bb3d1be745322"
+        },
+        "guides/authentication.mdx": {
+          "sourceHash": "b73fb9286a1d4ebd04e419c38518bd7d994bd385605bf8a0b8940c9830143b81"
+        },
+        "guides/avatar-source-images.mdx": {
+          "sourceHash": "ded784324cbf3da30e7e4d5b6ff910e47fa7da5f15727e79deb76ab5bbd4176a"
+        },
+        "guides/avatars.mdx": {
+          "sourceHash": "8a6d66e693144eaa80da9273465b84e29a2d1241dc051d47af3d4b5597fb9a25"
+        },
+        "guides/compliance.mdx": {
+          "sourceHash": "8140ad36e281ad8e36b81a16662ebe19f55563ad0650a45e92e37cc1f3b2aaed"
+        },
+        "guides/embeds.mdx": {
+          "sourceHash": "6fd2606404e9f76315c1bd67fce466d5fed0196b1a4d7ff8a5fe0fd0bd0db07d"
+        },
+        "guides/generate-image.mdx": {
+          "sourceHash": "0a4f3e4469f5617100b955a6dc897ea04c79f41eb0da8e27cd664acc49e6b3eb"
+        },
+        "guides/generate-video.mdx": {
+          "sourceHash": "0c85a878e8d9584261baf8f345c28854217e40fa518f6deb2cff47791eacd03b"
+        },
+        "guides/image-to-video.mdx": {
+          "sourceHash": "34305bb64a26f190de7d922499da82965be98e7b859e7483d56154e4392c3d7b"
+        },
+        "guides/livekit-agents.mdx": {
+          "sourceHash": "40e8de1bb127ef7b203981f289c1b834669ffd61f114630e800e35d8523574a6"
+        },
+        "guides/model-inference.mdx": {
+          "sourceHash": "f81bc59f38e913841af195d1433c77435ad45cec3b3c6f0123cc623018009ddd"
+        },
+        "guides/models.mdx": {
+          "sourceHash": "608ddd2b27a891e4caf943e02aba1b8ef33ce6a4a444afaaa6059579fb528aa0"
+        },
+        "guides/more-integrations.mdx": {
+          "sourceHash": "755d9145feb31dd8f51cbdac2a000c0abfe5aeb5606210738169335e53c3e61b"
+        },
+        "guides/pipecat.mdx": {
+          "sourceHash": "1600944c236551cced105d8512c39c1597eabe5108c176548be7f1543d1a4679"
+        },
+        "guides/runs.mdx": {
+          "sourceHash": "88f538adb7ce4790ef216bd7c4c8df51f95dfb6b7c0adc740e5818d6d41771d5"
+        },
+        "guides/usage.mdx": {
+          "sourceHash": "c532b3750a1b2ec3b9f25dfc25e4558f17899ca62ce744eb18503726bff4b64c"
+        },
+        "index.mdx": {
+          "sourceHash": "46d66796f1a55c36206838c8dbb75998356180319683c5368a647649532957cd"
+        },
+        "quickstart.mdx": {
+          "sourceHash": "34f7dbfe295e05cb75dc11dc1961d47b6a89b8f5ad49e0554b07317c55d4852d"
+        },
+        "reference/comfyui.mdx": {
+          "sourceHash": "bc2f96f8ecbd1f05961413628c16a9cf0c6f2aae364222ec798b9fdba9596415"
+        },
+        "reference/errors.mdx": {
+          "sourceHash": "f8bca0954098b64f93b677367b461c1138add59e00289c434fa702390fdbe26c"
+        },
+        "reference/mcp.mdx": {
+          "sourceHash": "78e2cf7e1c1af3cbb870b790aa32bdcfde3992ae08800a15c1c132f4d550ba77"
+        },
+        "reference/quotas.mdx": {
+          "sourceHash": "997a6370dd49c228740b6dada94906c6b5dcca842d3817c901860bdcd1993711"
+        }
+      },
+      "ui": {
+        "nav.anchor.Dashboard": {
+          "hash": "67b696468610b879ed7f224dbf6b0861f27e39d20454cb9d7af1ec52d3e5eeaa",
+          "value": "แดชบอร์ด"
+        },
+        "nav.anchor.Examples": {
+          "hash": "e68ee04dff59551b7d1ae07a2f8a00dc61d841628948da3d2781630706a05e92",
+          "value": "ตัวอย่าง"
+        },
+        "nav.anchor.Main Site": {
+          "hash": "4f968bcbfc47d922f1617681e52b4a6e8229536b8ae790cd6c701cf65225b3f6",
+          "value": "เว็บไซต์หลัก"
+        },
+        "nav.anchor.Status": {
+          "hash": "920e413c7d411b61ef3e8c63b1cb6ad058d5f95f8b481dbafe60248387d8c355",
+          "value": "สถานะ"
+        },
+        "nav.anchor.Support": {
+          "hash": "be91940b79f469101df9a50544b6873aa5509a12f1f93f1cb5e3be3990d344b3",
+          "value": "การสนับสนุน"
+        },
+        "nav.group.Account": {
+          "hash": "7e1b0d5641f2640ce9a953ec231eea2c27a2a7633f7d3c273e5735e2b30c10b7",
+          "value": "บัญชี"
+        },
+        "nav.group.Avatars": {
+          "hash": "fedfdc14d4f7bbb074125ae1a49a323061f4c58bcc8141c4d69d3cea20f2e048",
+          "value": "อวตาร"
+        },
+        "nav.group.Examples": {
+          "hash": "e68ee04dff59551b7d1ae07a2f8a00dc61d841628948da3d2781630706a05e92",
+          "value": "ตัวอย่าง"
+        },
+        "nav.group.Inference": {
+          "hash": "ae5b8a4c6ac9aa79b9fa5676a05734984afeba28277a24d2f3baffa9354ccc7f",
+          "value": "การอนุมาน"
+        },
+        "nav.group.Integrations": {
+          "hash": "090512d93fcc3c0d307d0c5760823992c4670ced80eb4464aa6c97c71b456891",
+          "value": "การผสานรวม"
+        },
+        "nav.group.Realtime": {
+          "hash": "c8cdbd2d94cf9a22ce917b7df573babc0adbb529bd49c1fb95b99f791eb9d00d",
+          "value": "เรียลไทม์"
+        },
+        "nav.group.Reference": {
+          "hash": "71bf90935fc231d20126e2087eeb583c6aa419fc3dd1b6847bfe376b9200eaa0",
+          "value": "ข้อมูลอ้างอิง"
+        },
+        "nav.navbar.Dashboard": {
+          "hash": "67b696468610b879ed7f224dbf6b0861f27e39d20454cb9d7af1ec52d3e5eeaa",
+          "value": "แดชบอร์ด"
+        },
+        "nav.navbar.Support": {
+          "hash": "be91940b79f469101df9a50544b6873aa5509a12f1f93f1cb5e3be3990d344b3",
+          "value": "การสนับสนุน"
+        },
+        "nav.tab.API Reference": {
+          "hash": "0b40234a6136f15dedcace3b83580ce8c12f511d2344edcc03075f2dc1852e3d",
+          "value": "ข้อมูลอ้างอิง API"
+        },
+        "nav.tab.Docs": {
+          "hash": "7af023c43013b9a53fbff7dd4b5821588bba3319308878229740489152c43f6d",
+          "value": "เอกสาร"
+        },
+        "supportedModels.header.Model": {
+          "hash": "5e2c614c23f02239bc03c6c04fcb681950f9e72bf8fdff6be79c79841cbb10c0",
+          "value": "โมเดล"
+        },
+        "supportedModels.header.Provider": {
+          "hash": "472590ae974d4c1f44b3780df0b152d9119f076c61bfb3e8cb6affd7889ac0a8",
+          "value": "ผู้ให้บริการ"
+        },
+        "supportedModels.header.Type": {
+          "hash": "baaddf70fb5d432b8bd948ef91d6f910124a6d138edae4d5f000c4610ddc8eae",
+          "value": "ประเภท"
+        },
+        "supportedModels.type.3D": {
+          "hash": "fcffba9828157b107d2a65ae7dfc288eb1d7ccd70196e2ef2ea88f79f0190b4e",
+          "value": "3D"
+        },
+        "supportedModels.type.Audio": {
+          "hash": "bc1b88907d3b748af99cb9d4ffc07a0118dad5dab21a9dbdcc5a17a09641364a",
+          "value": "เสียง"
+        },
+        "supportedModels.type.Image": {
+          "hash": "1aa4cb0bcca76e92e30677e809bb3d4b5c066715ef4d558184e319496bcc5125",
+          "value": "ภาพ"
+        },
+        "supportedModels.type.Text": {
+          "hash": "71988c4d8e0803ba4519f0b2864c1331c14a1890bf8694e251379177bfedb5c3",
+          "value": "ข้อความ"
+        },
+        "supportedModels.type.Video": {
+          "hash": "d534be829e32196b4d1e53b67103cf1e376b1d60071857572598c196abfefbc6",
+          "value": "วิดีโอ"
+        }
+      }
+    },
+    "tr": {
+      "pages": {
+        "guides/assets.mdx": {
+          "sourceHash": "1f5e0fad358d20b5726f77da87ed0a56cb3ba27cf5d0b7859f0bb3d1be745322"
+        },
+        "guides/authentication.mdx": {
+          "sourceHash": "b73fb9286a1d4ebd04e419c38518bd7d994bd385605bf8a0b8940c9830143b81"
+        },
+        "guides/avatar-source-images.mdx": {
+          "sourceHash": "ded784324cbf3da30e7e4d5b6ff910e47fa7da5f15727e79deb76ab5bbd4176a"
+        },
+        "guides/avatars.mdx": {
+          "sourceHash": "8a6d66e693144eaa80da9273465b84e29a2d1241dc051d47af3d4b5597fb9a25"
+        },
+        "guides/compliance.mdx": {
+          "sourceHash": "8140ad36e281ad8e36b81a16662ebe19f55563ad0650a45e92e37cc1f3b2aaed"
+        },
+        "guides/embeds.mdx": {
+          "sourceHash": "6fd2606404e9f76315c1bd67fce466d5fed0196b1a4d7ff8a5fe0fd0bd0db07d"
+        },
+        "guides/generate-image.mdx": {
+          "sourceHash": "0a4f3e4469f5617100b955a6dc897ea04c79f41eb0da8e27cd664acc49e6b3eb"
+        },
+        "guides/generate-video.mdx": {
+          "sourceHash": "0c85a878e8d9584261baf8f345c28854217e40fa518f6deb2cff47791eacd03b"
+        },
+        "guides/image-to-video.mdx": {
+          "sourceHash": "34305bb64a26f190de7d922499da82965be98e7b859e7483d56154e4392c3d7b"
+        },
+        "guides/livekit-agents.mdx": {
+          "sourceHash": "40e8de1bb127ef7b203981f289c1b834669ffd61f114630e800e35d8523574a6"
+        },
+        "guides/model-inference.mdx": {
+          "sourceHash": "f81bc59f38e913841af195d1433c77435ad45cec3b3c6f0123cc623018009ddd"
+        },
+        "guides/models.mdx": {
+          "sourceHash": "608ddd2b27a891e4caf943e02aba1b8ef33ce6a4a444afaaa6059579fb528aa0"
+        },
+        "guides/more-integrations.mdx": {
+          "sourceHash": "755d9145feb31dd8f51cbdac2a000c0abfe5aeb5606210738169335e53c3e61b"
+        },
+        "guides/pipecat.mdx": {
+          "sourceHash": "1600944c236551cced105d8512c39c1597eabe5108c176548be7f1543d1a4679"
+        },
+        "guides/runs.mdx": {
+          "sourceHash": "88f538adb7ce4790ef216bd7c4c8df51f95dfb6b7c0adc740e5818d6d41771d5"
+        },
+        "guides/usage.mdx": {
+          "sourceHash": "c532b3750a1b2ec3b9f25dfc25e4558f17899ca62ce744eb18503726bff4b64c"
+        },
+        "index.mdx": {
+          "sourceHash": "46d66796f1a55c36206838c8dbb75998356180319683c5368a647649532957cd"
+        },
+        "quickstart.mdx": {
+          "sourceHash": "34f7dbfe295e05cb75dc11dc1961d47b6a89b8f5ad49e0554b07317c55d4852d"
+        },
+        "reference/comfyui.mdx": {
+          "sourceHash": "bc2f96f8ecbd1f05961413628c16a9cf0c6f2aae364222ec798b9fdba9596415"
+        },
+        "reference/errors.mdx": {
+          "sourceHash": "f8bca0954098b64f93b677367b461c1138add59e00289c434fa702390fdbe26c"
+        },
+        "reference/mcp.mdx": {
+          "sourceHash": "78e2cf7e1c1af3cbb870b790aa32bdcfde3992ae08800a15c1c132f4d550ba77"
+        },
+        "reference/quotas.mdx": {
+          "sourceHash": "997a6370dd49c228740b6dada94906c6b5dcca842d3817c901860bdcd1993711"
+        }
+      },
+      "ui": {
+        "nav.anchor.Dashboard": {
+          "hash": "67b696468610b879ed7f224dbf6b0861f27e39d20454cb9d7af1ec52d3e5eeaa",
+          "value": "Kontrol paneli"
+        },
+        "nav.anchor.Examples": {
+          "hash": "e68ee04dff59551b7d1ae07a2f8a00dc61d841628948da3d2781630706a05e92",
+          "value": "Örnekler"
+        },
+        "nav.anchor.Main Site": {
+          "hash": "4f968bcbfc47d922f1617681e52b4a6e8229536b8ae790cd6c701cf65225b3f6",
+          "value": "Ana site"
+        },
+        "nav.anchor.Status": {
+          "hash": "920e413c7d411b61ef3e8c63b1cb6ad058d5f95f8b481dbafe60248387d8c355",
+          "value": "Durum"
+        },
+        "nav.anchor.Support": {
+          "hash": "be91940b79f469101df9a50544b6873aa5509a12f1f93f1cb5e3be3990d344b3",
+          "value": "Destek"
+        },
+        "nav.group.Account": {
+          "hash": "7e1b0d5641f2640ce9a953ec231eea2c27a2a7633f7d3c273e5735e2b30c10b7",
+          "value": "Hesap"
+        },
+        "nav.group.Avatars": {
+          "hash": "fedfdc14d4f7bbb074125ae1a49a323061f4c58bcc8141c4d69d3cea20f2e048",
+          "value": "Avatarlar"
+        },
+        "nav.group.Examples": {
+          "hash": "e68ee04dff59551b7d1ae07a2f8a00dc61d841628948da3d2781630706a05e92",
+          "value": "Örnekler"
+        },
+        "nav.group.Inference": {
+          "hash": "ae5b8a4c6ac9aa79b9fa5676a05734984afeba28277a24d2f3baffa9354ccc7f",
+          "value": "Çıkarım"
+        },
+        "nav.group.Integrations": {
+          "hash": "090512d93fcc3c0d307d0c5760823992c4670ced80eb4464aa6c97c71b456891",
+          "value": "Entegrasyonlar"
+        },
+        "nav.group.Realtime": {
+          "hash": "c8cdbd2d94cf9a22ce917b7df573babc0adbb529bd49c1fb95b99f791eb9d00d",
+          "value": "Gerçek zamanlı"
+        },
+        "nav.group.Reference": {
+          "hash": "71bf90935fc231d20126e2087eeb583c6aa419fc3dd1b6847bfe376b9200eaa0",
+          "value": "Başvuru"
+        },
+        "nav.navbar.Dashboard": {
+          "hash": "67b696468610b879ed7f224dbf6b0861f27e39d20454cb9d7af1ec52d3e5eeaa",
+          "value": "Kontrol paneli"
+        },
+        "nav.navbar.Support": {
+          "hash": "be91940b79f469101df9a50544b6873aa5509a12f1f93f1cb5e3be3990d344b3",
+          "value": "Destek"
+        },
+        "nav.tab.API Reference": {
+          "hash": "0b40234a6136f15dedcace3b83580ce8c12f511d2344edcc03075f2dc1852e3d",
+          "value": "API başvurusu"
+        },
+        "nav.tab.Docs": {
+          "hash": "7af023c43013b9a53fbff7dd4b5821588bba3319308878229740489152c43f6d",
+          "value": "Belgeler"
+        },
+        "supportedModels.header.Model": {
+          "hash": "5e2c614c23f02239bc03c6c04fcb681950f9e72bf8fdff6be79c79841cbb10c0",
+          "value": "Model"
+        },
+        "supportedModels.header.Provider": {
+          "hash": "472590ae974d4c1f44b3780df0b152d9119f076c61bfb3e8cb6affd7889ac0a8",
+          "value": "Sağlayıcı"
+        },
+        "supportedModels.header.Type": {
+          "hash": "baaddf70fb5d432b8bd948ef91d6f910124a6d138edae4d5f000c4610ddc8eae",
+          "value": "Tür"
+        },
+        "supportedModels.type.3D": {
+          "hash": "fcffba9828157b107d2a65ae7dfc288eb1d7ccd70196e2ef2ea88f79f0190b4e",
+          "value": "3D"
+        },
+        "supportedModels.type.Audio": {
+          "hash": "bc1b88907d3b748af99cb9d4ffc07a0118dad5dab21a9dbdcc5a17a09641364a",
+          "value": "Ses"
+        },
+        "supportedModels.type.Image": {
+          "hash": "1aa4cb0bcca76e92e30677e809bb3d4b5c066715ef4d558184e319496bcc5125",
+          "value": "Görsel"
+        },
+        "supportedModels.type.Text": {
+          "hash": "71988c4d8e0803ba4519f0b2864c1331c14a1890bf8694e251379177bfedb5c3",
+          "value": "Metin"
+        },
+        "supportedModels.type.Video": {
+          "hash": "d534be829e32196b4d1e53b67103cf1e376b1d60071857572598c196abfefbc6",
+          "value": "Video"
+        }
+      }
+    },
+    "vi": {
+      "pages": {
+        "guides/assets.mdx": {
+          "sourceHash": "1f5e0fad358d20b5726f77da87ed0a56cb3ba27cf5d0b7859f0bb3d1be745322"
+        },
+        "guides/authentication.mdx": {
+          "sourceHash": "b73fb9286a1d4ebd04e419c38518bd7d994bd385605bf8a0b8940c9830143b81"
+        },
+        "guides/avatar-source-images.mdx": {
+          "sourceHash": "ded784324cbf3da30e7e4d5b6ff910e47fa7da5f15727e79deb76ab5bbd4176a"
+        },
+        "guides/avatars.mdx": {
+          "sourceHash": "8a6d66e693144eaa80da9273465b84e29a2d1241dc051d47af3d4b5597fb9a25"
+        },
+        "guides/compliance.mdx": {
+          "sourceHash": "8140ad36e281ad8e36b81a16662ebe19f55563ad0650a45e92e37cc1f3b2aaed"
+        },
+        "guides/embeds.mdx": {
+          "sourceHash": "6fd2606404e9f76315c1bd67fce466d5fed0196b1a4d7ff8a5fe0fd0bd0db07d"
+        },
+        "guides/generate-image.mdx": {
+          "sourceHash": "0a4f3e4469f5617100b955a6dc897ea04c79f41eb0da8e27cd664acc49e6b3eb"
+        },
+        "guides/generate-video.mdx": {
+          "sourceHash": "0c85a878e8d9584261baf8f345c28854217e40fa518f6deb2cff47791eacd03b"
+        },
+        "guides/image-to-video.mdx": {
+          "sourceHash": "34305bb64a26f190de7d922499da82965be98e7b859e7483d56154e4392c3d7b"
+        },
+        "guides/livekit-agents.mdx": {
+          "sourceHash": "40e8de1bb127ef7b203981f289c1b834669ffd61f114630e800e35d8523574a6"
+        },
+        "guides/model-inference.mdx": {
+          "sourceHash": "f81bc59f38e913841af195d1433c77435ad45cec3b3c6f0123cc623018009ddd"
+        },
+        "guides/models.mdx": {
+          "sourceHash": "608ddd2b27a891e4caf943e02aba1b8ef33ce6a4a444afaaa6059579fb528aa0"
+        },
+        "guides/more-integrations.mdx": {
+          "sourceHash": "755d9145feb31dd8f51cbdac2a000c0abfe5aeb5606210738169335e53c3e61b"
+        },
+        "guides/pipecat.mdx": {
+          "sourceHash": "1600944c236551cced105d8512c39c1597eabe5108c176548be7f1543d1a4679"
+        },
+        "guides/runs.mdx": {
+          "sourceHash": "88f538adb7ce4790ef216bd7c4c8df51f95dfb6b7c0adc740e5818d6d41771d5"
+        },
+        "guides/usage.mdx": {
+          "sourceHash": "c532b3750a1b2ec3b9f25dfc25e4558f17899ca62ce744eb18503726bff4b64c"
+        },
+        "index.mdx": {
+          "sourceHash": "46d66796f1a55c36206838c8dbb75998356180319683c5368a647649532957cd"
+        },
+        "quickstart.mdx": {
+          "sourceHash": "34f7dbfe295e05cb75dc11dc1961d47b6a89b8f5ad49e0554b07317c55d4852d"
+        },
+        "reference/comfyui.mdx": {
+          "sourceHash": "bc2f96f8ecbd1f05961413628c16a9cf0c6f2aae364222ec798b9fdba9596415"
+        },
+        "reference/errors.mdx": {
+          "sourceHash": "f8bca0954098b64f93b677367b461c1138add59e00289c434fa702390fdbe26c"
+        },
+        "reference/mcp.mdx": {
+          "sourceHash": "78e2cf7e1c1af3cbb870b790aa32bdcfde3992ae08800a15c1c132f4d550ba77"
+        },
+        "reference/quotas.mdx": {
+          "sourceHash": "997a6370dd49c228740b6dada94906c6b5dcca842d3817c901860bdcd1993711"
+        }
+      },
+      "ui": {
+        "nav.anchor.Dashboard": {
+          "hash": "67b696468610b879ed7f224dbf6b0861f27e39d20454cb9d7af1ec52d3e5eeaa",
+          "value": "Bảng điều khiển"
+        },
+        "nav.anchor.Examples": {
+          "hash": "e68ee04dff59551b7d1ae07a2f8a00dc61d841628948da3d2781630706a05e92",
+          "value": "Ví dụ"
+        },
+        "nav.anchor.Main Site": {
+          "hash": "4f968bcbfc47d922f1617681e52b4a6e8229536b8ae790cd6c701cf65225b3f6",
+          "value": "Trang chính"
+        },
+        "nav.anchor.Status": {
+          "hash": "920e413c7d411b61ef3e8c63b1cb6ad058d5f95f8b481dbafe60248387d8c355",
+          "value": "Trạng thái"
+        },
+        "nav.anchor.Support": {
+          "hash": "be91940b79f469101df9a50544b6873aa5509a12f1f93f1cb5e3be3990d344b3",
+          "value": "Hỗ trợ"
+        },
+        "nav.group.Account": {
+          "hash": "7e1b0d5641f2640ce9a953ec231eea2c27a2a7633f7d3c273e5735e2b30c10b7",
+          "value": "Tài khoản"
+        },
+        "nav.group.Avatars": {
+          "hash": "fedfdc14d4f7bbb074125ae1a49a323061f4c58bcc8141c4d69d3cea20f2e048",
+          "value": "Avatar"
+        },
+        "nav.group.Examples": {
+          "hash": "e68ee04dff59551b7d1ae07a2f8a00dc61d841628948da3d2781630706a05e92",
+          "value": "Ví dụ"
+        },
+        "nav.group.Inference": {
+          "hash": "ae5b8a4c6ac9aa79b9fa5676a05734984afeba28277a24d2f3baffa9354ccc7f",
+          "value": "Suy luận"
+        },
+        "nav.group.Integrations": {
+          "hash": "090512d93fcc3c0d307d0c5760823992c4670ced80eb4464aa6c97c71b456891",
+          "value": "Tích hợp"
+        },
+        "nav.group.Realtime": {
+          "hash": "c8cdbd2d94cf9a22ce917b7df573babc0adbb529bd49c1fb95b99f791eb9d00d",
+          "value": "Thời gian thực"
+        },
+        "nav.group.Reference": {
+          "hash": "71bf90935fc231d20126e2087eeb583c6aa419fc3dd1b6847bfe376b9200eaa0",
+          "value": "Tham khảo"
+        },
+        "nav.navbar.Dashboard": {
+          "hash": "67b696468610b879ed7f224dbf6b0861f27e39d20454cb9d7af1ec52d3e5eeaa",
+          "value": "Bảng điều khiển"
+        },
+        "nav.navbar.Support": {
+          "hash": "be91940b79f469101df9a50544b6873aa5509a12f1f93f1cb5e3be3990d344b3",
+          "value": "Hỗ trợ"
+        },
+        "nav.tab.API Reference": {
+          "hash": "0b40234a6136f15dedcace3b83580ce8c12f511d2344edcc03075f2dc1852e3d",
+          "value": "Tài liệu tham khảo API"
+        },
+        "nav.tab.Docs": {
+          "hash": "7af023c43013b9a53fbff7dd4b5821588bba3319308878229740489152c43f6d",
+          "value": "Tài liệu"
+        },
+        "supportedModels.header.Model": {
+          "hash": "5e2c614c23f02239bc03c6c04fcb681950f9e72bf8fdff6be79c79841cbb10c0",
+          "value": "Mô hình"
+        },
+        "supportedModels.header.Provider": {
+          "hash": "472590ae974d4c1f44b3780df0b152d9119f076c61bfb3e8cb6affd7889ac0a8",
+          "value": "Nhà cung cấp"
+        },
+        "supportedModels.header.Type": {
+          "hash": "baaddf70fb5d432b8bd948ef91d6f910124a6d138edae4d5f000c4610ddc8eae",
+          "value": "Loại"
+        },
+        "supportedModels.type.3D": {
+          "hash": "fcffba9828157b107d2a65ae7dfc288eb1d7ccd70196e2ef2ea88f79f0190b4e",
+          "value": "3D"
+        },
+        "supportedModels.type.Audio": {
+          "hash": "bc1b88907d3b748af99cb9d4ffc07a0118dad5dab21a9dbdcc5a17a09641364a",
+          "value": "Âm thanh"
+        },
+        "supportedModels.type.Image": {
+          "hash": "1aa4cb0bcca76e92e30677e809bb3d4b5c066715ef4d558184e319496bcc5125",
+          "value": "Hình ảnh"
+        },
+        "supportedModels.type.Text": {
+          "hash": "71988c4d8e0803ba4519f0b2864c1331c14a1890bf8694e251379177bfedb5c3",
+          "value": "Văn bản"
+        },
+        "supportedModels.type.Video": {
+          "hash": "d534be829e32196b4d1e53b67103cf1e376b1d60071857572598c196abfefbc6",
+          "value": "Video"
+        }
+      }
+    },
+    "zh": {
+      "pages": {
+        "guides/assets.mdx": {
+          "sourceHash": "1f5e0fad358d20b5726f77da87ed0a56cb3ba27cf5d0b7859f0bb3d1be745322"
+        },
+        "guides/authentication.mdx": {
+          "sourceHash": "b73fb9286a1d4ebd04e419c38518bd7d994bd385605bf8a0b8940c9830143b81"
+        },
+        "guides/avatar-source-images.mdx": {
+          "sourceHash": "ded784324cbf3da30e7e4d5b6ff910e47fa7da5f15727e79deb76ab5bbd4176a"
+        },
+        "guides/avatars.mdx": {
+          "sourceHash": "8a6d66e693144eaa80da9273465b84e29a2d1241dc051d47af3d4b5597fb9a25"
+        },
+        "guides/compliance.mdx": {
+          "sourceHash": "8140ad36e281ad8e36b81a16662ebe19f55563ad0650a45e92e37cc1f3b2aaed"
+        },
+        "guides/embeds.mdx": {
+          "sourceHash": "6fd2606404e9f76315c1bd67fce466d5fed0196b1a4d7ff8a5fe0fd0bd0db07d"
+        },
+        "guides/generate-image.mdx": {
+          "sourceHash": "0a4f3e4469f5617100b955a6dc897ea04c79f41eb0da8e27cd664acc49e6b3eb"
+        },
+        "guides/generate-video.mdx": {
+          "sourceHash": "0c85a878e8d9584261baf8f345c28854217e40fa518f6deb2cff47791eacd03b"
+        },
+        "guides/image-to-video.mdx": {
+          "sourceHash": "34305bb64a26f190de7d922499da82965be98e7b859e7483d56154e4392c3d7b"
+        },
+        "guides/livekit-agents.mdx": {
+          "sourceHash": "40e8de1bb127ef7b203981f289c1b834669ffd61f114630e800e35d8523574a6"
+        },
+        "guides/model-inference.mdx": {
+          "sourceHash": "f81bc59f38e913841af195d1433c77435ad45cec3b3c6f0123cc623018009ddd"
+        },
+        "guides/models.mdx": {
+          "sourceHash": "608ddd2b27a891e4caf943e02aba1b8ef33ce6a4a444afaaa6059579fb528aa0"
+        },
+        "guides/more-integrations.mdx": {
+          "sourceHash": "755d9145feb31dd8f51cbdac2a000c0abfe5aeb5606210738169335e53c3e61b"
+        },
+        "guides/pipecat.mdx": {
+          "sourceHash": "1600944c236551cced105d8512c39c1597eabe5108c176548be7f1543d1a4679"
+        },
+        "guides/runs.mdx": {
+          "sourceHash": "88f538adb7ce4790ef216bd7c4c8df51f95dfb6b7c0adc740e5818d6d41771d5"
+        },
+        "guides/usage.mdx": {
+          "sourceHash": "c532b3750a1b2ec3b9f25dfc25e4558f17899ca62ce744eb18503726bff4b64c"
+        },
+        "index.mdx": {
+          "sourceHash": "46d66796f1a55c36206838c8dbb75998356180319683c5368a647649532957cd"
+        },
+        "quickstart.mdx": {
+          "sourceHash": "34f7dbfe295e05cb75dc11dc1961d47b6a89b8f5ad49e0554b07317c55d4852d"
+        },
+        "reference/comfyui.mdx": {
+          "sourceHash": "bc2f96f8ecbd1f05961413628c16a9cf0c6f2aae364222ec798b9fdba9596415"
+        },
+        "reference/errors.mdx": {
+          "sourceHash": "f8bca0954098b64f93b677367b461c1138add59e00289c434fa702390fdbe26c"
+        },
+        "reference/mcp.mdx": {
+          "sourceHash": "78e2cf7e1c1af3cbb870b790aa32bdcfde3992ae08800a15c1c132f4d550ba77"
+        },
+        "reference/quotas.mdx": {
+          "sourceHash": "997a6370dd49c228740b6dada94906c6b5dcca842d3817c901860bdcd1993711"
+        }
+      },
+      "ui": {
+        "nav.anchor.Dashboard": {
+          "hash": "67b696468610b879ed7f224dbf6b0861f27e39d20454cb9d7af1ec52d3e5eeaa",
+          "value": "控制台"
+        },
+        "nav.anchor.Examples": {
+          "hash": "e68ee04dff59551b7d1ae07a2f8a00dc61d841628948da3d2781630706a05e92",
+          "value": "示例"
+        },
+        "nav.anchor.Main Site": {
+          "hash": "4f968bcbfc47d922f1617681e52b4a6e8229536b8ae790cd6c701cf65225b3f6",
+          "value": "主站"
+        },
+        "nav.anchor.Status": {
+          "hash": "920e413c7d411b61ef3e8c63b1cb6ad058d5f95f8b481dbafe60248387d8c355",
+          "value": "状态"
+        },
+        "nav.anchor.Support": {
+          "hash": "be91940b79f469101df9a50544b6873aa5509a12f1f93f1cb5e3be3990d344b3",
+          "value": "支持"
+        },
+        "nav.group.Account": {
+          "hash": "7e1b0d5641f2640ce9a953ec231eea2c27a2a7633f7d3c273e5735e2b30c10b7",
+          "value": "账户"
+        },
+        "nav.group.Avatars": {
+          "hash": "fedfdc14d4f7bbb074125ae1a49a323061f4c58bcc8141c4d69d3cea20f2e048",
+          "value": "虚拟形象"
+        },
+        "nav.group.Examples": {
+          "hash": "e68ee04dff59551b7d1ae07a2f8a00dc61d841628948da3d2781630706a05e92",
+          "value": "示例"
+        },
+        "nav.group.Inference": {
+          "hash": "ae5b8a4c6ac9aa79b9fa5676a05734984afeba28277a24d2f3baffa9354ccc7f",
+          "value": "推理"
+        },
+        "nav.group.Integrations": {
+          "hash": "090512d93fcc3c0d307d0c5760823992c4670ced80eb4464aa6c97c71b456891",
+          "value": "集成"
+        },
+        "nav.group.Realtime": {
+          "hash": "c8cdbd2d94cf9a22ce917b7df573babc0adbb529bd49c1fb95b99f791eb9d00d",
+          "value": "实时"
+        },
+        "nav.group.Reference": {
+          "hash": "71bf90935fc231d20126e2087eeb583c6aa419fc3dd1b6847bfe376b9200eaa0",
+          "value": "参考"
+        },
+        "nav.navbar.Dashboard": {
+          "hash": "67b696468610b879ed7f224dbf6b0861f27e39d20454cb9d7af1ec52d3e5eeaa",
+          "value": "控制台"
+        },
+        "nav.navbar.Support": {
+          "hash": "be91940b79f469101df9a50544b6873aa5509a12f1f93f1cb5e3be3990d344b3",
+          "value": "支持"
+        },
+        "nav.tab.API Reference": {
+          "hash": "0b40234a6136f15dedcace3b83580ce8c12f511d2344edcc03075f2dc1852e3d",
+          "value": "API 参考"
+        },
+        "nav.tab.Docs": {
+          "hash": "7af023c43013b9a53fbff7dd4b5821588bba3319308878229740489152c43f6d",
+          "value": "文档"
+        },
+        "supportedModels.header.Model": {
+          "hash": "5e2c614c23f02239bc03c6c04fcb681950f9e72bf8fdff6be79c79841cbb10c0",
+          "value": "模型"
+        },
+        "supportedModels.header.Provider": {
+          "hash": "472590ae974d4c1f44b3780df0b152d9119f076c61bfb3e8cb6affd7889ac0a8",
+          "value": "提供方"
+        },
+        "supportedModels.header.Type": {
+          "hash": "baaddf70fb5d432b8bd948ef91d6f910124a6d138edae4d5f000c4610ddc8eae",
+          "value": "类型"
+        },
+        "supportedModels.type.3D": {
+          "hash": "fcffba9828157b107d2a65ae7dfc288eb1d7ccd70196e2ef2ea88f79f0190b4e",
+          "value": "3D"
+        },
+        "supportedModels.type.Audio": {
+          "hash": "bc1b88907d3b748af99cb9d4ffc07a0118dad5dab21a9dbdcc5a17a09641364a",
+          "value": "音频"
+        },
+        "supportedModels.type.Image": {
+          "hash": "1aa4cb0bcca76e92e30677e809bb3d4b5c066715ef4d558184e319496bcc5125",
+          "value": "图像"
+        },
+        "supportedModels.type.Text": {
+          "hash": "71988c4d8e0803ba4519f0b2864c1331c14a1890bf8694e251379177bfedb5c3",
+          "value": "文本"
+        },
+        "supportedModels.type.Video": {
+          "hash": "d534be829e32196b4d1e53b67103cf1e376b1d60071857572598c196abfefbc6",
+          "value": "视频"
+        }
+      }
+    },
+    "zh-TW": {
+      "pages": {
+        "guides/assets.mdx": {
+          "sourceHash": "1f5e0fad358d20b5726f77da87ed0a56cb3ba27cf5d0b7859f0bb3d1be745322"
+        },
+        "guides/authentication.mdx": {
+          "sourceHash": "b73fb9286a1d4ebd04e419c38518bd7d994bd385605bf8a0b8940c9830143b81"
+        },
+        "guides/avatar-source-images.mdx": {
+          "sourceHash": "ded784324cbf3da30e7e4d5b6ff910e47fa7da5f15727e79deb76ab5bbd4176a"
+        },
+        "guides/avatars.mdx": {
+          "sourceHash": "8a6d66e693144eaa80da9273465b84e29a2d1241dc051d47af3d4b5597fb9a25"
+        },
+        "guides/compliance.mdx": {
+          "sourceHash": "8140ad36e281ad8e36b81a16662ebe19f55563ad0650a45e92e37cc1f3b2aaed"
+        },
+        "guides/embeds.mdx": {
+          "sourceHash": "6fd2606404e9f76315c1bd67fce466d5fed0196b1a4d7ff8a5fe0fd0bd0db07d"
+        },
+        "guides/generate-image.mdx": {
+          "sourceHash": "0a4f3e4469f5617100b955a6dc897ea04c79f41eb0da8e27cd664acc49e6b3eb"
+        },
+        "guides/generate-video.mdx": {
+          "sourceHash": "0c85a878e8d9584261baf8f345c28854217e40fa518f6deb2cff47791eacd03b"
+        },
+        "guides/image-to-video.mdx": {
+          "sourceHash": "34305bb64a26f190de7d922499da82965be98e7b859e7483d56154e4392c3d7b"
+        },
+        "guides/livekit-agents.mdx": {
+          "sourceHash": "40e8de1bb127ef7b203981f289c1b834669ffd61f114630e800e35d8523574a6"
+        },
+        "guides/model-inference.mdx": {
+          "sourceHash": "f81bc59f38e913841af195d1433c77435ad45cec3b3c6f0123cc623018009ddd"
+        },
+        "guides/models.mdx": {
+          "sourceHash": "608ddd2b27a891e4caf943e02aba1b8ef33ce6a4a444afaaa6059579fb528aa0"
+        },
+        "guides/more-integrations.mdx": {
+          "sourceHash": "755d9145feb31dd8f51cbdac2a000c0abfe5aeb5606210738169335e53c3e61b"
+        },
+        "guides/pipecat.mdx": {
+          "sourceHash": "1600944c236551cced105d8512c39c1597eabe5108c176548be7f1543d1a4679"
+        },
+        "guides/runs.mdx": {
+          "sourceHash": "88f538adb7ce4790ef216bd7c4c8df51f95dfb6b7c0adc740e5818d6d41771d5"
+        },
+        "guides/usage.mdx": {
+          "sourceHash": "c532b3750a1b2ec3b9f25dfc25e4558f17899ca62ce744eb18503726bff4b64c"
+        },
+        "index.mdx": {
+          "sourceHash": "46d66796f1a55c36206838c8dbb75998356180319683c5368a647649532957cd"
+        },
+        "quickstart.mdx": {
+          "sourceHash": "34f7dbfe295e05cb75dc11dc1961d47b6a89b8f5ad49e0554b07317c55d4852d"
+        },
+        "reference/comfyui.mdx": {
+          "sourceHash": "bc2f96f8ecbd1f05961413628c16a9cf0c6f2aae364222ec798b9fdba9596415"
+        },
+        "reference/errors.mdx": {
+          "sourceHash": "f8bca0954098b64f93b677367b461c1138add59e00289c434fa702390fdbe26c"
+        },
+        "reference/mcp.mdx": {
+          "sourceHash": "78e2cf7e1c1af3cbb870b790aa32bdcfde3992ae08800a15c1c132f4d550ba77"
+        },
+        "reference/quotas.mdx": {
+          "sourceHash": "997a6370dd49c228740b6dada94906c6b5dcca842d3817c901860bdcd1993711"
+        }
+      },
+      "ui": {
+        "nav.anchor.Dashboard": {
+          "hash": "67b696468610b879ed7f224dbf6b0861f27e39d20454cb9d7af1ec52d3e5eeaa",
+          "value": "儀表板"
+        },
+        "nav.anchor.Examples": {
+          "hash": "e68ee04dff59551b7d1ae07a2f8a00dc61d841628948da3d2781630706a05e92",
+          "value": "範例"
+        },
+        "nav.anchor.Main Site": {
+          "hash": "4f968bcbfc47d922f1617681e52b4a6e8229536b8ae790cd6c701cf65225b3f6",
+          "value": "主網站"
+        },
+        "nav.anchor.Status": {
+          "hash": "920e413c7d411b61ef3e8c63b1cb6ad058d5f95f8b481dbafe60248387d8c355",
+          "value": "狀態"
+        },
+        "nav.anchor.Support": {
+          "hash": "be91940b79f469101df9a50544b6873aa5509a12f1f93f1cb5e3be3990d344b3",
+          "value": "支援"
+        },
+        "nav.group.Account": {
+          "hash": "7e1b0d5641f2640ce9a953ec231eea2c27a2a7633f7d3c273e5735e2b30c10b7",
+          "value": "帳戶"
+        },
+        "nav.group.Avatars": {
+          "hash": "fedfdc14d4f7bbb074125ae1a49a323061f4c58bcc8141c4d69d3cea20f2e048",
+          "value": "虛擬人像"
+        },
+        "nav.group.Examples": {
+          "hash": "e68ee04dff59551b7d1ae07a2f8a00dc61d841628948da3d2781630706a05e92",
+          "value": "範例"
+        },
+        "nav.group.Inference": {
+          "hash": "ae5b8a4c6ac9aa79b9fa5676a05734984afeba28277a24d2f3baffa9354ccc7f",
+          "value": "推論"
+        },
+        "nav.group.Integrations": {
+          "hash": "090512d93fcc3c0d307d0c5760823992c4670ced80eb4464aa6c97c71b456891",
+          "value": "整合"
+        },
+        "nav.group.Realtime": {
+          "hash": "c8cdbd2d94cf9a22ce917b7df573babc0adbb529bd49c1fb95b99f791eb9d00d",
+          "value": "即時"
+        },
+        "nav.group.Reference": {
+          "hash": "71bf90935fc231d20126e2087eeb583c6aa419fc3dd1b6847bfe376b9200eaa0",
+          "value": "參考資料"
+        },
+        "nav.navbar.Dashboard": {
+          "hash": "67b696468610b879ed7f224dbf6b0861f27e39d20454cb9d7af1ec52d3e5eeaa",
+          "value": "儀表板"
+        },
+        "nav.navbar.Support": {
+          "hash": "be91940b79f469101df9a50544b6873aa5509a12f1f93f1cb5e3be3990d344b3",
+          "value": "支援"
+        },
+        "nav.tab.API Reference": {
+          "hash": "0b40234a6136f15dedcace3b83580ce8c12f511d2344edcc03075f2dc1852e3d",
+          "value": "API 參考"
+        },
+        "nav.tab.Docs": {
+          "hash": "7af023c43013b9a53fbff7dd4b5821588bba3319308878229740489152c43f6d",
+          "value": "文件"
+        },
+        "supportedModels.header.Model": {
+          "hash": "5e2c614c23f02239bc03c6c04fcb681950f9e72bf8fdff6be79c79841cbb10c0",
+          "value": "模型"
+        },
+        "supportedModels.header.Provider": {
+          "hash": "472590ae974d4c1f44b3780df0b152d9119f076c61bfb3e8cb6affd7889ac0a8",
+          "value": "提供者"
+        },
+        "supportedModels.header.Type": {
+          "hash": "baaddf70fb5d432b8bd948ef91d6f910124a6d138edae4d5f000c4610ddc8eae",
+          "value": "類型"
+        },
+        "supportedModels.type.3D": {
+          "hash": "fcffba9828157b107d2a65ae7dfc288eb1d7ccd70196e2ef2ea88f79f0190b4e",
+          "value": "3D"
+        },
+        "supportedModels.type.Audio": {
+          "hash": "bc1b88907d3b748af99cb9d4ffc07a0118dad5dab21a9dbdcc5a17a09641364a",
+          "value": "音訊"
+        },
+        "supportedModels.type.Image": {
+          "hash": "1aa4cb0bcca76e92e30677e809bb3d4b5c066715ef4d558184e319496bcc5125",
+          "value": "影像"
+        },
+        "supportedModels.type.Text": {
+          "hash": "71988c4d8e0803ba4519f0b2864c1331c14a1890bf8694e251379177bfedb5c3",
+          "value": "文字"
+        },
+        "supportedModels.type.Video": {
+          "hash": "d534be829e32196b4d1e53b67103cf1e376b1d60071857572598c196abfefbc6",
+          "value": "影片"
+        }
+      }
+    }
+  }
+}

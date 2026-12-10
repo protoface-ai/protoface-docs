@@ -1,0 +1,83 @@
+---
+title: "Protoface API"
+description: "En uygun fiyatlı üretken yapay zekâ modelleri ve gerçek zamanlı avatarlar tek bir API üzerinden."
+---
+
+<div
+  style={{
+    border: "1px solid rgba(12, 13, 14, 0.10)",
+    borderRadius: "12px",
+    marginBottom: "2rem",
+    marginTop: "0.5rem",
+    overflow: "hidden"
+  }}
+>
+  <img
+    src="/images/home/studio-video-still.webp"
+    alt="Üretilen bir Protoface videosundan kare"
+    style={{ display: "block", height: "auto", margin: 0, width: "100%" }}
+  />
+</div>
+
+Protoface; video, görsel, konuşma, müzik, 3D varlıklar ve gerçek zamanlı avatarlar için önde gelen modelleri tek bir API anahtarı üzerinden çalıştıran, uygun maliyetli bir üretken medya çıkarım platformudur. Artık en uygun fiyatlı [Seedance 2.5 API](/tr/guides/generate-video) ile.
+
+## Çıkarım
+
+Video oluşturmak için başlatma ve sonucu alma olmak üzere iki çağrı yeterlidir. Aşağıdaki örnekte Seedance 2.5, eşzamanlı sesle birlikte 720p çözünürlükte sekiz saniyelik video oluşturur.
+
+```bash
+curl -X POST https://api.protoface.com/v1/run/bytedance/seedance-2.5 \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "operation": "video.generate",
+    "prompt": "A wide shot of a sailboat crossing a quiet bay at sunrise.",
+    "duration": 8,
+    "resolution": "720p",
+    "aspect_ratio": "16:9",
+    "generate_audio": true
+  }'
+```
+
+İstek hemen bir run ID döndürür; işlem tamamlandığında dosya `GET /v1/runs/{id}` üzerinden alınabilir.
+
+```json
+{
+  "id": "run_...",
+  "status": "completed",
+  "video": {
+    "url": "https://...",
+    "content_type": "video/mp4",
+    "file_name": "output.mp4"
+  }
+}
+```
+
+Tüm modeller bu düzeni izler. Yalnızca gövde değişir; gövdeyi modelin [katalog girdisine](/tr/guides/models) göre oluşturursunuz. [MiniMax H3 çıkarım hızlı başlangıç kılavuzu](/tr/guides/model-inference) tüm adımları uygular; ayrıca [görselden videoya örneği](/tr/guides/image-to-video) de bulabilirsiniz.
+
+## Gerçek zamanlı
+
+Protoface Realtime, ses aracınızın zaten ürettiği sesi kullanarak ona gerçek zamanlı bir yüz ekler. Diller arasında ve konuşmadan konuşmaya ya da ayrı STT, LLM ve TTS bileşenlerinden oluşan tüm işlem hatlarında çalışır. LiveKit veya Pipecat eklentisini, desteklenen başka bir platformu ya da REST API'yi kullanın. [Gerçek zamanlı hızlı başlangıç kılavuzu](/tr/quickstart), LiveKit aracısına canlı bir avatar ekler.
+
+## Sonraki adımlar
+
+<Columns cols={2}>
+  <Card title="Çıkarım hızlı başlangıç kılavuzu" href="/tr/guides/model-inference" icon="rocket">
+    curl, Python veya JavaScript ile MiniMax H3 videosu oluşturun.
+  </Card>
+  <Card title="Model kataloğu" href="/tr/guides/models" icon="layers">
+    Tüm modellere göz atın ve her birinin girdi sözleşmesini inceleyin.
+  </Card>
+  <Card title="Gerçek zamanlı hızlı başlangıç kılavuzu" href="/tr/quickstart" icon="radio">
+    Canlı avatarla bir LiveKit aracısı çalıştırın.
+  </Card>
+  <Card title="Diğer entegrasyonlar" href="/tr/guides/more-integrations" icon="blocks">
+    Pipecat, Agora, Vapi ve diğerleri için başlangıç örnekleri.
+  </Card>
+  <Card title="Avatarlar" href="/tr/guides/avatars" icon="user-round">
+    Gerçek zamanlı oturumlar için avatar oluşturun ve yönetin.
+  </Card>
+  <Card title="Hatalar" href="/tr/reference/errors" icon="triangle-alert">
+    Kararlı hata kodları, hız sınırları ve yeniden deneme işlemleri.
+  </Card>
+</Columns>

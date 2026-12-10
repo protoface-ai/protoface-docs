@@ -1,0 +1,43 @@
+---
+title: "Een video genereren"
+description: "Genereer een video met Seedance 2.5, inclusief gesynchroniseerde audio."
+---
+
+Tekst-naar-video is één verzoek. In het onderstaande voorbeeld genereert Seedance 2.5 op basis van een tekstprompt een video van acht seconden in 720p met gesynchroniseerde audio.
+
+```bash
+curl -X POST https://api.protoface.com/v1/run/bytedance/seedance-2.5 \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "operation": "video.generate",
+    "prompt": "A wide shot of a sailboat crossing a quiet bay at sunrise.",
+    "duration": 8,
+    "resolution": "720p",
+    "aspect_ratio": "16:9",
+    "generate_audio": true
+  }'
+```
+
+Het verzoek retourneert direct een run-ID. De clip verschijnt op `video.url` zodra `status` de waarde `completed` bereikt.
+
+```bash
+curl https://api.protoface.com/v1/runs/run_... \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+```json
+{
+  "id": "run_...",
+  "status": "completed",
+  "video": {
+    "url": "https://...",
+    "content_type": "video/mp4",
+    "file_name": "output.mp4"
+  }
+}
+```
+
+Gebruik voor goedkopere conceptversies een kortere `duration` of stel `resolution` in op `480p`. Bekijk de [actuele modeltarieven](https://protoface.com/pricing) voor prijzen per duur en resolutie.
+
+Aanvraagbody's zijn niet uitwisselbaar tussen videomodellen. Seedance 2.5 gebruikt `duration` en `resolution` en vereist `operation` om `video.generate` te selecteren. MiniMax H3 gebruikt `duration_seconds` en `quality`; de [snelstartgids voor inferentie](/nl/guides/model-inference) bevat de volledige generatiereeks. Stel elke body samen op basis van het [aanvraagschema](/nl/guides/models#request-schemas).

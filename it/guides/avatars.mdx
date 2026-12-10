@@ -1,0 +1,69 @@
+---
+title: "Avatar"
+sidebarTitle: "Panoramica"
+description: "Crea, elenca e usa avatar nelle sessioni in tempo reale."
+---
+
+Ogni sessione in tempo reale usa un avatar. Inizia con l’avatar standard
+`av_stock_001` mentre verifichi la creazione della sessione e l’instradamento dei contenuti multimediali,
+poi passa a un avatar personalizzato creato dalla dashboard o tramite API.
+
+La creazione è asincrona. Carichi un ritratto PNG o JPEG e l’avatar deve raggiungere `status: "ready"` prima che una sessione possa usarlo.
+[Immagini sorgente](/it/guides/avatar-source-images) include esempi di ritratti
+che vengono elaborati correttamente e di quelli che non superano la procedura.
+
+## Creare un avatar {#create-an-avatar}
+
+```bash
+curl -X POST https://api.protoface.com/v1/avatars \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -F "image=@portrait.png" \
+  -F "name=Demo Avatar"
+```
+
+Il ritratto deve mostrare chiaramente un volto rivolto in avanti o un soggetto simile a un volto. Evita occlusioni marcate, ritagli estremi, illuminazione intensa e
+volti multipli. Se la creazione ha esito `"failed"`, il motivo è indicato in `failure_reason`.
+
+## Elencare gli avatar
+
+```bash
+curl https://api.protoface.com/v1/avatars \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+## Recuperare un avatar
+
+```bash
+curl https://api.protoface.com/v1/avatars/av_... \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+Interroga questo endpoint finché `status` non raggiunge `ready` o `failed`.
+
+## Usare un avatar
+
+Passa l’ID di un avatar pronto al plugin LiveKit:
+
+```python
+from livekit.plugins import protoface
+
+avatar = protoface.AvatarSession(avatar_id="av_stock_001")
+```
+
+L’avatar viene avviato prima della sessione dell’agente. Una volta in esecuzione,
+`avatar.session_id` contiene l’ID Protoface `sess_...` e
+`GET /v1/sessions/{id}` restituisce `status` e `usage`. Termina la sessione con
+`await avatar.aclose()` o `POST /v1/sessions/{id}/end`.
+La guida [LiveKit Agents](/it/guides/livekit-agents) descrive il plugin nel dettaglio.
+
+Senza il plugin, passa l’ID dell’avatar a `POST /v1/sessions` nel campo
+`avatar_id`. La struttura della richiesta è disponibile nella [documentazione di riferimento dell’API](/api-reference).
+
+## Eliminare un avatar
+
+```bash
+curl -X DELETE https://api.protoface.com/v1/avatars/av_... \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+L’eliminazione di un avatar personalizzato rimuove l’immagine sorgente e gli asset generati. I record delle sessioni passate e dell’utilizzo restano disponibili. Gli avatar standard non possono essere eliminati.

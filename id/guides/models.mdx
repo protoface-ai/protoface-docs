@@ -1,0 +1,154 @@
+---
+title: "Model"
+description: "Field, operasi, dan skema permintaan untuk setiap model."
+---
+
+import SupportedModels from '/snippets/id/supported-models.mdx';
+
+`GET /v1/models` adalah kontrak terkini untuk setiap model: operasi,
+skema permintaan, media yang diterima dan dikembalikan, serta
+ketersediaan. Kontrak ini berubah saat model ditambahkan dan dihentikan,
+jadi bacalah saat runtime, bukan dengan menetapkan daftar tetap. `id`
+suatu model berbentuk `publisher/model`, yang juga merupakan path untuk
+`POST /v1/run/{model_id}`.
+
+## Daftar model
+
+```bash
+curl https://api.protoface.com/v1/models \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+Setiap objek dalam `data` adalah kontrak untuk satu model.
+
+| Field | Arti |
+| --- | --- |
+| `id` | Nilai untuk `POST /v1/run/{model_id}` |
+| `owner` | Publisher, yang juga merupakan bagian pertama ID |
+| `display_name` / `description` | Label dan ringkasan yang mudah dibaca |
+| `family` | Mengelompokkan revisi dari model yang sama |
+| `aliases` | ID lain yang mengarah ke model ini |
+| `tags` | Label bebas seperti `video`, `generation`, `self-hosted` |
+| `operations` | Setiap operasi beserta peran input dan nama parameternya |
+| `request_schemas` | JSON Schema per operasi, jika disediakan oleh model |
+| `input_modalities` / `output_modalities` | Media yang diterima dan dikembalikan |
+| `execution_modes` | Cara model dijalankan |
+| `execution_targets` | `shared`, atau `dedicated` jika kapasitas dapat dipesan |
+| `pricing` | Cara model menghitung biaya, dijelaskan di [Penghitungan biaya](#metering) |
+| `available` | Apakah model menerima eksekusi |
+| `revision` / `contract_revision` | Versi model dan versi kontrak |
+| `output_quality_descriptions` | Catatan tentang tingkat kualitas, jika disediakan oleh model |
+
+Model dengan `available` bernilai `false` menolak eksekusi sebelum kredit
+apa pun dicadangkan, lalu mengembalikan `error.code: "model.not_available"`.
+
+## Filter berdasarkan hasil model
+
+Filter berdasarkan `output_modalities`, yang nilainya adalah `video`,
+`image`, `audio`, dan `model.3d`.
+
+```bash
+curl -s https://api.protoface.com/v1/models \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  | jq -r '.data[] | select(.output_modalities | contains(["video"])) | .id'
+```
+
+Model yang mengembalikan lebih dari satu jenis file cocok dengan lebih
+dari satu filter ini.
+
+## Ambil satu model
+
+```bash
+curl https://api.protoface.com/v1/models/minimax/minimax-h3 \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+Mengambil satu model akan mengembalikan field yang sama dengan entri
+model tersebut dalam daftar. `operations` dan `request_schemas`
+menentukan permintaannya.
+
+### Operasi {#operations}
+
+`operations` dikelompokkan berdasarkan nama operasi. Setiap operasi
+mendeklarasikan input medianya sebagai peran, nama parameternya, dan
+ketergantungan apa pun antarperan.
+
+```json
+{
+  "operations": {
+    "video.general": {
+      "required_input_roles": ["prompt"],
+      "input_roles": {
+        "prompt": { "types": ["text"], "modalities": ["text"] },
+        "first_frame": { "types": ["asset"], "modalities": ["image"], "max_count": 1 },
+        "last_frame": { "types": ["asset"], "modalities": ["image"], "max_count": 1 },
+        "reference": { "types": ["asset"], "modalities": ["image"], "max_count": 9 }
+      },
+      "parameter_names": ["aspect_ratio", "duration_seconds", "generate_audio", "quality", "style"],
+      "role_dependencies": { "last_frame": ["first_frame"] },
+      "output_modalities": ["video"]
+    }
+  }
+}
+```
+
+Pelanggaran terhadap `role_dependencies` mengembalikan
+`error.code: "run.input_role_dependency"`. Dalam contoh ini, `last_frame`
+memerlukan `first_frame`. Kombinasi yang tidak dapat diterima model
+mengembalikan `error.code: "run.input_role_conflict"` dan menyebutkan
+field yang terlibat.
+
+Model dengan beberapa operasi mewajibkan `operation` di setiap
+permintaan. Jika dihilangkan, respons mengembalikan
+`error.code: "run.operation_required"` beserta nama operasi yang valid.
+
+### Skema permintaan {#request-schemas}
+
+`request_schemas` berisi JSON Schema untuk setiap operasi, termasuk tipe,
+enum, nilai default, dan batas. `additionalProperties` bernilai `false`,
+jadi field yang tidak dikenal akan ditolak, bukan diabaikan.
+
+```json
+{
+  "request_schemas": {
+    "video.general": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["prompt"],
+      "properties": {
+        "prompt": { "type": "string" },
+        "duration_seconds": { "type": "integer", "minimum": 4, "maximum": 15, "default": 8 },
+        "quality": { "type": "string", "enum": ["480p", "768p", "2k"], "default": "480p" },
+        "first_frame": { "type": "string", "description": "A public URL, a data URI, or an asset id." }
+      }
+    }
+  }
+}
+```
+
+Batas dan enum ditetapkan untuk tiap model. Nilai di luar batas tersebut
+mengembalikan `error.code: "run.parameter_invalid"` dan menyebutkan
+field terkait.
+
+## Penghitungan biaya {#metering}
+
+`pricing` menjelaskan cara model menghitung biaya, bukan tarif yang
+dikenakan. `meter` bernilai `output_seconds`, yang menghitung biaya
+berdasarkan durasi output, atau `request`, yang mengenakan biaya tetap
+per panggilan.
+
+Beberapa model yang menghitung biaya berdasarkan durasi juga memiliki
+`rounding` dan `duration_basis`, yang menunjukkan apakah penghitungan
+menggunakan durasi yang diminta atau durasi yang dihasilkan. Model yang
+menghitung biaya per permintaan memiliki `minimum_credits`.
+
+[Kredit dan batas](/id/reference/quotas) menjelaskan biaya yang benar-benar
+dikenakan untuk suatu eksekusi.
+
+## Model yang didukung
+
+Tabel di bawah mencantumkan model inferensi yang didukung berdasarkan
+jenisnya. Untuk melihat model terbaru, kunjungi
+[protoface.com/models](https://protoface.com/models?utm_source=docs&utm_medium=referral&utm_campaign=models&utm_content=guides-models).
+
+<SupportedModels />

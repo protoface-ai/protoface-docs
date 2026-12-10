@@ -1,0 +1,215 @@
+---
+title: "Källbilder"
+description: "Krav på porträttbilder för att en avatar ska kunna skapas utan problem."
+---
+
+export const Shot = ({ src, alt, verdict, good }) => {
+  const isGood = typeof good === "boolean" ? good : verdict === "Good";
+  return (
+    <div
+      style={{
+        aspectRatio: "1 / 1",
+        border: `2px solid ${isGood ? "#16a34a" : "#dc2626"}`,
+        borderRadius: "12px",
+        overflow: "hidden",
+        position: "relative"
+      }}
+    >
+      <div
+        style={{
+          background: isGood ? "#16a34a" : "#dc2626",
+          borderRadius: "999px",
+          color: "white",
+          fontSize: "12px",
+          fontWeight: 700,
+          left: "12px",
+          padding: "4px 10px",
+          position: "absolute",
+          top: "12px",
+          zIndex: 1
+        }}
+      >
+        {verdict}
+      </div>
+      <img
+        src={src}
+        alt={alt}
+        style={{ display: "block", height: "100%", objectFit: "cover", width: "100%" }}
+      />
+    </div>
+  );
+};
+
+En avatar skapas från en enda stillbild: en verklig person, en animerad
+eller genererad figur, en maskot eller något syntetiskt. Det som avgör om
+skapandet lyckas är inte hur realistisk bilden är, utan om ansiktsdetekteringen
+kan hitta en komplett uppsättning ansiktsdrag.
+
+## Krav
+
+Ladda upp en PNG- eller JPEG-bild som uppfyller allt följande.
+
+- Ett ansikte i bilden, utan något annat som drar uppmärksamheten till sig.
+- Ett ansikte eller en ansiktsliknande form som är vänd rakt mot kameran, med båda
+  ögonen synliga.
+- En tydlig näsa eller näsrygg samt synlig mun, haka, kinder och
+  panna.
+- Ett ansikte som är tillräckligt stort för att kunna granskas, med utrymme runt huvudet så att inget
+  beskärs.
+- Jämn belysning över ansiktet.
+- En ren bild utan gränssnittselement, klistermärken, text eller vattenstämpel ovanpå.
+
+Stiliserade figurer, maskotar och syntetiska motiv bedöms enligt samma kriterier: två
+ögon, ett näsområde, en mun, en haka eller käke och ett huvud nära mitten av
+bilden.
+
+## Exempel på fungerande bilder
+
+<Columns cols={2}>
+  <Frame caption="Tydligt ansikte mitt i bilden">
+    <Shot
+      good={true}
+      verdict="Bra"
+      src="/images/avatar-source-guide/good.webp"
+      alt="Verkligt porträtt rakt framifrån, centrerat och med jämn belysning"
+    />
+  </Frame>
+
+  <Frame caption="Tydligt stiliserat ansikte">
+    <Shot
+      good={true}
+      verdict="Bra"
+      src="/images/avatar-source-guide/good-animated.png"
+      alt="Animerad figur rakt framifrån, centrerad, med synliga ögon, näsa, mun, haka och panna"
+    />
+  </Frame>
+
+  <Frame caption="Tydliga ansiktsdrag">
+    <Shot
+      good={true}
+      verdict="Bra"
+      src="/images/avatar-source-guide/good-animal.png"
+      alt="Maskot rakt framifrån, centrerad och med en tydlig ansiktsliknande form"
+    />
+  </Frame>
+
+  <Frame caption="Tydligt syntetiskt ansikte">
+    <Shot
+      good={true}
+      verdict="Bra"
+      src="/images/avatar-source-guide/good-synthetic.png"
+      alt="Syntetisk figur rakt framifrån, centrerad och med tydliga ögon, näsa, mun, haka och panna"
+    />
+  </Frame>
+</Columns>
+
+## Exempel på bilder som inte fungerar
+
+Var och en av dessa bilder döljer ansiktet på olika sätt. Det räcker med en av bristerna
+för att stoppa skapandet.
+
+<Columns cols={2}>
+  <Frame caption="Ansiktet är beskuret eller täckt">
+    <Shot
+      good={false}
+      verdict="Undvik"
+      src="/images/avatar-source-guide/bad-cropped.webp"
+      alt="Beskuret porträtt där ansiktet är delvis skymt"
+    />
+  </Frame>
+
+  <Frame caption="Ansiktet är vänt bort">
+    <Shot
+      good={false}
+      verdict="Undvik"
+      src="/images/avatar-source-guide/bad-side-profile.jpg"
+      alt="Porträtt i profil där ansiktet är vänt bort"
+    />
+  </Frame>
+
+  <Frame caption="Ansiktet ligger i skugga">
+    <Shot
+      good={false}
+      verdict="Undvik"
+      src="/images/avatar-source-guide/bad-harsh-lighting.jpg"
+      alt="Porträtt med starkt motljus och djupa skuggor i ansiktet"
+    />
+  </Frame>
+
+  <Frame caption="Ansiktet är för litet för att urskilja">
+    <Shot
+      good={false}
+      verdict="Undvik"
+      src="/images/avatar-source-guide/bad-animal-full-body.png"
+      alt="Djur i helfigur från sidan, utan ett tydligt ansikte vänt framåt"
+    />
+  </Frame>
+
+  <Frame caption="Normala ansiktsdrag saknas">
+    <Shot
+      good={false}
+      verdict="Undvik"
+      src="/images/avatar-source-guide/bad-screen-face.png"
+      alt="Syntetisk figur med en skärm som ansikte och utan tydlig näsa, mun, haka eller panna"
+    />
+  </Frame>
+
+  <Frame caption="Flera otydliga ansikten">
+    <Shot
+      good={false}
+      verdict="Undvik"
+      src="/images/avatar-source-guide/bad-animated-multiple.png"
+      alt="Animerad bild med flera ansikten, beskurna ansikten och skymda ansiktsdrag"
+    />
+  </Frame>
+</Columns>
+
+## Efter motivtyp
+
+Olika typer av motiv uppfyller kraven på olika sätt.
+
+### Verkliga personer
+
+Använd ett porträtt från huvud till axlar, med personen centrerad och vänd
+framåt. Ögon, näsa, mun, haka och panna ska alla vara synliga. Ett neutralt
+eller lätt leende ansiktsuttryck fungerar bäst. Undvik solglasögon,
+munskydd, händer i ansiktet, hår som täcker ögonen, starkt motljus,
+rörelseoskärpa och snäva beskärningar.
+
+### Animerade eller genererade figurer
+
+Animerade och AI-genererade figurer fungerar bra när de är komponerade som
+ett porträttfoto. Använd en enda figur, centrerad och vänd framåt, med tydliga
+ögon, näsa, mun, haka, panna och en symmetrisk huvudform. Undvik
+actionscener, gruppbilder, delvis synliga ansikten, dramatiska kameravinklar och
+rekvisita som täcker ansiktet.
+
+### Djur- eller maskotfigurer
+
+Avatarer med djur och maskotar fungerar bäst som porträtt av människoliknande maskotar,
+snarare än som vanliga djurfoton. Använd en figur vänd framåt med stora, synliga
+ögon, en centrerad nos eller näsa, en tydlig mun, kinder, en haka eller käke
+och en beskärning från huvud till axlar. Undvik djur i helfigur, sidovyer,
+små ansikten, röriga utomhusbakgrunder och husdjur med leksaker i
+munnen.
+
+### Syntetiska figurer
+
+Syntetiska figurer fungerar bäst med ett människoliknande eller maskotliknande
+ansikte. Använd en figur med två synliga ögon, en näsrygg eller näsliknande
+form, mun, haka, panna och ett symmetriskt huvud. Undvik ansikten som enbart består av skärmar,
+svarta visir, hjälmar utan synliga ansiktsdrag, reflekterande
+masker och abstrakta huvuden.
+
+## Om skapandet misslyckas
+
+En avatar med `status: "failed"` innehåller orsaken i `failure_reason`.
+Om inget ansikte upptäcktes är lösningen oftast en tydligare källa med ansiktet vänt framåt
+och mer framträdande ansiktsdrag, inte ett annat motiv.
+
+För stiliserade figurer, maskotar och syntetiska figurer bör varje nytt försök
+vara mer porträttlikt: synliga ögon, ett näsområde, en mun, en haka och en
+panna, utan något som skymmer ansiktet eller drar uppmärksamheten från det.
+
+Ladda upp bilden när den uppfyller kraven via
+[Skapa en avatar](/sv/guides/avatars#create-an-avatar).

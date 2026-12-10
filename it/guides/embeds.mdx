@@ -1,0 +1,134 @@
+---
+title: "Incorporamenti"
+description: "Condividi link, iframe e interfacce personalizzate per conversazioni dal vivo."
+---
+
+Gli incorporamenti consentono ai visitatori di parlare con un avatar pronto all'uso, personalizzato o standard. Protoface ospita la conversazione, quindi non è necessario creare un agente né inserire una chiave API nella pagina: basta un ID di incorporamento pubblico.
+
+Tutte e tre le opzioni condividono le stesse impostazioni, gli stessi crediti e gli stessi limiti.
+
+| Opzione | Funzione |
+| --- | --- |
+| Link di condivisione | Apre una pagina ospitata da Protoface che puoi inviare a chiunque. |
+| Incorporamento iframe | Inserisce l'avatar in una pagina del tuo sito. |
+| Interfaccia personalizzata | Integra la conversazione nella tua interfaccia con `protoface-client`. |
+
+## Incorporamento predefinito
+
+Ogni avatar pronto all'uso dispone di un incorporamento predefinito, abilitato su qualsiasi origine finché non viene limitato.
+
+1. Apri **Avatars** nella [dashboard](https://app.protoface.com).
+2. Seleziona un avatar pronto all'uso, quindi **Embed**.
+3. Trova l'incorporamento predefinito in **Current Embed**.
+
+Questo pannello consente di impostare l'introduzione, il posizionamento, i limiti della conversazione e le restrizioni di dominio. La voce e le istruzioni si trovano nell'avatar, in **Avatar Settings**, e si applicano ovunque venga utilizzato.
+
+## Incorporamenti aggiuntivi
+
+**New Embed** crea una seconda configurazione per un altro sito, ambiente o campagna. È abilitata per impostazione predefinita, con le restrizioni di dominio disattivate.
+
+Per limitarla, apri **Advanced Options**, attiva **Domain Restrictions** e aggiungi le origini in **Allowed Website Origins**. Un'origine comprende schema, host e porta facoltativa. Percorsi, stringhe di query, frammenti e caratteri jolly non sono accettati.
+
+| Accettato | Rifiutato |
+| --- | --- |
+| `https://acme.com` | `https://acme.com/products` |
+| `https://app.acme.com` | `https://acme.com/*` |
+| `http://localhost:3000` | `*.acme.com` |
+
+Inserisci un'origine per riga. Ogni dominio e sottodominio è distinto: `https://acme.com` non autorizza `https://www.acme.com`.
+
+Se le restrizioni sono disattivate, l'incorporamento funziona su qualsiasi sito web, una scelta pratica durante i test. Per gli incorporamenti di produzione, limita l'accesso alle origini che usi effettivamente.
+
+## Link di condivisione
+
+Il link di condivisione nel pannello Embed apre una pagina ospitata da Protoface. Non viene aggiunto nulla al tuo sito.
+
+## Incorporamento iframe
+
+Copia **Embed Code** dal pannello:
+
+```html
+<protoface-avatar embed-public-id="emb_..."></protoface-avatar>
+<script src="https://app.protoface.com/embed-widget.js" async></script>
+```
+
+Imposta **Placement** prima di copiare. Il posizionamento viene salvato nell'incorporamento e si applica ovunque usi quell'ID. **Inline** segue il flusso del documento. I quattro posizionamenti negli angoli restano visibili mentre i visitatori scorrono la pagina.
+
+Un incorporamento inline occupa tutta la larghezza disponibile e lo snippet include un rapporto d'aspetto ricavato dal ritratto. Puoi modificare entrambi con CSS.
+
+```css
+protoface-avatar {
+  width: min(100%, 720px);
+  aspect-ratio: 16 / 9;
+}
+```
+
+### Eventi dell'incorporamento
+
+L'elemento `<protoface-avatar>` invia eventi del browser man mano che procede la conversazione; puoi usarli per aggiornare la tua pagina. Segnalano lo stato senza controllarlo e l'incorporamento funziona anche se non ascolti gli eventi.
+
+```html
+<p id="avatar-status">Ready to talk</p>
+
+<script>
+  const avatar = document.querySelector("protoface-avatar");
+  const status = document.querySelector("#avatar-status");
+
+  avatar.addEventListener("protoface-avatar:conversation-started", () => {
+    status.textContent = "Conversation started";
+  });
+
+  avatar.addEventListener("protoface-avatar:ended", () => {
+    status.textContent = "Conversation ended";
+  });
+</script>
+```
+
+Ascolta gli eventi sull'elemento o su un elemento genitore. `detail` contiene il payload.
+
+| Evento | Quando | Contenuto utile di `detail` |
+| --- | --- | --- |
+| `protoface-avatar:config-loaded` | Il caricamento delle impostazioni è terminato | `enabled`, `avatarName`, `placement` |
+| `protoface-avatar:consent-changed` | La casella di consenso è stata modificata | `checked` |
+| `protoface-avatar:conversation-started` | La conversazione è stata creata | `room`, `expiresAt` |
+| `protoface-avatar:live` | La conversazione si è connessa | `room` |
+| `protoface-avatar:transcript` | Il visitatore o l'avatar parla (può essere inviato più volte) | `role`, `content`, `final` |
+| `protoface-avatar:ended` | La conversazione è terminata | `reason`, `failed` |
+| `protoface-avatar:error` | L'incorporamento non riesce a completare un'azione | `code`, `message` |
+| `protoface-avatar:closed` | Il visitatore nasconde un incorporamento nell'angolo | `reason` |
+| `protoface-avatar:reopened` | Il visitatore riapre un incorporamento nell'angolo | nessuno |
+
+Nei messaggi di trascrizione, `role` è `user` oppure `agent` e `final` diventa `true` quando quella parte della trascrizione è completa. `room` identifica la singola conversazione.
+
+## Interfaccia personalizzata
+
+Con `protoface-client` gestisci consenso, controlli, posizionamento, trascrizioni, errori e stato nel tuo layout. Parti dalla [guida rapida alle conversazioni](https://github.com/protoface-ai/protoface-quickstart-conversations) e sostituisci l'ID pubblico con quello del pannello Embed.
+
+Al frontend serve solo quell'ID. Le impostazioni di incorporamento e i limiti dell'account continuano ad applicarsi lato server.
+
+## Cosa vedono i visitatori
+
+L'iframe e il link di condivisione mostrano il ritratto e l'introduzione, poi richiedono il consenso e l'accesso al microfono. Un'interfaccia personalizzata presenta gli stessi passaggi con il proprio design. I visitatori possono terminare una conversazione in qualsiasi momento; le interfacce ospitate spiegano se l'incorporamento è disabilitato, il limite è esaurito o si è verificata un'interruzione del servizio.
+
+Protoface fornisce l'infrastruttura per gli avatar. Sei responsabile delle informative sull'IA appropriate per i visitatori, del consenso richiesto e del rispetto delle leggi applicabili quando condividi o incorpori un avatar.
+
+## Accesso e limiti
+
+Ogni conversazione consuma i crediti del proprietario dell'incorporamento e rientra nel suo limite di sessioni simultanee.
+
+| Controllo | Effetto |
+| --- | --- |
+| Deactivate | Impedisce nuove conversazioni, mantenendo le impostazioni |
+| Regenerate Link | Genera un nuovo ID pubblico e interrompe il funzionamento degli iframe, delle interfacce personalizzate e dei link di condivisione esistenti |
+| Starts per Hour | Limita il numero di nuove conversazioni nell'incorporamento |
+| Active per Visitor | Limita il numero di conversazioni simultanee per visitatore |
+| Max Seconds | Termina una conversazione dopo il tempo impostato, fino a 3,600 secondi |
+
+## Risoluzione dei problemi
+
+| Sintomo | Verifica |
+| --- | --- |
+| L'avatar non appare | Verifica che l'incorporamento sia abilitato. Se le restrizioni di dominio sono attive, controlla che l'origine della pagina sia in **Allowed Website Origins**. |
+| L'avatar non sente il visitatore | Verifica l'autorizzazione del browser per usare il microfono su questa origine, quindi ricarica la pagina. |
+| La conversazione non inizia | Controlla **Starts per Hour**, **Active per Visitor** e il saldo dei crediti dell'account. |
+| I vecchi link restituiscono 404 | L'ID pubblico è stato rigenerato. Apri **Avatars**, seleziona **Embed** e copia il link di condivisione o il codice di incorporamento attuale. |

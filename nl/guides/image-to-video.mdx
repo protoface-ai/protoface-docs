@@ -1,0 +1,27 @@
+---
+title: "Een afbeelding animeren"
+description: "Gebruik een stilstaand beeld als openingsframe voor een gegenereerde clip."
+---
+
+Een videomodel kan beginnen met een stilstaand beeld dat je aanlevert. De afbeelding gaat in het veld dat het model gebruikt voor een openingsframe, als openbare URL, data-URI of `asset_...`-ID. In het onderstaande voorbeeld noemt MiniMax H3 dit veld `first_frame`.
+
+```bash
+curl -X POST https://api.protoface.com/v1/run/minimax/minimax-h3 \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "prompt": "The sailboat holds course as morning light fills the bay.",
+    "duration_seconds": 8,
+    "quality": "768p",
+    "aspect_ratio": "16:9",
+    "first_frame": "https://example.com/sailboat.png"
+  }'
+```
+
+Zodra de run is voltooid, staat de clip in `video.url`.
+
+Een stilstaand beeld uit [Een afbeelding genereren](/nl/guides/generate-image) heeft al een `asset_id` in de `outputs` van die run. Geef deze rechtstreeks door aan de volgende run in plaats van het bestand te downloaden.
+
+Modellen beperken welke inputs je kunt combineren. Bij MiniMax H3 vereist `last_frame` ook `first_frame`. Als je alleen `last_frame` meestuurt, krijg je `error.code: "run.input_role_dependency"` terug. Geen van beide frames kan worden gecombineerd met `reference`, `reference_video` of `audio`. Als je ze toch samen meestuurt, krijg je `error.code: "run.input_role_conflict"` terug.
+
+Bij veel modellen is animeren een aparte bewerking, `video.animate`, waarvoor je het stilstaande beeld opgeeft via `image` en `operation` vereist is. Raadpleeg de [catalogusvermelding](/nl/guides/models#operations) voor het model dat je aanroept.

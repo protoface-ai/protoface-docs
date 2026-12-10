@@ -1,0 +1,133 @@
+---
+title: "錯誤"
+description: "了解錯誤回應格式、穩定錯誤碼，以及重試行為。"
+---
+
+失敗的請求會回傳單一 `error` 物件。HTTP 狀態碼和
+`error.code` 都是穩定值。`error.message` 是人類可讀的訊息，可能隨時改寫。
+
+## 錯誤回應格式
+
+```json
+{
+  "error": {
+    "type": "invalid_request",
+    "code": "run.operation_required",
+    "message": "Model 'openai/gpt-image-2' exposes several operations; set 'operation' to one of: image.edit, image.generate.",
+    "param": "operation",
+    "request_id": "req_01HYZ..."
+  }
+}
+```
+
+| 欄位 | 類型 | 說明 |
+| --- | --- | --- |
+| `type` | 字串 | 穩定的類別。不一定與 HTTP 狀態碼一一對應。 |
+| `code` | 字串 | 穩定的子代碼（`lower_snake_case` 或點號分隔格式）。 |
+| `message` | 字串 | 人類可讀的訊息，可能變更。 |
+| `param` | 字串或 null | 出錯欄位，以點號路徑表示。 |
+| `request_id` | 字串 | `req_...`。也會出現在 `X-Request-Id`。聯絡支援時請附上此值。 |
+
+## 錯誤類型
+
+| HTTP | `error.type` | 情況 |
+| --- | --- | --- |
+| 400 | `invalid_request` | JSON 格式錯誤、欄位缺漏或無效 |
+| 401 | `authentication` | 驗證標頭缺漏或格式錯誤，或 API 金鑰遭拒；請參閱[驗證代碼](#authentication-codes) |
+| 402 | `quota_exceeded` | 點數不足，或需要點數的動作未啟用計費 |
+| 403 | `permission` | 帳戶已停權，或此金鑰無法存取該資源 |
+| 404 | `not_found` | 資源不存在，或此金鑰無法檢視該資源 |
+| 409 | `conflict` | 相同的 `Idempotency-Key` 搭配不同的本文，或狀態衝突 |
+| 422 | `unprocessable` | 格式有效，但語意無效 |
+| 429 | `rate_limit` | 每把金鑰的速率限制 |
+| 429 | `quota_exceeded` | 每個組織的並行數或用量配額 |
+| 500 | `internal` | 未預期的伺服器錯誤 |
+| 503 | `service_unavailable` | 無可用容量或正在維護 |
+
+兩種失敗都會回傳 HTTP `429`，但需要採取相反的處理方式。
+`rate_limit` 表示請求過於頻繁，應稍候再重試。
+`quota_exceeded` 表示已達上限；在目前執行中的工作完成前，稍候重試也無濟於事。
+
+## 驗證代碼 {#authentication-codes}
+
+這些代碼可區分 Bearer 標頭剖析失敗、金鑰查詢失敗與權限失敗：
+
+| `error.code` | HTTP | 情況 |
+| --- | --- | --- |
+| `missing_authorization` | 401 | 適用於 Bearer 端點：Authorization 標頭不存在、使用的 scheme 不是 `Bearer`（不區分大小寫）、token 開頭不是 `sk_live_`，或該前綴後不足 16 個字元。系統未查詢金鑰。 |
+| `missing_api_key` | 401 | Agora 端點的 `X-API-Key` 標頭不存在或為空。 |
+| `api_key.unknown` | 401 | 提供的 API 金鑰與任何金鑰都不相符。 |
+| `api_key.revoked` | 401 | 金鑰已撤銷。 |
+| `api_key.expired` | 401 | 金鑰已過期。 |
+| `api_key.environment` | 401 | 金鑰綁定的環境與此主機不同。 |
+| `org.suspended` | 403 | 帳戶已停權。 |
+| `api_key.scope_required` | 403 | 金鑰有效，但缺少此呼叫所需的 scope。 |
+
+`missing_authorization` 是標頭剖析失敗，不是帳戶啟用錯誤。錯誤訊息會說明預期的標頭格式：
+`Authorization: Bearer sk_live_…`。請依據 `error.code` 撰寫分支邏輯；
+訊息只提供易讀的背景資訊，不是穩定的契約。
+
+對於 Bearer 端點，簡短的儀表板識別碼（`sk_live_` 加上最後四個字元）無法通過剖析。Agora 會直接查詢 `X-API-Key` 值；無法辨識的值（包括簡短識別碼）會回傳 `api_key.unknown`。請使用建立時僅顯示一次的完整密鑰。
+請參閱[驗證](/zh-tw/guides/authentication#troubleshoot-authentication)，了解如何檢查送出的標頭而不洩露密鑰。
+
+## 推論錯誤代碼
+
+| `error.code` | 情況 |
+| --- | --- |
+| `run.operation_required` | 模型支援多種操作，但未設定 `operation` |
+| `run.operation_unsupported` | 此模型不支援該操作 |
+| `model.not_available` | 找不到模型，或模型目前不接受執行要求 |
+| `run.parameter_invalid` | 欄位不符合模型的契約 |
+| `run.field_unsupported` | 欄位未定義於模型的結構描述中 |
+| `run.concurrency_exceeded` | 排隊中或執行中的工作過多 |
+| `run.rate_limited` | 此金鑰的執行要求過多 |
+| `insufficient_credit_balance` | 點數不足，無法預留執行所需點數（`402`） |
+| `run.not_cancelable` | 執行已完成，無法取消 |
+| `run.metadata_reserved` | `metadata` 使用了 `protoface_` 開頭的金鑰 |
+| `run.input_role_dependency` | 某欄位需要另一個欄位，但該欄位未提供 |
+| `run.input_role_conflict` | 此模型不允許同時使用兩個欄位 |
+| `asset.not_available` | `asset_...` 輸入不存在、已刪除，或屬於其他組織 |
+| `run.input_url_unreachable` | 無法擷取輸入 URL |
+
+輸入解析會先於角色檢查，因此資產無效時，會優先回報資產錯誤，而非不允許的欄位組合。`param` 會以點號路徑指出出錯的輸入；陣列例如會顯示為 `reference.0`。
+
+如果生成在回傳 `202` 後失敗，失敗狀態會記錄在執行項目中，其中 `status` 為 `failed`，而 `error` 會出現在 `GET /v1/runs/{id}`。
+`/status` 會正常回應並說明執行失敗，而不是再回傳一次 HTTP 錯誤。
+
+## 工作階段錯誤代碼
+
+| `error.code` | 情況 |
+| --- | --- |
+| `concurrent_sessions` | 目前方案的執行中工作階段過多（`429`） |
+| `session_start_rate_limited` | 工作階段啟動過於頻繁（`429`） |
+| `avatar.not_found` | 此帳戶中沒有該虛擬人像 |
+
+## 速率限制與重試
+
+`429` 和 `503` 回應可能會以秒為單位提供 `Retry-After`。請等待指定時間後再重試。過於頻繁地提交執行要求會回傳
+`run.rate_limited`；過於頻繁地啟動工作階段則會回傳
+`session_start_rate_limited`。活動中的執行項目完成後，上限便會解除；`/status` 會追蹤其狀態。請在該處監控排隊中的執行項目，不要重新提交。若重試時變更本文，必須使用新的
+`Idempotency-Key`。
+
+## 配額耗盡
+
+`error.code` 會指出耗盡的資源。點數不足會以 `402` 回傳
+`insufficient_credit_balance`。工作階段並行數等執行上限則會回傳 `429`。
+
+```json
+{
+  "error": {
+    "type": "quota_exceeded",
+    "code": "concurrent_sessions",
+    "message": "Org org_... already has 5 concurrent sessions (max 5).",
+    "param": null,
+    "request_id": "req_..."
+  }
+}
+```
+
+## 事件
+
+目前發生中的事件會發布於
+[status.protoface.com](https://status.protoface.com)。如果請求意外失敗，而該頁面沒有列出相關資訊，請聯絡
+[支援團隊](https://protoface.discourse.group/)，並附上錯誤回應中的 `request_id`。

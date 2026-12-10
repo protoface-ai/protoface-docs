@@ -1,0 +1,73 @@
+---
+title: "Authentification"
+description: "Clés API, portées et bonnes pratiques de stockage."
+---
+
+La plupart des requêtes nécessitent une clé API envoyée comme jeton Bearer. Une clé créée dans le [tableau de bord](https://app.protoface.com) est une clé de production pour `https://api.protoface.com`, prête à l’emploi sans étape d’activation ni changement d’environnement. Une seule clé couvre la génération de médias et les sessions temps réel.
+
+Le secret complet n’est affiché qu’une seule fois, lors de la création de la clé. Enregistrez-le à ce moment-là. Par la suite, la liste des clés n’affiche que `sk_live_` suivi des quatre derniers caractères, par exemple `sk_live_ABCD`. Cet identifiant abrégé ne permet pas de s’authentifier. `sk_live_` est le seul préfixe des clés API client ; il ne signifie pas qu’une requête a été authentifiée avec succès.
+
+```http
+Authorization: Bearer sk_live_...
+```
+
+Seuls `GET /v1/status` et `GET /v1/billing/plans` ne nécessitent pas de clé. La plupart des autres appels `/v1` utilisent l’en-tête Bearer ci-dessus ; [Agora](#agora) utilise `X-API-Key`. Conservez le secret complet dans l’environnement. Dans les exemples, remplacez `sk_live_...` par ce secret.
+
+```bash
+export PROTOFACE_API_KEY="sk_live_..."
+```
+
+## Tester votre clé
+
+`GET /v1/models` renvoie `200` si la clé est valide. Votre forfait et votre solde de crédits ne conditionnent pas cet appel, y compris avec le forfait Free. Un appel payant effectué avec des crédits insuffisants renvoie `402`, et non une erreur d’authentification.
+
+```bash
+curl https://api.protoface.com/v1/models \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+La ligne `-H` est obligatoire. Un appel `GET https://api.protoface.com/v1/models` sans en-tête renvoie `401` avec `error.code: "missing_authorization"`.
+
+## Agora {#agora}
+
+Les points de terminaison Agora Generic Avatar `POST /v1/agora/session/start` et `DELETE /v1/agora/session/stop` utilisent la même clé API complète, mais dans un autre en-tête :
+
+```http
+X-API-Key: sk_live_...
+```
+
+Envoyez le secret directement comme valeur de l’en-tête, sans schéma `Bearer`. Si `X-API-Key` est absent ou vide, la réponse est `401` avec `error.code: "missing_api_key"`, même si un en-tête Authorization est présent.
+
+## Résoudre les problèmes d’authentification {#troubleshoot-authentication}
+
+Utilisez la valeur stable de `error.code` pour choisir la prochaine étape :
+
+| `error.code` | HTTP | Points à vérifier |
+| --- | --- | --- |
+| `missing_authorization` | 401 | L’en-tête Bearer est absent ou mal formé. Vérifiez que la requête envoie bien `Authorization: Bearer` suivi du secret complet, et non l’identifiant abrégé du tableau de bord ou une valeur fictive. La clé n’a pas été recherchée. |
+| `missing_api_key` | 401 | Un appel Agora ne contient pas de valeur `X-API-Key`. Envoyez le secret complet dans cet en-tête. |
+| `api_key.unknown` | 401 | La clé API fournie ne correspond à aucune clé. Vérifiez le secret complet enregistré et l’en-tête requis par ce point de terminaison. |
+| `api_key.revoked` | 401 | La clé a été révoquée. Utilisez une clé active. |
+| `api_key.expired` | 401 | La clé a expiré. Utilisez une clé non expirée. |
+| `api_key.environment` | 401 | La clé appartient à un environnement différent de celui de l’hôte. Utilisez une clé de `app.protoface.com` avec `api.protoface.com`. |
+| `org.suspended` | 403 | Le compte est suspendu. |
+| `api_key.scope_required` | 403 | La clé est valide, mais ne dispose pas de la portée requise par cet appel. Consultez la section [Portées](#scopes). |
+
+La rotation des clés ne résout pas `missing_authorization` si la requête envoie toujours un en-tête manquant ou mal formé. Vérifiez la requête sortante dans le processus qui effectue l’appel, notamment si un proxy ou une redirection supprime l’en-tête. Inspectez-la localement en masquant le secret ; ne partagez ni le secret ni une requête non expurgée avec le support. Si vous avez besoin d’aide, indiquez le `request_id`.
+
+La page [Codes d’authentification](/fr/reference/errors#authentication-codes) répertorie les conditions exactes d’analyse. `error.message` fournit un contexte lisible, mais sa formulation peut changer.
+
+## Portées {#scopes}
+
+Une clé est soit sans restriction, avec accès à l’ensemble de l’API, soit limitée à des portées nommées. La génération de médias nécessite les deux portées ci-dessous, car créer une exécution et lire son résultat sont des autorisations distinctes.
+
+| Portée | Accès |
+| --- | --- |
+| `runs:write` | Créer et annuler des exécutions |
+| `runs:read` | Lister les exécutions, vérifier leur état et récupérer leurs résultats |
+
+Une clé valide qui ne possède pas la portée requise renvoie `403` avec `error.code: "api_key.scope_required"`.
+
+## Navigateurs et intégrations embarquées
+
+Conservez les clés API côté serveur. Tout élément transmis à un navigateur peut être lu. Les [intégrations embarquées](/fr/guides/embeds) permettent aux visiteurs d’accéder directement à un avatar au moyen d’un ID public d’intégration (`emb_...`), qui ne donne aucun accès au compte.

@@ -1,0 +1,39 @@
+---
+title: "Kullanım"
+description: "Hesap düzeyindeki harcamaları güne, işleme ve kullanım alanına göre görüntüleyin."
+---
+
+`GET /v1/usage`, yalnızca kesinleşmiş işlemleri sayarak bir ay veya özel bir tarih aralığı için hesap düzeyindeki toplamları döndürür. Etkin oturumlar gecikmeli yansıtılır; bu nedenle canlı oturum denetiminde kullanmayın. Tek bir çalışan oturum için bunun yerine oturum nesnesindeki `usage` alanını okuyun.
+
+## Geçerli ay
+
+```bash
+curl "https://api.protoface.com/v1/usage?period=current_month" \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+`period`, `current_month` veya `previous_month` değerini kabul eder ve `period_start` ile `period_end` alanlarıyla birlikte kullanılamaz.
+
+| Alan | Anlamı |
+| --- | --- |
+| `period_start` / `period_end` | Toplamların kapsadığı tarih aralığı |
+| `credits_charged` | Tarih aralığında kesinleşen krediler |
+| `by_operation` | `video.general` gibi ücretlendirilebilir işlem başına kredi |
+| `by_billing_surface` | `api` ve `studio` gibi kullanım alanlarına göre ayrılmış krediler |
+| `daily_credits_by_billing_surface` | Aynı ayrımın takvim günlerine göre dökümü |
+| `by_quality` | Kalite düzeyi başına kredi |
+| `recent_charges` | Toplamları oluşturan münferit ücretler |
+| `billable_seconds` / `sessions` | Realtime oturum süresi ve sayısı |
+| `by_speech_billing_mode` | Realtime kredilerinin konuşma ücretlendirme moduna göre dağılımı |
+| `by_embed` | Embed başına Realtime kredisi |
+
+`time_zone` alanına `America/Los_Angeles` gibi bir IANA adı geçmediğiniz sürece günlük aralıklar UTC kullanır.
+
+## Özel tarih aralığı
+
+```bash
+curl "https://api.protoface.com/v1/usage?period_start=2026-06-01T00:00:00Z&period_end=2026-07-01T00:00:00Z" \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+Her iki sınır da ISO-8601 UTC biçimindedir. `period_start` dahil, `period_end` hariç tutulur.

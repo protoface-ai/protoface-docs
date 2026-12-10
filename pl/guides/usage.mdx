@@ -1,0 +1,44 @@
+---
+title: "Użycie"
+description: "Sprawdź wydatki na poziomie konta według dnia, operacji i powierzchni rozliczeniowej."
+---
+
+`GET /v1/usage` zwraca sumy na poziomie konta za miesiąc lub niestandardowy
+zakres, uwzględniając wyłącznie rozliczone operacje. Dane nie obejmują na bieżąco aktywnych sesji, dlatego nie używaj ich do sterowania sesjami na żywo. W przypadku pojedynczej uruchomionej sesji odczytaj pole `usage`
+z obiektu sesji.
+
+## Bieżący miesiąc
+
+```bash
+curl "https://api.protoface.com/v1/usage?period=current_month" \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+Pole `period` przyjmuje wartość `current_month` lub `previous_month` i nie może być
+łączone z polami `period_start` i `period_end`.
+
+| Pole | Znaczenie |
+| --- | --- |
+| `period_start` / `period_end` | Zakres, którego dotyczą sumy |
+| `credits_charged` | Kredyty rozliczone w tym zakresie |
+| `by_operation` | Kredyty dla każdej płatnej operacji, np. `video.general` |
+| `by_billing_surface` | Podział kredytów według powierzchni, np. `api` i `studio` |
+| `daily_credits_by_billing_surface` | Ten sam podział według dni kalendarzowych |
+| `by_quality` | Kredyty dla każdego poziomu jakości |
+| `recent_charges` | Poszczególne opłaty składające się na sumy |
+| `billable_seconds` / `sessions` | Czas i liczba sesji Realtime |
+| `by_speech_billing_mode` | Podział kredytów Realtime według trybu rozliczania mowy |
+| `by_embed` | Kredyty Realtime dla każdego osadzenia |
+
+Dzienne przedziały czasu są wyznaczane w UTC, chyba że przekażesz `time_zone` jako nazwę IANA, np.
+`America/Los_Angeles`.
+
+## Niestandardowy zakres
+
+```bash
+curl "https://api.protoface.com/v1/usage?period_start=2026-06-01T00:00:00Z&period_end=2026-07-01T00:00:00Z" \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+Obie granice muszą być podane w formacie ISO-8601 UTC. `period_start` jest włączne,
+a `period_end` — wyłączne.

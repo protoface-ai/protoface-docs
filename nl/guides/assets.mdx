@@ -1,0 +1,73 @@
+---
+title: "Assets"
+description: "Upload een bestand één keer en gebruik het opnieuw voor meerdere generaties."
+---
+
+Een asset is een bestand dat je één keer uploadt en vervolgens bij elke generatie doorgeeft met de ID `asset_...`.
+
+Voltooide runs retourneren voor elke bestandsuitvoer een `asset_id`, zodat je de ene generatie direct aan de volgende kunt koppelen zonder het resultaat eerst te downloaden.
+
+## Uploaden
+
+`POST /v1/assets` accepteert `multipart/form-data` met `file` en `modality`.
+Uploads zijn maximaal 100 MB groot en accepteren afbeeldingen, audio, video, JSON en binaire modelartefacten. `schema_uri` en `duration_ms` zijn optionele formuliervelden.
+
+```bash
+curl -X POST https://api.protoface.com/v1/assets \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -F "file=@reference.png;type=image/png" \
+  -F "modality=image"
+```
+
+Bij succes retourneert de API `201` en de ID.
+
+```json
+{
+  "id": "asset_...",
+  "object": "asset",
+  "modality": "image",
+  "media_type": "image/png",
+  "status": "ready",
+  "download_url": "https://..."
+}
+```
+
+Een run accepteert de ID zodra `status` de waarde `ready` heeft.
+
+De ID hoort in het veld dat het model voor die invoer gebruikt. In het onderstaande voorbeeld noemt MiniMax H3 dat veld `first_frame`.
+
+```bash
+curl -X POST https://api.protoface.com/v1/run/minimax/minimax-h3 \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "prompt": "The ceramic lamp turns slowly under a single studio light.",
+    "duration_seconds": 8,
+    "quality": "768p",
+    "aspect_ratio": "16:9",
+    "first_frame": "asset_..."
+  }'
+```
+
+Veldnamen verschillen per model. `GET /v1/models/{model_id}` geeft een overzicht.
+
+Uploads mislukken om drie redenen. Een leeg bestand retourneert `error.code: "asset.empty"`. Een bestand dat de maximale grootte overschrijdt, retourneert `error.code: "asset.too_large"`. Een mediatype dat Protoface niet verwerkt, retourneert `error.code: "asset.media_type_unsupported"`.
+
+## Assets beheren
+
+Assets worden gepagineerd zoals runs, met `limit` en `starting_after`. Haal een asset op om deze te bekijken, download onbewerkte bytes via `/content` of verwijder de asset. Na verwijdering is de asset niet meer beschikbaar voor toekomstige runs; historische records blijven intact.
+
+```bash
+curl "https://api.protoface.com/v1/assets?limit=20" \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+
+curl https://api.protoface.com/v1/assets/asset_... \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+
+curl https://api.protoface.com/v1/assets/asset_.../content \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -o reference.png
+
+curl -X DELETE https://api.protoface.com/v1/assets/asset_... \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```

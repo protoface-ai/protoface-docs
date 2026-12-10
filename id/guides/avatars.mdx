@@ -1,0 +1,72 @@
+---
+title: "Avatar"
+sidebarTitle: "Ringkasan"
+description: "Buat, daftarkan, dan gunakan avatar dalam sesi realtime."
+---
+
+Setiap sesi realtime menjalankan satu avatar. Mulailah dengan avatar bawaan
+`av_stock_001` saat memvalidasi pembuatan sesi dan perutean media,
+lalu beralih ke avatar khusus yang dibuat melalui dasbor atau API.
+
+Proses pembuatan berlangsung secara asinkron. Unggah potret PNG atau JPEG, dan
+avatar harus mencapai `status: "ready"` sebelum dapat digunakan dalam sesi.
+[Contoh gambar sumber](/id/guides/avatar-source-images) memuat contoh potret
+yang berhasil dibuat dan yang gagal.
+
+## Membuat avatar {#create-an-avatar}
+
+```bash
+curl -X POST https://api.protoface.com/v1/avatars \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -F "image=@portrait.png" \
+  -F "name=Demo Avatar"
+```
+
+Potret harus menampilkan satu wajah atau subjek menyerupai wajah yang terlihat jelas dan
+menghadap ke depan. Hindari wajah yang banyak tertutup, pemotongan ekstrem, pencahayaan keras, dan
+banyak wajah. Jika proses pembuatan berstatus `"failed"`, alasannya tercantum di `failure_reason`.
+
+## Mencantumkan avatar
+
+```bash
+curl https://api.protoface.com/v1/avatars \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+## Mengambil avatar
+
+```bash
+curl https://api.protoface.com/v1/avatars/av_... \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+Poll endpoint ini hingga `status` menjadi `ready` atau `failed`.
+
+## Menggunakan avatar
+
+Berikan ID avatar berstatus ready ke plugin LiveKit:
+
+```python
+from livekit.plugins import protoface
+
+avatar = protoface.AvatarSession(avatar_id="av_stock_001")
+```
+
+Avatar dimulai sebelum sesi agen. Setelah berjalan,
+`avatar.session_id` berisi ID Protoface `sess_...`, dan
+`GET /v1/sessions/{id}` menampilkan `status` dan `usage`. Akhiri sesi dengan
+`await avatar.aclose()` atau `POST /v1/sessions/{id}/end`.
+[LiveKit Agents](/id/guides/livekit-agents) membahas plugin ini secara lengkap.
+
+Tanpa plugin, ID avatar diberikan ke `POST /v1/sessions` sebagai
+`avatar_id`. Bentuk permintaan tersedia di [Referensi API](/api-reference).
+
+## Menghapus avatar
+
+```bash
+curl -X DELETE https://api.protoface.com/v1/avatars/av_... \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+Menghapus avatar khusus akan menghapus gambar sumber dan aset hasil pembuatannya. Data sesi dan penggunaan sebelumnya
+tetap tersimpan. Avatar bawaan tidak dapat dihapus.

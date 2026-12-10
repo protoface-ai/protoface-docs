@@ -1,0 +1,83 @@
+---
+title: "Protoface API"
+description: "動画、画像、音声、音楽、3Dアセット、リアルタイムアバター向けの生成AIモデルを、単一のAPIキーで利用できます。"
+---
+
+<div
+  style={{
+    border: "1px solid rgba(12, 13, 14, 0.10)",
+    borderRadius: "12px",
+    marginBottom: "2rem",
+    marginTop: "0.5rem",
+    overflow: "hidden"
+  }}
+>
+  <img
+    src="/images/home/studio-video-still.webp"
+    alt="Protofaceで生成した動画の静止画"
+    style={{ display: "block", height: "auto", margin: 0, width: "100%" }}
+  />
+</div>
+
+Protofaceは、動画、画像、音声、音楽、3Dアセット、リアルタイムアバター向けの最先端モデルを、単一のAPIキーで利用できる、費用対効果に優れた生成メディア推論プラットフォームです。最安の[Seedance 2.5 API](/ja/guides/generate-video)もご利用いただけます。
+
+## 推論
+
+動画の生成には、開始するための呼び出しと、結果を取得するための呼び出しがそれぞれ1回必要です。以下の例では、Seedance 2.5が音声と同期した720pの動画を8秒間生成します。
+
+```bash
+curl -X POST https://api.protoface.com/v1/run/bytedance/seedance-2.5 \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "operation": "video.generate",
+    "prompt": "A wide shot of a sailboat crossing a quiet bay at sunrise.",
+    "duration": 8,
+    "resolution": "720p",
+    "aspect_ratio": "16:9",
+    "generate_audio": true
+  }'
+```
+
+リクエストはすぐにrun IDを返します。runが完了すると、`GET /v1/runs/{id}`でファイルを取得できます。
+
+```json
+{
+  "id": "run_...",
+  "status": "completed",
+  "video": {
+    "url": "https://...",
+    "content_type": "video/mp4",
+    "file_name": "output.mp4"
+  }
+}
+```
+
+すべてのモデルでこのパターンを使用します。変更するのはbodyだけで、モデルの[カタログエントリ](/ja/guides/models)をもとに作成します。[MiniMax H3推論クイックスタート](/ja/guides/model-inference)では一連の処理を実行でき、[画像から動画への変換例](/ja/guides/image-to-video)も別途用意されています。
+
+## リアルタイム
+
+Protoface Realtimeは、音声エージェントが生成する音声に合わせて、リアルタイムの顔映像を追加します。音声から音声への処理にも、STT、LLM、TTSを個別に使用する処理にも対応し、あらゆる言語とパイプラインで動作します。LiveKitまたはPipecatのプラグイン、その他の対応プラットフォーム、あるいはREST APIを使用できます。[リアルタイムクイックスタート](/ja/quickstart)では、LiveKitエージェントにライブアバターを追加します。
+
+## 次のステップ
+
+<Columns cols={2}>
+  <Card title="推論クイックスタート" href="/ja/guides/model-inference" icon="rocket">
+    curl、Python、またはJavaScriptでMiniMax H3の動画を生成します。
+  </Card>
+  <Card title="モデルカタログ" href="/ja/guides/models" icon="layers">
+    すべてのモデルを確認し、入力仕様を参照できます。
+  </Card>
+  <Card title="リアルタイムクイックスタート" href="/ja/quickstart" icon="radio">
+    ライブアバター付きのLiveKitエージェントを実行します。
+  </Card>
+  <Card title="その他のインテグレーション" href="/ja/guides/more-integrations" icon="blocks">
+    Pipecat、Agora、Vapiなどのスターターを利用できます。
+  </Card>
+  <Card title="アバター" href="/ja/guides/avatars" icon="user-round">
+    リアルタイムセッション用のアバターを作成、管理します。
+  </Card>
+  <Card title="エラー" href="/ja/reference/errors" icon="triangle-alert">
+    安定したエラーコード、レート制限、再試行について確認できます。
+  </Card>
+</Columns>

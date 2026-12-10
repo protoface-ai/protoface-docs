@@ -1,0 +1,93 @@
+---
+title: "LiveKit Agents"
+description: "LiveKit Agents 앱에서 Protoface 아바타 플러그인을 사용하세요."
+---
+
+음성 에이전트가 LiveKit Agents에서 실행된다면 `livekit-plugins-protoface`를 사용하는 것이 아바타를 가장 빠르게 추가하는 방법입니다. 이 플러그인은 Protoface 세션을 시작하고 아바타를 참가자로 룸에 연결한 다음, 에이전트의 오디오를 아바타로 스트리밍합니다.
+
+LiveKit에서 플러그인을 유지 관리하고 게시하며, 관련 문서는 [docs.livekit.io](https://docs.livekit.io/agents/models/avatar/plugins/protoface/)에서 확인할 수 있습니다.
+
+LiveKit을 사용하지 않더라도 Protoface는 더 많은 플랫폼 및 SDK와 함께 사용할 수 있습니다. [다른 통합](/ko/guides/more-integrations)을 참조하세요.
+
+## 설치
+
+```bash
+pip install livekit-plugins-protoface
+```
+
+## 기본 사용법
+
+`AvatarSession`을 생성하고 `session.start(...)` 전에 시작합니다.
+
+```python
+from livekit.plugins import protoface
+
+avatar = protoface.AvatarSession(avatar_id="av_stock_001")
+await avatar.start(session, room=ctx.room)
+
+await session.start(
+    agent=agent,
+    room=ctx.room,
+)
+```
+
+시작되면 플러그인은 아바타 참가자를 대상으로 하는 LiveKit DataStream을 통해 에이전트의 오디오를 전달합니다.
+
+## 토큰 처리
+
+`AvatarSession.start(...)`는 에이전트 프로세스에서 LiveKit API 키와 시크릿을 사용해 수명이 짧은 룸 토큰을 발급한 다음, 이를 `worker_token`으로 Protoface에 전달합니다. 시크릿은 에이전트 프로세스 외부로 유출되지 않습니다.
+
+## 구성
+
+에이전트 환경에 다음 값을 설정합니다.
+
+| 변수 | 필수 | 용도 |
+| --- | --- | --- |
+| `PROTOFACE_API_KEY` | 예 | Protoface 호출을 인증합니다. |
+| `PROTOFACE_API_URL` | 아니요 | `https://api.protoface.com`을 재정의합니다. |
+| `LIVEKIT_URL` | 예 | 아바타가 참가할 LiveKit 서버입니다. |
+| `LIVEKIT_API_KEY` | 예 | 아바타 룸 토큰을 로컬에서 발급하는 데 사용합니다. |
+| `LIVEKIT_API_SECRET` | 예 | 아바타 룸 토큰을 로컬에서 발급하는 데 사용합니다. 클라이언트에 노출하지 마세요. |
+
+또는 값을 직접 전달할 수 있습니다.
+
+```python
+avatar = protoface.AvatarSession(
+    avatar_id="av_stock_001",
+    api_key="sk_live_...",
+)
+
+await avatar.start(
+    session,
+    room=ctx.room,
+    livekit_url="wss://your-project.livekit.cloud",
+    livekit_api_key="...",
+    livekit_api_secret="...",
+)
+```
+
+## AvatarSession 옵션
+
+| 옵션 | 용도 |
+| --- | --- |
+| `avatar_id` | 렌더링할 아바타입니다. 대시보드 또는 `/v1/avatars`에서 ID를 사용하세요. |
+| `api_key` | Protoface API 키입니다. 기본값은 `PROTOFACE_API_KEY`입니다. |
+| `api_url` | Protoface API 기본 URL입니다. 기본값은 `PROTOFACE_API_URL` 또는 `https://api.protoface.com`입니다. |
+| `avatar_participant_identity` | 아바타 참가자의 LiveKit ID입니다. |
+| `avatar_participant_name` | 아바타 참가자에게 표시할 LiveKit 이름입니다. |
+| `max_duration_seconds` | Protoface 세션의 선택적 최대 시간입니다. |
+| `conn_options` | LiveKit Agents 연결 시간 제한 및 재시도 옵션입니다. |
+
+## 세션
+
+`avatar.start(...)`는 Protoface 세션을 생성하고 해당 `sess_...` ID를 `avatar.session_id`에 설정합니다. 세션은 `queued`, `starting`, `running` 상태로 진행됩니다. 첫 번째 프레임이 룸에 도달하면 `first_frame_at`이 설정되고, `protoface-avatar-agent` 참가자가 룸에 오디오와 비디오를 게시합니다.
+
+```bash
+curl https://api.protoface.com/v1/sessions/sess_... \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+`await avatar.aclose()` 또는 `POST /v1/sessions/{id}/end`를 호출하면 세션이 종료됩니다. 인바운드 오디오가 `idle_timeout_seconds` 동안 들어오지 않아도 종료되며, 요금제의 세션 시간 한도에 도달해도 종료됩니다. 유휴 시간 제한의 기본값은 30초이며, 타이머는 방문자가 말을 멈춘 시점이 아니라 에이전트가 전송하는 오디오를 기준으로 작동합니다.
+
+요금은 분 단위로 올림 계산되며, `usage.billable_seconds`는 실시간으로 증가하지 않고 사용 후 정산됩니다.
+[크레딧 및 한도](/ko/reference/quotas)에서 한도를 확인하세요.

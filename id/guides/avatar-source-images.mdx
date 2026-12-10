@@ -1,0 +1,219 @@
+---
+title: "Gambar sumber"
+description: "Persyaratan potret agar pembuatan avatar berhasil."
+---
+
+export const Shot = ({ src, alt, verdict, good }) => {
+  const isGood = typeof good === "boolean" ? good : verdict === "Good";
+  return (
+    <div
+      style={{
+        aspectRatio: "1 / 1",
+        border: `2px solid ${isGood ? "#16a34a" : "#dc2626"}`,
+        borderRadius: "12px",
+        overflow: "hidden",
+        position: "relative"
+      }}
+    >
+      <div
+        style={{
+          background: isGood ? "#16a34a" : "#dc2626",
+          borderRadius: "999px",
+          color: "white",
+          fontSize: "12px",
+          fontWeight: 700,
+          left: "12px",
+          padding: "4px 10px",
+          position: "absolute",
+          top: "12px",
+          zIndex: 1
+        }}
+      >
+        {verdict}
+      </div>
+      <img
+        src={src}
+        alt={alt}
+        style={{ display: "block", height: "100%", objectFit: "cover", width: "100%" }}
+      />
+    </div>
+  );
+};
+
+Avatar dibuat dari satu gambar diam: orang sungguhan, karakter animasi atau
+hasil generasi, maskot, atau sesuatu yang sintetis. Keberhasilan pembuatan
+bukan ditentukan oleh realisme, melainkan oleh kemampuan deteksi wajah
+untuk menemukan fitur wajah yang lengkap.
+
+## Persyaratan
+
+Unggah PNG atau JPEG yang memenuhi semua persyaratan berikut.
+
+- Satu wajah di dalam bingkai, tanpa hal lain yang mengalihkan perhatian.
+- Wajah atau struktur mirip wajah menghadap langsung ke kamera, dengan
+  kedua mata terlihat.
+- Hidung atau pangkal hidung yang jelas, serta mulut, dagu, pipi, dan dahi
+  yang terlihat.
+- Wajah cukup besar untuk diperiksa, dengan ruang di sekitar kepala agar
+  tidak ada bagian yang terpotong.
+- Pencahayaan merata di seluruh wajah.
+- Gambar bersih, tanpa UI, stiker, teks, atau watermark yang menutupinya.
+
+Subjek bergaya, maskot, dan sintetis memenuhi persyaratan yang sama: dua
+mata, area hidung, mulut, dagu atau rahang, dan kepala yang berada dekat
+tengah bingkai.
+
+## Contoh yang berhasil
+
+<Columns cols={2}>
+  <Frame caption="Wajah jelas di tengah">
+    <Shot
+      good={true}
+      verdict="Baik"
+      src="/images/avatar-source-guide/good.webp"
+      alt="Potret orang sungguhan yang menghadap ke depan, berada di tengah, dengan pencahayaan merata"
+    />
+  </Frame>
+
+  <Frame caption="Wajah bergaya yang jelas">
+    <Shot
+      good={true}
+      verdict="Baik"
+      src="/images/avatar-source-guide/good-animated.png"
+      alt="Karakter animasi menghadap ke depan dan berada di tengah, dengan mata, hidung, mulut, dagu, dan dahi yang terlihat"
+    />
+  </Frame>
+
+  <Frame caption="Fitur wajah yang jelas">
+    <Shot
+      good={true}
+      verdict="Baik"
+      src="/images/avatar-source-guide/good-animal.png"
+      alt="Maskot menghadap ke depan dan berada di tengah, dengan struktur mirip wajah yang jelas"
+    />
+  </Frame>
+
+  <Frame caption="Wajah sintetis yang jelas">
+    <Shot
+      good={true}
+      verdict="Baik"
+      src="/images/avatar-source-guide/good-synthetic.png"
+      alt="Karakter sintetis menghadap ke depan dan berada di tengah, dengan mata, hidung, mulut, dagu, dan dahi yang jelas"
+    />
+  </Frame>
+</Columns>
+
+## Contoh yang gagal
+
+Masing-masing contoh ini menyamarkan wajah dengan cara berbeda. Satu saja
+sudah cukup untuk membuat pembuatan avatar gagal.
+
+<Columns cols={2}>
+  <Frame caption="Wajah terpotong atau tertutup">
+    <Shot
+      good={false}
+      verdict="Hindari"
+      src="/images/avatar-source-guide/bad-cropped.webp"
+      alt="Potret terpotong dengan wajah yang sebagian tertutup"
+    />
+  </Frame>
+
+  <Frame caption="Wajah berpaling">
+    <Shot
+      good={false}
+      verdict="Hindari"
+      src="/images/avatar-source-guide/bad-side-profile.jpg"
+      alt="Potret tampak samping dengan wajah yang berpaling"
+    />
+  </Frame>
+
+  <Frame caption="Wajah dalam bayangan">
+    <Shot
+      good={false}
+      verdict="Hindari"
+      src="/images/avatar-source-guide/bad-harsh-lighting.jpg"
+      alt="Potret dengan cahaya latar yang terlalu kuat dan bayangan pekat pada wajah"
+    />
+  </Frame>
+
+  <Frame caption="Wajah terlalu kecil untuk dikenali">
+    <Shot
+      good={false}
+      verdict="Hindari"
+      src="/images/avatar-source-guide/bad-animal-full-body.png"
+      alt="Tampak samping hewan seluruh badan tanpa wajah jelas yang menghadap ke depan"
+    />
+  </Frame>
+
+  <Frame caption="Tidak ada fitur wajah yang wajar">
+    <Shot
+      good={false}
+      verdict="Hindari"
+      src="/images/avatar-source-guide/bad-screen-face.png"
+      alt="Karakter sintetis dengan wajah berupa layar dan tanpa hidung, mulut, dagu, atau dahi yang jelas"
+    />
+  </Frame>
+
+  <Frame caption="Beberapa wajah yang tidak jelas">
+    <Shot
+      good={false}
+      verdict="Hindari"
+      src="/images/avatar-source-guide/bad-animated-multiple.png"
+      alt="Gambar animasi dengan beberapa wajah, wajah yang terpotong, dan fitur wajah yang tertutup"
+    />
+  </Frame>
+</Columns>
+
+## Berdasarkan jenis subjek
+
+Setiap jenis subjek memenuhi persyaratan tersebut dengan cara yang berbeda.
+
+### Orang sungguhan
+
+Gunakan potret kepala dan bahu dengan orang berada di tengah dan menghadap
+ke depan. Mata, hidung, mulut, dagu, dan dahi harus terlihat. Ekspresi
+netral atau sedikit tersenyum biasanya paling sesuai. Hindari kacamata
+hitam, masker, tangan di wajah, rambut tebal yang menutupi mata, cahaya
+latar yang kuat, gambar buram karena gerakan, dan potongan yang terlalu
+rapat.
+
+### Karakter animasi atau hasil generasi
+
+Karakter animasi dan hasil generasi AI cocok digunakan jika komposisinya
+menyerupai foto potret. Gunakan satu karakter yang menghadap ke depan dan
+berada di tengah, dengan mata, hidung, mulut, dagu, dan dahi yang jelas,
+serta bentuk kepala yang simetris. Hindari adegan aksi, gambar kerumunan,
+wajah yang hanya terlihat sebagian, sudut kamera dramatis, dan properti
+yang menutupi wajah.
+
+### Karakter hewan atau maskot
+
+Avatar hewan dan maskot paling sesuai jika tampil seperti potret maskot
+mirip manusia, bukan foto hewan peliharaan biasa. Gunakan karakter yang
+menghadap ke depan dengan mata besar yang terlihat, moncong atau hidung di
+tengah, mulut yang jelas, pipi, bentuk dagu atau rahang, dan potongan
+kepala serta bahu. Hindari gambar hewan seluruh badan, tampak samping,
+wajah kecil, latar luar ruangan yang ramai, dan hewan peliharaan yang
+menggigit mainan.
+
+### Karakter sintetis
+
+Karakter sintetis paling sesuai jika memiliki tata letak wajah mirip
+manusia atau maskot. Gunakan karakter dengan dua mata yang terlihat,
+pangkal hidung atau bentuk mirip hidung, mulut, dagu, dahi, dan kepala
+yang simetris. Hindari wajah yang hanya berupa layar, visor hitam, helm
+tanpa struktur wajah yang terlihat, masker reflektif, dan kepala abstrak.
+
+## Jika pembuatan avatar gagal
+
+Avatar dengan `status: "failed"` menyertakan alasannya pada
+`failure_reason`. Jika wajah tidak terdeteksi, biasanya solusinya adalah
+menggunakan gambar sumber menghadap ke depan yang lebih jelas dan memiliki
+struktur wajah yang lebih tegas, bukan mengganti subjek.
+
+Untuk karakter bergaya, maskot, dan sintetis, buat setiap percobaan lebih
+menyerupai potret: mata, area hidung, mulut, dagu, dan dahi terlihat, tanpa
+ada yang menutupi atau mengalihkan perhatian dari wajah.
+
+Jika gambar memenuhi persyaratan, unggah menggunakan
+[Buat avatar](/id/guides/avatars#create-an-avatar).
