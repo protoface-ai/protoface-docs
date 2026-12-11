@@ -2033,6 +2033,17 @@
           "model_revision": {
             "type": "string"
           },
+          "notice": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional informational notice about this submission, such as when the run will queue behind your organization's concurrency limit."
+          },
           "object": {
             "const": "run",
             "default": "run",
@@ -2099,6 +2110,17 @@
           },
           "id": {
             "type": "string"
+          },
+          "notice": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional informational notice while the run is in flight, such as when it is queued behind your organization's concurrency limit."
           },
           "object": {
             "const": "run.status",
