@@ -2922,6 +2922,15 @@
       "StudioUnlimitedRuleView": {
         "additionalProperties": false,
         "properties": {
+          "image_resolutions_by_model": {
+            "additionalProperties": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "type": "object"
+          },
           "max_duration_seconds_by_quality": {
             "additionalProperties": {
               "type": "integer"
