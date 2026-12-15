@@ -5,7 +5,10 @@ description: "Authentication, conventions, and endpoints for the Protoface REST 
 
 Everything lives under `https://api.protoface.com/v1`. Media generation
 is `POST /v1/run/{model_id}` and `GET /v1/runs/{id}`. Live avatars start
-at `POST /v1/sessions`.
+at `POST /v1/sessions`. Public model discovery and pricing feeds are
+available without an API key at `GET /v1/models`,
+`GET /v1/models/{model_id}`, `GET /v1/pricing.json`, and
+`GET /v1/pricing.csv` (see [Models](/guides/models)).
 
 Authenticate with a Protoface API key:
 

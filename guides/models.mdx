@@ -6,17 +6,22 @@ description: "Fields, operations, and request schemas for every model."
 import SupportedModels from '/snippets/supported-models.mdx';
 
 `GET /v1/models` is the live contract for every model: operations,
-request schemas, accepted and returned media, and availability. It
-changes as models are added and retired, so read it at runtime rather
-than pinning a fixed list. A model's
-`id` is `publisher/model`, which is also the path for
-`POST /v1/run/{model_id}`.
+request schemas, accepted and returned media, pricing, and availability.
+It changes as models are added and retired, so read it at runtime rather
+than pinning a fixed list. A model's `id` is `publisher/model`, which is
+also the path for `POST /v1/run/{model_id}`.
+
+`GET /v1/models`, `GET /v1/models/{model_id}`, `GET /v1/pricing.json`,
+and `GET /v1/pricing.csv` are public endpoints — no API key is required.
+All four support `gzip` compression (`--compressed`) and `ETag`
+conditional requests (`304 Not Modified`). Passing an
+`Authorization: Bearer $PROTOFACE_API_KEY` header to `/v1/models` is
+optional and validates the key when supplied.
 
 ## List models
 
 ```bash
-curl https://api.protoface.com/v1/models \
-  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+curl --compressed https://api.protoface.com/v1/models
 ```
 
 Each object in `data` is one model's contract.
@@ -48,8 +53,7 @@ Filter on `output_modalities`, whose values are `video`, `image`,
 `audio`, and `model.3d`.
 
 ```bash
-curl -s https://api.protoface.com/v1/models \
-  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+curl -s --compressed https://api.protoface.com/v1/models \
   | jq -r '.data[] | select(.output_modalities | contains(["video"])) | .id'
 ```
 
@@ -59,8 +63,7 @@ these filters.
 ## Retrieve one model
 
 ```bash
-curl https://api.protoface.com/v1/models/minimax/minimax-h3 \
-  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+curl --compressed https://api.protoface.com/v1/models/minimax/minimax-h3
 ```
 
 Retrieving one model returns the same fields as its list entry.
@@ -138,6 +141,29 @@ delivered. Request-metered models carry `minimum_credits`.
 
 [Credits and limits](/reference/quotas) covers what a run is actually
 charged.
+
+## Machine-readable pricing feeds {#pricing-feeds}
+
+Fetch normalized USD rate cards across all publicly listed models without
+an API key ($0.01 per credit, 0% platform fee, pay-as-you-go with no
+subscription required):
+
+- **JSON:** `GET https://api.protoface.com/v1/pricing.json`
+- **CSV (RFC-4180):** `GET https://api.protoface.com/v1/pricing.csv`
+
+Both feeds accept optional `modality` (`video`, `image`, `audio`,
+`model.3d`), `owner`, and `model_id` query filters and support `gzip`
+compression plus `ETag` conditional requests (`304 Not Modified`).
+
+```bash
+# Full rate card in JSON or CSV (no API key required)
+curl --compressed https://api.protoface.com/v1/pricing.json
+curl --compressed https://api.protoface.com/v1/pricing.csv
+
+# Filter by modality, publisher, or canonical model ID
+curl "https://api.protoface.com/v1/pricing.json?modality=video&owner=bytedance"
+curl "https://api.protoface.com/v1/pricing.csv?model_id=bytedance/seedance-2.5"
+```
 
 ## Supported models
 
