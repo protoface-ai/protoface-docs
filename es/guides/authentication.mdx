@@ -1,17 +1,17 @@
 ---
 title: "Autenticación"
-description: "Claves de API, permisos y dónde guardarlas."
+description: "Claves de API, ámbitos y dónde guardarlas."
 ---
 
-La mayoría de las solicitudes requieren una clave de API enviada como token Bearer. Una clave creada en el [panel](https://app.protoface.com) es una clave de producción para `https://api.protoface.com`, lista para usar sin activarla ni cambiar de entorno. Una misma clave sirve tanto para generar medios como para las sesiones en tiempo real.
+La mayoría de las solicitudes necesitan una clave de API enviada como token Bearer. Una clave creada en el [panel](https://app.protoface.com) es una clave de producción para `https://api.protoface.com`, lista para usar sin activación ni cambio de entorno. Una sola clave sirve tanto para la generación de medios como para las sesiones en tiempo real.
 
-El secreto completo se muestra una sola vez, al crear la clave. Guárdalo en ese momento. Más adelante, la lista de claves solo muestra `sk_live_` seguido de los últimos cuatro caracteres, por ejemplo, `sk_live_ABCD`. Este identificador corto no permite autenticar solicitudes. `sk_live_` es el único prefijo de las claves de API para clientes; no indica que una solicitud se haya autenticado correctamente.
+El secreto completo se muestra una sola vez, al crear la clave. Guárdalo en ese momento. Más adelante, la lista de claves solo muestra `sk_live_` más los últimos cuatro caracteres, como `sk_live_ABCD`. Este identificador abreviado no sirve para autenticar. `sk_live_` es el único prefijo de las claves de API de clientes; no indica que una solicitud se haya autenticado correctamente.
 
 ```http
 Authorization: Bearer sk_live_...
 ```
 
-Solo `GET /v1/status` y `GET /v1/billing/plans` no requieren una clave. La mayoría de las demás llamadas a `/v1` usan el encabezado Bearer anterior; [Agora](#agora) usa `X-API-Key`. Guarda el secreto completo en el entorno. En los ejemplos, reemplaza `sk_live_...` por ese secreto.
+Los endpoints de metadatos públicos (`GET /v1/status`, `GET /v1/billing/plans`, `GET /v1/models`, `GET /v1/models/{model_id}`, `GET /v1/pricing.json`, `GET /v1/pricing.csv` y `POST /v1/verify`) no requieren una clave. La mayoría de las demás llamadas a `/v1` usan el encabezado Bearer anterior; [Agora](#agora) usa `X-API-Key`. Guarda el secreto completo en el entorno. En los ejemplos, sustituye `sk_live_...` por ese secreto.
 
 ```bash
 export PROTOFACE_API_KEY="sk_live_..."
@@ -19,14 +19,14 @@ export PROTOFACE_API_KEY="sk_live_..."
 
 ## Prueba tu clave
 
-`GET /v1/models` devuelve `200` si la clave funciona. Tu plan y saldo de créditos no condicionan esta llamada, tampoco en el plan Free. Si no tienes créditos suficientes para una llamada facturable, recibirás `402`, no un error de autenticación.
+`GET /v1/billing/quota` requiere una clave válida y devuelve `200` con tu saldo de créditos y límites actuales, también en el plan Free. Si no hay créditos suficientes para una llamada facturable, se devuelve `402`, no un error de autenticación.
 
 ```bash
-curl https://api.protoface.com/v1/models \
+curl https://api.protoface.com/v1/billing/quota \
   -H "Authorization: Bearer $PROTOFACE_API_KEY"
 ```
 
-La línea `-H` es obligatoria. Una solicitud `GET https://api.protoface.com/v1/models` sin el encabezado devuelve `401` con `error.code: "missing_authorization"`.
+Una solicitud `GET https://api.protoface.com/v1/billing/quota` sin encabezado devuelve `401` con `error.code: "missing_authorization"`. Enviar un encabezado `Authorization` a `GET /v1/models` también valida la clave y devuelve `401` si el encabezado está mal formado o se desconoce, mientras que una solicitud `GET /v1/models` sin encabezado devuelve el catálogo público.
 
 ## Agora {#agora}
 
@@ -36,38 +36,38 @@ Los endpoints de Agora Generic Avatar `POST /v1/agora/session/start` y `DELETE /
 X-API-Key: sk_live_...
 ```
 
-Envía el secreto directamente como valor del encabezado, sin el esquema `Bearer`. Si `X-API-Key` está ausente o vacío, se devuelve `401` con `error.code: "missing_api_key"`, incluso si hay un encabezado Authorization.
+Envía el secreto directamente como valor del encabezado, sin un esquema `Bearer`. Si `X-API-Key` no está presente o está vacío, se devuelve `401` con `error.code: "missing_api_key"`, incluso si se envía un encabezado Authorization.
 
-## Solucionar problemas de autenticación {#troubleshoot-authentication}
+## Solución de problemas de autenticación {#troubleshoot-authentication}
 
 Usa el valor estable de `error.code` para elegir el siguiente paso:
 
 | `error.code` | HTTP | Qué comprobar |
 | --- | --- | --- |
-| `missing_authorization` | 401 | Falta el encabezado Bearer o su formato es incorrecto. Comprueba que la solicitud envíe realmente `Authorization: Bearer` seguido del secreto completo, no el identificador corto del panel ni un marcador de posición. Aún no se ha buscado la clave. |
-| `missing_api_key` | 401 | Una llamada a Agora no incluye un valor para `X-API-Key`. Envía el secreto completo en ese encabezado. |
-| `api_key.unknown` | 401 | La clave de API proporcionada no coincide con ninguna clave. Comprueba que el secreto completo guardado sea correcto y que uses el encabezado requerido por este endpoint. |
+| `missing_authorization` | 401 | Falta el encabezado Bearer o está mal formado. Comprueba que la solicitud envíe realmente `Authorization: Bearer` seguido del secreto completo, no el identificador abreviado del panel ni un marcador de posición. La clave aún no se ha buscado. |
+| `missing_api_key` | 401 | Una llamada a Agora no incluye un valor `X-API-Key`. Envía el secreto completo en ese encabezado. |
+| `api_key.unknown` | 401 | La clave de API proporcionada no coincide con ninguna clave. Comprueba el secreto completo guardado y el encabezado que requiere este endpoint. |
 | `api_key.revoked` | 401 | Se revocó la clave. Usa una clave activa. |
-| `api_key.expired` | 401 | La clave caducó. Usa una clave que no haya caducado. |
+| `api_key.expired` | 401 | La clave caducó. Usa una clave vigente. |
 | `api_key.environment` | 401 | La clave pertenece a un entorno distinto del host. Usa una clave de `app.protoface.com` con `api.protoface.com`. |
 | `org.suspended` | 403 | La cuenta está suspendida. |
-| `api_key.scope_required` | 403 | La clave es válida, pero no tiene el permiso requerido para esta llamada. Consulta [Permisos](#scopes). |
+| `api_key.scope_required` | 403 | La clave es válida, pero no tiene el ámbito que requiere esta llamada. Consulta [Ámbitos](#scopes). |
 
-Rotar las claves no soluciona `missing_authorization` si la solicitud sigue enviando un encabezado ausente o con un formato incorrecto. Comprueba la solicitud saliente en el proceso que realiza la llamada, incluido si un proxy o una redirección elimina el encabezado. Inspecciónala localmente con el secreto oculto; no compartas el secreto ni una solicitud sin ocultarlo con el equipo de soporte. Incluye el `request_id` si necesitas ayuda.
+Rotar las claves no soluciona `missing_authorization` si la solicitud sigue enviando un encabezado ausente o mal formado. Comprueba la solicitud saliente en el proceso que realiza la llamada, incluido si un proxy o una redirección elimina el encabezado. Inspecciónala localmente con el secreto oculto; no compartas el secreto ni una solicitud sin ocultarlo con el equipo de soporte. Incluye el `request_id` si necesitas ayuda.
 
-[Los códigos de autenticación](/es/reference/errors#authentication-codes) detallan las condiciones exactas de análisis. `error.message` ofrece contexto legible, pero su redacción puede cambiar.
+[Los códigos de autenticación](/es/reference/errors#authentication-codes) enumeran las condiciones exactas de análisis. `error.message` ofrece contexto legible, pero su redacción puede cambiar.
 
-## Permisos {#scopes}
+## Ámbitos {#scopes}
 
-Una clave puede ser ilimitada, con acceso a toda la API, o estar limitada a permisos específicos. Para generar medios se necesitan los dos permisos siguientes, ya que crear una ejecución y consultar su resultado son acciones con permisos independientes.
+Una clave puede ser ilimitada y tener acceso a toda la API, o estar restringida a ámbitos con nombre. La generación de medios requiere los dos ámbitos siguientes, ya que crear una ejecución y leer su resultado son permisos distintos.
 
-| Permiso | Acceso |
+| Ámbito | Acceso |
 | --- | --- |
 | `runs:write` | Crear y cancelar ejecuciones |
-| `runs:read` | Listar ejecuciones, consultar su estado y recuperar resultados |
+| `runs:read` | Enumerar ejecuciones, consultar su estado y recuperar resultados |
 
-Una clave válida sin el permiso requerido devuelve `403` con `error.code: "api_key.scope_required"`.
+Una clave válida que no tenga el ámbito requerido devuelve `403` con `error.code: "api_key.scope_required"`.
 
-## Navegadores e incrustaciones
+## Navegadores e inserciones
 
-Guarda las claves de API en el servidor. Todo lo que se envía a un navegador puede leerse. Las [incrustaciones](/es/guides/embeds) permiten que los visitantes accedan directamente a un avatar mediante un ID de incrustación público (`emb_...`) que no concede acceso a la cuenta.
+Guarda las claves de API en el servidor. Todo lo que se envía a un navegador se puede leer. Los [elementos insertados](/es/guides/embeds) permiten que un visitante acceda directamente a un avatar mediante un ID público de inserción (`emb_...`) que no concede acceso a la cuenta.

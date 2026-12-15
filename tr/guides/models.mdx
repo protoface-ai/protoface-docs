@@ -5,26 +5,37 @@ description: "Her model için alanlar, işlemler ve istek şemaları."
 
 import SupportedModels from '/snippets/tr/supported-models.mdx';
 
-`GET /v1/models`, her modelin işlemlerini, istek şemalarını, kabul ettiği ve döndürdüğü medyayı ve kullanılabilirliğini tanımlayan güncel sözleşmedir. Modeller eklendikçe ve kullanımdan kaldırıldıkça değişir; bu nedenle sabit bir listeye bağlı kalmak yerine çalışma zamanında okuyun. Bir modelin `id` değeri `publisher/model` biçimindedir ve `POST /v1/run/{model_id}` yolunda da kullanılır.
+`GET /v1/models`, her modelin güncel sözleşmesini sunar: işlemler,
+istek şemaları, kabul edilen ve döndürülen medya türleri, fiyatlandırma
+ve kullanılabilirlik. Modeller eklendikçe ve kullanımdan kaldırıldıkça
+bu liste değişir; sabit bir listeye bağlı kalmak yerine çalışma zamanında
+okuyun. Bir modelin `id` değeri `publisher/model` biçimindedir ve aynı
+zamanda `POST /v1/run/{model_id}` için kullanılan yoldur.
+
+`GET /v1/models`, `GET /v1/models/{model_id}`, `GET /v1/pricing.json`
+ve `GET /v1/pricing.csv` herkese açık uç noktalardır; API anahtarı
+gerekmez. Dördü de `gzip` sıkıştırmasını (`--compressed`) ve `ETag`
+koşullu isteklerini (`304 Not Modified`) destekler. `/v1/models` isteğine
+`Authorization: Bearer $PROTOFACE_API_KEY` başlığını eklemek isteğe
+bağlıdır; başlık sağlanırsa anahtar doğrulanır.
 
 ## Modelleri listeleme
 
 ```bash
-curl https://api.protoface.com/v1/models \
-  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+curl --compressed https://api.protoface.com/v1/models
 ```
 
-`data` içindeki her nesne, bir modelin sözleşmesidir.
+`data` içindeki her nesne tek bir modelin sözleşmesidir.
 
 | Alan | Anlamı |
 | --- | --- |
-| `id` | `POST /v1/run/{model_id}` için kullanılan değer |
-| `owner` | Yayıncı; aynı zamanda kimliğin ilk yarısıdır |
-| `display_name` / `description` | Okunabilir ad ve özet |
+| `id` | `POST /v1/run/{model_id}` için değer |
+| `owner` | Yayıncı; aynı zamanda kimliğin ilk bölümü |
+| `display_name` / `description` | Kullanıcıya gösterilen ad ve özet |
 | `family` | Aynı modelin sürümlerini gruplandırır |
-| `aliases` | Bu modele yönlendirilen diğer kimlikler |
+| `aliases` | Bu modele çözümlenen diğer kimlikler |
 | `tags` | `video`, `generation`, `self-hosted` gibi serbest biçimli etiketler |
-| `operations` | Girdi rolleri ve parametre adlarıyla birlikte her işlem |
+| `operations` | Her işlemin girdi rolleri ve parametre adları |
 | `request_schemas` | Modelin yayımladığı her işlem için JSON Schema |
 | `input_modalities` / `output_modalities` | Kabul edilen ve döndürülen medya türleri |
 | `execution_modes` | Modelin nasıl çalıştırıldığı |
@@ -32,34 +43,39 @@ curl https://api.protoface.com/v1/models \
 | `pricing` | Modelin nasıl ücretlendirildiği; ayrıntılar için [Ücretlendirme](#metering) bölümüne bakın |
 | `available` | Modelin çalıştırma isteklerini kabul edip etmediği |
 | `revision` / `contract_revision` | Model sürümü ve sözleşme sürümü |
-| `output_quality_descriptions` | Modelin sağladığı kalite düzeylerine ilişkin notlar |
+| `output_quality_descriptions` | Model sağlıyorsa kalite düzeylerine ilişkin notlar |
 
-`available` değeri `false` olan bir model, çalıştırma isteklerini krediler rezerve edilmeden önce reddeder ve `error.code: "model.not_available"` döndürür.
+`available` değeri `false` olan bir model, kredi ayırmadan önce
+çalıştırma isteklerini reddeder ve `error.code: "model.not_available"`
+döndürür.
 
-## Bir modelin ürettiği çıktıya göre filtreleme
+## Modelleri çıktıya göre filtreleme
 
-`output_modalities` alanında `video`, `image`, `audio` ve `model.3d` değerlerine göre filtreleyin.
+`output_modalities` alanına göre filtreleyin. Bu alanın değerleri
+`video`, `image`, `audio` ve `model.3d` şeklindedir.
 
 ```bash
-curl -s https://api.protoface.com/v1/models \
-  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+curl -s --compressed https://api.protoface.com/v1/models \
   | jq -r '.data[] | select(.output_modalities | contains(["video"])) | .id'
 ```
 
-Birden fazla dosya türü döndüren model, bu filtrelerin birden fazlasıyla eşleşir.
+Birden fazla türde dosya döndüren model, bu filtrelerden birden fazlasıyla
+eşleşir.
 
 ## Tek bir modeli alma
 
 ```bash
-curl https://api.protoface.com/v1/models/minimax/minimax-h3 \
-  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+curl --compressed https://api.protoface.com/v1/models/minimax/minimax-h3
 ```
 
-Tek bir modeli almak, liste girdisiyle aynı alanları döndürür. İsteği `operations` ve `request_schemas` tanımlar.
+Tek bir modeli alma isteği, modelin liste girdisindeki alanlarla aynı
+alanları döndürür. İsteği `operations` ve `request_schemas` tanımlar.
 
 ### İşlemler {#operations}
 
-`operations`, işlem adına göre anahtarlanır. Her işlem; medya girdilerini roller olarak, parametre adlarını ve roller arasındaki bağımlılıkları tanımlar.
+`operations`, işlem adına göre anahtarlanır. Her işlem medya girdilerini
+roller olarak, parametre adlarını ve roller arasındaki tüm
+bağımlılıkları belirtir.
 
 ```json
 {
@@ -80,13 +96,21 @@ Tek bir modeli almak, liste girdisiyle aynı alanları döndürür. İsteği `op
 }
 ```
 
-`role_dependencies` kurallarının ihlali `error.code: "run.input_role_dependency"` döndürür. Bu örnekte `last_frame`, `first_frame` gerektirir. Modelin kabul etmediği bir kombinasyon, ilgili alanları belirten `error.code: "run.input_role_conflict"` hatasını döndürür.
+`role_dependencies` kuralının ihlali
+`error.code: "run.input_role_dependency"` döndürür. Burada `last_frame`,
+`first_frame` gerektirir. Modelin kabul etmeyeceği bir birleşim,
+ilgili alanların adlarını belirterek
+`error.code: "run.input_role_conflict"` döndürür.
 
-Birden fazla işlemi olan model, her istekte `operation` alanını gerektirir. Bu alanın sağlanmaması, geçerli adları içeren `error.code: "run.operation_required"` hatasını döndürür.
+Birden fazla işlemi olan modellerde her istekte `operation` belirtilmelidir.
+Bu alanın atlanması, geçerli işlem adlarıyla birlikte
+`error.code: "run.operation_required"` döndürür.
 
 ### İstek şemaları {#request-schemas}
 
-`request_schemas`, her işlem için türleri, enum değerlerini, varsayılanları ve sınırları kapsayan JSON Schema'yı içerir. `additionalProperties` değeri `false` olduğundan tanınmayan alanlar yok sayılmak yerine reddedilir.
+`request_schemas`, her işlem için türleri, enum değerlerini, varsayılanları
+ve sınırları kapsayan JSON Schema'yı içerir. `additionalProperties`
+değeri `false` olduğundan tanınmayan alanlar yok sayılmak yerine reddedilir.
 
 ```json
 {
@@ -106,18 +130,51 @@ Birden fazla işlemi olan model, her istekte `operation` alanını gerektirir. B
 }
 ```
 
-Sınırlar ve enum değerleri modele göre belirlenir. Bunların dışında kalan bir değer, alanı belirten `error.code: "run.parameter_invalid"` hatasını döndürür.
+Sınırlar ve enum değerleri modele göre belirlenir. Bu sınırların dışındaki
+bir değer, alan adını belirterek `error.code: "run.parameter_invalid"`
+döndürür.
 
 ## Ücretlendirme {#metering}
 
-`pricing`, modelin nasıl ücretlendirildiğini açıklar; ücret tutarını değil. `meter`, çıktı süresine göre ücretlendiren `output_seconds` veya çağrı başına sabit ücret olan `request` değerini alır.
+`pricing`, modelin nasıl ücretlendirildiğini açıklar; ücret tutarını
+belirtmez. `meter` değeri, çıktının süresine göre ücretlendirme yapan
+`output_seconds` veya çağrı başına sabit ücret alan `request` olabilir.
 
-Süreye göre ücretlendirilen bazı modellerde ayrıca `rounding` ve ölçümün istenen süreyi mi yoksa teslim edilen süreyi mi saydığını belirten bir `duration_basis` alanı bulunur. İstek başına ücretlendirilen modellerde `minimum_credits` alanı bulunur.
+Süreye göre ücretlendirilen bazı modellerde ayrıca `rounding` ve
+ücretlendirmenin istenen süreyi mi yoksa teslim edilen süreyi mi temel
+aldığını belirten `duration_basis` alanları bulunur. İstek başına
+ücretlendirilen modellerde `minimum_credits` alanı bulunur.
 
-[Kontenjanlar ve sınırlar](/tr/reference/quotas), bir çalıştırma isteği için gerçekten alınan ücreti açıklar.
+Bir çalıştırmanın gerçekten ne kadar ücretlendirildiğini
+[Krediler ve limitler](/tr/reference/quotas) açıklar.
+
+## Makine tarafından okunabilir fiyatlandırma akışları {#pricing-feeds}
+
+Herkese açık olarak listelenen tüm modellerin standartlaştırılmış USD
+fiyat listelerini API anahtarı olmadan alın (kredi başına $0.01, %0
+platform ücreti, abonelik gerektirmeyen kullandıkça öde modeli):
+
+- **JSON:** `GET https://api.protoface.com/v1/pricing.json`
+- **CSV (RFC-4180):** `GET https://api.protoface.com/v1/pricing.csv`
+
+Her iki akış da isteğe bağlı `modality` (`video`, `image`, `audio`,
+`model.3d`), `owner` ve `model_id` sorgu filtrelerini kabul eder; ayrıca
+`gzip` sıkıştırmasını ve `ETag` koşullu isteklerini (`304 Not Modified`)
+destekler.
+
+```bash
+# Full rate card in JSON or CSV (no API key required)
+curl --compressed https://api.protoface.com/v1/pricing.json
+curl --compressed https://api.protoface.com/v1/pricing.csv
+
+# Filter by modality, publisher, or canonical model ID
+curl "https://api.protoface.com/v1/pricing.json?modality=video&owner=bytedance"
+curl "https://api.protoface.com/v1/pricing.csv?model_id=bytedance/seedance-2.5"
+```
 
 ## Desteklenen modeller
 
-Aşağıdaki tabloda desteklenen çıkarım modelleri türlerine göre listelenmiştir. En güncel modeller için [protoface.com/models](https://protoface.com/models?utm_source=docs&utm_medium=referral&utm_campaign=models&utm_content=guides-models) adresini ziyaret edin.
+Aşağıdaki tabloda desteklenen çıkarım modelleri türlerine göre listelenir.
+En yeni modeller için [protoface.com/models](https://protoface.com/models?utm_source=docs&utm_medium=referral&utm_campaign=models&utm_content=guides-models) adresini ziyaret edin.
 
 <SupportedModels />

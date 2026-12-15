@@ -19,7 +19,9 @@ that a request has authenticated successfully.
 Authorization: Bearer sk_live_...
 ```
 
-Only `GET /v1/status` and `GET /v1/billing/plans` do not require a key.
+Public metadata endpoints (`GET /v1/status`, `GET /v1/billing/plans`,
+`GET /v1/models`, `GET /v1/models/{model_id}`, `GET /v1/pricing.json`,
+`GET /v1/pricing.csv`, and `POST /v1/verify`) do not require a key.
 Most other `/v1` calls use the Bearer header above; [Agora](#agora) uses
 `X-API-Key`. Keep the full secret in the environment. Replace
 `sk_live_...` in examples with that secret.
@@ -30,17 +32,20 @@ export PROTOFACE_API_KEY="sk_live_..."
 
 ## Test your key
 
-`GET /v1/models` returns `200` for a working key. Your plan and credit
-balance do not gate this call, including on the Free plan. Insufficient
+`GET /v1/billing/quota` requires a valid key and returns `200` with your
+current credit balance and limits, including on the Free plan. Insufficient
 credits on a billable call return `402`, not an authentication error.
 
 ```bash
-curl https://api.protoface.com/v1/models \
+curl https://api.protoface.com/v1/billing/quota \
   -H "Authorization: Bearer $PROTOFACE_API_KEY"
 ```
 
-The `-H` line is required. A bare `GET https://api.protoface.com/v1/models`
-without the header returns `401` with `error.code: "missing_authorization"`.
+A bare `GET https://api.protoface.com/v1/billing/quota` without the
+header returns `401` with `error.code: "missing_authorization"`. Passing
+an `Authorization` header to `GET /v1/models` also validates the key and
+returns `401` if the header is malformed or unknown, while a bare
+`GET /v1/models` without the header returns the public catalog.
 
 ## Agora {#agora}
 

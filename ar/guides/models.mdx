@@ -1,74 +1,78 @@
 ---
 title: "النماذج"
-description: "حقول كل نموذج وعملياته ومخططات الطلبات الخاصة به."
+description: "الحقول والعمليات ومخططات الطلبات لكل نموذج."
 ---
 
 import SupportedModels from '/snippets/ar/supported-models.mdx';
 
-`GET /v1/models` هو المرجع المباشر لعقد كل نموذج: العمليات،
-ومخططات الطلبات، والوسائط المقبولة والمُعادة، ومدى التوفر. يتغير
-مع إضافة النماذج وإيقافها، لذا اقرأه وقت التشغيل بدلًا من تثبيت قائمة
-ثابتة. قيمة `id` للنموذج هي `publisher/model`، وهي أيضًا المسار الخاص بـ
-`POST /v1/run/{model_id}`.
+يمثل `GET /v1/models` العقد الحالي لكل نموذج: العمليات،
+ومخططات الطلبات، والوسائط المقبولة والمعادة، والأسعار، والتوفر.
+يتغير العقد عند إضافة النماذج أو إيقافها، لذا اقرأه أثناء التشغيل بدلًا
+من تثبيت قائمة ثابتة. تكون قيمة `id` للنموذج على شكل `publisher/model`، وهي
+أيضًا مسار `POST /v1/run/{model_id}`.
+
+تُعد `GET /v1/models` و`GET /v1/models/{model_id}` و`GET /v1/pricing.json`،
+و`GET /v1/pricing.csv` نقاط نهاية عامة — ولا تتطلب مفتاح API.
+تدعم جميعها ضغط `gzip` (`--compressed`) والطلبات الشرطية باستخدام `ETag`
+(`304 Not Modified`). إرسال ترويسة
+`Authorization: Bearer $PROTOFACE_API_KEY` إلى `/v1/models` اختياري،
+ويتحقق من المفتاح عند تقديمه.
 
 ## سرد النماذج
 
 ```bash
-curl https://api.protoface.com/v1/models \
-  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+curl --compressed https://api.protoface.com/v1/models
 ```
 
-يمثل كل كائن في `data` عقدًا لنموذج واحد.
+يمثل كل كائن في `data` عقد نموذج واحد.
 
 | الحقل | المعنى |
 | --- | --- |
-| `id` | القيمة المستخدمة في `POST /v1/run/{model_id}` |
+| `id` | القيمة المستخدمة مع `POST /v1/run/{model_id}` |
 | `owner` | الناشر، وهو أيضًا النصف الأول من المعرّف |
-| `display_name` / `description` | الاسم الملائم للقراءة البشرية والملخص |
+| `display_name` / `description` | اسم موجز وملخص موجهان للمستخدم |
 | `family` | يجمع إصدارات النموذج نفسه |
 | `aliases` | معرّفات أخرى تشير إلى هذا النموذج |
 | `tags` | تسميات حرة مثل `video` و`generation` و`self-hosted` |
 | `operations` | كل عملية مع أدوار الإدخال وأسماء المعلمات الخاصة بها |
-| `request_schemas` | مخطط JSON Schema لكل عملية، إذا نشر النموذج مخططًا لها |
-| `input_modalities` / `output_modalities` | الوسائط المقبولة والمُعادة |
-| `execution_modes` | طريقة تشغيل النموذج |
+| `request_schemas` | مخطط JSON Schema لكل عملية، عندما ينشر النموذج مخططًا |
+| `input_modalities` / `output_modalities` | الوسائط المقبولة والمعادة |
+| `execution_modes` | كيفية تشغيل النموذج |
 | `execution_targets` | `shared`، أو `dedicated` عندما يمكن حجز السعة |
-| `pricing` | طريقة احتساب تكلفة النموذج، موضحة بالتفصيل ضمن [الاحتساب](#metering) |
+| `pricing` | طريقة احتساب تكلفة النموذج، بالتفصيل في [الاحتساب](#metering) |
 | `available` | ما إذا كان النموذج يقبل عمليات التشغيل |
 | `revision` / `contract_revision` | إصدار النموذج وإصدار العقد |
-| `output_quality_descriptions` | ملاحظات حول مستويات الجودة، عندما يوفرها النموذج |
+| `output_quality_descriptions` | ملاحظات عن مستويات الجودة، عندما يوفرها النموذج |
 
-إذا كانت قيمة `available` هي `false`، فسيرفض النموذج عمليات التشغيل قبل حجز أي أرصدة،
-ويُرجع `error.code: "model.not_available"`.
+إذا كانت قيمة `available` هي `false`، يرفض النموذج عمليات التشغيل قبل حجز أي أرصدة،
+ويعيد `error.code: "model.not_available"`.
 
-## التصفية حسب مخرجات النموذج
+## التصفية حسب ناتج النموذج
 
-صفِّ حسب `output_modalities`، وقيمه هي `video` و`image` و
-`audio` و`model.3d`.
+يمكن التصفية باستخدام `output_modalities`، وقيمها هي `video` و`image`،
+و`audio` و`model.3d`.
 
 ```bash
-curl -s https://api.protoface.com/v1/models \
-  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+curl -s --compressed https://api.protoface.com/v1/models \
   | jq -r '.data[] | select(.output_modalities | contains(["video"])) | .id'
 ```
 
-يطابق النموذج الذي يُرجع أكثر من نوع واحد من الملفات أكثر من مرشح واحد
-من هذه المرشحات.
+إذا أعاد النموذج أكثر من نوع واحد من الملفات، فسيطابق أكثر من عامل تصفية
+من هذه العوامل.
 
-## استرجاع نموذج واحد
+## استرداد نموذج واحد
 
 ```bash
-curl https://api.protoface.com/v1/models/minimax/minimax-h3 \
-  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+curl --compressed https://api.protoface.com/v1/models/minimax/minimax-h3
 ```
 
-يعيد استرجاع نموذج واحد الحقول نفسها الموجودة في إدخاله ضمن القائمة.
-ويحدد `operations` و`request_schemas` بنية الطلب.
+يعيد استرداد نموذج واحد الحقول نفسها الموجودة في مدخله ضمن القائمة.
+وتحدد `operations` و`request_schemas` بنية الطلب.
 
 ### العمليات {#operations}
 
-يُفهرس `operations` حسب اسم العملية. وتحدد كل عملية وسائط الإدخال
-بأدوارها، وأسماء معلماتها، وأي تبعيات بين الأدوار.
+تُفهرس `operations` حسب اسم العملية. وتحدد كل عملية وسائط الإدخال
+بصفتها أدوارًا، وأسماء المعلمات، وأي تبعيات بين الأدوار.
 
 ```json
 {
@@ -90,18 +94,19 @@ curl https://api.protoface.com/v1/models/minimax/minimax-h3 \
 ```
 
 تؤدي مخالفة `role_dependencies` إلى إرجاع
-`error.code: "run.input_role_dependency"`. في هذا المثال، يتطلب
-`last_frame` وجود `first_frame`. أما التركيبة التي لا يقبلها النموذج فتؤدي إلى إرجاع
-`error.code: "run.input_role_conflict"` مع ذكر الحقول المعنية.
+`error.code: "run.input_role_dependency"`. في هذا المثال، يتطلب `last_frame`
+وجود `first_frame`. أما التركيبة التي لا يقبلها النموذج فتعيد
+`error.code: "run.input_role_conflict"` مع تسمية الحقول المعنية.
 
 إذا كان للنموذج عدة عمليات، فيجب تضمين `operation` في كل طلب.
-ويؤدي حذفه إلى إرجاع `error.code: "run.operation_required"` مع أسماء العمليات الصالحة.
+يؤدي حذفها إلى إرجاع `error.code: "run.operation_required"` مع الأسماء
+الصحيحة.
 
 ### مخططات الطلبات {#request-schemas}
 
-يحتوي `request_schemas` على مخطط JSON Schema لكل عملية، بما يشمل
-الأنواع، والقيم المحددة، والقيم الافتراضية، والحدود. قيمة
-`additionalProperties` هي `false`، لذا يُرفض أي حقل غير معروف بدلًا من تجاهله.
+تحتوي `request_schemas` على JSON Schema لكل عملية، وتشمل الأنواع، والقيم
+المسموح بها، والقيم الافتراضية، والحدود. تكون قيمة `additionalProperties`
+هي `false`، لذلك يُرفض أي حقل غير معروف بدلًا من تجاهله.
 
 ```json
 {
@@ -121,20 +126,43 @@ curl https://api.protoface.com/v1/models/minimax/minimax-h3 \
 }
 ```
 
-تُحدد الحدود والقيم المحددة لكل نموذج، وتؤدي القيمة التي تقع خارجها إلى إرجاع
-`error.code: "run.parameter_invalid"` مع ذكر الحقل.
+تُحدَّد الحدود والقيم المسموح بها لكل نموذج، وتؤدي القيمة التي تقع خارجها إلى إرجاع
+`error.code: "run.parameter_invalid"` مع تسمية الحقل.
 
 ## الاحتساب {#metering}
 
-يصف `pricing` طريقة احتساب تكلفة النموذج، لا مقدار ما يفرضه. تكون قيمة `meter`
-إما `output_seconds`، حيث تُحتسب التكلفة حسب مدة المخرجات، أو
-`request`، وهي تكلفة ثابتة لكل استدعاء.
+تصف `pricing` طريقة احتساب تكلفة النموذج، لا المبلغ الذي يتقاضاه. تكون قيمة
+`meter` إما `output_seconds`، التي تحتسب التكلفة حسب مدة الناتج، أو
+`request`، التي تمثل تكلفة ثابتة لكل استدعاء.
 
-تتضمن بعض النماذج التي تُحتسب تكلفتها حسب المدة أيضًا `rounding` و`duration_basis`،
-وهما يحددان ما إذا كان الاحتساب يعتمد على المدة المطلوبة أو المدة
-المُسلّمة. أما النماذج التي تُحتسب تكلفتها حسب الطلب فتتضمن `minimum_credits`.
+تتضمن بعض النماذج التي تحتسب التكلفة حسب المدة أيضًا `rounding` و`duration_basis`،
+وهما يحددان ما إذا كان الاحتساب يستند إلى المدة المطلوبة أم المدة المقدمة.
+أما النماذج التي تحتسب التكلفة حسب الطلب، فتتضمن `minimum_credits`.
 
-يوضح [الأرصدة والحدود](/ar/reference/quotas) الرسوم الفعلية المفروضة على عملية التشغيل.
+توضح صفحة [الأرصدة والحدود](/ar/reference/quotas) التكلفة الفعلية لعملية التشغيل.
+
+## موجزات الأسعار القابلة للقراءة آليًا {#pricing-feeds}
+
+اجلب بطاقات الأسعار الموحدة بالدولار الأمريكي لجميع النماذج المدرجة للعامة دون
+مفتاح API (‏$0.01 لكل رصيد، ورسوم منصة بنسبة 0%، والدفع حسب الاستخدام دون
+اشتراط اشتراك):
+
+- **JSON:** `GET https://api.protoface.com/v1/pricing.json`
+- **CSV (RFC-4180):** `GET https://api.protoface.com/v1/pricing.csv`
+
+تقبل الموجزات اختياريًا عوامل التصفية `modality` (`video` و`image` و`audio`،
+و`model.3d`) و`owner` و`model_id`، كما تدعم ضغط `gzip`
+والطلبات الشرطية باستخدام `ETag` (`304 Not Modified`).
+
+```bash
+# Full rate card in JSON or CSV (no API key required)
+curl --compressed https://api.protoface.com/v1/pricing.json
+curl --compressed https://api.protoface.com/v1/pricing.csv
+
+# Filter by modality, publisher, or canonical model ID
+curl "https://api.protoface.com/v1/pricing.json?modality=video&owner=bytedance"
+curl "https://api.protoface.com/v1/pricing.csv?model_id=bytedance/seedance-2.5"
+```
 
 ## النماذج المدعومة
 
