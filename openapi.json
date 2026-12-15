@@ -1305,6 +1305,137 @@
         "title": "PlanView",
         "type": "object"
       },
+      "PricingRateRow": {
+        "additionalProperties": false,
+        "description": "One published rate row for a publicly listed catalog model.",
+        "properties": {
+          "available": {
+            "type": "boolean"
+          },
+          "credits_per_unit": {
+            "type": "number"
+          },
+          "display_name": {
+            "type": "string"
+          },
+          "meter": {
+            "type": "string"
+          },
+          "minimum_credits": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "minimum_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "minimum_usd": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "modality": {
+            "type": "string"
+          },
+          "model_id": {
+            "type": "string"
+          },
+          "model_url": {
+            "type": "string"
+          },
+          "operations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "output_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "owner": {
+            "type": "string"
+          },
+          "price_basis": {
+            "description": "`exact` when the rate is the fixed published rate for this tier; `from` when it is the lowest starting rate across model configurations.",
+            "enum": [
+              "exact",
+              "from"
+            ],
+            "type": "string"
+          },
+          "pricing_version": {
+            "type": "string"
+          },
+          "sample_10s_usd": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Illustrative 10-second generation cost in USD using Protoface's whole-credit ceil_per_job rounding, populated for per-second models when 10s meets the minimum duration."
+          },
+          "tier": {
+            "description": "Quality/resolution tier for matrix-priced models, or `default` for single-rate/from-priced models.",
+            "type": "string"
+          },
+          "unit": {
+            "enum": [
+              "second",
+              "job",
+              "character"
+            ],
+            "type": "string"
+          },
+          "usd_per_unit": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "model_id",
+          "display_name",
+          "owner",
+          "modality",
+          "tier",
+          "price_basis",
+          "meter",
+          "unit",
+          "credits_per_unit",
+          "usd_per_unit",
+          "operations",
+          "model_url",
+          "pricing_version",
+          "available"
+        ],
+        "title": "PricingRateRow",
+        "type": "object"
+      },
       "ProvenanceView": {
         "additionalProperties": false,
         "properties": {
@@ -1388,6 +1519,72 @@
           "ai_generated"
         ],
         "title": "ProvenanceView",
+        "type": "object"
+      },
+      "PublicPricingResponse": {
+        "additionalProperties": false,
+        "description": "`GET /v1/pricing.json` response.",
+        "properties": {
+          "billing_model": {
+            "const": "pay_as_you_go",
+            "default": "pay_as_you_go",
+            "type": "string"
+          },
+          "credit_usd": {
+            "default": 0.01,
+            "type": "number"
+          },
+          "currency": {
+            "const": "USD",
+            "default": "USD",
+            "type": "string"
+          },
+          "model_count": {
+            "type": "integer"
+          },
+          "platform_fee_percent": {
+            "default": 0,
+            "type": "integer"
+          },
+          "provider": {
+            "const": "Protoface",
+            "default": "Protoface",
+            "type": "string"
+          },
+          "rate_count": {
+            "type": "integer"
+          },
+          "rates": {
+            "items": {
+              "$ref": "#/components/schemas/PricingRateRow"
+            },
+            "type": "array"
+          },
+          "schema": {
+            "const": "protoface.pricing/v1",
+            "default": "protoface.pricing/v1",
+            "type": "string"
+          },
+          "source_url": {
+            "default": "https://www.protoface.com/pricing",
+            "type": "string"
+          },
+          "subscription_required": {
+            "default": false,
+            "type": "boolean"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "updated_at",
+          "model_count",
+          "rate_count",
+          "rates"
+        ],
+        "title": "PublicPricingResponse",
         "type": "object"
       },
       "QualityTier": {
@@ -2922,6 +3119,15 @@
       "StudioUnlimitedRuleView": {
         "additionalProperties": false,
         "properties": {
+          "image_resolutions_by_model": {
+            "additionalProperties": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "type": "object"
+          },
           "max_duration_seconds_by_quality": {
             "additionalProperties": {
               "type": "integer"
@@ -3216,7 +3422,7 @@
     }
   },
   "info": {
-    "description": "Create realtime avatar sessions.\n\n### Authentication\nAll `/v1/*` endpoints except `GET /v1/status` and `GET /v1/billing/plans`\nrequire an API key. Most use a Bearer header:\n\n```\nAuthorization: Bearer sk_live_...\n```\n\nAgora Generic Avatar endpoints `POST /v1/agora/session/start` and\n`DELETE /v1/agora/session/stop` use the same full secret in an `X-API-Key`\nheader:\n\n```\nX-API-Key: sk_live_...\n```\n\nA key created at https://app.protoface.com is a production key for\nhttps://api.protoface.com, ready to use without an activation step or an\nenvironment switch. `sk_live_` is the only customer API key prefix.\nThe full secret is shown once at creation. The dashboard key list later\nshows only `sk_live_` plus the last four characters; that identifier cannot\nauthenticate. Replace `sk_live_...` in examples with the full secret.\n\nTest with `GET /v1/models` and the Authorization header above. Your plan\nand credit balance do not gate this call. Insufficient credits on a\nbillable call return HTTP 402.\n\n### Idempotency\n`POST /v1/sessions` may include an `Idempotency-Key` header (any opaque string,\n<= 255 chars). Retries with the same key inside 24 hours return the first\nresponse. The header is optional.\n\n### Errors\nEvery non-2xx response is a JSON body of the form:\n\n```json\n{\n  \"error\": {\n    \"type\": \"invalid_request\",\n    \"code\": \"transport.unsupported\",\n    \"message\": \"transport.type=pipecat is not supported\",\n    \"param\": \"transport.type\",\n    \"request_id\": \"req_01HXY...\"\n  }\n}\n```\n\nSwitch on `error.code` (stable lower_snake_case or dotted), not `error.message`.\nThe message provides readable context, but its wording may change.\n\n| `error.code` | HTTP | When |\n| --- | --- | --- |\n| `missing_authorization` | 401 | On Bearer endpoints: Authorization header absent, scheme not Bearer (case-insensitive), token not prefixed with `sk_live_`, or fewer than 16 characters after the prefix. The key was not looked up. |\n| `missing_api_key` | 401 | The `X-API-Key` header is absent or empty on an Agora endpoint. |\n| `api_key.unknown` | 401 | The supplied API key matched no key. |\n| `api_key.revoked` | 401 | The key is revoked. |\n| `api_key.expired` | 401 | The key is past its expiry. |\n| `api_key.environment` | 401 | The key belongs to a different environment than this host. |\n| `org.suspended` | 403 | The account is suspended. |\n| `api_key.scope_required` | 403 | The key is valid but lacks a required scope. |\n\n`missing_authorization` is a header parse failure, not an account activation\nerror. Its message describes the expected `Authorization: Bearer sk_live_\u2026`\nheader. Rotating keys does not fix a request that still sends a missing or\nmalformed header. Check the outgoing header with the secret redacted; never\nsend the secret to support. Include `request_id` when asking for help.\nSee https://docs.protoface.com/guides/authentication and\nhttps://docs.protoface.com/reference/errors#authentication-codes.\n\n### Pagination\nList endpoints use cursor pagination:\n\n```\nGET /v1/sessions?limit=20&starting_after=sess_01HXY...\n```\n\nResponse shape:\n\n```json\n{\n  \"object\": \"list\",\n  \"data\": [...],\n  \"has_more\": true,\n  \"next_cursor\": \"sess_01HXY...\"\n}\n```\n",
+    "description": "Create realtime avatar sessions.\n\n### Authentication\nAll `/v1/*` endpoints except `GET /v1/status`, `GET /v1/billing/plans`,\n`GET /v1/models`, `GET /v1/models/{model_id}`, `GET /v1/pricing.json`,\n`GET /v1/pricing.csv`, and `POST /v1/verify`\nrequire an API key. Most use a Bearer header:\n\n```\nAuthorization: Bearer sk_live_...\n```\n\nAgora Generic Avatar endpoints `POST /v1/agora/session/start` and\n`DELETE /v1/agora/session/stop` use the same full secret in an `X-API-Key`\nheader:\n\n```\nX-API-Key: sk_live_...\n```\n\nA key created at https://app.protoface.com is a production key for\nhttps://api.protoface.com, ready to use without an activation step or an\nenvironment switch. `sk_live_` is the only customer API key prefix.\nThe full secret is shown once at creation. The dashboard key list later\nshows only `sk_live_` plus the last four characters; that identifier cannot\nauthenticate. Replace `sk_live_...` in examples with the full secret.\n\nTest with `GET /v1/models` and the Authorization header above. Your plan\nand credit balance do not gate this call. Insufficient credits on a\nbillable call return HTTP 402.\n\n### Idempotency\n`POST /v1/sessions` may include an `Idempotency-Key` header (any opaque string,\n<= 255 chars). Retries with the same key inside 24 hours return the first\nresponse. The header is optional.\n\n### Errors\nEvery non-2xx response is a JSON body of the form:\n\n```json\n{\n  \"error\": {\n    \"type\": \"invalid_request\",\n    \"code\": \"transport.unsupported\",\n    \"message\": \"transport.type=pipecat is not supported\",\n    \"param\": \"transport.type\",\n    \"request_id\": \"req_01HXY...\"\n  }\n}\n```\n\nSwitch on `error.code` (stable lower_snake_case or dotted), not `error.message`.\nThe message provides readable context, but its wording may change.\n\n| `error.code` | HTTP | When |\n| --- | --- | --- |\n| `missing_authorization` | 401 | On Bearer endpoints: Authorization header absent, scheme not Bearer (case-insensitive), token not prefixed with `sk_live_`, or fewer than 16 characters after the prefix. The key was not looked up. |\n| `missing_api_key` | 401 | The `X-API-Key` header is absent or empty on an Agora endpoint. |\n| `api_key.unknown` | 401 | The supplied API key matched no key. |\n| `api_key.revoked` | 401 | The key is revoked. |\n| `api_key.expired` | 401 | The key is past its expiry. |\n| `api_key.environment` | 401 | The key belongs to a different environment than this host. |\n| `org.suspended` | 403 | The account is suspended. |\n| `api_key.scope_required` | 403 | The key is valid but lacks a required scope. |\n\n`missing_authorization` is a header parse failure, not an account activation\nerror. Its message describes the expected `Authorization: Bearer sk_live_\u2026`\nheader. Rotating keys does not fix a request that still sends a missing or\nmalformed header. Check the outgoing header with the secret redacted; never\nsend the secret to support. Include `request_id` when asking for help.\nSee https://docs.protoface.com/guides/authentication and\nhttps://docs.protoface.com/reference/errors#authentication-codes.\n\n### Pagination\nList endpoints use cursor pagination:\n\n```\nGET /v1/sessions?limit=20&starting_after=sess_01HXY...\n```\n\nResponse shape:\n\n```json\n{\n  \"object\": \"list\",\n  \"data\": [...],\n  \"has_more\": true,\n  \"next_cursor\": \"sess_01HXY...\"\n}\n```\n",
     "summary": "Protoface \u2014 realtime avatar API for developers.",
     "title": "Protoface API",
     "version": "0.1.0"
@@ -4293,6 +4499,7 @@
     },
     "/v1/models": {
       "get": {
+        "description": "Return the public generative-media model catalog, including operations, request schemas, pricing, and live availability. Unauthenticated; supplying an `Authorization: Bearer sk_live_\u2026` header validates the key and applies any account-scoped rollout visibility.",
         "operationId": "list_models",
         "responses": {
           "200": {
@@ -4316,11 +4523,6 @@
             "description": "Request body or parameters failed validation."
           }
         },
-        "security": [
-          {
-            "ApiKey": []
-          }
-        ],
         "summary": "List models",
         "tags": [
           "models"
@@ -4329,6 +4531,7 @@
     },
     "/v1/models/{model_id}": {
       "get": {
+        "description": "Return one model's public contract, request schemas, pricing, and live availability. Unauthenticated; supplying an `Authorization: Bearer sk_live_\u2026` header validates the key and applies any account-scoped rollout visibility.",
         "operationId": "get_model",
         "parameters": [
           {
@@ -4363,11 +4566,6 @@
             "description": "Request body or parameters failed validation."
           }
         },
-        "security": [
-          {
-            "ApiKey": []
-          }
-        ],
         "summary": "Retrieve a model",
         "tags": [
           "models"
@@ -4468,6 +4666,187 @@
         "summary": "Create a Pipecat avatar media session",
         "tags": [
           "pipecat"
+        ]
+      }
+    },
+    "/v1/pricing.csv": {
+      "get": {
+        "description": "Unauthenticated RFC-4180 CSV rate card compiled directly from Protoface's live model catalog ($0.01 per credit, 0% platform fee).",
+        "operationId": "get_pricing_csv",
+        "parameters": [
+          {
+            "description": "Optional output modality filter (e.g. `video`, `image`, `audio`, `model.3d`).",
+            "in": "query",
+            "name": "modality",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional output modality filter (e.g. `video`, `image`, `audio`, `model.3d`).",
+              "title": "Modality"
+            }
+          },
+          {
+            "description": "Optional publisher namespace filter (e.g. `bytedance`, `kuaishou`, `minimax`).",
+            "in": "query",
+            "name": "owner",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional publisher namespace filter (e.g. `bytedance`, `kuaishou`, `minimax`).",
+              "title": "Owner"
+            }
+          },
+          {
+            "description": "Optional canonical model ID filter (e.g. `bytedance/seedance-2.5`).",
+            "in": "query",
+            "name": "model_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional canonical model ID filter (e.g. `bytedance/seedance-2.5`).",
+              "title": "Model Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Published model pricing table in CSV format."
+          },
+          "422": {
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "Request body or parameters failed validation."
+          }
+        },
+        "summary": "Public model pricing feed (CSV)",
+        "tags": [
+          "pricing"
+        ]
+      }
+    },
+    "/v1/pricing.json": {
+      "get": {
+        "description": "Unauthenticated, machine-readable rate card compiled directly from Protoface's live model catalog ($0.01 per credit, 0% platform fee, pay-as-you-go with no subscription required).",
+        "operationId": "get_pricing_json",
+        "parameters": [
+          {
+            "description": "Optional output modality filter (e.g. `video`, `image`, `audio`, `model.3d`).",
+            "in": "query",
+            "name": "modality",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional output modality filter (e.g. `video`, `image`, `audio`, `model.3d`).",
+              "title": "Modality"
+            }
+          },
+          {
+            "description": "Optional publisher namespace filter (e.g. `bytedance`, `kuaishou`, `minimax`).",
+            "in": "query",
+            "name": "owner",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional publisher namespace filter (e.g. `bytedance`, `kuaishou`, `minimax`).",
+              "title": "Owner"
+            }
+          },
+          {
+            "description": "Optional canonical model ID filter (e.g. `bytedance/seedance-2.5`).",
+            "in": "query",
+            "name": "model_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional canonical model ID filter (e.g. `bytedance/seedance-2.5`).",
+              "title": "Model Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicPricingResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "Request body or parameters failed validation."
+          }
+        },
+        "summary": "Public model pricing feed (JSON)",
+        "tags": [
+          "pricing"
         ]
       }
     },
@@ -6011,6 +6390,10 @@
     {
       "description": "Public billing plan metadata for signup and pricing UI.",
       "name": "billing"
+    },
+    {
+      "description": "Unauthenticated machine-readable model pricing feeds (JSON and CSV).",
+      "name": "pricing"
     }
   ]
 }
