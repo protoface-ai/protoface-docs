@@ -6,41 +6,47 @@ description: "Поля, операции и схемы запросов для �
 import SupportedModels from '/snippets/ru/supported-models.mdx';
 
 `GET /v1/models` — актуальный контракт для каждой модели: операции,
-схемы запросов, принимаемые и возвращаемые медиафайлы, а также доступность. Он
-меняется по мере добавления и вывода моделей из эксплуатации, поэтому
-получайте его во время выполнения, а не фиксируйте список заранее. Значение
-`id` модели имеет формат `publisher/model` и также используется как путь для
+схемы запросов, принимаемые и возвращаемые медиафайлы, цены и доступность.
+Он меняется по мере добавления и вывода моделей из эксплуатации, поэтому
+получайте его во время выполнения, а не фиксируйте неизменный список. Значение
+`id` модели имеет формат `publisher/model`; оно также используется в пути
 `POST /v1/run/{model_id}`.
+
+`GET /v1/models`, `GET /v1/models/{model_id}`, `GET /v1/pricing.json`
+и `GET /v1/pricing.csv` — общедоступные эндпоинты, для которых не нужен ключ API.
+Все четыре поддерживают сжатие `gzip` (`--compressed`) и условные запросы
+`ETag` (`304 Not Modified`). Заголовок
+`Authorization: Bearer $PROTOFACE_API_KEY` для `/v1/models` необязателен:
+если вы его передадите, ключ будет проверен.
 
 ## Список моделей
 
 ```bash
-curl https://api.protoface.com/v1/models \
-  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+curl --compressed https://api.protoface.com/v1/models
 ```
 
-Каждый объект в `data` — контракт одной модели.
+Каждый объект в `data` — это контракт одной модели.
 
 | Поле | Значение |
 | --- | --- |
 | `id` | Значение для `POST /v1/run/{model_id}` |
-| `owner` | Издатель, также являющийся первой частью ID |
-| `display_name` / `description` | Понятное человеку название и описание |
+| `owner` | Издатель, совпадает с первой частью ID |
+| `display_name` / `description` | Понятное человеку название и краткое описание |
 | `family` | Объединяет версии одной модели |
 | `aliases` | Другие ID, которые разрешаются в эту модель |
 | `tags` | Произвольные метки, например `video`, `generation`, `self-hosted` |
 | `operations` | Операции с ролями входных данных и именами параметров |
-| `request_schemas` | JSON Schema для каждой операции, если модель её публикует |
+| `request_schemas` | Схема JSON Schema для каждой операции, если модель её публикует |
 | `input_modalities` / `output_modalities` | Принимаемые и возвращаемые медиафайлы |
-| `execution_modes` | Способ запуска модели |
+| `execution_modes` | Способ выполнения модели |
 | `execution_targets` | `shared` или `dedicated`, если можно зарезервировать ресурсы |
-| `pricing` | Принцип тарификации модели; подробности — в разделе [Учёт расходов](#metering) |
-| `available` | Принимает ли модель запросы на запуск |
+| `pricing` | Принцип тарификации модели; подробнее в разделе [Тарификация](#metering) |
+| `available` | Принимает ли модель запросы на выполнение |
 | `revision` / `contract_revision` | Версия модели и версия контракта |
-| `output_quality_descriptions` | Описание уровней качества, если модель их предоставляет |
+| `output_quality_descriptions` | Примечания об уровнях качества, если модель их предоставляет |
 
-Модель с `available`, установленным в `false`, отклоняет запросы до
-резервирования кредитов и возвращает `error.code: "model.not_available"`.
+Модель со значением `false` в поле `available` отклоняет запросы до резервирования кредитов
+и возвращает `error.code: "model.not_available"`.
 
 ## Фильтрация по типу результата модели
 
@@ -48,19 +54,17 @@ curl https://api.protoface.com/v1/models \
 `audio` и `model.3d`.
 
 ```bash
-curl -s https://api.protoface.com/v1/models \
-  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+curl -s --compressed https://api.protoface.com/v1/models \
   | jq -r '.data[] | select(.output_modalities | contains(["video"])) | .id'
 ```
 
-Модель, которая возвращает файлы нескольких типов, соответствует нескольким
-таким фильтрам.
+Модель, которая возвращает файлы нескольких типов, соответствует более чем одному
+из этих фильтров.
 
 ## Получение одной модели
 
 ```bash
-curl https://api.protoface.com/v1/models/minimax/minimax-h3 \
-  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+curl --compressed https://api.protoface.com/v1/models/minimax/minimax-h3
 ```
 
 При получении одной модели возвращаются те же поля, что и в записи списка.
@@ -68,9 +72,8 @@ curl https://api.protoface.com/v1/models/minimax/minimax-h3 \
 
 ### Операции {#operations}
 
-Поле `operations` содержит операции, сгруппированные по их именам. Для каждой
-операции указаны роли входных медиафайлов, имена параметров и зависимости
-между ролями, если они есть.
+В `operations` операции сгруппированы по имени. Для каждой указаны роли входных
+медиафайлов, имена параметров и зависимости между ролями, если они есть.
 
 ```json
 {
@@ -91,20 +94,21 @@ curl https://api.protoface.com/v1/models/minimax/minimax-h3 \
 }
 ```
 
-Нарушение `role_dependencies` приводит к возврату
-`error.code: "run.input_role_dependency"`. В этом примере для `last_frame`
-обязателен `first_frame`. Если модель не принимает указанную комбинацию,
-возвращается `error.code: "run.input_role_conflict"` с именами затронутых полей.
+Нарушение зависимостей `role_dependencies` приводит к ошибке
+`error.code: "run.input_role_dependency"`. В этом примере `last_frame` требует
+`first_frame`. Если модель не принимает сочетание значений, она возвращает
+`error.code: "run.input_role_conflict"` и указывает конфликтующие поля.
 
-Для модели с несколькими операциями в каждом запросе необходимо указывать
-`operation`. Если пропустить это поле, возвращается
-`error.code: "run.operation_required"` со списком допустимых имён.
+Для модели с несколькими операциями параметр `operation` обязателен в каждом
+запросе. Если его не указать, возвращается `error.code: "run.operation_required"`
+со списком допустимых значений.
 
 ### Схемы запросов {#request-schemas}
 
-`request_schemas` содержит JSON Schema для каждой операции: типы, перечисления,
-значения по умолчанию и ограничения. Значение `additionalProperties` равно
-`false`, поэтому неизвестные поля отклоняются, а не игнорируются.
+`request_schemas` содержит JSON Schema для каждой операции, включая типы,
+перечисления, значения по умолчанию и ограничения. Значение
+`additionalProperties` равно `false`, поэтому неизвестное поле отклоняется,
+а не игнорируется.
 
 ```json
 {
@@ -124,28 +128,51 @@ curl https://api.protoface.com/v1/models/minimax/minimax-h3 \
 }
 ```
 
-Ограничения и перечисления задаются отдельно для каждой модели. Если значение
-выходит за их пределы, возвращается `error.code: "run.parameter_invalid"` с
-именем поля.
+Ограничения и перечисления задаются отдельно для каждой модели. Значение вне
+допустимого диапазона приводит к ошибке `error.code: "run.parameter_invalid"`
+с указанием поля.
 
-## Учёт расходов {#metering}
+## Тарификация {#metering}
 
-Поле `pricing` описывает принцип тарификации модели, а не её стоимость. Значение
-`meter` — `output_seconds` для тарификации по длительности результата или
-`request` для фиксированной стоимости каждого вызова.
+Поле `pricing` описывает принцип тарификации модели, но не стоимость. Значение
+`meter` — `output_seconds`, если тарификация зависит от длительности результата,
+или `request`, если за каждый вызов взимается фиксированная плата.
 
-Для некоторых моделей с тарификацией по длительности также указаны `rounding` и
-`duration_basis`, определяющий, учитывает ли счётчик запрошенную или фактическую
-длительность результата. Для моделей с тарификацией за запрос указывается
+У некоторых моделей с тарификацией по длительности также есть поля `rounding`
+и `duration_basis`, которое указывает, учитывается ли запрошенная или фактическая
+длительность результата. Для моделей с тарификацией за запрос указано поле
 `minimum_credits`.
 
-В разделе [Кредиты и ограничения](/ru/reference/quotas) описано, за что фактически
-взимается плата при запуске.
+В разделе [Кредиты и лимиты](/ru/reference/quotas) описана фактическая стоимость
+выполнения запроса.
+
+## Машиночитаемые ленты с данными о ценах {#pricing-feeds}
+
+Получайте нормализованные тарифы в USD для всех моделей из общедоступного списка
+без ключа API ($0.01 за кредит, комиссия платформы 0%, оплата по факту использования,
+подписка не требуется):
+
+- **JSON:** `GET https://api.protoface.com/v1/pricing.json`
+- **CSV (RFC-4180):** `GET https://api.protoface.com/v1/pricing.csv`
+
+Обе ленты поддерживают необязательные фильтры запроса `modality` (`video`, `image`,
+`audio`, `model.3d`), `owner` и `model_id`, сжатие `gzip` и условные запросы `ETag`
+(`304 Not Modified`).
+
+```bash
+# Full rate card in JSON or CSV (no API key required)
+curl --compressed https://api.protoface.com/v1/pricing.json
+curl --compressed https://api.protoface.com/v1/pricing.csv
+
+# Filter by modality, publisher, or canonical model ID
+curl "https://api.protoface.com/v1/pricing.json?modality=video&owner=bytedance"
+curl "https://api.protoface.com/v1/pricing.csv?model_id=bytedance/seedance-2.5"
+```
 
 ## Поддерживаемые модели
 
-В таблице ниже перечислены поддерживаемые модели инференса по типам. Список
-новейших моделей доступен на странице
+В таблице ниже перечислены поддерживаемые модели для инференса, сгруппированные
+по типу. Актуальный список моделей доступен на странице
 [protoface.com/models](https://protoface.com/models?utm_source=docs&utm_medium=referral&utm_campaign=models&utm_content=guides-models).
 
 <SupportedModels />

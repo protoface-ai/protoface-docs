@@ -1,17 +1,17 @@
 ---
 title: "Autenticação"
-description: "Saiba como usar chaves de API, escopos e onde armazenar as chaves com segurança."
+description: "Saiba como usar chaves de API, entender escopos e armazenar as chaves com segurança."
 ---
 
-A maioria das solicitações precisa de uma chave de API enviada como token Bearer. Uma chave criada no [painel](https://app.protoface.com) é uma chave de produção para `https://api.protoface.com`, pronta para uso sem etapa de ativação nem troca de ambiente. Uma única chave atende tanto à geração de mídia quanto às sessões em tempo real.
+A maioria das solicitações precisa de uma chave de API enviada como token Bearer. Uma chave criada no [painel](https://app.protoface.com) é uma chave de produção para `https://api.protoface.com`, pronta para uso sem etapa de ativação ou troca de ambiente. Uma única chave atende à geração de mídia e às sessões em tempo real.
 
-O segredo completo é exibido apenas uma vez, quando você cria a chave. Salve-o nesse momento. Depois, a lista de chaves mostra apenas `sk_live_` mais os quatro últimos caracteres, como `sk_live_ABCD`. Esse identificador curto não pode autenticar. `sk_live_` é o único prefixo de chave de API para clientes; ele não indica que uma solicitação foi autenticada com sucesso.
+O segredo completo é exibido apenas uma vez, quando você cria a chave. Salve-o nesse momento. Mais tarde, a lista de chaves exibe apenas `sk_live_` seguido dos quatro últimos caracteres, como `sk_live_ABCD`. Esse identificador curto não pode autenticar. `sk_live_` é o único prefixo de chave de API de cliente; ele não indica que uma solicitação foi autenticada com sucesso.
 
 ```http
 Authorization: Bearer sk_live_...
 ```
 
-Somente `GET /v1/status` e `GET /v1/billing/plans` não exigem uma chave. A maioria das outras chamadas `/v1` usa o cabeçalho Bearer acima; [Agora](#agora) usa `X-API-Key`. Mantenha o segredo completo no ambiente. Substitua `sk_live_...` nos exemplos por esse segredo.
+Os endpoints de metadados públicos (`GET /v1/status`, `GET /v1/billing/plans`, `GET /v1/models`, `GET /v1/models/{model_id}`, `GET /v1/pricing.json`, `GET /v1/pricing.csv` e `POST /v1/verify`) não exigem uma chave. A maioria das outras chamadas `/v1` usa o cabeçalho Bearer acima; [Agora](#agora) usa `X-API-Key`. Mantenha o segredo completo no ambiente. Substitua `sk_live_...` nos exemplos por esse segredo.
 
 ```bash
 export PROTOFACE_API_KEY="sk_live_..."
@@ -19,14 +19,14 @@ export PROTOFACE_API_KEY="sk_live_..."
 
 ## Testar sua chave
 
-`GET /v1/models` retorna `200` quando a chave está funcionando. Seu plano e saldo de créditos não impedem essa chamada, inclusive no plano Free. Chamadas faturáveis sem créditos suficientes retornam `402`, não um erro de autenticação.
+`GET /v1/billing/quota` exige uma chave válida e retorna `200` com seu saldo de créditos atual e os limites, inclusive no plano Free. Chamadas faturáveis sem créditos suficientes retornam `402`, não um erro de autenticação.
 
 ```bash
-curl https://api.protoface.com/v1/models \
+curl https://api.protoface.com/v1/billing/quota \
   -H "Authorization: Bearer $PROTOFACE_API_KEY"
 ```
 
-A linha `-H` é obrigatória. Um `GET https://api.protoface.com/v1/models` sem o cabeçalho retorna `401` com `error.code: "missing_authorization"`.
+Uma chamada simples a `GET https://api.protoface.com/v1/billing/quota` sem o cabeçalho retorna `401` com `error.code: "missing_authorization"`. Enviar um cabeçalho `Authorization` para `GET /v1/models` também valida a chave e retorna `401` se o cabeçalho estiver malformado ou for desconhecido, enquanto uma chamada simples a `GET /v1/models` sem o cabeçalho retorna o catálogo público.
 
 ## Agora {#agora}
 
@@ -36,7 +36,7 @@ Os endpoints do Agora Generic Avatar `POST /v1/agora/session/start` e `DELETE /v
 X-API-Key: sk_live_...
 ```
 
-Envie o segredo diretamente como valor do cabeçalho, sem o esquema `Bearer`. Se `X-API-Key` estiver ausente ou vazio, a resposta será `401` com `error.code: "missing_api_key"`, mesmo que um cabeçalho Authorization esteja presente.
+Envie o segredo diretamente como valor do cabeçalho, sem o esquema `Bearer`. Um `X-API-Key` ausente ou vazio retorna `401` com `error.code: "missing_api_key"`, mesmo que um cabeçalho Authorization esteja presente.
 
 ## Solucionar problemas de autenticação {#troubleshoot-authentication}
 
@@ -44,22 +44,22 @@ Use o `error.code` estável para escolher a próxima etapa:
 
 | `error.code` | HTTP | O que verificar |
 | --- | --- | --- |
-| `missing_authorization` | 401 | O cabeçalho Bearer está ausente ou malformado. Verifique se a solicitação realmente envia `Authorization: Bearer` seguido do segredo completo, e não o identificador curto do painel ou um marcador. A chave ainda não foi consultada. |
-| `missing_api_key` | 401 | Uma chamada do Agora não tem um valor `X-API-Key`. Envie o segredo completo nesse cabeçalho. |
-| `api_key.unknown` | 401 | A chave de API fornecida não corresponde a nenhuma chave. Verifique o segredo completo salvo e o cabeçalho exigido por este endpoint. |
+| `missing_authorization` | 401 | O cabeçalho Bearer está ausente ou malformado. Verifique se a solicitação realmente envia `Authorization: Bearer` seguido do segredo completo, e não do identificador curto do painel ou de um valor de exemplo. A chave ainda não foi consultada. |
+| `missing_api_key` | 401 | Uma chamada do Agora não tem um valor para `X-API-Key`. Envie o segredo completo nesse cabeçalho. |
+| `api_key.unknown` | 401 | A chave de API fornecida não corresponde a nenhuma chave. Confira o segredo completo salvo e o cabeçalho exigido por este endpoint. |
 | `api_key.revoked` | 401 | A chave foi revogada. Use uma chave ativa. |
 | `api_key.expired` | 401 | A chave expirou. Use uma chave não expirada. |
 | `api_key.environment` | 401 | A chave pertence a um ambiente diferente do host. Use uma chave de `app.protoface.com` com `api.protoface.com`. |
 | `org.suspended` | 403 | A conta está suspensa. |
 | `api_key.scope_required` | 403 | A chave é válida, mas não tem o escopo exigido por esta chamada. Consulte [Escopos](#scopes). |
 
-A rotação de chaves não corrige `missing_authorization` se a solicitação continuar enviando um cabeçalho ausente ou malformado. Verifique a solicitação enviada pelo processo que faz a chamada, inclusive se um proxy ou redirecionamento remove o cabeçalho. Inspecione-a localmente com o segredo oculto; não compartilhe o segredo nem uma solicitação sem ocultá-lo com o suporte. Inclua o `request_id` se precisar de ajuda.
+A rotação das chaves não corrige `missing_authorization` se a solicitação continuar enviando um cabeçalho ausente ou malformado. Verifique a solicitação de saída no processo que faz a chamada, inclusive se um proxy ou redirecionamento remove o cabeçalho. Inspecione-a localmente com o segredo oculto; não compartilhe o segredo nem uma solicitação sem ocultá-lo com o suporte. Inclua o `request_id` se precisar de ajuda.
 
-[Códigos de autenticação](/pt/reference/errors#authentication-codes) lista as condições exatas de análise. `error.message` fornece contexto legível, mas o texto pode mudar.
+[Códigos de autenticação](/pt/reference/errors#authentication-codes) lista as condições exatas de análise. `error.message` fornece contexto legível, mas sua redação pode mudar.
 
 ## Escopos {#scopes}
 
-Uma chave pode ser irrestrita, com acesso a toda a API, ou limitada a escopos específicos. A geração de mídia exige os dois escopos abaixo, pois criar uma execução e ler seu resultado são permissões separadas.
+Uma chave é irrestrita, com acesso a toda a API, ou limitada a escopos específicos. A geração de mídia exige os dois escopos abaixo, pois criar uma execução e ler o resultado são permissões separadas.
 
 | Escopo | Acesso |
 | --- | --- |
@@ -70,5 +70,4 @@ Uma chave válida sem o escopo exigido retorna `403` com `error.code: "api_key.s
 
 ## Navegadores e incorporações
 
-Mantenha as chaves de API no servidor. Tudo o que é enviado para um navegador pode ser lido.
-[Incorporações](/pt/guides/embeds) permitem que um visitante acesse um avatar diretamente, usando um ID de incorporação público (`emb_...`) que não concede acesso à conta.
+Mantenha as chaves de API no servidor. Tudo o que é enviado a um navegador pode ser lido. As [incorporações](/pt/guides/embeds) permitem que um visitante acesse um avatar diretamente usando um ID público de incorporação (`emb_...`), que não concede acesso à conta.

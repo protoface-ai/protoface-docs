@@ -1,26 +1,28 @@
 ---
 title: "Uwierzytelnianie"
-description: "Klucze API, zakresy uprawnień i bezpieczne przechowywanie."
+description: "Klucze API, zakresy uprawnień i zasady bezpiecznego przechowywania."
 ---
 
 Większość żądań wymaga klucza API przesyłanego jako token Bearer. Klucz utworzony w
 [panelu](https://app.protoface.com) jest kluczem produkcyjnym dla
-`https://api.protoface.com` i jest gotowy do użycia bez aktywacji ani
-zmiany środowiska. Jeden klucz obsługuje zarówno generowanie multimediów, jak i
+`https://api.protoface.com`, gotowym do użycia bez etapu aktywacji ani
+przełączania środowiska. Jeden klucz obsługuje zarówno generowanie mediów, jak i
 sesje realtime.
 
 Pełny sekret jest wyświetlany tylko raz, podczas tworzenia klucza. Zapisz go wtedy.
-Na liście kluczy widnieje później tylko `sk_live_` i cztery ostatnie znaki,
+Na liście kluczy później widać tylko `sk_live_` i cztery ostatnie znaki,
 na przykład `sk_live_ABCD`. Ten krótki identyfikator nie służy do uwierzytelniania.
-`sk_live_` to jedyny prefiks kluczy API klientów; sam w sobie nie oznacza,
+`sk_live_` to jedyny prefiks kluczy API klientów; nie oznacza,
 że żądanie zostało pomyślnie uwierzytelnione.
 
 ```http
 Authorization: Bearer sk_live_...
 ```
 
-Tylko `GET /v1/status` i `GET /v1/billing/plans` nie wymagają klucza.
-Większość pozostałych wywołań `/v1` korzysta z powyższego nagłówka Bearer; [Agora](#agora) używa
+Publiczne punkty końcowe metadanych (`GET /v1/status`, `GET /v1/billing/plans`,
+`GET /v1/models`, `GET /v1/models/{model_id}`, `GET /v1/pricing.json`,
+`GET /v1/pricing.csv` i `POST /v1/verify`) nie wymagają klucza.
+Większość pozostałych wywołań `/v1` używa nagłówka Bearer opisanego powyżej; [Agora](#agora) używa
 `X-API-Key`. Przechowuj pełny sekret w środowisku. W przykładach
 zastąp `sk_live_...` tym sekretem.
 
@@ -28,19 +30,22 @@ zastąp `sk_live_...` tym sekretem.
 export PROTOFACE_API_KEY="sk_live_..."
 ```
 
-## Sprawdź klucz
+## Przetestuj klucz
 
-`GET /v1/models` zwraca `200` dla działającego klucza. Plan i saldo
-kredytów nie ograniczają tego wywołania, także w planie Free. Brak
-wystarczającej liczby kredytów przy płatnym wywołaniu skutkuje odpowiedzią `402`, a nie błędem uwierzytelniania.
+`GET /v1/billing/quota` wymaga prawidłowego klucza i zwraca `200` z bieżącym
+stanem kredytów oraz limitami, także w planie Free. Brak wystarczających
+kredytów przy płatnym wywołaniu zwraca `402`, a nie błąd uwierzytelniania.
 
 ```bash
-curl https://api.protoface.com/v1/models \
+curl https://api.protoface.com/v1/billing/quota \
   -H "Authorization: Bearer $PROTOFACE_API_KEY"
 ```
 
-Wiersz `-H` jest wymagany. Samo `GET https://api.protoface.com/v1/models`
-bez nagłówka zwraca `401` z `error.code: "missing_authorization"`.
+Zwykłe żądanie `GET https://api.protoface.com/v1/billing/quota` bez
+nagłówka zwraca `401` z `error.code: "missing_authorization"`. Przekazanie
+nagłówka `Authorization` do `GET /v1/models` również weryfikuje klucz i
+zwraca `401`, jeśli nagłówek jest nieprawidłowy lub nieznany. Natomiast zwykłe
+`GET /v1/models` bez nagłówka zwraca publiczny katalog.
 
 ## Agora {#agora}
 
@@ -52,52 +57,52 @@ nagłówku:
 X-API-Key: sk_live_...
 ```
 
-Prześlij sekret bezpośrednio jako wartość nagłówka, bez schematu `Bearer`.
+Przekaż sekret bezpośrednio jako wartość nagłówka, bez schematu `Bearer`.
 Brak nagłówka `X-API-Key` lub jego pusta wartość zwraca `401` z
-`error.code: "missing_api_key"`, nawet jeśli obecny jest nagłówek Authorization.
+`error.code: "missing_api_key"`, nawet jeśli podano nagłówek Authorization.
 
 ## Rozwiązywanie problemów z uwierzytelnianiem {#troubleshoot-authentication}
 
-Wybierz kolejne działanie na podstawie stabilnego pola `error.code`:
+Użyj stabilnego pola `error.code`, aby wybrać kolejny krok:
 
 | `error.code` | HTTP | Co sprawdzić |
 | --- | --- | --- |
-| `missing_authorization` | 401 | Brakuje nagłówka Bearer albo jest on nieprawidłowo sformatowany. Sprawdź, czy żądanie rzeczywiście wysyła `Authorization: Bearer`, po którym następuje pełny sekret, a nie krótki identyfikator z panelu ani wartość zastępcza. Klucz nie został jeszcze wyszukany. |
-| `missing_api_key` | 401 | Wywołanie Agora nie zawiera wartości `X-API-Key`. Prześlij pełny sekret w tym nagłówku. |
-| `api_key.unknown` | 401 | Podany klucz API nie pasuje do żadnego klucza. Sprawdź zapisany pełny sekret i nagłówek wymagany przez ten punkt końcowy. |
+| `missing_authorization` | 401 | Brakuje nagłówka Bearer albo jest on nieprawidłowy. Sprawdź, czy żądanie rzeczywiście wysyła `Authorization: Bearer`, po którym następuje pełny sekret, a nie krótki identyfikator z panelu ani wartość zastępczą. Klucz nie został sprawdzony. |
+| `missing_api_key` | 401 | Wywołanie Agora nie zawiera wartości `X-API-Key`. Przekaż pełny sekret w tym nagłówku. |
+| `api_key.unknown` | 401 | Podany klucz API nie pasuje do żadnego klucza. Sprawdź zapisany pełny sekret oraz nagłówek wymagany przez ten punkt końcowy. |
 | `api_key.revoked` | 401 | Klucz został unieważniony. Użyj aktywnego klucza. |
-| `api_key.expired` | 401 | Klucz wygasł. Użyj niewygasłego klucza. |
-| `api_key.environment` | 401 | Klucz należy do innego środowiska niż host. Użyj klucza z `app.protoface.com` w połączeniu z `api.protoface.com`. |
-| `org.suspended` | 403 | Konto jest zawieszone. |
+| `api_key.expired` | 401 | Klucz wygasł. Użyj klucza, który nie wygasł. |
+| `api_key.environment` | 401 | Klucz należy do innego środowiska niż host. Użyj klucza z `app.protoface.com` razem z `api.protoface.com`. |
+| `org.suspended` | 403 | Konto zostało zawieszone. |
 | `api_key.scope_required` | 403 | Klucz jest prawidłowy, ale nie ma zakresu uprawnień wymaganego przez to wywołanie. Zobacz [Zakresy uprawnień](#scopes). |
 
 Rotacja kluczy nie naprawi błędu `missing_authorization`, jeśli żądanie nadal
-wysyła brakujący lub nieprawidłowo sformatowany nagłówek. Sprawdź żądanie
-wychodzące z procesu wykonującego wywołanie, w tym to, czy serwer proxy lub przekierowanie nie usuwa
-nagłówka. Sprawdź je lokalnie po zamaskowaniu sekretu; nie udostępniaj
-sekretu ani niezredagowanego żądania zespołowi pomocy technicznej. Jeśli potrzebujesz pomocy,
-podaj `request_id`.
+wysyła brakujący lub nieprawidłowy nagłówek. Sprawdź żądanie wychodzące w
+procesie wykonującym wywołanie, w tym to, czy proxy lub przekierowanie nie usuwa
+nagłówka. Sprawdź je lokalnie, ukrywając sekret; nie udostępniaj
+sekretu ani niezredagowanego żądania zespołowi pomocy technicznej. Podaj
+`request_id`, jeśli potrzebujesz pomocy.
 
-[Kody uwierzytelniania](/pl/reference/errors#authentication-codes) zawierają
-precyzyjne warunki analizy. `error.message` podaje czytelny kontekst,
+[Authentication codes](/pl/reference/errors#authentication-codes) zawiera
+szczegółowe warunki analizowania żądań. `error.message` podaje czytelny kontekst,
 ale jego brzmienie może się zmieniać.
 
 ## Zakresy uprawnień {#scopes}
 
-Klucz może być nieograniczony i zapewniać dostęp do całego API albo ograniczony do
-nazwanych zakresów. Generowanie multimediów wymaga obu poniższych zakresów,
-ponieważ tworzenie zadania i odczyt jego wyniku to osobne uprawnienia.
+Klucz może być nieograniczony, z dostępem do całego API, albo ograniczony do
+nazwanych zakresów uprawnień. Generowanie mediów wymaga obu poniższych zakresów,
+ponieważ tworzenie przebiegu i odczytywanie jego wyniku to osobne uprawnienia.
 
 | Zakres | Dostęp |
 | --- | --- |
-| `runs:write` | Tworzenie i anulowanie zadań |
-| `runs:read` | Wyświetlanie listy zadań, sprawdzanie ich stanu i pobieranie wyników |
+| `runs:write` | Tworzenie i anulowanie przebiegów |
+| `runs:read` | Wyświetlanie listy przebiegów, sprawdzanie stanu, pobieranie wyników |
 
-Prawidłowy klucz bez wymaganego zakresu zwraca `403` z
+Prawidłowy klucz bez wymaganego zakresu uprawnień zwraca `403` z
 `error.code: "api_key.scope_required"`.
 
-## Przeglądarki i osadzone elementy
+## Przeglądarki i osadzane elementy
 
-Przechowuj klucze API po stronie serwera. Wszystko, co trafia do przeglądarki, jest widoczne.
-[Osadzone elementy](/pl/guides/embeds) umożliwiają odwiedzającym bezpośredni dostęp do awatara za pomocą
+Przechowuj klucze API po stronie serwera. Wszystko, co trafia do przeglądarki, można odczytać.
+[Osadzenia](/pl/guides/embeds) umożliwiają odwiedzającemu bezpośredni dostęp do awatara za pomocą
 publicznego identyfikatora osadzenia (`emb_...`), który nie zapewnia dostępu do konta.

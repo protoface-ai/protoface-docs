@@ -6,17 +6,23 @@ description: "Campos, operações e esquemas de solicitação de cada modelo."
 import SupportedModels from '/snippets/pt/supported-models.mdx';
 
 `GET /v1/models` é o contrato vigente de cada modelo: operações,
-esquemas de solicitação, mídias aceitas e retornadas e disponibilidade. Ele
-muda conforme modelos são adicionados e descontinuados. Portanto, consulte-o
-em tempo de execução, em vez de fixar uma lista. O `id` de um modelo
-segue o formato `publisher/model`, que também é o caminho para
-`POST /v1/run/{model_id}`.
+esquemas de solicitação, mídias aceitas e retornadas, preços e
+disponibilidade. Ele muda conforme modelos são adicionados e retirados,
+portanto consulte-o em tempo de execução em vez de fixar uma lista. O
+`id` de um modelo segue o formato `publisher/model`, que também é o
+caminho de `POST /v1/run/{model_id}`.
+
+`GET /v1/models`, `GET /v1/models/{model_id}`, `GET /v1/pricing.json`,
+e `GET /v1/pricing.csv` são endpoints públicos — não exigem chave de API.
+Todos aceitam compactação `gzip` (`--compressed`) e solicitações
+condicionais `ETag` (`304 Not Modified`). É opcional enviar um cabeçalho
+`Authorization: Bearer $PROTOFACE_API_KEY` para `/v1/models`; se enviado,
+ele valida a chave.
 
 ## Listar modelos
 
 ```bash
-curl https://api.protoface.com/v1/models \
-  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+curl --compressed https://api.protoface.com/v1/models
 ```
 
 Cada objeto em `data` representa o contrato de um modelo.
@@ -24,23 +30,23 @@ Cada objeto em `data` representa o contrato de um modelo.
 | Campo | Significado |
 | --- | --- |
 | `id` | Valor para `POST /v1/run/{model_id}` |
-| `owner` | Publicador, que também é a primeira parte do ID |
-| `display_name` / `description` | Nome e resumo legíveis por pessoas |
+| `owner` | Publicador, que também corresponde à primeira parte do ID |
+| `display_name` / `description` | Nome legível e resumo |
 | `family` | Agrupa revisões do mesmo modelo |
-| `aliases` | Outros IDs que resolvem para este modelo |
+| `aliases` | Outros IDs que apontam para este modelo |
 | `tags` | Rótulos livres, como `video`, `generation`, `self-hosted` |
 | `operations` | Cada operação com suas funções de entrada e nomes de parâmetros |
 | `request_schemas` | Esquema JSON por operação, quando publicado pelo modelo |
 | `input_modalities` / `output_modalities` | Mídias aceitas e retornadas |
 | `execution_modes` | Como o modelo é executado |
-| `execution_targets` | `shared` ou `dedicated`, quando é possível reservar capacidade |
-| `pricing` | Como o modelo é tarifado, detalhado em [Medição](#metering) |
+| `execution_targets` | `shared` ou `dedicated` quando é possível reservar capacidade |
+| `pricing` | Como o modelo é tarifado; detalhes em [Tarifação](#metering) |
 | `available` | Indica se o modelo está aceitando execuções |
 | `revision` / `contract_revision` | Versão do modelo e versão do contrato |
 | `output_quality_descriptions` | Observações sobre níveis de qualidade, quando fornecidas pelo modelo |
 
-Um modelo com `available` definido como `false` rejeita execuções antes de
-reservar créditos e retorna `error.code: "model.not_available"`.
+Um modelo com `available` definido como `false` rejeita execuções antes
+de reservar créditos e retorna `error.code: "model.not_available"`.
 
 ## Filtrar pelo que um modelo produz
 
@@ -48,29 +54,27 @@ Filtre por `output_modalities`, cujos valores são `video`, `image`,
 `audio` e `model.3d`.
 
 ```bash
-curl -s https://api.protoface.com/v1/models \
-  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+curl -s --compressed https://api.protoface.com/v1/models \
   | jq -r '.data[] | select(.output_modalities | contains(["video"])) | .id'
 ```
 
-Um modelo que retorna mais de um tipo de arquivo corresponde a mais de um
-desses filtros.
+Um modelo que retorna mais de um tipo de arquivo corresponde a mais de
+um desses filtros.
 
-## Recuperar um modelo
+## Consultar um modelo
 
 ```bash
-curl https://api.protoface.com/v1/models/minimax/minimax-h3 \
-  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+curl --compressed https://api.protoface.com/v1/models/minimax/minimax-h3
 ```
 
-A recuperação de um modelo retorna os mesmos campos que sua entrada na lista.
-`operations` e `request_schemas` definem a solicitação.
+A consulta de um modelo retorna os mesmos campos que sua entrada na
+listagem. `operations` e `request_schemas` definem a solicitação.
 
 ### Operações {#operations}
 
-`operations` é organizado por nome de operação. Cada operação declara suas
-entradas de mídia como funções, seus nomes de parâmetros e as dependências
-entre funções.
+`operations` é organizado por nome de operação. Cada operação declara
+suas entradas de mídia como funções, seus nomes de parâmetros e as
+dependências entre funções, se houver.
 
 ```json
 {
@@ -92,19 +96,20 @@ entre funções.
 ```
 
 A violação de `role_dependencies` retorna
-`error.code: "run.input_role_dependency"`. Neste caso, `last_frame` exige
-`first_frame`. Uma combinação que o modelo não aceita retorna
-`error.code: "run.input_role_conflict"`, indicando os campos envolvidos.
+`error.code: "run.input_role_dependency"`. Neste exemplo, `last_frame`
+exige `first_frame`. Uma combinação que o modelo não aceita retorna
+`error.code: "run.input_role_conflict"` e identifica os campos
+envolvidos.
 
-Um modelo com várias operações exige `operation` em cada solicitação.
-Se o campo for omitido, a resposta será `error.code: "run.operation_required"`
-com os nomes válidos.
+Se um modelo tiver várias operações, toda solicitação deverá incluir
+`operation`. Se esse campo for omitido, a resposta será
+`error.code: "run.operation_required"` com os nomes válidos.
 
 ### Esquemas de solicitação {#request-schemas}
 
-`request_schemas` contém o esquema JSON de cada operação, incluindo
-tipos, enums, valores padrão e limites. `additionalProperties` é `false`,
-portanto, campos não reconhecidos são rejeitados, e não ignorados.
+`request_schemas` contém o JSON Schema de cada operação, incluindo tipos,
+enums, valores padrão e limites. `additionalProperties` é `false`, então
+um campo não reconhecido é rejeitado em vez de ignorado.
 
 ```json
 {
@@ -125,25 +130,48 @@ portanto, campos não reconhecidos são rejeitados, e não ignorados.
 ```
 
 Os limites e enums são definidos por modelo. Um valor fora desses limites
-retorna `error.code: "run.parameter_invalid"`, indicando o campo.
+retorna `error.code: "run.parameter_invalid"` e identifica o campo.
 
-## Medição {#metering}
+## Tarifação {#metering}
 
-`pricing` descreve como um modelo é tarifado, não quanto custa. `meter` é
-`output_seconds`, que cobra pela duração da saída, ou
-`request`, que representa um custo fixo por chamada.
+`pricing` descreve como a tarifação de um modelo é calculada, não o valor
+cobrado. `meter` pode ser `output_seconds`, que cobra pela duração da
+saída, ou `request`, que define um custo fixo por chamada.
 
-Alguns modelos tarifados por duração também incluem `rounding` e um
-`duration_basis`, que informa se a medição considera a duração solicitada
-ou a duração entregue. Modelos tarifados por solicitação incluem
+Alguns modelos tarifados por duração também têm `rounding` e
+`duration_basis`, que indica se a tarifação considera a duração
+solicitada ou a duração entregue. Modelos tarifados por solicitação têm
 `minimum_credits`.
 
-[Créditos e limites](/pt/reference/quotas) explica quanto é cobrado por uma
-execução.
+[Créditos e limites](/pt/reference/quotas) explica o valor efetivamente
+cobrado por uma execução.
+
+## Feeds de preços legíveis por máquina {#pricing-feeds}
+
+Consulte tabelas de preços normalizadas em USD para todos os modelos
+listados publicamente, sem chave de API ($0.01 por crédito, taxa de
+plataforma de 0%, pagamento conforme o uso, sem assinatura):
+
+- **JSON:** `GET https://api.protoface.com/v1/pricing.json`
+- **CSV (RFC-4180):** `GET https://api.protoface.com/v1/pricing.csv`
+
+Os dois feeds aceitam filtros de consulta opcionais `modality` (`video`,
+`image`, `audio`, `model.3d`), `owner` e `model_id`, além de compactação
+`gzip` e solicitações condicionais `ETag` (`304 Not Modified`).
+
+```bash
+# Full rate card in JSON or CSV (no API key required)
+curl --compressed https://api.protoface.com/v1/pricing.json
+curl --compressed https://api.protoface.com/v1/pricing.csv
+
+# Filter by modality, publisher, or canonical model ID
+curl "https://api.protoface.com/v1/pricing.json?modality=video&owner=bytedance"
+curl "https://api.protoface.com/v1/pricing.csv?model_id=bytedance/seedance-2.5"
+```
 
 ## Modelos compatíveis
 
-A tabela abaixo lista os modelos de inferência compatíveis por tipo. Para ver
-os modelos mais recentes, acesse [protoface.com/models](https://protoface.com/models?utm_source=docs&utm_medium=referral&utm_campaign=models&utm_content=guides-models).
+A tabela abaixo lista os modelos de inferência compatíveis por tipo. Para
+ver os modelos mais recentes, acesse [protoface.com/models](https://protoface.com/models?utm_source=docs&utm_medium=referral&utm_campaign=models&utm_content=guides-models).
 
 <SupportedModels />

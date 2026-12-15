@@ -1,73 +1,77 @@
 ---
 title: "โมเดล"
-description: "ดูฟิลด์ การดำเนินการ และสคีมาคำขอของโมเดลแต่ละรายการ"
+description: "ดูฟิลด์ การดำเนินการ และสคีมาคำขอของโมเดลทั้งหมด"
 ---
 
 import SupportedModels from '/snippets/th/supported-models.mdx';
 
-`GET /v1/models` คือสัญญาการใช้งานปัจจุบันของโมเดลทั้งหมด ครอบคลุมการดำเนินการ
-สคีมาคำขอ สื่อที่ยอมรับและส่งคืน รวมถึงสถานะความพร้อมใช้งาน ข้อมูลนี้
-เปลี่ยนแปลงเมื่อมีการเพิ่มหรือเลิกใช้โมเดล จึงควรอ่านขณะรันไทม์แทนการกำหนดรายการ
-ตายตัวไว้ล่วงหน้า ค่า `id` ของโมเดลอยู่ในรูปแบบ `publisher/model` ซึ่งใช้เป็นพาธสำหรับ
-`POST /v1/run/{model_id}` ด้วย
+`GET /v1/models` คือสัญญาการใช้งานปัจจุบันของโมเดลทั้งหมด ซึ่งระบุการดำเนินการ
+สคีมาคำขอ ประเภทสื่อที่ยอมรับและส่งคืน ราคา และสถานะความพร้อมใช้งาน
+ข้อมูลนี้เปลี่ยนแปลงเมื่อมีการเพิ่มหรือยกเลิกโมเดล จึงควรอ่านข้อมูลขณะรันไทม์
+แทนการกำหนดรายการโมเดลแบบตายตัว ค่า `id` ของโมเดลอยู่ในรูปแบบ `publisher/model`
+และใช้เป็นพาธสำหรับ `POST /v1/run/{model_id}` ด้วย
+
+`GET /v1/models`, `GET /v1/models/{model_id}`, `GET /v1/pricing.json`,
+และ `GET /v1/pricing.csv` เป็นเอ็นด์พอยต์สาธารณะ ไม่ต้องใช้คีย์ API
+ทั้งสี่เอ็นด์พอยต์รองรับการบีบอัด `gzip` (`--compressed`) และคำขอแบบมีเงื่อนไข
+`ETag` (`304 Not Modified`) การส่งส่วนหัว
+`Authorization: Bearer $PROTOFACE_API_KEY` ไปยัง `/v1/models` เป็นตัวเลือก
+และระบบจะตรวจสอบคีย์หากมีการส่งมา
 
 ## แสดงรายการโมเดล
 
 ```bash
-curl https://api.protoface.com/v1/models \
-  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+curl --compressed https://api.protoface.com/v1/models
 ```
 
-แต่ละออบเจ็กต์ใน `data` คือสัญญาการใช้งานของโมเดลหนึ่งรายการ
+ออบเจ็กต์แต่ละรายการใน `data` คือสัญญาการใช้งานของโมเดลหนึ่งรายการ
 
 | ฟิลด์ | ความหมาย |
 | --- | --- |
 | `id` | ค่าที่ใช้กับ `POST /v1/run/{model_id}` |
 | `owner` | ผู้เผยแพร่ ซึ่งเป็นส่วนแรกของ ID ด้วย |
-| `display_name` / `description` | ชื่อและสรุปที่อ่านเข้าใจได้ |
+| `display_name` / `description` | ชื่อเรียกและสรุปที่อ่านเข้าใจได้ |
 | `family` | จัดกลุ่มรุ่นต่าง ๆ ของโมเดลเดียวกัน |
 | `aliases` | ID อื่นที่ชี้ไปยังโมเดลนี้ |
 | `tags` | ป้ายกำกับอิสระ เช่น `video`, `generation`, `self-hosted` |
 | `operations` | การดำเนินการแต่ละรายการ พร้อมบทบาทอินพุตและชื่อพารามิเตอร์ |
-| `request_schemas` | JSON Schema สำหรับแต่ละการดำเนินการ หากโมเดลเผยแพร่ไว้ |
-| `input_modalities` / `output_modalities` | สื่อที่ยอมรับและส่งคืน |
-| `execution_modes` | วิธีเรียกใช้โมเดล |
-| `execution_targets` | `shared` หรือ `dedicated` ในกรณีที่จองความจุได้ |
+| `request_schemas` | JSON Schema ของแต่ละการดำเนินการ หากโมเดลมีการเผยแพร่ไว้ |
+| `input_modalities` / `output_modalities` | ประเภทสื่อที่ยอมรับและส่งคืน |
+| `execution_modes` | วิธีที่โมเดลทำงาน |
+| `execution_targets` | `shared` หรือ `dedicated` ในกรณีที่สามารถจองความจุได้ |
 | `pricing` | วิธีคิดค่าบริการของโมเดล ดูรายละเอียดที่ [การคิดค่าบริการ](#metering) |
-| `available` | ระบุว่าโมเดลรับคำขอรันอยู่หรือไม่ |
+| `available` | โมเดลรับคำขอให้ประมวลผลอยู่หรือไม่ |
 | `revision` / `contract_revision` | เวอร์ชันโมเดลและเวอร์ชันสัญญาการใช้งาน |
 | `output_quality_descriptions` | หมายเหตุเกี่ยวกับระดับคุณภาพ หากโมเดลระบุไว้ |
 
-โมเดลที่ตั้งค่า `available` เป็น `false` จะปฏิเสธคำขอรันก่อนจองเครดิต
-และส่งคืน `error.code: "model.not_available"`
+โมเดลที่มีค่า `available` เป็น `false` จะปฏิเสธคำขอก่อนสำรองเครดิต
+และส่งกลับ `error.code: "model.not_available"`
 
-## กรองตามผลลัพธ์ที่โมเดลสร้าง
+## กรองตามผลลัพธ์ของโมเดล
 
-กรองด้วย `output_modalities` ซึ่งมีค่าเป็น `video`, `image`,
+กรองด้วย `output_modalities` ซึ่งมีค่า `video`, `image`,
 `audio` และ `model.3d`
 
 ```bash
-curl -s https://api.protoface.com/v1/models \
-  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+curl -s --compressed https://api.protoface.com/v1/models \
   | jq -r '.data[] | select(.output_modalities | contains(["video"])) | .id'
 ```
 
-โมเดลที่ส่งคืนไฟล์ได้มากกว่าหนึ่งชนิดจะตรงกับตัวกรองมากกว่าหนึ่งรายการ
+โมเดลที่ส่งคืนไฟล์ได้มากกว่าหนึ่งประเภทจะตรงกับตัวกรองเหล่านี้ได้มากกว่าหนึ่งรายการ
 
-## ดูรายละเอียดโมเดล
+## เรียกดูโมเดลหนึ่งรายการ
 
 ```bash
-curl https://api.protoface.com/v1/models/minimax/minimax-h3 \
-  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+curl --compressed https://api.protoface.com/v1/models/minimax/minimax-h3
 ```
 
-การดูโมเดลหนึ่งรายการจะแสดงฟิลด์เดียวกับรายการในผลลัพธ์แบบแสดงรายการ
+การเรียกดูโมเดลหนึ่งรายการจะส่งคืนฟิลด์เดียวกับรายการของโมเดลนั้น
 `operations` และ `request_schemas` ใช้กำหนดคำขอ
 
 ### การดำเนินการ {#operations}
 
-`operations` จัดกลุ่มตามชื่อการดำเนินการ แต่ละรายการระบุอินพุตสื่อในรูปแบบบทบาท
-ชื่อพารามิเตอร์ และการขึ้นต่อกันระหว่างบทบาท (ถ้ามี)
+`operations` จัดกลุ่มตามชื่อการดำเนินการ แต่ละรายการระบุอินพุตสื่อ
+ในรูปแบบบทบาท ชื่อพารามิเตอร์ และการขึ้นต่อกันระหว่างบทบาท (ถ้ามี)
 
 ```json
 {
@@ -88,19 +92,19 @@ curl https://api.protoface.com/v1/models/minimax/minimax-h3 \
 }
 ```
 
-หากละเมิด `role_dependencies` ระบบจะส่งคืน
+การละเมิด `role_dependencies` จะส่งกลับ
 `error.code: "run.input_role_dependency"` ในตัวอย่างนี้ `last_frame` ต้องมี
-`first_frame` ด้วย หากระบุชุดค่าที่โมเดลไม่ยอมรับ ระบบจะส่งคืน
+`first_frame` ด้วย ส่วนชุดค่าที่โมเดลไม่ยอมรับจะส่งกลับ
 `error.code: "run.input_role_conflict"` พร้อมระบุฟิลด์ที่เกี่ยวข้อง
 
-หากโมเดลมีหลายการดำเนินการ ทุกคำขอต้องระบุ `operation`
-หากไม่ระบุ ระบบจะส่งคืน `error.code: "run.operation_required"` พร้อมชื่อที่ใช้ได้
+โมเดลที่มีหลายการดำเนินการกำหนดให้ทุกคำขอต้องมี `operation`
+หากไม่ระบุ ระบบจะส่งกลับ `error.code: "run.operation_required"` พร้อมชื่อที่ใช้ได้
 
 ### สคีมาคำขอ {#request-schemas}
 
-`request_schemas` เก็บ JSON Schema ของการดำเนินการแต่ละรายการ ซึ่งครอบคลุมชนิดข้อมูล
-ค่า enum ค่าเริ่มต้น และขอบเขต `additionalProperties` มีค่าเป็น `false` ดังนั้น
-ระบบจะปฏิเสธฟิลด์ที่ไม่รู้จัก แทนที่จะเพิกเฉย
+`request_schemas` เก็บ JSON Schema ของแต่ละการดำเนินการ ซึ่งครอบคลุมชนิดข้อมูล
+enum ค่าเริ่มต้น และขอบเขต โดย `additionalProperties` มีค่าเป็น `false`
+ดังนั้นฟิลด์ที่ไม่รู้จักจะถูกปฏิเสธแทนที่จะถูกละเว้น
 
 ```json
 {
@@ -120,24 +124,45 @@ curl https://api.protoface.com/v1/models/minimax/minimax-h3 \
 }
 ```
 
-ขอบเขตและค่า enum กำหนดแยกตามโมเดล หากระบุค่าที่อยู่นอกขอบเขต ระบบจะส่งคืน
-`error.code: "run.parameter_invalid"` พร้อมระบุฟิลด์
+แต่ละโมเดลกำหนดขอบเขตและ enum ของตนเอง หากค่าอยู่นอกขอบเขต
+ระบบจะส่งกลับ `error.code: "run.parameter_invalid"` พร้อมระบุฟิลด์นั้น
 
 ## การคิดค่าบริการ {#metering}
 
 `pricing` อธิบายวิธีคิดค่าบริการของโมเดล ไม่ใช่จำนวนเงินที่เรียกเก็บ `meter` มีค่าเป็น
-`output_seconds` ซึ่งคิดค่าบริการตามระยะเวลาของผลลัพธ์ หรือ `request` ซึ่งคิดราคา
-คงที่ต่อการเรียกใช้
+`output_seconds` ซึ่งคิดตามระยะเวลาของผลลัพธ์ หรือ `request` ซึ่งเป็น
+ค่าใช้จ่ายคงที่ต่อการเรียกหนึ่งครั้ง
 
-โมเดลบางรายการที่คิดค่าบริการตามระยะเวลายังมี `rounding` และ `duration_basis`
-ซึ่งระบุว่ามิเตอร์นับระยะเวลาที่ร้องขอหรือระยะเวลาที่ส่งมอบ ส่วนโมเดลที่คิดค่าบริการ
-ต่อคำขอจะมี `minimum_credits`
+โมเดลบางรายการที่คิดค่าบริการตามระยะเวลายังมี `rounding` และ
+`duration_basis` ซึ่งระบุว่ามิเตอร์นับระยะเวลาที่ร้องขอหรือระยะเวลาที่ส่งมอบ
+โมเดลที่คิดค่าบริการต่อคำขอจะมี `minimum_credits`
 
-[เครดิตและขีดจำกัด](/th/reference/quotas) อธิบายค่าใช้จ่ายจริงของการรัน
+[เครดิตและขีดจำกัด](/th/reference/quotas) อธิบายค่าใช้จ่ายจริงของการประมวลผล
+
+## ฟีดราคาที่อ่านได้ด้วยเครื่อง {#pricing-feeds}
+
+ดึงข้อมูลอัตราค่าบริการ USD ที่ปรับรูปแบบให้เป็นมาตรฐานจากโมเดลทั้งหมดที่เผยแพร่ต่อสาธารณะได้โดยไม่ต้องใช้คีย์ API (เครดิตละ $0.01 ไม่มีค่าธรรมเนียมแพลตฟอร์ม 0% จ่ายตามการใช้งาน และไม่ต้องสมัครสมาชิก):
+
+- **JSON:** `GET https://api.protoface.com/v1/pricing.json`
+- **CSV (RFC-4180):** `GET https://api.protoface.com/v1/pricing.csv`
+
+ทั้งสองฟีดรองรับตัวกรองคำขอเพิ่มเติม `modality` (`video`, `image`, `audio`,
+`model.3d`), `owner` และ `model_id` และรองรับการบีบอัด `gzip`
+รวมถึงคำขอแบบมีเงื่อนไข `ETag` (`304 Not Modified`)
+
+```bash
+# Full rate card in JSON or CSV (no API key required)
+curl --compressed https://api.protoface.com/v1/pricing.json
+curl --compressed https://api.protoface.com/v1/pricing.csv
+
+# Filter by modality, publisher, or canonical model ID
+curl "https://api.protoface.com/v1/pricing.json?modality=video&owner=bytedance"
+curl "https://api.protoface.com/v1/pricing.csv?model_id=bytedance/seedance-2.5"
+```
 
 ## โมเดลที่รองรับ
 
-ตารางด้านล่างแสดงโมเดลอนุมานที่รองรับ แบ่งตามประเภท ดูโมเดลล่าสุดได้ที่
+ตารางด้านล่างแสดงโมเดลอนุมานที่รองรับ โดยแบ่งตามประเภท ดูโมเดลล่าสุดได้ที่
 [protoface.com/models](https://protoface.com/models?utm_source=docs&utm_medium=referral&utm_campaign=models&utm_content=guides-models)
 
 <SupportedModels />

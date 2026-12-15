@@ -6,17 +6,23 @@ description: "Field, operasi, dan skema permintaan untuk setiap model."
 import SupportedModels from '/snippets/id/supported-models.mdx';
 
 `GET /v1/models` adalah kontrak terkini untuk setiap model: operasi,
-skema permintaan, media yang diterima dan dikembalikan, serta
-ketersediaan. Kontrak ini berubah saat model ditambahkan dan dihentikan,
-jadi bacalah saat runtime, bukan dengan menetapkan daftar tetap. `id`
-suatu model berbentuk `publisher/model`, yang juga merupakan path untuk
+skema permintaan, media yang diterima dan dikembalikan, harga, serta
+ketersediaan. Kontrak ini berubah saat model ditambahkan atau dihentikan,
+jadi baca saat runtime alih-alih menetapkan daftar yang tetap. `id` model
+berformat `publisher/model`, yang juga menjadi path untuk
 `POST /v1/run/{model_id}`.
+
+`GET /v1/models`, `GET /v1/models/{model_id}`, `GET /v1/pricing.json`,
+dan `GET /v1/pricing.csv` adalah endpoint publik—tidak memerlukan kunci
+API. Keempatnya mendukung kompresi `gzip` (`--compressed`) dan permintaan
+kondisional `ETag` (`304 Not Modified`). Header
+`Authorization: Bearer $PROTOFACE_API_KEY` ke `/v1/models` bersifat
+opsional dan akan memvalidasi kunci jika disertakan.
 
 ## Daftar model
 
 ```bash
-curl https://api.protoface.com/v1/models \
-  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+curl --compressed https://api.protoface.com/v1/models
 ```
 
 Setiap objek dalam `data` adalah kontrak untuk satu model.
@@ -24,7 +30,7 @@ Setiap objek dalam `data` adalah kontrak untuk satu model.
 | Field | Arti |
 | --- | --- |
 | `id` | Nilai untuk `POST /v1/run/{model_id}` |
-| `owner` | Publisher, yang juga merupakan bagian pertama ID |
+| `owner` | Penerbit, yang juga merupakan bagian pertama ID |
 | `display_name` / `description` | Label dan ringkasan yang mudah dibaca |
 | `family` | Mengelompokkan revisi dari model yang sama |
 | `aliases` | ID lain yang mengarah ke model ini |
@@ -33,23 +39,23 @@ Setiap objek dalam `data` adalah kontrak untuk satu model.
 | `request_schemas` | JSON Schema per operasi, jika disediakan oleh model |
 | `input_modalities` / `output_modalities` | Media yang diterima dan dikembalikan |
 | `execution_modes` | Cara model dijalankan |
-| `execution_targets` | `shared`, atau `dedicated` jika kapasitas dapat dipesan |
-| `pricing` | Cara model menghitung biaya, dijelaskan di [Penghitungan biaya](#metering) |
-| `available` | Apakah model menerima eksekusi |
+| `execution_targets` | `shared`, atau `dedicated` jika kapasitas dapat dicadangkan |
+| `pricing` | Cara model menghitung biaya; lihat [Penghitungan biaya](#metering) |
+| `available` | Apakah model menerima permintaan run |
 | `revision` / `contract_revision` | Versi model dan versi kontrak |
-| `output_quality_descriptions` | Catatan tentang tingkat kualitas, jika disediakan oleh model |
+| `output_quality_descriptions` | Catatan tentang tingkat kualitas, jika disediakan model |
 
-Model dengan `available` bernilai `false` menolak eksekusi sebelum kredit
-apa pun dicadangkan, lalu mengembalikan `error.code: "model.not_available"`.
+Model dengan `available` bernilai `false` menolak permintaan run sebelum
+kredit apa pun dicadangkan, lalu mengembalikan
+`error.code: "model.not_available"`.
 
-## Filter berdasarkan hasil model
+## Filter berdasarkan keluaran model
 
 Filter berdasarkan `output_modalities`, yang nilainya adalah `video`,
 `image`, `audio`, dan `model.3d`.
 
 ```bash
-curl -s https://api.protoface.com/v1/models \
-  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+curl -s --compressed https://api.protoface.com/v1/models \
   | jq -r '.data[] | select(.output_modalities | contains(["video"])) | .id'
 ```
 
@@ -59,19 +65,18 @@ dari satu filter ini.
 ## Ambil satu model
 
 ```bash
-curl https://api.protoface.com/v1/models/minimax/minimax-h3 \
-  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+curl --compressed https://api.protoface.com/v1/models/minimax/minimax-h3
 ```
 
-Mengambil satu model akan mengembalikan field yang sama dengan entri
-model tersebut dalam daftar. `operations` dan `request_schemas`
-menentukan permintaannya.
+Mengambil satu model akan mengembalikan field yang sama seperti entri
+model dalam daftar. `operations` dan `request_schemas` menentukan
+permintaan.
 
 ### Operasi {#operations}
 
 `operations` dikelompokkan berdasarkan nama operasi. Setiap operasi
-mendeklarasikan input medianya sebagai peran, nama parameternya, dan
-ketergantungan apa pun antarperan.
+menyatakan input media sebagai peran, nama parameter, serta dependensi
+antarperan jika ada.
 
 ```json
 {
@@ -94,19 +99,19 @@ ketergantungan apa pun antarperan.
 
 Pelanggaran terhadap `role_dependencies` mengembalikan
 `error.code: "run.input_role_dependency"`. Dalam contoh ini, `last_frame`
-memerlukan `first_frame`. Kombinasi yang tidak dapat diterima model
+memerlukan `first_frame`. Kombinasi yang tidak dapat diterima model akan
 mengembalikan `error.code: "run.input_role_conflict"` dan menyebutkan
 field yang terlibat.
 
-Model dengan beberapa operasi mewajibkan `operation` di setiap
-permintaan. Jika dihilangkan, respons mengembalikan
-`error.code: "run.operation_required"` beserta nama operasi yang valid.
+Model dengan beberapa operasi mewajibkan `operation` pada setiap
+permintaan. Jika tidak disertakan, model mengembalikan
+`error.code: "run.operation_required"` beserta nama yang valid.
 
 ### Skema permintaan {#request-schemas}
 
-`request_schemas` berisi JSON Schema untuk setiap operasi, termasuk tipe,
-enum, nilai default, dan batas. `additionalProperties` bernilai `false`,
-jadi field yang tidak dikenal akan ditolak, bukan diabaikan.
+`request_schemas` memuat JSON Schema untuk setiap operasi, mencakup tipe,
+enum, nilai default, dan batasan. `additionalProperties` bernilai `false`,
+jadi field yang tidak dikenali akan ditolak, bukan diabaikan.
 
 ```json
 {
@@ -126,29 +131,52 @@ jadi field yang tidak dikenal akan ditolak, bukan diabaikan.
 }
 ```
 
-Batas dan enum ditetapkan untuk tiap model. Nilai di luar batas tersebut
+Batasan dan enum ditetapkan per model. Nilai di luar ketentuan akan
 mengembalikan `error.code: "run.parameter_invalid"` dan menyebutkan
 field terkait.
 
 ## Penghitungan biaya {#metering}
 
-`pricing` menjelaskan cara model menghitung biaya, bukan tarif yang
+`pricing` menjelaskan cara model menghitung biaya, bukan jumlah yang
 dikenakan. `meter` bernilai `output_seconds`, yang menghitung biaya
-berdasarkan durasi output, atau `request`, yang mengenakan biaya tetap
+berdasarkan durasi keluaran, atau `request`, yang mengenakan biaya tetap
 per panggilan.
 
 Beberapa model yang menghitung biaya berdasarkan durasi juga memiliki
 `rounding` dan `duration_basis`, yang menunjukkan apakah penghitungan
-menggunakan durasi yang diminta atau durasi yang dihasilkan. Model yang
+berdasarkan durasi yang diminta atau durasi yang dihasilkan. Model yang
 menghitung biaya per permintaan memiliki `minimum_credits`.
 
-[Kredit dan batas](/id/reference/quotas) menjelaskan biaya yang benar-benar
-dikenakan untuk suatu eksekusi.
+[Biaya kredit dan batas penggunaan](/id/reference/quotas) menjelaskan jumlah
+yang benar-benar dikenakan untuk sebuah run.
+
+## Feed harga yang dapat dibaca mesin {#pricing-feeds}
+
+Ambil daftar tarif USD yang dinormalisasi untuk semua model yang tercantum
+secara publik tanpa kunci API ($0.01 per kredit, biaya platform 0%, bayar
+sesuai penggunaan tanpa perlu berlangganan):
+
+- **JSON:** `GET https://api.protoface.com/v1/pricing.json`
+- **CSV (RFC-4180):** `GET https://api.protoface.com/v1/pricing.csv`
+
+Kedua feed menerima filter kueri opsional `modality` (`video`, `image`,
+`audio`, `model.3d`), `owner`, dan `model_id`, serta mendukung kompresi
+`gzip` dan permintaan kondisional `ETag` (`304 Not Modified`).
+
+```bash
+# Full rate card in JSON or CSV (no API key required)
+curl --compressed https://api.protoface.com/v1/pricing.json
+curl --compressed https://api.protoface.com/v1/pricing.csv
+
+# Filter by modality, publisher, or canonical model ID
+curl "https://api.protoface.com/v1/pricing.json?modality=video&owner=bytedance"
+curl "https://api.protoface.com/v1/pricing.csv?model_id=bytedance/seedance-2.5"
+```
 
 ## Model yang didukung
 
 Tabel di bawah mencantumkan model inferensi yang didukung berdasarkan
-jenisnya. Untuk melihat model terbaru, kunjungi
+jenisnya. Untuk model terbaru, kunjungi
 [protoface.com/models](https://protoface.com/models?utm_source=docs&utm_medium=referral&utm_campaign=models&utm_content=guides-models).
 
 <SupportedModels />
