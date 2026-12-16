@@ -1,29 +1,18 @@
 ---
 title: "身份验证"
-description: "了解 API 密钥、作用域以及安全存放密钥的位置。"
+description: "了解 API 密钥、作用域，以及如何安全存储密钥。"
 ---
 
-大多数请求都需要通过 Bearer 令牌发送 API 密钥。在
-[控制台](https://app.protoface.com)中创建的密钥是用于
-`https://api.protoface.com` 的生产密钥，无需激活步骤或
-切换环境即可使用。一个密钥可用于媒体生成和实时会话。
+大多数请求都需要通过 Bearer 令牌发送 API 密钥。在 [控制台](https://app.protoface.com) 中创建的密钥是用于 `https://api.protoface.com` 的生产密钥，无需激活或切换环境即可使用。一个密钥可用于媒体生成和实时会话。
 
-创建密钥时，完整密钥只会显示一次。请立即保存。
-之后，密钥列表只会显示 `sk_live_` 加上末尾四个字符，
-例如 `sk_live_ABCD`。这个短标识符无法用于身份验证。
-`sk_live_` 是客户 API 密钥唯一的前缀；它并不表示请求已成功
-通过身份验证。
+创建密钥时，完整密钥只会显示一次。请立即保存。此后，密钥列表只会显示 `sk_live_` 加上末尾四个字符，例如 `sk_live_ABCD`。这个短标识符无法用于身份验证。`sk_live_` 是唯一的客户 API 密钥前缀；它并不表示请求已成功通过身份验证。
 
 ```http
 Authorization: Bearer sk_live_...
 ```
 
-公开元数据端点（`GET /v1/status`、`GET /v1/billing/plans`、
-`GET /v1/models`、`GET /v1/models/{model_id}`、`GET /v1/pricing.json`、
-`GET /v1/pricing.csv` 和 `POST /v1/verify`）无需密钥。
-大多数其他 `/v1` 调用都使用上述 Bearer 标头；[Agora](#agora) 使用
-`X-API-Key`。请将完整密钥保存在环境中。在示例中，使用完整密钥
-替换 `sk_live_...`。
+公共元数据端点（`GET /v1/status`、`GET /v1/billing/plans`、`GET /v1/models`、`GET /v1/models/{model_id}`、`GET /v1/pricing.json`、`GET /v1/pricing.csv`、`POST /v1/verify`，以及 `POST /mcp` 上的只读工具）无需密钥。
+其他大多数 `/v1` 调用使用上面的 Bearer 标头；[Agora](#agora) 使用 `X-API-Key`。请将完整密钥保存在环境变量中。在示例中，将 `sk_live_...` 替换为完整密钥。
 
 ```bash
 export PROTOFACE_API_KEY="sk_live_..."
@@ -31,34 +20,24 @@ export PROTOFACE_API_KEY="sk_live_..."
 
 ## 测试密钥
 
-`GET /v1/billing/quota` 需要有效密钥，并会返回 `200`，其中包含当前
-信用余额和限额，Free 计划也适用。可计费调用的信用额度不足时会返回
-`402`，而不是身份验证错误。
+`GET /v1/billing/quota` 需要有效密钥，并会返回 `200` 及当前的额度余额和限制；Free 套餐也适用。计费调用的额度不足会返回 `402`，而不是身份验证错误。
 
 ```bash
 curl https://api.protoface.com/v1/billing/quota \
   -H "Authorization: Bearer $PROTOFACE_API_KEY"
 ```
 
-如果不带标头直接请求 `GET https://api.protoface.com/v1/billing/quota`，
-会返回 `401`，且 `error.code: "missing_authorization"`。向
-`GET /v1/models` 传入 `Authorization` 标头也会验证密钥；如果标头格式
-错误或密钥未知，则返回 `401`。而不带标头直接请求
-`GET /v1/models` 时，则会返回公开目录。
+不带标头直接调用 `GET https://api.protoface.com/v1/billing/quota` 会返回 `401`，并包含 `error.code: "missing_authorization"`。向 `GET /v1/models` 传入 `Authorization` 标头也会验证密钥；如果标头格式错误或密钥未知，则返回 `401`。而不带标头直接调用 `GET /v1/models` 则会返回公共目录。
 
 ## Agora {#agora}
 
-Agora Generic Avatar 端点 `POST /v1/agora/session/start` 和
-`DELETE /v1/agora/session/stop` 使用同一个完整 API 密钥，但需要放在不同的
-标头中：
+Agora Generic Avatar 端点 `POST /v1/agora/session/start` 和 `DELETE /v1/agora/session/stop` 使用相同的完整 API 密钥，但需要通过不同的标头发送：
 
 ```http
 X-API-Key: sk_live_...
 ```
 
-将密钥直接作为标头值发送，不要添加 `Bearer` 方案。
-如果缺少 `X-API-Key` 或其值为空，则会返回 `401`，且
-`error.code: "missing_api_key"`，即使请求中存在 Authorization 标头也是如此。
+将密钥直接作为标头值发送，不要加 `Bearer` 方案。即使存在 Authorization 标头，缺少 `X-API-Key` 或其值为空也会返回 `401`，并包含 `error.code: "missing_api_key"`。
 
 ## 排查身份验证问题 {#troubleshoot-authentication}
 
@@ -66,38 +45,30 @@ X-API-Key: sk_live_...
 
 | `error.code` | HTTP | 检查内容 |
 | --- | --- | --- |
-| `missing_authorization` | 401 | Bearer 标头缺失或格式错误。请确认请求确实发送了 `Authorization: Bearer`，后面跟着完整密钥，而不是控制台中显示的短标识符或占位符。系统尚未查询该密钥。 |
+| `missing_authorization` | 401 | Bearer 标头缺失或格式错误。请确认请求确实发送了 `Authorization: Bearer`，后接完整密钥，而不是控制台中的短标识符或占位符。系统尚未查询该密钥。 |
 | `missing_api_key` | 401 | Agora 调用未提供 `X-API-Key` 值。请在该标头中发送完整密钥。 |
-| `api_key.unknown` | 401 | 提供的 API 密钥与任何现有密钥都不匹配。请检查保存的完整密钥，以及此端点要求的标头。 |
-| `api_key.revoked` | 401 | 此密钥已撤销。请使用有效密钥。 |
-| `api_key.expired` | 401 | 此密钥已过期。请使用未过期的密钥。 |
-| `api_key.environment` | 401 | 此密钥所属环境与主机环境不同。请将来自 `app.protoface.com` 的密钥用于 `api.protoface.com`。 |
-| `org.suspended` | 403 | 此账户已暂停。 |
-| `api_key.scope_required` | 403 | 此密钥有效，但缺少此调用所需的作用域。请参阅[作用域](#scopes)。 |
+| `api_key.unknown` | 401 | 提供的 API 密钥与任何密钥都不匹配。请检查保存的完整密钥，以及此端点要求的标头。 |
+| `api_key.revoked` | 401 | 密钥已撤销。请使用有效密钥。 |
+| `api_key.expired` | 401 | 密钥已过期。请使用尚未过期的密钥。 |
+| `api_key.environment` | 401 | 密钥所属环境与主机不匹配。请将来自 `app.protoface.com` 的密钥用于 `api.protoface.com`。 |
+| `org.suspended` | 403 | 账户已暂停。 |
+| `api_key.scope_required` | 403 | 密钥有效，但缺少此调用所需的作用域。请参阅[作用域](#scopes)。 |
 
-如果请求仍然发送缺失或格式错误的标头，轮换密钥无法解决
-`missing_authorization`。请检查发起调用的进程实际发出的请求，包括代理或重定向
-是否移除了标头。请在本地检查请求，并遮盖密钥；不要向支持团队分享
-密钥或未遮盖的请求。如需帮助，请附上 `request_id`。
+如果请求仍然缺少标头或标头格式错误，轮换密钥无法解决 `missing_authorization`。请检查发出调用的进程所发送的请求，包括代理或重定向是否移除了标头。在本地检查时，请对密钥进行脱敏；不要与支持团队分享密钥或未脱敏的请求。如需帮助，请提供 `request_id`。
 
-[身份验证错误代码](/zh/reference/errors#authentication-codes)列出了
-确切的解析条件。`error.message` 会提供易读的上下文，但其措辞可能变化。
+[身份验证错误码](/zh/reference/errors#authentication-codes)列出了精确的解析条件。`error.message` 会提供易读的上下文，但措辞可能会变化。
 
 ## 作用域 {#scopes}
 
-密钥可以不受限制，拥有整个 API 的访问权限；也可以仅限于指定的作用域。
-生成媒体需要以下两个作用域，因为创建运行和读取运行结果是两项独立的权限。
+密钥可以不受限制，访问整个 API；也可以仅限于指定的作用域。生成媒体需要以下两个作用域，因为创建运行和读取其结果是两项独立权限。
 
-| 作用域 | 访问权限 |
+| 作用域 | 权限 |
 | --- | --- |
 | `runs:write` | 创建和取消运行 |
 | `runs:read` | 列出运行、轮询状态、获取结果 |
 
-密钥有效但缺少所需作用域时，会返回 `403`，且
-`error.code: "api_key.scope_required"`。
+密钥有效但缺少所需作用域时，会返回 `403`，并包含 `error.code: "api_key.scope_required"`。
 
-## 浏览器与嵌入内容
+## 浏览器和嵌入
 
-请将 API 密钥保存在服务器端。任何发送到浏览器的内容都可被读取。
-[嵌入内容](/zh/guides/embeds)让访客可以直接访问头像，使用的是
-不具备账户访问权限的公开嵌入 ID（`emb_...`）。
+请将 API 密钥保存在服务器端。发送到浏览器的任何内容都可被读取。[嵌入](/zh/guides/embeds)允许访客直接访问头像，使用不包含账户访问权限的公开嵌入 ID（`emb_...`）。

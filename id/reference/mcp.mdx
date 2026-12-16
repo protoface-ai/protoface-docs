@@ -1,23 +1,74 @@
 ---
 title: "Server MCP"
-description: "Buat media dari Codex, Claude Code, atau Cursor."
+description: "Buat media dari Codex, Claude Code, atau Cursor menggunakan MCP jarak jauh ter-host atau stdio lokal."
 ---
 
-`protoface-mcp` adalah server MCP untuk API pembuatan media. Server ini berjalan di
-mesin Anda melalui `uvx` dan melakukan autentikasi dengan kunci API Anda. Server ini mencakup
-model, run, dan aset. Sesi Realtime dan avatar tidak disertakan.
+Protoface menyediakan server MCP untuk API pembuatan media dengan dua cara:
 
-Anda memerlukan [uv](https://docs.astral.sh/uv/) dan kunci dari
-[dashboard](https://app.protoface.com). Ekspor rahasia lengkap yang ditampilkan saat
-pembuatan, bukan pengenal pendek yang ada di daftar kunci:
+- **MCP jarak jauh ter-host (`https://api.protoface.com/mcp`)** — Streamable HTTP,
+  tanpa instalasi lokal. Alat penemuan dan harga hanya-baca berfungsi tanpa kunci API;
+  teruskan `Authorization: Bearer sk_live_…` untuk menjalankan pembuatan dan memakai alat akun.
+- **MCP stdio lokal (`uvx protoface-mcp@latest`)** — berjalan di mesin Anda
+  (Python 3.10+) dan menambahkan alat `upload_asset` dan `download_asset` untuk disk lokal.
+
+Keduanya mencakup model, eksekusi, harga, dan kuota akun. Sesi Realtime dan
+avatar merupakan API terpisah dan tidak disertakan.
+
+## MCP jarak jauh ter-host (tanpa instalasi lokal)
+
+Gunakan endpoint Streamable-HTTP ter-host di `https://api.protoface.com/mcp`
+(kartu penemuan di `https://api.protoface.com/.well-known/mcp/server-card.json`).
+Alat hanya-baca (`list_models`, `get_model`, `get_pricing`,
+`list_billing_plans`, `get_status`) berfungsi tanpa kunci API.
+
+Untuk mengirim eksekusi atau membaca kuota dan penggunaan akun, dapatkan kunci dari
+[dasbor](https://app.protoface.com) dan ekspor rahasia lengkap yang ditampilkan saat
+pembuatan (bukan pengenal singkat di daftar kunci):
 
 ```bash
 export PROTOFACE_API_KEY="sk_live_..."
 ```
 
-## Instalasi
+<CodeGroup>
 
-Tempelkan ini ke agen Anda dan server akan menginstal dirinya sendiri:
+```bash Claude Code
+claude mcp add --transport http --scope user protoface https://api.protoface.com/mcp \
+  --header "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+```bash Codex
+codex mcp add protoface --url https://api.protoface.com/mcp \
+  --bearer-token-env-var PROTOFACE_API_KEY
+```
+
+```json Cursor
+// ~/.cursor/mcp.json
+{
+  "mcpServers": {
+    "protoface": {
+      "url": "https://api.protoface.com/mcp",
+      "headers": {
+        "Authorization": "Bearer ${env:PROTOFACE_API_KEY}"
+      }
+    }
+  }
+}
+```
+
+</CodeGroup>
+
+Abaikan opsi `--header` / `--bearer-token-env-var` / `headers` jika Anda hanya
+memerlukan penemuan katalog model dan harga tanpa autentikasi.
+
+## MCP stdio lokal (`uvx protoface-mcp@latest`)
+
+Gunakan server stdio lokal jika Anda ingin agen mengunggah file lokal
+(`upload_asset`) atau menyimpan media yang dihasilkan langsung ke disk (`download_asset`).
+Memerlukan [uv](https://docs.astral.sh/uv/) (Python 3.10+). `PROTOFACE_API_KEY`
+bersifat opsional untuk penemuan hanya-baca (`list_models`, `get_model`,
+`list_billing_plans`, `get_status`) dan wajib untuk eksekusi, aset, dan kuota.
+
+Tempelkan ini ke agen Anda untuk memasang secara otomatis:
 
 ```text
 Install the Protoface MCP server. It is a stdio server: the command is
@@ -53,8 +104,8 @@ claude mcp add --scope user --env PROTOFACE_API_KEY="$PROTOFACE_API_KEY" protofa
 
 </CodeGroup>
 
-`@latest` memeriksa versi terbaru yang dipublikasikan setiap kali server MCP
-dimulai. Untuk penyiapan yang sudah ada, ubah argumen perintah dari
+`@latest` memeriksa versi terbitan terbaru setiap kali server MCP
+dimulai. Untuk konfigurasi yang sudah ada, ubah argumen perintah dari
 `protoface-mcp` menjadi `protoface-mcp@latest`, lalu mulai ulang koneksi MCP.
 
 Mulai ulang agen, lalu tanyakan:
@@ -65,11 +116,19 @@ List the Protoface models and my credit balance.
 
 ## Tambahkan skill
 
-Server ini menyediakan tool. Skill di bawah ini memberi tahu agen urutan
-pemanggilannya, dan file yang sama digunakan untuk setiap klien. Simpan sebagai
-`SKILL.md`:
+Server menyediakan alat. Skill pendamping (`protoface-media`) memberi tahu agen
+urutan tepat untuk memanggil alat tersebut di Codex, Claude Code, Cursor, dan
+klien Agent Skills lainnya.
 
-| Klien | Path |
+Pasang dengan satu perintah dari [`protoface-ai/agent-skills`](https://github.com/protoface-ai/agent-skills):
+
+```bash
+npx skills add protoface-ai/agent-skills
+```
+
+Atau simpan `SKILL.md` secara manual di jalur untuk klien Anda:
+
+| Klien | Jalur |
 | --- | --- |
 | Codex | `~/.agents/skills/protoface-media/SKILL.md` |
 | Claude Code | `~/.claude/skills/protoface-media/SKILL.md` |
@@ -83,18 +142,22 @@ description: Generate images, video, and audio with Protoface models. Use when t
 
 # Protoface media generation
 
-Requires the `protoface` MCP server and a `PROTOFACE_API_KEY`. If the tools
-are missing, point the user to https://docs.protoface.com/reference/mcp.
+Uses the `protoface` MCP server — either hosted at
+`https://api.protoface.com/mcp` or local via `uvx protoface-mcp@latest`.
+Read-only discovery (`list_models`, `get_model`, `get_pricing`,
+`list_billing_plans`, `get_status`) works without an API key; generation runs
+and account tools require `PROTOFACE_API_KEY` (or `Authorization: Bearer sk_live_…`).
+If the tools are missing, point the user to https://docs.protoface.com/reference/mcp.
 
 ## Generating
 
 Every model has its own input schema. Do not guess a payload.
 
-1. `list_models`, then `get_model` on the one you want. Read
-   `request_schemas` (one JSON schema per operation), `operations`, and
-   `pricing`. If a model has several operations, ask which one.
-2. If the payload needs files, `upload_asset` each one first and reference
-   the returned asset ids.
+1. `list_models` (and `get_pricing` on hosted MCP), then `get_model` on the one
+   you want. Read `request_schemas` (one JSON schema per operation),
+   `operations`, and `pricing`. If a model has several operations, ask which one.
+2. If the payload needs local files, `upload_asset` each one first (local stdio
+   MCP) and reference the returned asset ids.
 3. `get_quota_limits` before anything large. State the expected cost.
 4. `submit_run` with a payload that matches the schema. On any retry, reuse
    the same `idempotency_key` so the run is not charged twice.
@@ -102,8 +165,8 @@ Every model has its own input schema. Do not guess a payload.
    It is cheaper than `get_run`. `list_run_events` with `after` shows
    progress on long runs.
 6. `get_run` for `outputs[]`. Each entry has `type`: `asset` (a `file.url`
-   and an `asset_id`), `text`, or `data`. `download_asset` writes an asset
-   to disk.
+   and an `asset_id`), `text`, or `data`. On local stdio MCP, `download_asset`
+   writes an asset to disk.
 
 ## Statuses
 
@@ -115,11 +178,11 @@ Do not poll a final run.
 
 Tool errors start with a stable code in brackets, such as
 `[quota.exceeded]`. Branch on the code. On auth errors ask the user to
-check the configured full secret in `PROTOFACE_API_KEY`.
-`[missing_authorization]` means the Bearer header did not parse, before
-key lookup; check the MCP process's environment and saved configuration,
-then restart the client. Other auth failures have separate codes at
-https://docs.protoface.com/reference/errors#authentication-codes.
+check the configured full secret in `PROTOFACE_API_KEY` (or the Bearer header
+on hosted MCP). `[missing_authorization]` means the Bearer header did not
+parse, before key lookup; check the MCP process's environment and saved
+configuration, then restart the client. Other auth failures have separate
+codes at https://docs.protoface.com/reference/errors#authentication-codes.
 On quota errors report `get_quota_limits` and stop.
 
 ## Scope
@@ -129,6 +192,10 @@ APIs; send the user to https://docs.protoface.com rather than improvising.
 ```
 
 ## Contoh prompt
+
+```text
+Compare Seedance 2.5, Kling 4, and Wan 3.0 720p prices on Protoface.
+```
 
 ```text
 Generate an 8-second video of a sailboat crossing a quiet bay at sunrise.
@@ -146,33 +213,33 @@ Download the outputs of my most recent run to ./outputs/.
 How many credits do I have left, and what did I spend this month?
 ```
 
-## Tool
+## Alat
 
-| Grup | Tool |
-| --- | --- |
-| Run | `submit_run`, `get_run_status`, `get_run`, `cancel_run`, `list_runs`, `list_run_events` |
-| Model | `list_models`, `get_model` |
-| Aset | `upload_asset`, `list_assets`, `get_asset`, `download_asset`, `delete_asset` |
-| Akun | `get_usage_summary`, `list_billing_plans`, `get_quota_limits`, `get_status` |
+| Grup | Alat | Autentikasi | Transportasi |
+| --- | --- | --- | --- |
+| Model & harga | `list_models`, `get_model`, `get_pricing` (ter-host) | Opsional | Ter-host & lokal |
+| Eksekusi | `submit_run`, `get_run_status`, `get_run`, `cancel_run`, `list_runs`, `list_run_events` | Wajib | Ter-host & lokal |
+| Aset | `upload_asset`, `list_assets`, `get_asset`, `download_asset`, `delete_asset` | Wajib | Stdio lokal saja |
+| Akun | `list_billing_plans`, `get_status` (autentikasi opsional); `get_quota_limits`, `get_usage_summary` (wajib) | Campuran | Ter-host & lokal |
 
-Setiap tool terhubung ke satu endpoint di [Referensi API](/api-reference/index).
-`submit_run` menahan estimasi kredit saat run diterima. Pembatalan
-yang dilakukan setelah run dimulai tidak mengembalikan biaya pekerjaan yang sudah dilakukan.
-Ukuran unggahan dibatasi hingga 100 MB per file.
+Setiap alat dipetakan ke satu endpoint di [Referensi API](/api-reference/index).
+`submit_run` menahan estimasi kredit saat eksekusi diterima. Pembatalan
+yang dilakukan setelah eksekusi dimulai tidak mengembalikan kredit untuk pekerjaan yang telah dilakukan.
+Unggahan dibatasi hingga 100 MB per file.
 
 ## Pemecahan masalah
 
 | Gejala | Solusi |
 | --- | --- |
-| `PROTOFACE_API_KEY is not set` | Ekspor kunci di shell yang menjalankan agen, lalu mulai ulang agen. |
-| `[missing_authorization]` | Proses klien tidak mengirim rahasia Bearer yang dapat diuraikan. Ekspor kunci lengkap di shell yang menjalankan agen. Jika pendaftaran MCP menyimpan kunci dengan `--env`, perbarui juga nilai tersebut, lalu mulai ulang agen. Lihat [Autentikasi](/id/guides/authentication#troubleshoot-authentication). |
+| `PROTOFACE_API_KEY is not set` | Ekspor kunci di shell yang menjalankan agen, lalu mulai ulang agen. Alat penemuan hanya-baca tetap berfungsi tanpa kunci. |
+| `[missing_authorization]` | Klien tidak mengirim header `Authorization: Bearer sk_live_…` yang dapat diuraikan. Untuk MCP ter-host, periksa header yang dikonfigurasi; untuk stdio lokal, ekspor kunci lengkap di shell yang menjalankan agen (dan perbarui pendaftaran `--env` yang tersimpan), lalu mulai ulang. Lihat [Autentikasi](/id/guides/authentication#troubleshoot-authentication). |
 | `[api_key.unknown]` | Token lolos penguraian header, tetapi tidak cocok dengan kunci mana pun. Periksa rahasia lengkap yang tersimpan dan nilai kunci dalam konfigurasi MCP. |
-| `[api_key.revoked]` | Kunci telah dicabut. Konfigurasikan kunci aktif dari [dashboard](https://app.protoface.com), lalu mulai ulang agen. |
+| `[api_key.revoked]` | Kunci telah dicabut. Konfigurasikan kunci aktif dari [dasbor](https://app.protoface.com), lalu mulai ulang agen. |
 | `[api_key.expired]` | Konfigurasikan kunci yang belum kedaluwarsa, lalu mulai ulang agen. |
-| `[api_key.environment]` | Gunakan kunci dashboard dengan `https://api.protoface.com`. Periksa penggantian `PROTOFACE_BASE_URL` jika ada. |
+| `[api_key.environment]` | Gunakan kunci dasbor dengan `https://api.protoface.com`. Periksa penggantian `PROTOFACE_BASE_URL` jika ada. |
 | `[org.suspended]` | Akun ditangguhkan. |
 | `[api_key.scope_required]` | Kunci memerlukan `runs:read` dan `runs:write`. Lihat [Autentikasi](/id/guides/authentication). |
-| `[model.not_found]` | Panggil `list_models`; ID harus sama persis dan katalog dapat berubah. |
+| `[model.not_found]` | Panggil `list_models`; ID harus persis dan katalog dapat berubah. |
 | `[connection_error]` | Ada masalah jaringan antara mesin Anda dan API. Periksa [status](https://status.protoface.com). |
-| Run tetap `queued` | `queue_position` menghitung jumlah run di depannya. Terus periksa status; jangan kirim ulang. |
-| `[code]` lainnya | Lihat [Kode autentikasi](/id/reference/errors#authentication-codes) untuk kegagalan autentikasi dan [Error](/id/reference/errors) untuk kode lain yang terdokumentasi. |
+| Eksekusi tetap `queued` | `queue_position` menghitung jumlah eksekusi yang berada di depannya. Terus lakukan polling; jangan kirim ulang. |
+| `[code]` lainnya | Lihat [Kode autentikasi](/id/reference/errors#authentication-codes) untuk kegagalan autentikasi dan [Kesalahan](/id/reference/errors) untuk kode lain yang didokumentasikan. |
