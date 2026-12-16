@@ -1,107 +1,109 @@
 ---
 title: "Xác thực"
-description: "Tìm hiểu về khóa API, phạm vi quyền và cách lưu trữ khóa an toàn."
+description: "Tìm hiểu về API key, scope và cách bảo quản an toàn."
 ---
 
-Hầu hết yêu cầu cần gửi khóa API dưới dạng Bearer token. Khóa được tạo trong
-[trang tổng quan](https://app.protoface.com) là khóa production dành cho
+Hầu hết yêu cầu cần gửi API key dưới dạng Bearer token. Key được tạo trong
+[dashboard](https://app.protoface.com) là key production dành cho
 `https://api.protoface.com`, có thể sử dụng ngay mà không cần bước kích hoạt
-hoặc chuyển đổi môi trường. Một khóa dùng được cho cả tạo nội dung đa phương tiện
-và phiên realtime.
+hay chuyển đổi môi trường. Một key dùng được cho cả việc tạo nội dung media và
+các phiên realtime.
 
-Toàn bộ giá trị bí mật chỉ hiển thị một lần khi bạn tạo khóa. Hãy lưu lại ngay lúc đó.
-Sau này, danh sách khóa chỉ hiển thị `sk_live_` cùng bốn ký tự cuối,
+Toàn bộ secret chỉ hiển thị một lần khi bạn tạo key. Hãy lưu lại ngay lúc đó.
+Sau này, danh sách key chỉ hiển thị `sk_live_` cùng bốn ký tự cuối,
 chẳng hạn `sk_live_ABCD`. Mã định danh rút gọn này không thể dùng để xác thực.
-`sk_live_` là tiền tố duy nhất của khóa API khách hàng; tiền tố này không cho biết
-rằng yêu cầu đã được xác thực thành công.
+`sk_live_` là tiền tố API key duy nhất dành cho khách hàng; tiền tố này không
+cho biết yêu cầu đã xác thực thành công hay chưa.
 
 ```http
 Authorization: Bearer sk_live_...
 ```
 
-Các endpoint siêu dữ liệu công khai (`GET /v1/status`, `GET /v1/billing/plans`,
+Các endpoint metadata công khai (`GET /v1/status`, `GET /v1/billing/plans`,
 `GET /v1/models`, `GET /v1/models/{model_id}`, `GET /v1/pricing.json`,
-`GET /v1/pricing.csv` và `POST /v1/verify`) không yêu cầu khóa.
-Hầu hết các lệnh gọi `/v1` khác sử dụng header Bearer ở trên; [Agora](#agora) dùng
-`X-API-Key`. Hãy lưu toàn bộ giá trị bí mật trong môi trường. Thay
-`sk_live_...` trong ví dụ bằng giá trị bí mật đó.
+`GET /v1/pricing.csv`, `POST /v1/verify` và các công cụ chỉ đọc trên
+`POST /mcp`) không yêu cầu key.
+Hầu hết lệnh gọi `/v1` khác sử dụng header Bearer ở trên; [Agora](#agora) dùng
+`X-API-Key`. Hãy giữ toàn bộ secret trong môi trường. Thay
+`sk_live_...` trong ví dụ bằng secret đó.
 
 ```bash
 export PROTOFACE_API_KEY="sk_live_..."
 ```
 
-## Kiểm tra khóa
+## Kiểm tra key
 
-`GET /v1/billing/quota` yêu cầu khóa hợp lệ và trả về `200` cùng số dư tín dụng
-hiện tại và hạn mức của bạn, kể cả với gói Free. Nếu không đủ tín dụng cho lệnh gọi
-có tính phí, hệ thống trả về `402`, không phải lỗi xác thực.
+`GET /v1/billing/quota` yêu cầu key hợp lệ và trả về `200` cùng số dư tín dụng
+hiện tại và các giới hạn, kể cả với gói Free. Nếu không đủ tín dụng cho một lệnh
+tính phí, phản hồi là `402`, không phải lỗi xác thực.
 
 ```bash
 curl https://api.protoface.com/v1/billing/quota \
   -H "Authorization: Bearer $PROTOFACE_API_KEY"
 ```
 
-Lệnh gọi `GET https://api.protoface.com/v1/billing/quota` không có header sẽ
-trả về `401` với `error.code: "missing_authorization"`. Gửi header
-`Authorization` tới `GET /v1/models` cũng sẽ xác thực khóa và trả về `401` nếu
-header sai định dạng hoặc không xác định; trong khi đó, lệnh gọi `GET /v1/models`
-không có header sẽ trả về danh mục công khai.
+Lệnh `GET https://api.protoface.com/v1/billing/quota` không có header sẽ trả về
+`401` với `error.code: "missing_authorization"`. Gửi header `Authorization`
+đến `GET /v1/models` cũng sẽ xác thực key và trả về `401` nếu header sai định
+dạng hoặc không được nhận diện; còn lệnh `GET /v1/models` không có header sẽ
+trả về danh mục công khai.
 
 ## Agora {#agora}
 
 Các endpoint Agora Generic Avatar `POST /v1/agora/session/start` và
-`DELETE /v1/agora/session/stop` sử dụng cùng một khóa API đầy đủ nhưng trong
-một header khác:
+`DELETE /v1/agora/session/stop` sử dụng cùng một API key đầy đủ nhưng gửi trong
+header khác:
 
 ```http
 X-API-Key: sk_live_...
 ```
 
-Gửi trực tiếp giá trị bí mật làm giá trị header, không thêm lược đồ `Bearer`.
-Nếu thiếu hoặc để trống `X-API-Key`, hệ thống trả về `401` với
+Gửi trực tiếp secret làm giá trị header, không kèm scheme `Bearer`.
+Nếu `X-API-Key` vắng mặt hoặc rỗng, phản hồi là `401` với
 `error.code: "missing_api_key"`, ngay cả khi có header Authorization.
 
 ## Khắc phục sự cố xác thực {#troubleshoot-authentication}
 
-Dùng `error.code` ổn định để xác định bước tiếp theo:
+Dựa vào `error.code` ổn định để chọn bước tiếp theo:
 
 | `error.code` | HTTP | Cần kiểm tra |
 | --- | --- | --- |
-| `missing_authorization` | 401 | Header Bearer bị thiếu hoặc sai định dạng. Kiểm tra để bảo đảm yêu cầu thực sự gửi `Authorization: Bearer` theo sau là toàn bộ giá trị bí mật, thay vì mã định danh rút gọn trên trang tổng quan hoặc giá trị giữ chỗ. Khóa chưa được tra cứu. |
-| `missing_api_key` | 401 | Lệnh gọi Agora không có giá trị `X-API-Key`. Gửi toàn bộ giá trị bí mật trong header đó. |
-| `api_key.unknown` | 401 | Khóa API được cung cấp không khớp với khóa nào. Kiểm tra giá trị bí mật đầy đủ đã lưu và header mà endpoint này yêu cầu. |
-| `api_key.revoked` | 401 | Khóa đã bị thu hồi. Hãy dùng một khóa còn hiệu lực. |
-| `api_key.expired` | 401 | Khóa đã hết hạn. Hãy dùng một khóa chưa hết hạn. |
-| `api_key.environment` | 401 | Khóa thuộc môi trường khác với máy chủ. Dùng khóa từ `app.protoface.com` với `api.protoface.com`. |
+| `missing_authorization` | 401 | Header Bearer bị thiếu hoặc sai định dạng. Kiểm tra xem yêu cầu có thực sự gửi `Authorization: Bearer` theo sau là secret đầy đủ hay không; không dùng mã định danh rút gọn trong dashboard hoặc giá trị giữ chỗ. Key chưa được tra cứu. |
+| `missing_api_key` | 401 | Lệnh gọi Agora không có giá trị `X-API-Key`. Gửi secret đầy đủ trong header đó. |
+| `api_key.unknown` | 401 | API key được cung cấp không khớp với key nào. Kiểm tra secret đầy đủ đã lưu và header mà endpoint này yêu cầu. |
+| `api_key.revoked` | 401 | Key đã bị thu hồi. Hãy dùng key còn hiệu lực. |
+| `api_key.expired` | 401 | Key đã hết hạn. Hãy dùng key chưa hết hạn. |
+| `api_key.environment` | 401 | Key thuộc môi trường khác với host. Dùng key từ `app.protoface.com` với `api.protoface.com`. |
 | `org.suspended` | 403 | Tài khoản đã bị đình chỉ. |
-| `api_key.scope_required` | 403 | Khóa hợp lệ nhưng thiếu phạm vi quyền mà lệnh gọi này yêu cầu. Xem [Phạm vi quyền](#scopes). |
+| `api_key.scope_required` | 403 | Key hợp lệ nhưng không có scope mà lệnh gọi này yêu cầu. Xem [Scopes](#scopes). |
 
-Xoay vòng khóa sẽ không khắc phục `missing_authorization` nếu yêu cầu vẫn
-gửi header bị thiếu hoặc sai định dạng. Kiểm tra yêu cầu gửi đi tại quy trình
-thực hiện lệnh gọi, bao gồm cả việc proxy hoặc chuyển hướng có xóa header hay không.
-Nếu cần kiểm tra cục bộ, hãy che giá trị bí mật; không chia sẻ giá trị bí mật hoặc
-yêu cầu chưa che với bộ phận hỗ trợ. Gửi kèm `request_id` nếu bạn cần trợ giúp.
+Xoay vòng key không khắc phục được `missing_authorization` nếu yêu cầu vẫn gửi
+header bị thiếu hoặc sai định dạng. Kiểm tra yêu cầu gửi đi tại tiến trình thực
+hiện lệnh gọi, bao gồm việc proxy hoặc chuyển hướng có loại bỏ header hay không.
+Kiểm tra cục bộ sau khi che secret; không chia sẻ secret hoặc yêu cầu chưa che
+với bộ phận hỗ trợ. Nếu cần trợ giúp, hãy cung cấp `request_id`.
 
-[Mã xác thực](/vi/reference/errors#authentication-codes) liệt kê
-các điều kiện phân tích cú pháp chính xác. `error.message` cung cấp thông tin dễ đọc,
-nhưng cách diễn đạt có thể thay đổi.
+[Mã xác thực](/vi/reference/errors#authentication-codes) liệt kê chính xác các
+điều kiện phân tích cú pháp. `error.message` cung cấp ngữ cảnh dễ đọc, nhưng
+cách diễn đạt có thể thay đổi.
 
-## Phạm vi quyền {#scopes}
+## Scopes {#scopes}
 
-Khóa có thể không giới hạn, với quyền truy cập toàn bộ API, hoặc bị giới hạn
-trong các phạm vi quyền được chỉ định. Để tạo nội dung đa phương tiện, cần cả hai
-phạm vi bên dưới vì tạo một lượt chạy và đọc kết quả của lượt chạy đó là hai quyền riêng biệt.
+Key có thể không bị giới hạn, với quyền truy cập toàn bộ API, hoặc bị giới hạn
+vào các scope được chỉ định. Việc tạo media cần cả hai scope bên dưới, vì tạo
+một lần chạy và đọc kết quả của lần chạy đó là hai quyền riêng biệt.
 
-| Phạm vi quyền | Quyền truy cập |
+| Scope | Quyền truy cập |
 | --- | --- |
-| `runs:write` | Tạo và hủy lượt chạy |
-| `runs:read` | Liệt kê lượt chạy, thăm dò trạng thái, truy xuất kết quả |
+| `runs:write` | Tạo và hủy lần chạy |
+| `runs:read` | Liệt kê lần chạy, thăm dò trạng thái, truy xuất kết quả |
 
-Khóa hợp lệ nhưng thiếu phạm vi quyền cần thiết sẽ trả về `403` với
+Key hợp lệ nhưng thiếu scope bắt buộc sẽ trả về `403` với
 `error.code: "api_key.scope_required"`.
 
 ## Trình duyệt và nội dung nhúng
 
-Hãy lưu khóa API ở phía máy chủ. Mọi thứ được gửi tới trình duyệt đều có thể đọc được.
-[Tính năng nhúng](/vi/guides/embeds) cho phép khách truy cập trực tiếp vào avatar bằng
-ID nhúng công khai (`emb_...`), không cấp quyền truy cập tài khoản.
+Giữ API key ở phía máy chủ. Mọi thứ được gửi đến trình duyệt đều có thể đọc
+được.
+[Embeds](/vi/guides/embeds) cho phép khách truy cập avatar trực tiếp bằng ID embed
+công khai (`emb_...`), không cấp quyền truy cập tài khoản.

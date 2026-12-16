@@ -1,19 +1,14 @@
 ---
 title: "認証"
-description: "APIキーとスコープの概要、およびキーの安全な保管場所について説明します。"
+description: "APIキー、スコープ、およびキーの安全な保管場所について説明します。"
 ---
 
-ほとんどのリクエストでは、BearerトークンとしてAPIキーを送信します。
-[ダッシュボード](https://app.protoface.com)で作成したキーは、
-`https://api.protoface.com`で使える本番用キーです。アクティベーションや
-環境の切り替えは必要ありません。1つのキーでメディア生成とリアルタイム
-セッションの両方を利用できます。
+ほとんどのリクエストでは、BearerトークンとしてAPIキーを送信する必要があります。
+[ダッシュボード](https://app.protoface.com)で作成したキーは、`https://api.protoface.com`用の本番キーです。アクティベーションや環境の切り替えは不要で、そのまま使用できます。1つのキーで、メディア生成とリアルタイムセッションの両方を利用できます。
 
-完全なシークレットが表示されるのは、キーの作成時の1回だけです。その場で
-保存してください。以降、キー一覧に表示されるのは`sk_live_`と末尾4文字のみ
-です。たとえば`sk_live_ABCD`のように表示されます。この短い識別子では認証
-できません。`sk_live_`は顧客向けAPIキーの唯一のプレフィックスですが、
-リクエストの認証成功を示すものではありません。
+キーの作成時に、完全なシークレットが一度だけ表示されます。その場で保存してください。
+後からキー一覧に表示されるのは、`sk_live_`と末尾4文字だけです（例: `sk_live_ABCD`）。この短い識別子では認証できません。
+`sk_live_`は顧客向けAPIキーにのみ使われるプレフィックスですが、リクエストの認証成功を示すものではありません。
 
 ```http
 Authorization: Bearer sk_live_...
@@ -21,10 +16,8 @@ Authorization: Bearer sk_live_...
 
 公開メタデータエンドポイント（`GET /v1/status`、`GET /v1/billing/plans`、
 `GET /v1/models`、`GET /v1/models/{model_id}`、`GET /v1/pricing.json`、
-`GET /v1/pricing.csv`、`POST /v1/verify`）ではキーは不要です。
-ほとんどの他の`/v1`呼び出しでは上記のBearerヘッダーを使用します。
-[Agora](#agora)では`X-API-Key`を使用します。完全なシークレットは環境内に
-保管してください。例にある`sk_live_...`は、このシークレットに置き換えてください。
+`GET /v1/pricing.csv`、`POST /v1/verify`、および`POST /mcp`上の読み取り専用ツール）には、キーは必要ありません。
+それ以外のほとんどの`/v1`呼び出しでは上記のBearerヘッダーを使います。[Agora](#agora)では`X-API-Key`を使います。完全なシークレットは環境内に保管してください。サンプルの`sk_live_...`は、そのシークレットに置き換えてください。
 
 ```bash
 export PROTOFACE_API_KEY="sk_live_..."
@@ -32,77 +25,60 @@ export PROTOFACE_API_KEY="sk_live_..."
 
 ## キーをテストする
 
-`GET /v1/billing/quota`には有効なキーが必要です。Freeプランを含め、現在の
-クレジット残高と上限を`200`で返します。課金対象の呼び出しでクレジットが
-不足している場合は、認証エラーではなく`402`が返されます。
+`GET /v1/billing/quota`には有効なキーが必要です。Freeプランでも、現在のクレジット残高と上限を含む`200`レスポンスが返ります。課金対象の呼び出しでクレジットが不足している場合は、認証エラーではなく`402`が返ります。
 
 ```bash
 curl https://api.protoface.com/v1/billing/quota \
   -H "Authorization: Bearer $PROTOFACE_API_KEY"
 ```
 
-ヘッダーなしで`GET https://api.protoface.com/v1/billing/quota`を実行すると、
-`error.code: "missing_authorization"`を伴う`401`が返されます。
-`GET /v1/models`に`Authorization`ヘッダーを渡すと、キーも検証されます。
-ヘッダーの形式が不正またはキーが不明な場合は`401`が返されます。一方、
-ヘッダーなしで`GET /v1/models`を実行すると、公開カタログが返されます。
+ヘッダーなしで`GET https://api.protoface.com/v1/billing/quota`を実行すると、`error.code: "missing_authorization"`を含む`401`が返ります。
+`GET /v1/models`に`Authorization`ヘッダーを渡すと、キーも検証されます。ヘッダーの形式が不正な場合やキーが不明な場合は`401`が返ります。一方、ヘッダーなしで`GET /v1/models`を実行すると、公開カタログが返ります。
 
 ## Agora {#agora}
 
-Agora Generic Avatarのエンドポイント`POST /v1/agora/session/start`と
-`DELETE /v1/agora/session/stop`では、同じ完全なAPIキーを別のヘッダーで
-使用します。
+Agora Generic Avatarエンドポイントの`POST /v1/agora/session/start`と
+`DELETE /v1/agora/session/stop`では、同じ完全なAPIキーを別のヘッダーで使います。
 
 ```http
 X-API-Key: sk_live_...
 ```
 
-シークレットは`Bearer`スキームを付けず、ヘッダー値として直接送信します。
-`X-API-Key`がない、または空の場合、Authorizationヘッダーがあっても
-`error.code: "missing_api_key"`を伴う`401`が返されます。
+シークレットは`Bearer`スキームを付けず、ヘッダーの値として直接送信してください。
+`X-API-Key`がない、または空の場合、Authorizationヘッダーが存在していても、`error.code: "missing_api_key"`を含む`401`が返ります。
 
 ## 認証のトラブルシューティング {#troubleshoot-authentication}
 
-安定した`error.code`に基づいて、次の対応を判断してください。
+安定した`error.code`を使って、次の対応を判断してください。
 
-| `error.code` | HTTP | 確認事項 |
+| `error.code` | HTTP | 確認する内容 |
 | --- | --- | --- |
-| `missing_authorization` | 401 | Bearerヘッダーがないか、形式が不正です。短いダッシュボード識別子やプレースホルダーではなく、完全なシークレットに続けて`Authorization: Bearer`を送信していることを確認してください。キーの照合はまだ行われていません。 |
-| `missing_api_key` | 401 | Agoraの呼び出しに`X-API-Key`の値がありません。このヘッダーに完全なシークレットを指定してください。 |
-| `api_key.unknown` | 401 | 送信されたAPIキーに一致するキーがありません。保存した完全なシークレットと、このエンドポイントで必要なヘッダーを確認してください。 |
-| `api_key.revoked` | 401 | キーは取り消されています。有効なキーを使用してください。 |
-| `api_key.expired` | 401 | キーの有効期限が切れています。期限内のキーを使用してください。 |
-| `api_key.environment` | 401 | キーとホストの環境が異なります。`app.protoface.com`で作成したキーを`api.protoface.com`で使用してください。 |
-| `org.suspended` | 403 | アカウントは停止されています。 |
+| `missing_authorization` | 401 | Bearerヘッダーがない、または形式が不正です。リクエストで`Authorization: Bearer`の後に完全なシークレットを送信していることを確認してください。ダッシュボードに表示される短い識別子やプレースホルダーでは認証できません。キーの照合はまだ行われていません。 |
+| `missing_api_key` | 401 | Agoraの呼び出しに`X-API-Key`の値がありません。このヘッダーに完全なシークレットを送信してください。 |
+| `api_key.unknown` | 401 | 送信したAPIキーに一致するキーがありません。保存した完全なシークレットと、このエンドポイントで必要なヘッダーを確認してください。 |
+| `api_key.revoked` | 401 | キーは取り消されています。有効なキーを使ってください。 |
+| `api_key.expired` | 401 | キーの有効期限が切れています。有効期限内のキーを使ってください。 |
+| `api_key.environment` | 401 | キーとホストの環境が異なります。`app.protoface.com`で作成したキーを`api.protoface.com`で使ってください。 |
+| `org.suspended` | 403 | アカウントが停止されています。 |
 | `api_key.scope_required` | 403 | キーは有効ですが、この呼び出しに必要なスコープがありません。[スコープ](#scopes)を参照してください。 |
 
-リクエストでヘッダーが欠落または不正なままなら、キーをローテーションしても
-`missing_authorization`は解消されません。呼び出しを行うプロセスで送信される
-リクエストを確認し、プロキシやリダイレクトによってヘッダーが削除されていないか
-調べてください。シークレットを伏せた状態でローカルに確認してください。
-シークレットや、伏せ字にしていないリクエストをサポートに共有しないでください。
-サポートが必要な場合は`request_id`を添えてください。
+リクエストでヘッダーが欠落している、または形式が不正なままなら、キーをローテーションしても`missing_authorization`は解消されません。
+呼び出しを行うプロセスで、送信されるリクエストを確認してください。プロキシやリダイレクトによってヘッダーが削除されていないかも確認します。シークレットを伏せてローカルで調査してください。シークレットや、伏せていないリクエストをサポートに共有しないでください。サポートが必要な場合は、`request_id`を添えてください。
 
-[認証コード](/ja/reference/errors#authentication-codes)には、解析時の正確な条件が
-記載されています。`error.message`には読みやすい補足情報が含まれますが、文言は
-変更されることがあります。
+[認証コード](/ja/reference/errors#authentication-codes)には、正確な解析条件が記載されています。`error.message`には読みやすい説明が含まれますが、文言は変更されることがあります。
 
 ## スコープ {#scopes}
 
-キーには、API全体にアクセスできる制限なしのものと、名前付きスコープに限定された
-ものがあります。メディアを生成するには、以下の両方のスコープが必要です。
-runの作成と結果の読み取りは、別々の権限だからです。
+キーには、API全体にアクセスできる無制限のキーと、名前付きスコープに制限されたキーがあります。メディア生成には、以下の両方のスコープが必要です。runの作成と結果の読み取りは、別々の権限だからです。
 
-| スコープ | アクセス権限 |
+| スコープ | アクセス |
 | --- | --- |
 | `runs:write` | runの作成とキャンセル |
-| `runs:read` | runの一覧表示、ステータスのポーリング、結果の取得 |
+| `runs:read` | runの一覧表示、ステータスの確認、結果の取得 |
 
-有効なキーでも必要なスコープがない場合は、`error.code: "api_key.scope_required"`
-を伴う`403`が返されます。
+有効なキーに必要なスコープがない場合、`error.code: "api_key.scope_required"`を含む`403`が返ります。
 
 ## ブラウザーと埋め込み
 
-APIキーはサーバー側に保管してください。ブラウザーに配信された情報は誰でも
-読み取れます。[埋め込み](/ja/guides/embeds)を使うと、アカウントへのアクセス権を
-持たない公開埋め込みID（`emb_...`）で、訪問者がアバターに直接アクセスできます。
+APIキーはサーバー側で保管してください。ブラウザーに配信されるものは、すべて閲覧可能です。
+[埋め込み](/ja/guides/embeds)を使うと、アカウントへのアクセス権を持たない公開埋め込みID（`emb_...`）で、訪問者がアバターに直接アクセスできます。

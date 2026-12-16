@@ -1,17 +1,70 @@
 ---
 title: "MCP 伺服器"
-description: "透過 Codex、Claude Code 或 Cursor 生成媒體。"
+description: "透過託管遠端 MCP 或本機 stdio，從 Codex、Claude Code 或 Cursor 產生媒體。"
 ---
 
-`protoface-mcp` 是媒體生成 API 的 MCP 伺服器。它透過 `uvx` 在你的電腦上執行，並使用你的 API 金鑰進行驗證。它涵蓋模型、執行作業與資產，不包含 Realtime 工作階段和虛擬形象。
+Protoface 透過兩種方式提供媒體生成 API 的 MCP 伺服器：
 
-你需要 [uv](https://docs.astral.sh/uv/) 和從[控制面板](https://app.protoface.com)取得的金鑰。請匯出建立金鑰時顯示的完整密鑰，而不是金鑰清單中的短識別碼：
+- **託管遠端 MCP (`https://api.protoface.com/mcp`)** — Streamable HTTP，
+  無需本機安裝。唯讀探索與定價工具不需要 API
+  金鑰；執行生成與使用帳戶工具時，請傳入
+  `Authorization: Bearer sk_live_…`。
+- **本機 stdio MCP (`uvx protoface-mcp@latest`)** — 在你的電腦上執行
+  （Python 3.10+），並提供本機磁碟的 `upload_asset` 和 `download_asset` 工具。
+
+兩者都涵蓋模型、執行作業、定價與帳戶配額。Realtime 工作階段與
+avatars 屬於獨立 API，不包含在內。
+
+## 託管遠端 MCP（無需本機安裝）
+
+使用託管的 Streamable-HTTP 端點 `https://api.protoface.com/mcp`
+（探索資訊卡位於 `https://api.protoface.com/.well-known/mcp/server-card.json`）。
+唯讀工具（`list_models`、`get_model`、`get_pricing`、
+`list_billing_plans`、`get_status`）不需要 API 金鑰。
+
+若要提交執行作業，或讀取帳戶配額與用量，請從
+[控制面板](https://app.protoface.com)取得金鑰，並匯出建立時顯示的完整密鑰（不是金鑰清單中的短識別碼）：
 
 ```bash
 export PROTOFACE_API_KEY="sk_live_..."
 ```
 
-## 安裝
+<CodeGroup>
+
+```bash Claude Code
+claude mcp add --transport http --scope user protoface https://api.protoface.com/mcp \
+  --header "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+```bash Codex
+codex mcp add protoface --url https://api.protoface.com/mcp \
+  --bearer-token-env-var PROTOFACE_API_KEY
+```
+
+```json Cursor
+// ~/.cursor/mcp.json
+{
+  "mcpServers": {
+    "protoface": {
+      "url": "https://api.protoface.com/mcp",
+      "headers": {
+        "Authorization": "Bearer ${env:PROTOFACE_API_KEY}"
+      }
+    }
+  }
+}
+```
+
+</CodeGroup>
+
+如果只需要未經驗證的模型目錄與定價探索，請省略 `--header` / `--bearer-token-env-var` / `headers` 選項。
+
+## 本機 stdio MCP (`uvx protoface-mcp@latest`)
+
+若要讓代理程式上傳本機檔案
+（`upload_asset`），或將生成的媒體直接儲存到磁碟（`download_asset`），請使用本機 stdio 伺服器。
+需要安裝 [uv](https://docs.astral.sh/uv/)（Python 3.10+）。唯讀探索（`list_models`、`get_model`、
+`list_billing_plans`、`get_status`）可選擇是否設定 `PROTOFACE_API_KEY`；執行作業、資產操作與配額查詢則必須設定。
 
 將以下內容貼到你的代理程式中，即可自動安裝：
 
@@ -49,17 +102,26 @@ claude mcp add --scope user --env PROTOFACE_API_KEY="$PROTOFACE_API_KEY" protofa
 
 </CodeGroup>
 
-每次 MCP 伺服器啟動時，`@latest` 都會檢查是否有最新發布版本。若要更新現有設定，請將指令引數從 `protoface-mcp` 改為 `protoface-mcp@latest`，然後重新啟動 MCP 連線。
+每次 MCP 伺服器啟動時，`@latest` 都會檢查最新發布的版本。若已完成設定，請將指令引數從
+`protoface-mcp` 改為 `protoface-mcp@latest`，然後重新啟動 MCP 連線。
 
-重新啟動代理程式，然後提出以下要求：
+重新啟動代理程式，然後詢問：
 
 ```text
 List the Protoface models and my credit balance.
 ```
 
-## 新增技能
+## 新增 skill
 
-伺服器會提供工具。下方的技能會告訴代理程式依照什麼順序呼叫這些工具，而且所有用戶端都使用同一個檔案。請將它儲存為 `SKILL.md`：
+伺服器提供工具。配套的 skill（`protoface-media`）會告訴代理程式如何依照正確順序呼叫這些工具，適用於 Codex、Claude Code、Cursor 與其他 Agent Skills 用戶端。
+
+只需一個指令，即可從 [`protoface-ai/agent-skills`](https://github.com/protoface-ai/agent-skills) 安裝：
+
+```bash
+npx skills add protoface-ai/agent-skills
+```
+
+或手動將 `SKILL.md` 儲存到對應用戶端的路徑：
 
 | 用戶端 | 路徑 |
 | --- | --- |
@@ -75,18 +137,22 @@ description: Generate images, video, and audio with Protoface models. Use when t
 
 # Protoface media generation
 
-Requires the `protoface` MCP server and a `PROTOFACE_API_KEY`. If the tools
-are missing, point the user to https://docs.protoface.com/reference/mcp.
+Uses the `protoface` MCP server — either hosted at
+`https://api.protoface.com/mcp` or local via `uvx protoface-mcp@latest`.
+Read-only discovery (`list_models`, `get_model`, `get_pricing`,
+`list_billing_plans`, `get_status`) works without an API key; generation runs
+and account tools require `PROTOFACE_API_KEY` (or `Authorization: Bearer sk_live_…`).
+If the tools are missing, point the user to https://docs.protoface.com/reference/mcp.
 
 ## Generating
 
 Every model has its own input schema. Do not guess a payload.
 
-1. `list_models`, then `get_model` on the one you want. Read
-   `request_schemas` (one JSON schema per operation), `operations`, and
-   `pricing`. If a model has several operations, ask which one.
-2. If the payload needs files, `upload_asset` each one first and reference
-   the returned asset ids.
+1. `list_models` (and `get_pricing` on hosted MCP), then `get_model` on the one
+   you want. Read `request_schemas` (one JSON schema per operation),
+   `operations`, and `pricing`. If a model has several operations, ask which one.
+2. If the payload needs local files, `upload_asset` each one first (local stdio
+   MCP) and reference the returned asset ids.
 3. `get_quota_limits` before anything large. State the expected cost.
 4. `submit_run` with a payload that matches the schema. On any retry, reuse
    the same `idempotency_key` so the run is not charged twice.
@@ -94,8 +160,8 @@ Every model has its own input schema. Do not guess a payload.
    It is cheaper than `get_run`. `list_run_events` with `after` shows
    progress on long runs.
 6. `get_run` for `outputs[]`. Each entry has `type`: `asset` (a `file.url`
-   and an `asset_id`), `text`, or `data`. `download_asset` writes an asset
-   to disk.
+   and an `asset_id`), `text`, or `data`. On local stdio MCP, `download_asset`
+   writes an asset to disk.
 
 ## Statuses
 
@@ -107,11 +173,11 @@ Do not poll a final run.
 
 Tool errors start with a stable code in brackets, such as
 `[quota.exceeded]`. Branch on the code. On auth errors ask the user to
-check the configured full secret in `PROTOFACE_API_KEY`.
-`[missing_authorization]` means the Bearer header did not parse, before
-key lookup; check the MCP process's environment and saved configuration,
-then restart the client. Other auth failures have separate codes at
-https://docs.protoface.com/reference/errors#authentication-codes.
+check the configured full secret in `PROTOFACE_API_KEY` (or the Bearer header
+on hosted MCP). `[missing_authorization]` means the Bearer header did not
+parse, before key lookup; check the MCP process's environment and saved
+configuration, then restart the client. Other auth failures have separate
+codes at https://docs.protoface.com/reference/errors#authentication-codes.
 On quota errors report `get_quota_limits` and stop.
 
 ## Scope
@@ -121,6 +187,10 @@ APIs; send the user to https://docs.protoface.com rather than improvising.
 ```
 
 ## 提示範例
+
+```text
+Compare Seedance 2.5, Kling 4, and Wan 3.0 720p prices on Protoface.
+```
 
 ```text
 Generate an 8-second video of a sailboat crossing a quiet bay at sunrise.
@@ -140,28 +210,30 @@ How many credits do I have left, and what did I spend this month?
 
 ## 工具
 
-| 群組 | 工具 |
-| --- | --- |
-| 執行作業 | `submit_run`, `get_run_status`, `get_run`, `cancel_run`, `list_runs`, `list_run_events` |
-| 模型 | `list_models`, `get_model` |
-| 資產 | `upload_asset`, `list_assets`, `get_asset`, `download_asset`, `delete_asset` |
-| 帳戶 | `get_usage_summary`, `list_billing_plans`, `get_quota_limits`, `get_status` |
+| 群組 | 工具 | 驗證 | 傳輸方式 |
+| --- | --- | --- | --- |
+| 模型與定價 | `list_models`、`get_model`、`get_pricing`（託管） | 選用 | 託管與本機 |
+| 執行作業 | `submit_run`、`get_run_status`、`get_run`、`cancel_run`、`list_runs`、`list_run_events` | 必要 | 託管與本機 |
+| 資產 | `upload_asset`、`list_assets`、`get_asset`、`download_asset`、`delete_asset` | 必要 | 僅限本機 stdio |
+| 帳戶 | `list_billing_plans`、`get_status`（驗證選用）；`get_quota_limits`、`get_usage_summary`（驗證必要） | 混合 | 託管與本機 |
 
-每個工具都對應到[API 參考文件](/api-reference/index)中的一個端點。`submit_run` 會在接受執行作業時保留預估點數。若取消請求是在作業開始後才送達，已完成的工作不會退款。每個檔案的上傳上限為 100 MB。
+每個工具都對應[API 參考文件](/api-reference/index)中的一個端點。
+`submit_run` 會在執行作業獲接受時保留預估額度。若取消請求在執行作業開始後才送達，已完成的工作不會退款。
+每個檔案的上傳上限為 100 MB。
 
 ## 疑難排解
 
-| 症狀 | 修正方式 |
+| 症狀 | 解決方法 |
 | --- | --- |
-| `PROTOFACE_API_KEY is not set` | 在啟動代理程式的 shell 中匯出金鑰，然後重新啟動代理程式。 |
-| `[missing_authorization]` | 用戶端程序未傳送可解析的 Bearer 密鑰。請在啟動代理程式的 shell 中匯出完整金鑰。如果 MCP 註冊時透過 `--env` 儲存了金鑰，也請更新該值，然後重新啟動代理程式。請參閱[驗證](/zh-tw/guides/authentication#troubleshoot-authentication)。 |
-| `[api_key.unknown]` | 權杖通過了標頭解析，但未對應到任何金鑰。請檢查儲存的完整密鑰，以及 MCP 設定中的金鑰值。 |
+| `PROTOFACE_API_KEY is not set` | 在啟動代理程式的 shell 中匯出金鑰，然後重新啟動代理程式。唯讀探索工具不需要金鑰也能使用。 |
+| `[missing_authorization]` | 用戶端未傳送可解析的 `Authorization: Bearer sk_live_…` 標頭。使用託管 MCP 時，請檢查已設定的標頭；使用本機 stdio 時，請在啟動代理程式的 shell 中匯出完整金鑰（並更新任何已儲存的 `--env` 註冊），然後重新啟動。請參閱[驗證](/zh-tw/guides/authentication#troubleshoot-authentication)。 |
+| `[api_key.unknown]` | 權杖通過標頭解析，但找不到相符的金鑰。請檢查已儲存的完整密鑰，以及 MCP 設定中的金鑰值。 |
 | `[api_key.revoked]` | 金鑰已撤銷。請從[控制面板](https://app.protoface.com)設定有效金鑰，然後重新啟動代理程式。 |
 | `[api_key.expired]` | 請設定尚未過期的金鑰，然後重新啟動代理程式。 |
-| `[api_key.environment]` | 請使用搭配 `https://api.protoface.com` 的控制面板金鑰。請檢查是否有 `PROTOFACE_BASE_URL` 覆寫值。 |
-| `[org.suspended]` | 帳戶已遭停用。 |
-| `[api_key.scope_required]` | 金鑰需要 `runs:read` 和 `runs:write` 權限。請參閱[驗證](/zh-tw/guides/authentication)。 |
-| `[model.not_found]` | 呼叫 `list_models`；ID 必須完全相符，且目錄會有所變動。 |
-| `[connection_error]` | 你的電腦與 API 之間發生網路問題。請查看[服務狀態](https://status.protoface.com)。 |
-| 執行作業停留在 `queued` | `queue_position` 會計算排在該作業之前的執行作業數量。請持續輪詢，不要重新提交。 |
-| 其他 `[code]` | 驗證失敗請參閱[驗證代碼](/zh-tw/reference/errors#authentication-codes)，其他已記錄的代碼請參閱[錯誤](/zh-tw/reference/errors)。 |
+| `[api_key.environment]` | 請使用搭配 `https://api.protoface.com` 的控制面板金鑰。檢查是否有任何 `PROTOFACE_BASE_URL` 覆寫。 |
+| `[org.suspended]` | 帳戶已停用。 |
+| `[api_key.scope_required]` | 金鑰需要 `runs:read` 和 `runs:write`。請參閱[驗證](/zh-tw/guides/authentication)。 |
+| `[model.not_found]` | 呼叫 `list_models`；ID 必須完全相符，且模型目錄會變更。 |
+| `[connection_error]` | 你的電腦與 API 之間發生網路問題。請查看[狀態](https://status.protoface.com)。 |
+| 執行作業持續處於 `queued` | `queue_position` 會計算排在該作業之前的執行作業數量。請持續輪詢，不要重新提交。 |
+| 其他 `[code]` | 驗證失敗請參閱[驗證代碼](/zh-tw/reference/errors#authentication-codes)，其他已記載的代碼請參閱[錯誤](/zh-tw/reference/errors)。 |

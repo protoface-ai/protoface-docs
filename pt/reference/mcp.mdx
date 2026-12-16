@@ -1,19 +1,73 @@
 ---
 title: "Servidor MCP"
-description: "Gere mídia com Codex, Claude Code ou Cursor."
+description: "Gere mídia pelo Codex, Claude Code ou Cursor usando MCP remoto hospedado ou stdio local, sem instalação local no modo hospedado."
 ---
 
-`protoface-mcp` é um servidor MCP para a API de geração de mídia. Ele é executado na sua máquina por meio de `uvx` e usa sua chave de API para autenticação. Ele oferece suporte a modelos, execuções e ativos. Sessões em tempo real e avatares não estão incluídos.
+O Protoface disponibiliza um servidor MCP para a API de geração de mídia de duas formas:
 
-Você precisa do [uv](https://docs.astral.sh/uv/) e de uma chave do [dashboard](https://app.protoface.com). Exporte o segredo completo exibido durante a criação, não o identificador curto mostrado na lista de chaves:
+- **MCP remoto hospedado (`https://api.protoface.com/mcp`)** — HTTP Streamable,
+  sem instalação local. As ferramentas de descoberta e preços, somente para leitura, funcionam sem uma chave de API; passe `Authorization: Bearer sk_live_…` para executar gerações e usar as ferramentas da conta.
+- **MCP local por stdio (`uvx protoface-mcp@latest`)** — é executado na sua máquina
+  (Python 3.10+) e adiciona as ferramentas locais de disco `upload_asset` e `download_asset`.
+
+Ambas as opções abrangem modelos, execuções, preços e cota da conta. Sessões
+Realtime e avatares são APIs separadas e não estão incluídos.
+
+## MCP remoto hospedado (sem instalação local)
+
+Use o endpoint hospedado por HTTP Streamable em `https://api.protoface.com/mcp`
+(cartão de descoberta em `https://api.protoface.com/.well-known/mcp/server-card.json`).
+As ferramentas somente para leitura (`list_models`, `get_model`, `get_pricing`,
+`list_billing_plans`, `get_status`) funcionam sem uma chave de API.
+
+Para enviar execuções ou consultar a cota e o uso da conta, obtenha uma chave no
+[painel](https://app.protoface.com) e exporte o segredo completo exibido na
+criação (não o identificador curto da lista de chaves):
 
 ```bash
 export PROTOFACE_API_KEY="sk_live_..."
 ```
 
-## Instalar
+<CodeGroup>
 
-Cole isto no seu agente para que ele se instale:
+```bash Claude Code
+claude mcp add --transport http --scope user protoface https://api.protoface.com/mcp \
+  --header "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+```bash Codex
+codex mcp add protoface --url https://api.protoface.com/mcp \
+  --bearer-token-env-var PROTOFACE_API_KEY
+```
+
+```json Cursor
+// ~/.cursor/mcp.json
+{
+  "mcpServers": {
+    "protoface": {
+      "url": "https://api.protoface.com/mcp",
+      "headers": {
+        "Authorization": "Bearer ${env:PROTOFACE_API_KEY}"
+      }
+    }
+  }
+}
+```
+
+</CodeGroup>
+
+Omita a opção `--header` / `--bearer-token-env-var` / `headers` se quiser apenas
+consultar o catálogo de modelos e os preços sem autenticação.
+
+## MCP local por stdio (`uvx protoface-mcp@latest`)
+
+Use o servidor local por stdio quando quiser que seu agente envie arquivos locais
+(`upload_asset`) ou salve mídia gerada diretamente em disco (`download_asset`).
+Requer [uv](https://docs.astral.sh/uv/) (Python 3.10+). `PROTOFACE_API_KEY`
+é opcional para descoberta somente para leitura (`list_models`, `get_model`,
+`list_billing_plans`, `get_status`) e obrigatório para execuções, ativos e cota.
+
+Cole este comando no seu agente para instalar automaticamente:
 
 ```text
 Install the Protoface MCP server. It is a stdio server: the command is
@@ -49,9 +103,11 @@ claude mcp add --scope user --env PROTOFACE_API_KEY="$PROTOFACE_API_KEY" protofa
 
 </CodeGroup>
 
-`@latest` verifica a versão publicada mais recente sempre que o servidor MCP é iniciado. Se a configuração já existir, altere o argumento do comando de `protoface-mcp` para `protoface-mcp@latest` e reinicie a conexão MCP.
+`@latest` verifica a versão publicada mais recente sempre que o servidor MCP
+é iniciado. Em uma configuração existente, altere o argumento do comando de
+`protoface-mcp` para `protoface-mcp@latest` e reinicie a conexão MCP.
 
-Reinicie o agente e, em seguida, pergunte:
+Reinicie o agente e pergunte:
 
 ```text
 List the Protoface models and my credit balance.
@@ -59,7 +115,17 @@ List the Protoface models and my credit balance.
 
 ## Adicionar a skill
 
-O servidor expõe ferramentas. A skill abaixo informa ao agente a ordem em que deve chamá-las e é o mesmo arquivo para todos os clientes. Salve-a como `SKILL.md`:
+O servidor disponibiliza ferramentas. A skill complementar (`protoface-media`) informa ao
+agente a ordem exata em que deve chamá-las no Codex, Claude Code, Cursor e em
+outros clientes Agent Skills.
+
+Instale com um único comando a partir de [`protoface-ai/agent-skills`](https://github.com/protoface-ai/agent-skills):
+
+```bash
+npx skills add protoface-ai/agent-skills
+```
+
+Ou salve `SKILL.md` manualmente no caminho correspondente ao seu cliente:
 
 | Cliente | Caminho |
 | --- | --- |
@@ -75,18 +141,22 @@ description: Generate images, video, and audio with Protoface models. Use when t
 
 # Protoface media generation
 
-Requires the `protoface` MCP server and a `PROTOFACE_API_KEY`. If the tools
-are missing, point the user to https://docs.protoface.com/reference/mcp.
+Uses the `protoface` MCP server — either hosted at
+`https://api.protoface.com/mcp` or local via `uvx protoface-mcp@latest`.
+Read-only discovery (`list_models`, `get_model`, `get_pricing`,
+`list_billing_plans`, `get_status`) works without an API key; generation runs
+and account tools require `PROTOFACE_API_KEY` (or `Authorization: Bearer sk_live_…`).
+If the tools are missing, point the user to https://docs.protoface.com/reference/mcp.
 
 ## Generating
 
 Every model has its own input schema. Do not guess a payload.
 
-1. `list_models`, then `get_model` on the one you want. Read
-   `request_schemas` (one JSON schema per operation), `operations`, and
-   `pricing`. If a model has several operations, ask which one.
-2. If the payload needs files, `upload_asset` each one first and reference
-   the returned asset ids.
+1. `list_models` (and `get_pricing` on hosted MCP), then `get_model` on the one
+   you want. Read `request_schemas` (one JSON schema per operation),
+   `operations`, and `pricing`. If a model has several operations, ask which one.
+2. If the payload needs local files, `upload_asset` each one first (local stdio
+   MCP) and reference the returned asset ids.
 3. `get_quota_limits` before anything large. State the expected cost.
 4. `submit_run` with a payload that matches the schema. On any retry, reuse
    the same `idempotency_key` so the run is not charged twice.
@@ -94,8 +164,8 @@ Every model has its own input schema. Do not guess a payload.
    It is cheaper than `get_run`. `list_run_events` with `after` shows
    progress on long runs.
 6. `get_run` for `outputs[]`. Each entry has `type`: `asset` (a `file.url`
-   and an `asset_id`), `text`, or `data`. `download_asset` writes an asset
-   to disk.
+   and an `asset_id`), `text`, or `data`. On local stdio MCP, `download_asset`
+   writes an asset to disk.
 
 ## Statuses
 
@@ -107,11 +177,11 @@ Do not poll a final run.
 
 Tool errors start with a stable code in brackets, such as
 `[quota.exceeded]`. Branch on the code. On auth errors ask the user to
-check the configured full secret in `PROTOFACE_API_KEY`.
-`[missing_authorization]` means the Bearer header did not parse, before
-key lookup; check the MCP process's environment and saved configuration,
-then restart the client. Other auth failures have separate codes at
-https://docs.protoface.com/reference/errors#authentication-codes.
+check the configured full secret in `PROTOFACE_API_KEY` (or the Bearer header
+on hosted MCP). `[missing_authorization]` means the Bearer header did not
+parse, before key lookup; check the MCP process's environment and saved
+configuration, then restart the client. Other auth failures have separate
+codes at https://docs.protoface.com/reference/errors#authentication-codes.
 On quota errors report `get_quota_limits` and stop.
 
 ## Scope
@@ -121,6 +191,10 @@ APIs; send the user to https://docs.protoface.com rather than improvising.
 ```
 
 ## Exemplos de prompts
+
+```text
+Compare Seedance 2.5, Kling 4, and Wan 3.0 720p prices on Protoface.
+```
 
 ```text
 Generate an 8-second video of a sailboat crossing a quiet bay at sunrise.
@@ -140,28 +214,31 @@ How many credits do I have left, and what did I spend this month?
 
 ## Ferramentas
 
-| Grupo | Ferramentas |
-| --- | --- |
-| Execuções | `submit_run`, `get_run_status`, `get_run`, `cancel_run`, `list_runs`, `list_run_events` |
-| Modelos | `list_models`, `get_model` |
-| Ativos | `upload_asset`, `list_assets`, `get_asset`, `download_asset`, `delete_asset` |
-| Conta | `get_usage_summary`, `list_billing_plans`, `get_quota_limits`, `get_status` |
+| Grupo | Ferramentas | Autenticação | Transporte |
+| --- | --- | --- | --- |
+| Modelos e preços | `list_models`, `get_model`, `get_pricing` (hospedado) | Opcional | Hospedado e local |
+| Execuções | `submit_run`, `get_run_status`, `get_run`, `cancel_run`, `list_runs`, `list_run_events` | Obrigatória | Hospedado e local |
+| Ativos | `upload_asset`, `list_assets`, `get_asset`, `download_asset`, `delete_asset` | Obrigatória | Somente stdio local |
+| Conta | `list_billing_plans`, `get_status` (autenticação opcional); `get_quota_limits`, `get_usage_summary` (obrigatória) | Mista | Hospedado e local |
 
-Cada ferramenta corresponde a um endpoint na [Referência da API](/api-reference/index). `submit_run` reserva a estimativa de créditos quando a execução é aceita. Um cancelamento solicitado após o início da execução não reembolsa o trabalho já realizado. O limite de uploads é de 100 MB por arquivo.
+Cada ferramenta corresponde a um endpoint na [Referência da API](/api-reference/index).
+`submit_run` reserva a estimativa de créditos quando a execução é aceita. Um cancelamento
+solicitado depois que a execução começou não reembolsa o trabalho já realizado.
+O limite de envio é de 100 MB por arquivo.
 
 ## Solução de problemas
 
 | Sintoma | Solução |
 | --- | --- |
-| `PROTOFACE_API_KEY is not set` | Exporte a chave no shell que inicia o agente e reinicie-o. |
-| `[missing_authorization]` | O processo do cliente não enviou um segredo Bearer analisável. Exporte a chave completa no shell que inicia o agente. Se o registro MCP salvou a chave com `--env`, atualize esse valor também e reinicie o agente. Consulte [Autenticação](/pt/guides/authentication#troubleshoot-authentication). |
+| `PROTOFACE_API_KEY is not set` | Exporte a chave no shell que inicia o agente e reinicie-o. As ferramentas de descoberta somente para leitura continuam funcionando sem uma chave. |
+| `[missing_authorization]` | O cliente não enviou um cabeçalho `Authorization: Bearer sk_live_…` válido. No MCP hospedado, verifique o cabeçalho configurado; no stdio local, exporte a chave completa no shell que inicia o agente (e atualize qualquer registro `--env` salvo) e reinicie-o. Consulte [Autenticação](/pt/guides/authentication#troubleshoot-authentication). |
 | `[api_key.unknown]` | O token passou pela análise do cabeçalho, mas não correspondeu a nenhuma chave. Confira o segredo completo salvo e o valor da chave na configuração do MCP. |
-| `[api_key.revoked]` | A chave foi revogada. Configure uma chave ativa no [dashboard](https://app.protoface.com) e reinicie o agente. |
-| `[api_key.expired]` | Configure uma chave não expirada e reinicie o agente. |
-| `[api_key.environment]` | Use uma chave do dashboard com `https://api.protoface.com`. Confira qualquer substituição de `PROTOFACE_BASE_URL`. |
+| `[api_key.revoked]` | A chave foi revogada. Configure uma chave ativa no [painel](https://app.protoface.com) e reinicie o agente. |
+| `[api_key.expired]` | Configure uma chave que não tenha expirado e reinicie o agente. |
+| `[api_key.environment]` | Use uma chave do painel com `https://api.protoface.com`. Verifique qualquer substituição de `PROTOFACE_BASE_URL`. |
 | `[org.suspended]` | A conta está suspensa. |
-| `[api_key.scope_required]` | A chave precisa de `runs:read` e `runs:write`. Consulte [Autenticação](/pt/guides/authentication). |
+| `[api_key.scope_required]` | A chave precisa das permissões `runs:read` e `runs:write`. Consulte [Autenticação](/pt/guides/authentication). |
 | `[model.not_found]` | Chame `list_models`; os IDs são exatos e o catálogo muda. |
-| `[connection_error]` | Há um problema de rede entre sua máquina e a API. Confira o [status](https://status.protoface.com). |
-| A execução permanece `queued` | `queue_position` conta as execuções à frente dela. Continue consultando o status; não envie novamente. |
+| `[connection_error]` | Problema de rede entre sua máquina e a API. Consulte o [status](https://status.protoface.com). |
+| A execução permanece `queued` | `queue_position` indica quantas execuções estão à frente. Continue consultando o status; não envie novamente. |
 | Outro `[code]` | Consulte [Códigos de autenticação](/pt/reference/errors#authentication-codes) para falhas de autenticação e [Erros](/pt/reference/errors) para outros códigos documentados. |

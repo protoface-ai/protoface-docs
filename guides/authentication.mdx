@@ -21,7 +21,8 @@ Authorization: Bearer sk_live_...
 
 Public metadata endpoints (`GET /v1/status`, `GET /v1/billing/plans`,
 `GET /v1/models`, `GET /v1/models/{model_id}`, `GET /v1/pricing.json`,
-`GET /v1/pricing.csv`, and `POST /v1/verify`) do not require a key.
+`GET /v1/pricing.csv`, `POST /v1/verify`, and read-only tools on
+`POST /mcp`) do not require a key.
 Most other `/v1` calls use the Bearer header above; [Agora](#agora) uses
 `X-API-Key`. Keep the full secret in the environment. Replace
 `sk_live_...` in examples with that secret.
