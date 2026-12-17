@@ -3,21 +3,23 @@ title: "MCP-server"
 description: "Generera media från Codex, Claude Code eller Cursor med värdbaserad fjärr-MCP eller lokal stdio."
 ---
 
-Protoface tillhandahåller en MCP-server för API:et för mediagenerering på två sätt:
+Protoface tillhandahåller en MCP-server för mediagenererings-API:t på två sätt:
 
 - **Värdbaserad fjärr-MCP (`https://api.protoface.com/mcp`)** — Streamable HTTP,
-  utan lokal installation. Skrivskyddade verktyg för upptäckt och prissättning fungerar utan API-nyckel. Skicka med `Authorization: Bearer sk_live_…` för generering och kontoverktyg.
+  ingen lokal installation. Skrivskyddade verktyg för identifiering och prissättning fungerar utan en API-nyckel; ange `Authorization: Bearer sk_live_…` för genereringskörningar och kontoverktyg.
 - **Lokal stdio-MCP (`uvx protoface-mcp@latest`)** — körs på din dator
   (Python 3.10+) och lägger till verktygen `upload_asset` och `download_asset` för lokal disk.
 
-Båda omfattar modeller, körningar, prissättning och kontokvot. Realtidssessioner och avatarer använder separata API:er och ingår inte.
+Båda omfattar mediemodeller, körningar, prissättning och kontokvot. Om du vill köra en kodningsagent på en Protoface-språkmodell ansluter du den till LLM API:t med
+[Snabbstart för LLM](/sv/guides/llm-inference#connect-a-coding-agent).
+Realtime-sessioner och avatarer använder egna API:er.
 
 ## Värdbaserad fjärr-MCP (ingen lokal installation)
 
-Använd den värdbaserade Streamable HTTP-slutpunkten på `https://api.protoface.com/mcp`
-(upptäcktskort på `https://api.protoface.com/.well-known/mcp/server-card.json`).
+Använd den värdbaserade Streamable-HTTP-slutpunkten på `https://api.protoface.com/mcp`
+(åtkomstkort på `https://api.protoface.com/.well-known/mcp/server-card.json`).
 Skrivskyddade verktyg (`list_models`, `get_model`, `get_pricing`,
-`list_billing_plans`, `get_status`) fungerar utan API-nyckel.
+`list_billing_plans`, `get_status`) fungerar utan en API-nyckel.
 
 Om du vill skicka körningar eller läsa kontokvot och användning hämtar du en nyckel från
 [instrumentpanelen](https://app.protoface.com) och exporterar hela hemligheten som visas när nyckeln skapas (inte den korta identifieraren i nyckellistan):
@@ -54,17 +56,17 @@ codex mcp add protoface --url https://api.protoface.com/mcp \
 
 </CodeGroup>
 
-Utelämna alternativet `--header` / `--bearer-token-env-var` / `headers` om du bara vill utforska den oautentiserade modellkatalogen och prissättningen.
+Utelämna alternativet `--header` / `--bearer-token-env-var` / `headers` om du bara vill identifiera modeller och priser utan autentisering.
 
 ## Lokal stdio-MCP (`uvx protoface-mcp@latest`)
 
-Använd den lokala stdio-servern när du vill att agenten ska ladda upp lokala filer
-(`upload_asset`) eller spara genererade medier direkt på disk (`download_asset`).
+Använd den lokala stdio-servern när du vill att agenten ska kunna ladda upp lokala filer
+(`upload_asset`) eller spara genererad media direkt på disken (`download_asset`).
 Kräver [uv](https://docs.astral.sh/uv/) (Python 3.10+). `PROTOFACE_API_KEY`
-är valfri för skrivskyddad upptäckt (`list_models`, `get_model`,
-`list_billing_plans`, `get_status`) och krävs för körningar, tillgångar och kvot.
+är valfri för skrivskyddad identifiering (`list_models`, `get_model`,
+`list_billing_plans`, `get_status`) och krävs för körningar, resurser och kvot.
 
-Klistra in detta i agenten för att installera automatiskt:
+Klistra in detta i agenten för automatisk installation:
 
 ```text
 Install the Protoface MCP server. It is a stdio server: the command is
@@ -73,7 +75,7 @@ which is already set in my shell. Register it under the name "protoface"
 at user scope, then call its list_models tool to confirm it works.
 ```
 
-Eller kör ett kommando:
+Eller kör ett enda kommando:
 
 <CodeGroup>
 
@@ -100,7 +102,7 @@ claude mcp add --scope user --env PROTOFACE_API_KEY="$PROTOFACE_API_KEY" protofa
 
 </CodeGroup>
 
-`@latest` söker efter den senaste publicerade versionen varje gång MCP-servern
+`@latest` kontrollerar den senaste publicerade versionen varje gång MCP-servern
 startar. Om du redan har konfigurerat servern ändrar du kommandots argument från
 `protoface-mcp` till `protoface-mcp@latest` och startar sedan om MCP-anslutningen.
 
@@ -110,17 +112,17 @@ Starta om agenten och fråga sedan:
 List the Protoface models and my credit balance.
 ```
 
-## Lägg till färdigheten
+## Lägg till skillen
 
-Servern tillhandahåller verktyg. Den tillhörande färdigheten (`protoface-media`) talar om för agenten i vilken ordning verktygen ska anropas i Codex, Claude Code, Cursor och andra klienter som stöder Agent Skills.
+Servern tillhandahåller verktyg. Den tillhörande skillen (`protoface-media`) talar om för agenten i vilken ordning verktygen ska anropas med Codex, Claude Code, Cursor och andra klienter som stöder Agent Skills.
 
-Installera med ett kommando från [`protoface-ai/agent-skills`](https://github.com/protoface-ai/agent-skills):
+Installera med ett enda kommando från [`protoface-ai/agent-skills`](https://github.com/protoface-ai/agent-skills):
 
 ```bash
 npx skills add protoface-ai/agent-skills
 ```
 
-Du kan också spara `SKILL.md` manuellt på den sökväg som gäller för klienten:
+Du kan också spara `SKILL.md` manuellt på sökvägen för din klient:
 
 | Klient | Sökväg |
 | --- | --- |
@@ -185,7 +187,7 @@ Media generation only. Realtime sessions, avatars, and embeds are separate
 APIs; send the user to https://docs.protoface.com rather than improvising.
 ```
 
-## Exempel på promptar
+## Exempel på prompter
 
 ```text
 Compare Seedance 2.5, Kling 4, and Wan 3.0 720p prices on Protoface.
@@ -211,28 +213,29 @@ How many credits do I have left, and what did I spend this month?
 
 | Grupp | Verktyg | Autentisering | Transport |
 | --- | --- | --- | --- |
-| Modeller och prissättning | `list_models`, `get_model`, `get_pricing` (värdbaserad) | Valfri | Värdbaserad och lokal |
+| Modeller och priser | `list_models`, `get_model`, `get_pricing` (värdbaserat) | Valfri | Värdbaserad och lokal |
 | Körningar | `submit_run`, `get_run_status`, `get_run`, `cancel_run`, `list_runs`, `list_run_events` | Krävs | Värdbaserad och lokal |
-| Tillgångar | `upload_asset`, `list_assets`, `get_asset`, `download_asset`, `delete_asset` | Krävs | Endast lokal stdio |
+| Resurser | `upload_asset`, `list_assets`, `get_asset`, `download_asset`, `delete_asset` | Krävs | Endast lokal stdio |
 | Konto | `list_billing_plans`, `get_status` (valfri autentisering); `get_quota_limits`, `get_usage_summary` (krävs) | Blandat | Värdbaserad och lokal |
 
 Varje verktyg motsvarar en slutpunkt i [API-referensen](/api-reference/index).
-`submit_run` reserverar den uppskattade krediten när körningen godkänns. Om en avbrytning kommer fram efter att körningen har startat återbetalas inte redan utfört arbete.
+`submit_run` reserverar den uppskattade krediten när körningen accepteras. En avbrytning
+som behandlas efter att körningen har startat återbetalar inte arbetet som redan utförts.
 Uppladdningar är begränsade till 100 MB per fil.
 
 ## Felsökning
 
-| Symtom | Åtgärd |
+| Symptom | Åtgärd |
 | --- | --- |
-| `PROTOFACE_API_KEY is not set` | Exportera nyckeln i det skal som startar agenten och starta sedan om den. Skrivskyddade upptäcktsverktyg fungerar fortfarande utan nyckel. |
-| `[missing_authorization]` | Klienten skickade inte en giltig `Authorization: Bearer sk_live_…`-header. För värdbaserad MCP kontrollerar du den konfigurerade headern. För lokal stdio exporterar du hela nyckeln i det skal som startar agenten (och uppdaterar eventuell sparad `--env`-registrering) och startar sedan om. Se [Autentisering](/sv/guides/authentication#troubleshoot-authentication). |
-| `[api_key.unknown]` | Tokenen klarade headerkontrollen men motsvarade ingen nyckel. Kontrollera den sparade fullständiga hemligheten och nyckelvärdet i MCP-konfigurationen. |
+| `PROTOFACE_API_KEY is not set` | Exportera nyckeln i det skal som startar agenten och starta sedan om den. Skrivskyddade identifieringsverktyg fungerar fortfarande utan nyckel. |
+| `[missing_authorization]` | Klienten skickade inte en tolkbar `Authorization: Bearer sk_live_…`-header. För värdbaserad MCP kontrollerar du den konfigurerade headern. För lokal stdio exporterar du hela nyckeln i skalet som startar agenten (och uppdaterar eventuella sparade `--env`-registreringar) och startar sedan om. Se [Autentisering](/sv/guides/authentication#troubleshoot-authentication). |
+| `[api_key.unknown]` | Tokenvärdet klarade headerkontrollen men matchade ingen nyckel. Kontrollera den sparade fullständiga hemligheten och nyckelvärdet i MCP-konfigurationen. |
 | `[api_key.revoked]` | Nyckeln har återkallats. Konfigurera en aktiv nyckel från [instrumentpanelen](https://app.protoface.com) och starta sedan om agenten. |
 | `[api_key.expired]` | Konfigurera en nyckel som inte har gått ut och starta sedan om agenten. |
-| `[api_key.environment]` | Använd en instrumentpanelsnyckel med `https://api.protoface.com`. Kontrollera eventuella åsidosättningar av `PROTOFACE_BASE_URL`. |
+| `[api_key.environment]` | Använd en instrumentpanelsnyckel med `https://api.protoface.com`. Kontrollera eventuell åsidosättning av `PROTOFACE_BASE_URL`. |
 | `[org.suspended]` | Kontot är avstängt. |
 | `[api_key.scope_required]` | Nyckeln behöver `runs:read` och `runs:write`. Se [Autentisering](/sv/guides/authentication). |
-| `[model.not_found]` | Anropa `list_models`; ID:n måste stämma exakt och katalogen ändras. |
-| `[connection_error]` | Nätverksproblem mellan datorn och API:et. Kontrollera [status](https://status.protoface.com). |
-| Körningen förblir `queued` | `queue_position` anger antalet körningar före den. Fortsätt att kontrollera statusen; skicka inte in körningen igen. |
+| `[model.not_found]` | Anropa `list_models`; ID:n måste anges exakt och katalogen ändras. |
+| `[connection_error]` | Nätverksproblem mellan din dator och API:t. Kontrollera [status](https://status.protoface.com). |
+| Körningen förblir `queued` | `queue_position` anger antalet körningar före den. Fortsätt att fråga efter status; skicka inte in körningen igen. |
 | Annan `[code]` | Se [Autentiseringskoder](/sv/reference/errors#authentication-codes) för autentiseringsfel och [Fel](/sv/reference/errors) för andra dokumenterade koder. |

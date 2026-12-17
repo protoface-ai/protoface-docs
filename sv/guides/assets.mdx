@@ -3,10 +3,9 @@ title: "Tillgångar"
 description: "Ladda upp en fil en gång och återanvänd den i flera genereringar."
 ---
 
-En tillgång är en fil som du laddar upp en gång och sedan skickar med i
-valfri generering via dess `asset_...`-ID.
+En tillgång är en fil som du laddar upp en gång och sedan skickar med i valfri generering via dess `asset_...`-ID.
 
-Slutförda körningar returnerar ett `asset_id` för varje filutdata, så du kan kedja ihop genereringar utan att först behöva ladda ned resultatet.
+Slutförda körningar returnerar ett `asset_id` för varje filutdata, så du kan kedja en generering till nästa utan att först behöva ladda ned resultatet.
 
 ## Ladda upp
 
@@ -33,10 +32,9 @@ Vid lyckat anrop returneras `201` och ID:t.
 }
 ```
 
-En körning kan använda ID:t när `status` har värdet `ready`.
+En körning accepterar ID:t när `status` har värdet `ready`.
 
-ID:t anges i det fält som modellen använder för den indatauppgiften. I
-exemplet nedan kallar MiniMax H3 fältet `first_frame`.
+ID:t anges i det fält som modellen använder för indata. I exemplet nedan kallar MiniMax H3 det fältet `first_frame`.
 
 ```bash
 curl -X POST https://api.protoface.com/v1/run/minimax/minimax-h3 \
@@ -53,14 +51,11 @@ curl -X POST https://api.protoface.com/v1/run/minimax/minimax-h3 \
 
 Fältnamnen varierar mellan modeller. `GET /v1/models/{model_id}` listar dem.
 
-Uppladdningar misslyckas av tre skäl. En tom fil ger
-`error.code: "asset.empty"`. En fil som överskrider storleksgränsen ger
-`error.code: "asset.too_large"`. En mediatyp som Protoface inte hanterar ger
-`error.code: "asset.media_type_unsupported"`.
+Uppladdningar kan misslyckas av tre anledningar. En tom fil ger `error.code: "asset.empty"`. En fil som överskrider storleksgränsen ger `error.code: "asset.too_large"`. En medietyp som Protoface inte hanterar ger `error.code: "asset.media_type_unsupported"`.
 
 ## Hantera tillgångar
 
-Tillgångar pagineras på samma sätt som körningar, med `limit` och `starting_after`. Hämta en tillgång för att granska den, hämta råa byte från `/content` eller ta bort den. När du tar bort en tillgång blir den otillgänglig för framtida körningar, men historiska poster finns kvar.
+Tillgångar pagineras på samma sätt som körningar, med `limit` och `starting_after`. Hämta en tillgång för att granska den, hämta rådata från `/content` eller ta bort den. När en tillgång tas bort blir den otillgänglig för framtida körningar, medan historiska poster lämnas intakta.
 
 ```bash
 curl "https://api.protoface.com/v1/assets?limit=20" \

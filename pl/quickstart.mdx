@@ -1,6 +1,6 @@
 ---
-title: "Szybki start: Realtime"
-sidebarTitle: "Szybki start"
+title: "Szybki start z Realtime"
+sidebarTitle: "Szybki start z Realtime"
 description: "Dodaj awatara na żywo do agenta LiveKit."
 ---
 
@@ -20,16 +20,16 @@ description: "Dodaj awatara na żywo do agenta LiveKit."
   />
 </div>
 
-Protoface Realtime przekształca dźwięk agenta w obraz wideo awatara na żywo. W tym przykładzie używamy Gemini Live, ale ten sam sposób obsługi awatara sprawdza się również w agentach zbudowanych z oddzielnych komponentów STT, LLM i TTS. Więcej przykładów, które możesz sklonować i uruchomić, znajdziesz w
-[repozytorium z przykładami szybkiego startu](https://github.com/protoface-ai/protoface-quickstart).
+Protoface Realtime przekształca dźwięk agenta w wideo awatara na żywo. W tym przykładzie użyto Gemini Live. Ten sam przepływ obsługi awatara sprawdza się w przypadku agentów zbudowanych z oddzielnych komponentów STT, LLM i TTS. Więcej przykładów do sklonowania i uruchomienia znajdziesz w
+[repozytorium szybkiego startu](https://github.com/protoface-ai/protoface-quickstart).
 
 ## Wymagania wstępne
 
-- Klucz API Protoface z serwisu [app.protoface.com](https://app.protoface.com),
+- Klucz API Protoface z [app.protoface.com](https://app.protoface.com),
   opisany w sekcji [Uwierzytelnianie](/pl/guides/authentication).
-- Projekt LiveKit ze zmiennymi `LIVEKIT_URL`, `LIVEKIT_API_KEY` i
+- Projekt LiveKit z wartościami `LIVEKIT_URL`, `LIVEKIT_API_KEY` i
   `LIVEKIT_API_SECRET`.
-- Klucz API Google Gemini do przykładowego modelu czasu rzeczywistego, ustawiony jako
+- Klucz API Google Gemini na potrzeby przykładowego modelu realtime, ustawiony jako
   `GOOGLE_API_KEY`.
 
 ## 1. Instalacja
@@ -118,15 +118,15 @@ if __name__ == "__main__":
 python agent.py start
 ```
 
-Otwórz [Agents Playground](https://agents-playground.livekit.io), połącz się
-z projektem LiveKit, dołącz do pokoju i porozmawiaj z agentem.
+Otwórz [Agents Playground](https://agents-playground.livekit.io), połącz
+się z projektem LiveKit, dołącz do pokoju i porozmawiaj z agentem.
 
 ## Oczekiwany rezultat
 
 - Uczestnik `protoface-avatar-agent` dołącza do tego samego pokoju LiveKit.
-- Awatar publikuje dźwięk i obraz wideo.
-- `avatar.session_id` zawiera identyfikator `sess_...`, a stan sesji zmienia się z
-  `queued` na `starting`, a następnie `running`, zanim pojawi się pierwsza klatka.
+- Awatar publikuje dźwięk i obraz.
+- `avatar.session_id` zawiera identyfikator `sess_...`, a przed pojawieniem się pierwszej klatki jego stan zmienia się kolejno na
+  `queued`, `starting` i `running`.
 - Sesja kończy się po zatrzymaniu agenta lub po wywołaniu `await avatar.aclose()`.
 
 ## Rozwiązywanie problemów
@@ -135,10 +135,8 @@ z projektem LiveKit, dołącz do pokoju i porozmawiaj z agentem.
 | --- | --- |
 | `Protoface API key is required` | Ustaw `PROTOFACE_API_KEY` lub przekaż `api_key` do `AvatarSession`. |
 | `livekit_url, livekit_api_key, and livekit_api_secret must be set` | Ustaw trzy zmienne `LIVEKIT_*` lub przekaż je do `avatar.start(...)`. |
-| Nie pojawia się uczestnik awatara | Sprawdź, czy agent połączył się z tym samym pokojem LiveKit co Playground. |
-| Awatar dołącza, ale nie wydaje dźwięku | Sprawdź, czy agent może generować mowę i czy uczestnik awatara dołączył do tego samego pokoju. |
+| Uczestnik awatara się nie pojawia | Upewnij się, że agent połączył się z tym samym pokojem LiveKit co Playground. |
+| Awatar dołącza, ale nie wydaje dźwięku | Upewnij się, że agent może generować mowę, a uczestnik awatara dołączył do tego samego pokoju. |
 
-W sekcji [LiveKit Agents](/pl/guides/livekit-agents) opisano opcje wtyczki,
-cykl życia sesji i używane przez nią punkty końcowe REST.
-[Awatary](/pl/guides/avatars) pokazują, jak zastąpić domyślnego awatara
-własnym.
+W sekcji [LiveKit Agents](/pl/guides/livekit-agents) opisano opcje wtyczki, cykl życia sesji i powiązane z nim punkty końcowe REST.
+[Awatary](/pl/guides/avatars) pokazuje, jak zastąpić standardowego awatara własnym.

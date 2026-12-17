@@ -1,12 +1,12 @@
 ---
 title: "Tạo hoạt ảnh từ ảnh"
-description: "Dùng ảnh tĩnh làm khung hình mở đầu cho một video được tạo."
+description: "Dùng ảnh tĩnh làm khung hình mở đầu cho một video clip được tạo."
 ---
 
-Mô hình video có thể bắt đầu từ ảnh tĩnh bạn cung cấp. Đưa ảnh vào
-trường mà mô hình đó dùng làm khung hình mở đầu, dưới dạng URL công khai,
-data URI hoặc ID `asset_...`. Trong ví dụ bên dưới, MiniMax H3 gọi
-trường này là `first_frame`.
+Mô hình video có thể bắt đầu từ ảnh tĩnh do bạn cung cấp. Ảnh được đặt vào
+trường mà mô hình đó dùng cho khung hình mở đầu, dưới dạng URL công khai,
+data URI hoặc ID `asset_...`. Trong ví dụ bên dưới, MiniMax H3 gọi trường
+này là `first_frame`.
 
 ```bash
 curl -X POST https://api.protoface.com/v1/run/minimax/minimax-h3 \
@@ -21,18 +21,18 @@ curl -X POST https://api.protoface.com/v1/run/minimax/minimax-h3 \
   }'
 ```
 
-Video clip được lưu tại `video.url` khi quá trình chạy hoàn tất.
+Khi lượt chạy hoàn tất, video clip sẽ có tại `video.url`.
 
 Ảnh tĩnh từ [Tạo ảnh](/vi/guides/generate-image) đã có `asset_id` trong
-`outputs` của lần chạy đó. Truyền trực tiếp ID này vào lần chạy tiếp theo
-thay vì tải tệp xuống.
+`outputs` của lượt chạy đó. Hãy chuyển trực tiếp ID này vào lượt chạy tiếp
+theo thay vì tải tệp xuống.
 
-Các mô hình giới hạn những đầu vào có thể kết hợp. Trên MiniMax H3,
-`last_frame` yêu cầu `first_frame`; nếu chỉ gửi riêng trường này, hệ thống
-sẽ trả về `error.code: "run.input_role_dependency"`. Không thể kết hợp
-cả hai khung hình với `reference`, `reference_video` hoặc `audio`; nếu gửi
-chúng cùng nhau, hệ thống sẽ trả về `error.code: "run.input_role_conflict"`.
+Các mô hình giới hạn những đầu vào có thể kết hợp với nhau. Trên MiniMax H3,
+`last_frame` yêu cầu `first_frame`; nếu chỉ gửi riêng trường này, yêu cầu sẽ trả về
+`error.code: "run.input_role_dependency"`. Cả hai khung hình đều không thể kết hợp
+với `reference`, `reference_video` hoặc `audio`; gửi chúng cùng nhau sẽ trả về
+`error.code: "run.input_role_conflict"`.
 
-Nhiều mô hình cung cấp hoạt ảnh dưới dạng thao tác riêng biệt,
-`video.animate`, nhận ảnh tĩnh qua `image` và yêu cầu `operation`. Hãy xem
-[mục trong danh mục](/vi/guides/models#operations) của mô hình bạn sử dụng.
+Nhiều mô hình cung cấp hoạt ảnh dưới dạng một thao tác riêng, `video.animate`,
+nhận ảnh tĩnh qua trường `image` và yêu cầu có `operation`. Hãy xem
+[mục trong danh mục](/vi/guides/models#operations) của mô hình bạn gọi.

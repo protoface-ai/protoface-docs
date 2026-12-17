@@ -1,16 +1,16 @@
 ---
 title: "Aset"
-description: "Unggah file sekali dan gunakan kembali dalam berbagai generasi."
+description: "Unggah file sekali dan gunakan kembali untuk berbagai generasi."
 ---
 
-Aset adalah file yang Anda unggah sekali, lalu teruskan ke generasi mana pun menggunakan ID `asset_...`.
+Aset adalah file yang Anda unggah sekali, lalu masukkan ke generasi mana pun menggunakan ID `asset_...`.
 
-Run yang selesai menyertakan `asset_id` untuk setiap output file, sehingga Anda dapat meneruskan hasil dari satu generasi ke generasi berikutnya tanpa mengunduhnya terlebih dahulu.
+Run yang selesai mengembalikan `asset_id` untuk setiap output file, sehingga Anda dapat merangkai satu generasi ke generasi berikutnya tanpa perlu mengunduh hasilnya terlebih dahulu.
 
-## Unggah
+## Mengunggah
 
 `POST /v1/assets` menerima `multipart/form-data` dengan `file` dan `modality`.
-Unggahan dibatasi hingga 100 MB dan menerima image, audio, video, JSON, serta artefak model biner. `schema_uri` dan `duration_ms` adalah field formulir opsional.
+Unggahan dibatasi hingga 100 MB dan menerima gambar, audio, video, JSON, serta artefak model biner. `schema_uri` dan `duration_ms` adalah field formulir opsional.
 
 ```bash
 curl -X POST https://api.protoface.com/v1/assets \
@@ -32,9 +32,9 @@ Permintaan yang berhasil mengembalikan `201` dan ID.
 }
 ```
 
-Run dapat menggunakan ID tersebut setelah `status` bernilai `ready`.
+Run dapat menggunakan ID setelah `status` bernilai `ready`.
 
-Masukkan ID ke field yang digunakan model untuk input tersebut. Dalam contoh di bawah, MiniMax H3 menggunakan field `first_frame`.
+ID tersebut dimasukkan ke field yang digunakan model untuk input itu. Pada contoh di bawah, MiniMax H3 menggunakan field `first_frame`.
 
 ```bash
 curl -X POST https://api.protoface.com/v1/run/minimax/minimax-h3 \
@@ -49,13 +49,13 @@ curl -X POST https://api.protoface.com/v1/run/minimax/minimax-h3 \
   }'
 ```
 
-Nama field berbeda-beda menurut model. `GET /v1/models/{model_id}` menampilkan daftarnya.
+Nama field berbeda-beda menurut model. `GET /v1/models/{model_id}` mencantumkan nama field tersebut.
 
-Unggahan dapat gagal karena tiga alasan. File kosong mengembalikan `error.code: "asset.empty"`. File yang melebihi batas ukuran mengembalikan `error.code: "asset.too_large"`. Jenis media yang tidak ditangani Protoface mengembalikan `error.code: "asset.media_type_unsupported"`.
+Ada tiga alasan unggahan dapat gagal. File kosong mengembalikan `error.code: "asset.empty"`. File yang melebihi batas ukuran mengembalikan `error.code: "asset.too_large"`. Jenis media yang tidak didukung Protoface mengembalikan `error.code: "asset.media_type_unsupported"`.
 
-## Kelola aset
+## Mengelola Aset
 
-Aset menggunakan paginasi seperti run, dengan `limit` dan `starting_after`. Ambil satu aset untuk memeriksanya, ambil byte mentah dari `/content`, atau hapus aset tersebut. Penghapusan membuat aset tidak tersedia untuk run berikutnya, tetapi catatan historis tetap utuh.
+Aset menggunakan paginasi seperti run, dengan `limit` dan `starting_after`. Ambil satu aset untuk memeriksanya, unduh byte mentahnya dari `/content`, atau hapus aset tersebut. Penghapusan membuat aset tidak tersedia untuk run berikutnya, tetapi catatan historis tetap utuh.
 
 ```bash
 curl "https://api.protoface.com/v1/assets?limit=20" \

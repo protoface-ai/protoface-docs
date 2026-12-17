@@ -1,55 +1,65 @@
 ---
-title: "Modellen"
-description: "Velden, bewerkingen en aanvraagschema's voor elk model."
+title: "Mediamodellen"
+description: "Ontdek mediamodellen, prijzen, bewerkingen en aanvraagstructuren voor het genereren van video, afbeeldingen, audio en 3D-content."
 ---
 
 import SupportedModels from '/snippets/nl/supported-models.mdx';
 
-`GET /v1/models` is het actuele contract voor elk model: bewerkingen,
-aanvraagschema's, geaccepteerde en geretourneerde media, prijzen en beschikbaarheid.
-Dit verandert wanneer modellen worden toegevoegd of uitgefaseerd. Lees het daarom
-op runtime uit in plaats van een vaste lijst vast te leggen. De `id` van een model
-is `publisher/model`, wat ook het pad is voor `POST /v1/run/{model_id}`.
+`GET https://api.protoface.com/v1/models` is de openbare catalogus voor media- en
+generatiemodellen voor tekst. Media-items beschrijven bewerkingen, aanvraagstructuren,
+geaccepteerde en geretourneerde media, prijzen en beschikbaarheid.
+De catalogus verandert wanneer modellen worden toegevoegd of uitgefaseerd. Lees hem daarom
+op runtime op in plaats van een vaste lijst vast te leggen. De `id` van een model is `publisher/model`. Gebruik media-
+model-ID's in `POST /v1/run/{model_id}`.
 
 `GET /v1/models`, `GET /v1/models/{model_id}`, `GET /v1/pricing.json`,
-en `GET /v1/pricing.csv` zijn openbare endpoints — er is geen API-sleutel nodig.
-Alle vier ondersteunen `gzip`-compressie (`--compressed`) en voorwaardelijke
-`ETag`-aanvragen (`304 Not Modified`). Het meegeven van een
-`Authorization: Bearer $PROTOFACE_API_KEY`-header aan `/v1/models` is
-optioneel; indien opgegeven, wordt de sleutel gevalideerd.
+en `GET /v1/pricing.csv` zijn openbare endpoints — een API-sleutel is niet vereist.
+Alle vier ondersteunen `gzip`-compressie (`--compressed`) en voorwaardelijke `ETag`-
+aanvragen (`304 Not Modified`). Het meesturen van een
+`Authorization: Bearer $PROTOFACE_API_KEY`-header naar `/v1/models` is
+optioneel; als je deze meestuurt, wordt de sleutel gevalideerd.
 
-## Modellen opvragen
+Items voor tekstgeneratie hebben `serving_api: "llm_gateway"` en publiceren de velden
+`endpoints`, `context_length`, `max_output_tokens`, `capabilities`, `zdr` en
+`us_only`. Gebruik de LLM-endpoints, niet het media-run-endpoint.
+Als je alleen deze items wilt ophalen, vraag je
+`https://api.protoface.com/v1/models?serving_api=llm_gateway` op.
+De LLM-host serveert de actuele catalogus ook via `https://llm.protoface.com/v1/models`.
+[LLM-snelstart](/nl/guides/llm-inference#choose-a-model) beschrijft de model-ID's,
+tokenlimieten en mogelijkheden.
+
+## Modellen weergeven
 
 ```bash
 curl --compressed https://api.protoface.com/v1/models
 ```
 
-Elk object in `data` is het contract van één model.
+Elk object in `data` is het contract van één model. Voor media-items geldt:
 
 | Veld | Betekenis |
 | --- | --- |
 | `id` | Waarde voor `POST /v1/run/{model_id}` |
-| `owner` | Uitgever, tevens het eerste deel van de ID |
+| `owner` | Uitgever, tevens de eerste helft van de ID |
 | `display_name` / `description` | Leesbare naam en samenvatting |
 | `family` | Groepeert revisies van hetzelfde model |
 | `aliases` | Andere ID's die naar dit model verwijzen |
 | `tags` | Vrije labels, zoals `video`, `generation`, `self-hosted` |
-| `operations` | Elke bewerking met de invoerrollen en parameternamen |
-| `request_schemas` | JSON Schema per bewerking, indien het model er een publiceert |
+| `operations` | Elke bewerking met de invoerrollen en parameternaam |
+| `request_schemas` | JSON Schema per bewerking, indien gepubliceerd door het model |
 | `input_modalities` / `output_modalities` | Geaccepteerde en geretourneerde media |
 | `execution_modes` | Hoe het model wordt uitgevoerd |
 | `execution_targets` | `shared`, of `dedicated` als capaciteit kan worden gereserveerd |
-| `pricing` | Hoe het model factureert; zie [Facturering](#metering) voor details |
+| `pricing` | Hoe het model kosten berekent; zie [Facturering](#metering) voor meer informatie |
 | `available` | Of het model aanvragen accepteert |
 | `revision` / `contract_revision` | Modelversie en contractversie |
-| `output_quality_descriptions` | Opmerkingen over kwaliteitsniveaus, indien het model die opgeeft |
+| `output_quality_descriptions` | Informatie over kwaliteitsniveaus, indien het model die biedt |
 
-Een model waarvoor `available` op `false` staat, weigert aanvragen voordat er
-credits worden gereserveerd en retourneert `error.code: "model.not_available"`.
+Een model met `available` ingesteld op `false` weigert aanvragen voordat credits
+worden gereserveerd en retourneert `error.code: "model.not_available"`.
 
 ## Filteren op modeluitvoer
 
-Filter op `output_modalities`, met als mogelijke waarden `video`, `image`,
+Filter op `output_modalities`. Mogelijke waarden zijn onder meer `text`, `video`, `image`,
 `audio` en `model.3d`.
 
 ```bash
@@ -57,7 +67,7 @@ curl -s --compressed https://api.protoface.com/v1/models \
   | jq -r '.data[] | select(.output_modalities | contains(["video"])) | .id'
 ```
 
-Een model dat meer dan één bestandstype retourneert, voldoet aan meerdere van
+Een model dat meerdere soorten bestanden retourneert, komt overeen met meerdere van
 deze filters.
 
 ## Eén model ophalen
@@ -66,13 +76,13 @@ deze filters.
 curl --compressed https://api.protoface.com/v1/models/minimax/minimax-h3
 ```
 
-Eén model ophalen retourneert dezelfde velden als de vermelding in de lijst.
+Eén model ophalen retourneert dezelfde velden als het item in de lijst.
 `operations` en `request_schemas` definiëren de aanvraag.
 
 ### Bewerkingen {#operations}
 
-`operations` is gegroepeerd op bewerkingsnaam. Elke bewerking specificeert de
-media-invoerrollen, de parameternamen en eventuele afhankelijkheden tussen rollen.
+`operations` is ingedeeld op bewerkingsnaam. Elke bewerking geeft de media-invoer
+op als rollen, vermeldt de parameternamen en eventuele afhankelijkheden tussen rollen.
 
 ```json
 {
@@ -98,15 +108,15 @@ Een schending van `role_dependencies` retourneert
 `first_frame`. Een combinatie die het model niet accepteert, retourneert
 `error.code: "run.input_role_conflict"` en vermeldt de betrokken velden.
 
-Bij een model met meerdere bewerkingen is `operation` vereist in elke aanvraag.
-Als dit veld ontbreekt, retourneert de API `error.code: "run.operation_required"`
-met de geldige namen.
+Bij een model met meerdere bewerkingen moet elke aanvraag `operation` bevatten.
+Als je dit weglaat, retourneert de API `error.code: "run.operation_required"` met de geldige
+namen.
 
-### Aanvraagschema's {#request-schemas}
+### Aanvraagstructuren {#request-schemas}
 
-`request_schemas` bevat het JSON Schema voor elke bewerking, met daarin typen,
-enums, standaardwaarden en grenzen. `additionalProperties` is `false`, dus een
-onbekend veld wordt afgewezen in plaats van genegeerd.
+`request_schemas` bevat het JSON Schema voor elke bewerking, inclusief
+typen, enums, standaardwaarden en grenzen. `additionalProperties` is `false`. Een
+onbekend veld wordt dus afgewezen in plaats van genegeerd.
 
 ```json
 {
@@ -126,34 +136,36 @@ onbekend veld wordt afgewezen in plaats van genegeerd.
 }
 ```
 
-Grenzen en enums worden per model ingesteld. Een waarde die daarbuiten valt,
-retourneert `error.code: "run.parameter_invalid"` en vermeldt het veld.
+Grenzen en enums zijn per model ingesteld. Een waarde daarbuiten retourneert
+`error.code: "run.parameter_invalid"` en vermeldt het veld.
 
 ## Facturering {#metering}
 
-`pricing` beschrijft hoe een model factureert, niet wat het kost. `meter` is
-`output_seconds` voor facturering op basis van de uitvoerduur, of `request` voor
-een vast bedrag per aanvraag.
+`pricing` beschrijft hoe een model kosten berekent, niet wat het kost. `meter` is
+`output_seconds`, waarbij kosten worden berekend op basis van de duur van de uitvoer, of
+`request`, waarbij elke aanroep een vast bedrag kost.
 
-Sommige modellen die op basis van duur factureren, hebben ook `rounding` en een
-`duration_basis` die aangeeft of de meter de aangevraagde of geleverde duur telt.
-Modellen die per aanvraag factureren, hebben `minimum_credits`.
+Sommige modellen die kosten op basis van duur berekenen, bevatten ook `rounding` en een
+`duration_basis`, die aangeeft of de meter de aangevraagde of geleverde duur telt.
+Modellen die kosten per aanvraag berekenen, bevatten `minimum_credits`.
 
-[Credits en limieten](/nl/reference/quotas) beschrijft wat er daadwerkelijk voor een
-uitvoering in rekening wordt gebracht.
+[Credits en limieten](/nl/reference/quotas) beschrijft wat er daadwerkelijk
+in rekening wordt gebracht voor een run.
 
 ## Machineleesbare prijsfeeds {#pricing-feeds}
 
 Haal genormaliseerde USD-tarieven op voor alle openbaar vermelde modellen, zonder
-API-sleutel ($0.01 per credit, 0% platformkosten, betalen per gebruik en geen
-abonnement vereist):
+API-sleutel ($0.01 per credit, 0% platformkosten, betalen per gebruik zonder
+abonnement):
 
 - **JSON:** `GET https://api.protoface.com/v1/pricing.json`
 - **CSV (RFC-4180):** `GET https://api.protoface.com/v1/pricing.csv`
 
-Beide feeds ondersteunen optionele queryfilters `modality` (`video`, `image`,
-`audio`, `model.3d`), `owner` en `model_id`. Ook ondersteunen ze `gzip`-compressie
-en voorwaardelijke `ETag`-aanvragen (`304 Not Modified`).
+Beide feeds accepteren optionele queryfilters `modality` (`text`, `video`, `image`, `audio`,
+`model.3d`), `owner` en `model_id`, en ondersteunen `gzip`-
+compressie en voorwaardelijke `ETag`-aanvragen (`304 Not Modified`).
+Tariefregels voor tekst gebruiken `unit: "million_tokens"` voor invoer-, gecachte invoer- en
+uitvoertarieven. Zie [LLM-prijzen](/nl/guides/llm-inference#choose-a-model).
 
 ```bash
 # Full rate card in JSON or CSV (no API key required)
@@ -167,7 +179,7 @@ curl "https://api.protoface.com/v1/pricing.csv?model_id=bytedance/seedance-2.5"
 
 ## Ondersteunde modellen
 
-De onderstaande tabel toont de ondersteunde inferentiemodellen, ingedeeld op type.
-Ga voor de nieuwste modellen naar [protoface.com/models](https://protoface.com/models?utm_source=docs&utm_medium=referral&utm_campaign=models&utm_content=guides-models).
+De onderstaande tabel toont de ondersteunde inferentiemodellen per type. Ga voor de nieuwste
+modellen naar [protoface.com/models](https://protoface.com/models?utm_source=docs&utm_medium=referral&utm_campaign=models&utm_content=guides-models).
 
 <SupportedModels />

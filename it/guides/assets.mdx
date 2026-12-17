@@ -1,11 +1,11 @@
 ---
-title: "Risorse"
+title: "Asset"
 description: "Carica un file una volta e riutilizzalo in più generazioni."
 ---
 
-Una risorsa è un file che carichi una volta e poi passi a qualsiasi generazione tramite il suo ID `asset_...`.
+Un asset è un file che carichi una volta e poi passi a qualsiasi generazione tramite il suo ID `asset_...`.
 
-Le esecuzioni completate restituiscono un `asset_id` per ogni file generato, così puoi concatenare una generazione alla successiva senza dover prima scaricare il risultato.
+Le esecuzioni completate restituiscono un `asset_id` per ogni file di output, quindi concatenare una generazione alla successiva non richiede mai di scaricare prima il risultato.
 
 ## Caricamento
 
@@ -19,7 +19,7 @@ curl -X POST https://api.protoface.com/v1/assets \
   -F "modality=image"
 ```
 
-In caso di successo, viene restituito `201` e l'ID.
+In caso di successo, la risposta restituisce `201` e l’ID.
 
 ```json
 {
@@ -32,9 +32,9 @@ In caso di successo, viene restituito `201` e l'ID.
 }
 ```
 
-Un'esecuzione accetta l'ID quando `status` ha valore `ready`.
+Un’esecuzione accetta l’ID quando `status` indica `ready`.
 
-L'ID va inserito nel campo che il modello usa per quell'input. Nell'esempio seguente, MiniMax H3 chiama questo campo `first_frame`.
+L’ID va inserito nel campo usato dal modello per quell’input. Nell’esempio seguente, MiniMax H3 chiama quel campo `first_frame`.
 
 ```bash
 curl -X POST https://api.protoface.com/v1/run/minimax/minimax-h3 \
@@ -51,11 +51,11 @@ curl -X POST https://api.protoface.com/v1/run/minimax/minimax-h3 \
 
 I nomi dei campi variano in base al modello. `GET /v1/models/{model_id}` li elenca.
 
-I caricamenti possono non riuscire per tre motivi. Un file vuoto restituisce `error.code: "asset.empty"`. Un file che supera il limite di dimensione restituisce `error.code: "asset.too_large"`. Un tipo di media non gestito da Protoface restituisce `error.code: "asset.media_type_unsupported"`.
+I caricamenti possono non riuscire per tre motivi. Un file vuoto restituisce `error.code: "asset.empty"`. Un file che supera il limite di dimensione restituisce `error.code: "asset.too_large"`. Un tipo di contenuto multimediale non gestito da Protoface restituisce `error.code: "asset.media_type_unsupported"`.
 
-## Gestire le risorse
+## Gestione degli asset
 
-Le risorse sono paginate come le esecuzioni, con `limit` e `starting_after`. Recuperane una per esaminarla, scaricane i byte grezzi da `/content` oppure eliminala. L'eliminazione rende la risorsa non disponibile per le esecuzioni future, ma lascia intatti i record storici.
+Gli asset supportano la paginazione come le esecuzioni, con `limit` e `starting_after`. Puoi recuperarne uno per esaminarlo, ottenere i byte grezzi da `/content` oppure eliminarlo. L’eliminazione rende l’asset non disponibile per le esecuzioni future, ma lascia intatti i record storici.
 
 ```bash
 curl "https://api.protoface.com/v1/assets?limit=20" \

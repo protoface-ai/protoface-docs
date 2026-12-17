@@ -1,10 +1,10 @@
 ---
-title: "Inference-snelstart"
-sidebarTitle: "Snelstart"
+title: "Media-snelstart"
+sidebarTitle: "Media-snelstart"
 description: "Genereer je eerste video met curl, Python of JavaScript."
 ---
 
-Maak een sleutel aan in het [dashboard](https://app.protoface.com). Een sleutel met beperkte rechten heeft `runs:write` nodig om runs te starten en `runs:read` om ze op te halen. [Authenticatie](/nl/guides/authentication) behandelt het intrekken van sleutels en waar je ze bewaart.
+Maak een sleutel aan in het [dashboard](https://app.protoface.com). Een sleutel met beperkte rechten heeft `runs:write` nodig om taken in te dienen en `runs:read` om resultaten op te halen. In [Authenticatie](/nl/guides/authentication) lees je meer over het intrekken van sleutels en waar je ze veilig bewaart.
 
 ```bash
 export PROTOFACE_API_KEY="sk_live_..."
@@ -12,7 +12,7 @@ export PROTOFACE_API_KEY="sk_live_..."
 
 ## Een video genereren
 
-Dien een prompt en de modelparameters in bij `/v1/run/{model_id}`. Het onderstaande voorbeeld gebruikt MiniMax H3, waarvoor je een lengte in seconden, een kwaliteitsniveau en een beeldverhouding opgeeft. Het resultaat is een video met geluid.
+Dien een prompt en de modelparameters in bij `/v1/run/{model_id}`. Het onderstaande voorbeeld gebruikt MiniMax H3, dat een duur in seconden, een kwaliteitsniveau en een beeldverhouding accepteert. Het resultaat is een video met geluid.
 
 <CodeGroup>
 
@@ -76,7 +76,7 @@ const { id: runId } = await created.json();
 
 </CodeGroup>
 
-De respons heeft status `202` en bevat een run-ID. De generatie gaat op de achtergrond verder.
+De respons heeft status `202` en bevat een run-ID. De generatie gaat op de achtergrond door.
 
 ```json
 {
@@ -95,13 +95,13 @@ De respons heeft status `202` en bevat een run-ID. De generatie gaat op de achte
 }
 ```
 
-`credit_estimate` is een reservering op je saldo. Als een run geen uitvoer oplevert, wordt het bedrag vrijgegeven. Tarieven veranderen, dus lees de schatting uit de respons in plaats van het bovenstaande bedrag hard te coderen.
+`credit_estimate` is een reservering op je saldo. Als een run geen uitvoer oplevert, wordt deze reservering vrijgegeven. Tarieven veranderen, dus lees de schatting uit de respons in plaats van het bovenstaande bedrag hard te coderen.
 
-`Idempotency-Key` kan elke tekenreeks zijn die je kiest. Als je dezelfde sleutel twee keer verstuurt, krijg je dezelfde `202` terug en wordt de generatie niet dubbel uitgevoerd.
+`Idempotency-Key` mag elke tekenreeks zijn die je kiest. Als je dezelfde sleutel twee keer verstuurt, krijg je dezelfde `202` terug en wordt de generatie niet nogmaals uitgevoerd.
 
 ## Wachten op het bestand
 
-Poll `status_url` ongeveer één keer per seconde totdat `status` de waarde `completed`, `failed` of `canceled` heeft. De status geeft de voortgang weer, maar bevat het bestand niet.
+Poll `status_url` ongeveer één keer per seconde totdat `status` de waarde `completed`, `failed` of `canceled` heeft. Deze respons geeft de status door, maar bevat het bestand niet.
 
 ```bash
 curl https://api.protoface.com/v1/runs/run_.../status \
@@ -119,7 +119,7 @@ curl https://api.protoface.com/v1/runs/run_.../status \
 }
 ```
 
-Hoe lang een run duurt, hangt af van het model, de gevraagde lengte en de huidige belasting. Terwijl de run wacht, geeft `queue_position` aan hoeveel runs ervoor staan. Zodra de run start, houdt `progress` de voortgang bij tot deze is voltooid. Haal de run op zodra deze is voltooid:
+Hoe lang een run duurt, hangt af van het model, de aangevraagde duur en de huidige belasting. Terwijl de run wacht, geeft `queue_position` aan hoeveel runs ervoor staan. Zodra de run start, houdt `progress` de voortgang bij tot deze is voltooid. Haal de run op zodra deze is voltooid:
 
 ```bash
 curl https://api.protoface.com/v1/runs/run_... \
@@ -270,8 +270,8 @@ console.log(body.video.url);
 
 </CodeGroup>
 
-Alleen de body verschilt per model. Veldnamen, standaardwaarden en grenzen staan in de [catalogusvermelding](/nl/guides/models) van het model. [Runs](/nl/guides/runs) beschrijft de rest van de run-API.
+Alleen de requestbody verschilt per model. Veldnamen, standaardwaarden en grenzen vind je in de [catalogusvermelding van het model](/nl/guides/models). In [Runs](/nl/guides/runs) staat de rest van de Runs-API beschreven.
 
 ## Fouten
 
-Bij een mislukte generatie staat `error` zowel in de statuspayload als in de run. Handel fouten af op basis van `error.code`. Als je de gelijktijdigheidslimiet overschrijdt, krijg je `429` met `run.concurrency_exceeded`. Bij een leeg saldo krijg je `402` met `insufficient_credit_balance`. [Fouten](/nl/reference/errors) bevat de overige codes.
+Bij een mislukte generatie staat `error` zowel in de statuspayload als in de run. Gebruik `error.code` om de fout af te handelen. Als je de gelijktijdigheidslimiet overschrijdt, krijg je `429` met `run.concurrency_exceeded`. Bij een leeg saldo krijg je `402` met `insufficient_credit_balance`. In [Fouten](/nl/reference/errors) vind je de overige fouten.

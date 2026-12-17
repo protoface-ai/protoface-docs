@@ -1,10 +1,10 @@
 ---
-title: "Démarrage rapide de l’inférence"
-sidebarTitle: "Démarrage rapide"
+title: "Démarrage rapide avec les médias"
+sidebarTitle: "Démarrage rapide avec les médias"
 description: "Générez votre première vidéo avec curl, Python ou JavaScript."
 ---
 
-Créez une clé dans le [tableau de bord](https://app.protoface.com). Une clé avec portée limitée doit disposer des autorisations `runs:write` pour envoyer une requête et `runs:read` pour récupérer le résultat. La page [Authentification](/fr/guides/authentication) explique comment révoquer les clés et où les conserver.
+Créez une clé dans le [tableau de bord](https://app.protoface.com). Une clé à portée limitée doit disposer de `runs:write` pour soumettre des requêtes et de `runs:read` pour récupérer les résultats. La page [Authentification](/fr/guides/authentication) explique comment révoquer les clés et où les conserver.
 
 ```bash
 export PROTOFACE_API_KEY="sk_live_..."
@@ -12,7 +12,7 @@ export PROTOFACE_API_KEY="sk_live_..."
 
 ## Générer une vidéo
 
-Envoyez une invite et les paramètres du modèle à `/v1/run/{model_id}`. L’exemple ci-dessous utilise MiniMax H3, qui accepte une durée en secondes, un niveau de qualité et un format d’image. La vidéo générée inclut le son.
+Envoyez un prompt et les paramètres du modèle à `/v1/run/{model_id}`. L’exemple ci-dessous utilise MiniMax H3, qui accepte une durée en secondes, un niveau de qualité et un format d’image. La vidéo générée inclut du son.
 
 <CodeGroup>
 
@@ -76,7 +76,7 @@ const { id: runId } = await created.json();
 
 </CodeGroup>
 
-La réponse est un `202` qui contient un ID d’exécution. La génération se poursuit en arrière-plan.
+La réponse est un `202` contenant un ID d’exécution. La génération se poursuit en arrière-plan.
 
 ```json
 {
@@ -95,13 +95,13 @@ La réponse est un `202` qui contient un ID d’exécution. La génération se p
 }
 ```
 
-`credit_estimate` correspond à une retenue sur votre solde. Si une exécution ne produit aucun résultat, les crédits sont libérés. Les tarifs évoluent : lisez donc l’estimation dans la réponse au lieu de coder en dur le montant indiqué ci-dessus.
+`credit_estimate` correspond à une réservation sur votre solde. Si une exécution ne produit aucun résultat, le montant est libéré. Les tarifs évoluent : lisez donc l’estimation renvoyée dans la réponse au lieu de coder en dur le montant ci-dessus.
 
-`Idempotency-Key` peut contenir n’importe quelle chaîne de votre choix. Si vous envoyez deux fois la même clé, vous obtenez ce même `202` sans lancer une seconde génération.
+`Idempotency-Key` peut être une chaîne de votre choix. Si vous envoyez deux fois la même clé, l’API renvoie ce même `202` sans lancer une deuxième génération.
 
 ## Attendre le fichier
 
-Interrogez `status_url` environ une fois par seconde jusqu’à ce que `status` prenne la valeur `completed`, `failed` ou `canceled`. Cette URL indique l’état de l’exécution, mais ne transmet pas le fichier.
+Interrogez `status_url` environ une fois par seconde jusqu’à ce que `status` atteigne `completed`, `failed` ou `canceled`. Cette réponse indique l’état de l’exécution, sans inclure le fichier.
 
 ```bash
 curl https://api.protoface.com/v1/runs/run_.../status \
@@ -119,7 +119,7 @@ curl https://api.protoface.com/v1/runs/run_.../status \
 }
 ```
 
-La durée d’une exécution dépend du modèle, de la durée demandée et de la charge actuelle. Pendant l’attente, `queue_position` indique le nombre d’exécutions devant la vôtre. Une fois l’exécution lancée, `progress` suit son avancement jusqu’à la fin. Récupérez l’exécution une fois terminée :
+La durée d’une exécution dépend du modèle, de la durée demandée et de la charge actuelle. Pendant l’attente, `queue_position` indique le nombre d’exécutions devant la vôtre. Une fois le traitement lancé, `progress` suit sa progression jusqu’à la fin. Récupérez l’exécution une fois terminée :
 
 ```bash
 curl https://api.protoface.com/v1/runs/run_... \
@@ -150,7 +150,7 @@ curl https://api.protoface.com/v1/runs/run_... \
 }
 ```
 
-## La séquence complète
+## Séquence complète
 
 La version curl utilise [jq](https://jqlang.github.io/jq/) pour lire les champs de chaque réponse.
 
@@ -270,8 +270,8 @@ console.log(body.video.url);
 
 </CodeGroup>
 
-Seul le corps de la requête change d’un modèle à l’autre. Les noms de champs, les valeurs par défaut et les limites sont définis dans l’[entrée du catalogue](/fr/guides/models) du modèle. La documentation [Exécutions](/fr/guides/runs) décrit le reste de l’API d’exécution.
+Seul le corps de la requête change d’un modèle à l’autre. Les noms de champs, les valeurs par défaut et les limites sont indiqués dans la [fiche du catalogue](/fr/guides/models) du modèle. La page [Exécutions](/fr/guides/runs) décrit le reste de l’API d’exécution.
 
 ## Échecs
 
-En cas d’échec de la génération, `error` apparaît dans la charge utile de l’état et dans l’exécution. Traitez l’erreur en fonction de `error.code`. Si vous dépassez votre limite de simultanéité, l’API renvoie `429` avec `run.concurrency_exceeded`. Si votre solde est nul, elle renvoie `402` avec `insufficient_credit_balance`. La page [Erreurs](/fr/reference/errors) répertorie les autres erreurs.
+En cas d’échec de la génération, `error` figure dans le contenu de l’état comme dans l’exécution. Traitez l’erreur en fonction de `error.code`. Si vous dépassez votre limite de concurrence, l’API renvoie `429` avec `run.concurrency_exceeded`. Si votre solde est insuffisant, elle renvoie `402` avec `insufficient_credit_balance`. La page [Erreurs](/fr/reference/errors) répertorie les autres erreurs.

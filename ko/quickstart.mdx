@@ -1,6 +1,6 @@
 ---
 title: "Realtime 빠른 시작"
-sidebarTitle: "빠른 시작"
+sidebarTitle: "Realtime 빠른 시작"
 description: "LiveKit 에이전트에 실시간 아바타를 추가하는 방법을 알아봅니다."
 ---
 
@@ -20,12 +20,12 @@ description: "LiveKit 에이전트에 실시간 아바타를 추가하는 방법
   />
 </div>
 
-Protoface Realtime은 에이전트의 오디오를 실시간 아바타 비디오로 변환합니다. 이 샘플은 Gemini Live를 사용하며, 별도의 STT, LLM, TTS 구성 요소로 만든 에이전트에도 동일한 아바타 흐름을 적용할 수 있습니다. 복제해 실행할 수 있는 더 많은 예제는
+Protoface Realtime은 에이전트의 오디오를 실시간 아바타 비디오로 변환합니다. 이 샘플은 Gemini Live를 사용하며, STT, LLM, TTS 구성 요소를 각각 조합해 만든 에이전트에도 동일한 아바타 흐름을 적용할 수 있습니다. 복제하고 실행할 수 있는 예제는
 [빠른 시작 저장소](https://github.com/protoface-ai/protoface-quickstart)를 참조하세요.
 
 ## 사전 요구 사항
 
-- [app.protoface.com](https://app.protoface.com)에서 발급한 Protoface API 키. [인증](/ko/guides/authentication)에서 자세히 알아보세요.
+- [app.protoface.com](https://app.protoface.com)에서 발급한 Protoface API 키. 자세한 내용은 [인증](/ko/guides/authentication)을 참조하세요.
 - `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`이 설정된 LiveKit 프로젝트.
 - 샘플 실시간 모델에 사용할 Google Gemini API 키. `GOOGLE_API_KEY`로 설정합니다.
 
@@ -115,23 +115,23 @@ if __name__ == "__main__":
 python agent.py start
 ```
 
-[Agents Playground](https://agents-playground.livekit.io)를 열고 LiveKit 프로젝트에 연결한 다음, 룸에 참여해 에이전트와 대화합니다.
+[Agents Playground](https://agents-playground.livekit.io)를 열고 LiveKit 프로젝트에 연결한 뒤, 룸에 참가해 에이전트와 대화하세요.
 
 ## 예상 결과
 
-- `protoface-avatar-agent` 참가자가 같은 LiveKit 룸에 참여합니다.
+- `protoface-avatar-agent` 참가자가 동일한 LiveKit 룸에 참가합니다.
 - 아바타가 오디오와 비디오를 게시합니다.
-- `avatar.session_id`에 `sess_...` ID가 포함됩니다. 첫 프레임이 표시되기 전에 상태가 `queued`, `starting`, `running` 순서로 바뀝니다.
-- 에이전트가 중지되거나 `await avatar.aclose()`가 호출되면 세션이 종료됩니다.
+- `avatar.session_id`에는 `sess_...` ID가 설정됩니다. 첫 프레임이 표시되기 전에 상태가 `queued`, `starting`, `running` 순서로 바뀝니다.
+- 에이전트가 중지되거나 `await avatar.aclose()`를 호출하면 세션이 종료됩니다.
 
 ## 문제 해결
 
 | 증상 | 확인 사항 |
 | --- | --- |
-| `Protoface API key is required` | `PROTOFACE_API_KEY`를 설정하거나 `AvatarSession`에 `api_key`를 전달합니다. |
-| `livekit_url, livekit_api_key, and livekit_api_secret must be set` | 세 가지 `LIVEKIT_*` 변수를 설정하거나 `avatar.start(...)`에 전달합니다. |
-| 아바타 참가자가 표시되지 않음 | 에이전트가 Playground와 같은 LiveKit 룸에 연결되었는지 확인합니다. |
-| 아바타가 참여했지만 소리가 나지 않음 | 에이전트가 음성을 생성할 수 있는지, 아바타 참가자가 같은 룸에 참여했는지 확인합니다. |
+| `Protoface API key is required` | `PROTOFACE_API_KEY`를 설정하거나 `AvatarSession`에 `api_key`를 전달하세요. |
+| `livekit_url, livekit_api_key, and livekit_api_secret must be set` | `LIVEKIT_*` 변수 세 개를 설정하거나 `avatar.start(...)`에 전달하세요. |
+| 아바타 참가자가 나타나지 않음 | 에이전트가 Playground와 동일한 LiveKit 룸에 연결되었는지 확인하세요. |
+| 아바타가 참가했지만 소리가 나지 않음 | 에이전트가 음성을 생성할 수 있는지, 아바타 참가자가 동일한 룸에 참가했는지 확인하세요. |
 
-[LiveKit Agents](/ko/guides/livekit-agents)에서 플러그인 옵션, 세션 수명 주기, 그 아래에서 사용되는 REST 엔드포인트를 확인할 수 있습니다.
-[아바타](/ko/guides/avatars)에서는 기본 아바타를 직접 만든 아바타로 바꾸는 방법을 설명합니다.
+[LiveKit Agents](/ko/guides/livekit-agents)에서는 플러그인 옵션, 세션 수명 주기, 기반 REST 엔드포인트를 설명합니다.
+[Avatars](/ko/guides/avatars)에서는 기본 아바타를 사용자 아바타로 바꾸는 방법을 보여줍니다.

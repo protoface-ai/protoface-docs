@@ -1,33 +1,35 @@
 ---
 title: "Tuân thủ"
-description: "Kiểm soát thời gian lưu giữ và xóa dữ liệu dành cho doanh nghiệp."
+description: "Tìm hiểu chính sách lưu giữ dữ liệu LLM, quyền kiểm soát xóa phương tiện dành cho doanh nghiệp và quyền riêng tư âm thanh Realtime."
 ---
 
-<Info>
-  Mọi nội dung trên trang này chỉ áp dụng cho tài khoản doanh nghiệp.
-</Info>
+## Media API
 
-## Thời gian lưu giữ dữ liệu tùy chỉnh
+Tài khoản doanh nghiệp có thể sử dụng các quyền kiểm soát lưu giữ và xóa dữ liệu phương tiện.
 
-Trong bảng điều khiển, mở **Settings → Enterprise** rồi đặt **Thời gian lưu giữ dữ liệu
-(ngày)**. Cài đặt này kiểm soát số ngày dữ liệu về các lần gọi mô hình được
-lưu giữ cho các lần chạy API mới. Xóa giá trị để tắt tính năng xóa tự động.
+### Lưu giữ dữ liệu tùy chỉnh
 
-### Realtime
+Trong bảng điều khiển, mở **Settings → Enterprise** và đặt **Data retention
+period (days)**. Tùy chọn này kiểm soát số ngày dữ liệu lệnh gọi mô hình
+được lưu giữ cho các lượt chạy phương tiện mới. Xóa giá trị để tắt tính năng tự động xóa.
 
-Các tùy chọn kiểm soát thời gian lưu giữ dữ liệu về lần gọi mô hình này không áp dụng cho Realtime API.
-
-## Không lưu giữ dữ liệu
+### Xóa nội dung lượt chạy
 
 [Deletion API](/api-reference/runs/delete-a-runs-content)
-cho phép bạn xóa lời nhắc, nội dung yêu cầu và tài sản được tạo của một lần chạy.
-Lấy các đầu ra bạn cần, sau đó yêu cầu xóa ngay khi quá trình tạo hoàn tất để giảm thiểu thời gian lưu giữ
-nội dung về lần gọi mô hình. Kiểm tra biên nhận xóa để xác nhận đã hoàn tất. Các tài sản đầu vào
-được lưu trữ hoặc chia sẻ riêng có thể cần được xóa riêng.
+cho phép bạn xóa lời nhắc, nội dung yêu cầu và tài sản được tạo của một lượt chạy.
+Truy xuất các đầu ra bạn cần, sau đó yêu cầu xóa ngay khi quá trình tạo hoàn tất để giảm thiểu thời gian lưu giữ nội dung lệnh gọi mô hình. Kiểm tra biên nhận xóa để xác nhận hoàn tất. Tài sản đầu vào được lưu riêng hoặc chia sẻ có thể cần được xóa riêng.
 
-Bản ghi thanh toán và kiểm tra xóa vẫn được lưu sau khi nội dung lần chạy bị xóa.
+Hồ sơ thanh toán và kiểm tra xóa vẫn được giữ lại sau khi nội dung lượt chạy bị xóa.
 
-### Realtime
+## LLM API
 
-Các cuộc hội thoại được tích hợp với Realtime API của chúng tôi không lưu giữ âm thanh của khách hàng
-hoặc sử dụng âm thanh của khách hàng để huấn luyện.
+Lời nhắc và phản hồi LLM không được lưu giữ. Điều này áp dụng cho tất cả tài khoản
+và cho Chat Completions, Responses, và Messages. Hãy lưu lịch sử hội thoại trong ứng dụng khách của bạn. Phản hồi không lưu trạng thái; gửi toàn bộ đầu vào trong mỗi lượt và sử dụng `store: false`.
+
+Số lượng token, chi phí, ID yêu cầu và thời gian được lưu giữ để phục vụ thanh toán và báo cáo sử dụng. [LLM Quickstart](/vi/guides/llm-inference) hướng dẫn về các yêu cầu, còn [Usage](/vi/guides/usage#llm-usage) mô tả siêu dữ liệu được ghi nhận.
+
+## Realtime
+
+Các quyền kiểm soát lưu giữ dữ liệu cho lệnh gọi mô hình phương tiện không áp dụng cho Realtime API.
+
+Các cuộc hội thoại tích hợp với Realtime API của chúng tôi không lưu giữ âm thanh của khách hàng và không sử dụng âm thanh của khách hàng để huấn luyện.

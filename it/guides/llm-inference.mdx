@@ -1,0 +1,270 @@
+---
+title: "Guida rapida agli LLM"
+description: "Genera testo con l'API LLM di Protoface. Usa DeepSeek V4.1 Flash, SDK compatibili con OpenAI, streaming e agenti di coding con un'unica chiave API."
+---
+
+Esegui modelli linguistici all'avanguardia a prezzi contenuti. L'API LLM di Protoface
+supporta OpenAI Chat Completions, OpenAI Responses e Anthropic Messages.
+Usala nella tua applicazione o collega un agente di coding.
+
+## Vuoi usare il tuo agente di coding? {#connect-a-coding-agent}
+
+Copia questo prompt in Claude Code, Codex CLI, OpenCode, Cursor,
+Cline / Roo o un altro strumento. Il tuo agente si occupa della configurazione e ti chiede
+quale modello vuoi usare. Lo stesso prompt è disponibile nella pagina
+[Chiavi API](https://app.protoface.com/api-keys).
+
+Gli esempi API qui sotto usano per impostazione predefinita **DeepSeek V4.1 Flash 1214**. Con questo prompt
+puoi invece scegliere dal catalogo aggiornato.
+
+```text expandable wrap
+Configure my coding agent to use Protoface.
+
+Ask which client I use: Claude Code, Codex CLI, OpenCode, Cursor,
+Cline / Roo, or something else. Inspect its installed version and
+existing configuration.
+
+Fetch the live model catalog from https://llm.protoface.com/v1/models.
+Show the compatible models with their names, IDs, and input/output prices.
+Ask which model I want. Offer DeepSeek V4.1 Flash 1214 as the default if
+it is in the catalog. Wait for my choice and use that exact model ID.
+Check that it supports the API format required by my client.
+
+Use an existing Protoface API key from the client's credentials or
+PROTOFACE_API_KEY without printing it. If none is configured, ask me to
+add a key from https://app.protoface.com/api-keys through the client's
+credential setting. Keep the key out of source control, logs, and replies.
+
+Do the setup yourself at the user level. Inspect before editing, merge
+with the existing configuration, and preserve unrelated settings.
+Do not ask me to edit files or run terminal commands.
+
+Use your judgment. Treat the client-specific notes below as suggestions.
+Check the client's current documentation and supported settings. Use
+whatever configuration is up to date for the installed version, adapting
+these steps to my setup while keeping the Protoface endpoints and my
+chosen model.
+
+Connection settings:
+- OpenAI-compatible base URL: https://llm.protoface.com/v1
+- Anthropic base URL: https://llm.protoface.com
+
+Suggested client configuration:
+- Claude Code: merge the environment settings in ~/.claude/settings.json.
+  Use ANTHROPIC_BASE_URL and ANTHROPIC_AUTH_TOKEN. Set ANTHROPIC_MODEL,
+  ANTHROPIC_DEFAULT_SONNET_MODEL, ANTHROPIC_DEFAULT_OPUS_MODEL,
+  ANTHROPIC_DEFAULT_HAIKU_MODEL, and CLAUDE_CODE_SUBAGENT_MODEL to my chosen
+  model. Remove a conflicting ANTHROPIC_API_KEY from this client's
+  environment if needed.
+- Codex CLI: merge a Protoface provider in ~/.codex/config.toml. Use
+  wire_api="responses", env_key="PROTOFACE_API_KEY", and
+  model_catalog_url="https://llm.protoface.com/codex/models". Set my chosen
+  model as the default and disable built-in web search. Keep the API key
+  in the launch environment, outside config.toml.
+- OpenCode: use its installed version's OpenAI-compatible provider
+  configuration, the Protoface base URL, and my chosen model as the
+  default. Load PROTOFACE_API_KEY through its credential/environment
+  mechanism and keep the key outside the provider JSON.
+- Cursor or Cline / Roo: use the installed client's supported custom
+  OpenAI-compatible provider settings and credential storage. If this
+  edition cannot use a custom provider, explain the specific limitation.
+- Any other client: find its current custom-provider documentation and
+  configure the supported API format and credentials. Adapt the setup
+  to that client rather than assuming it works like the examples above.
+
+Verify the connection with one small request asking the chosen model to
+reply with OK. Limit output to 64 tokens and disable reasoning where
+supported. Use Messages for Claude Code, stateless Responses with
+store=false for Codex CLI, and Chat Completions for the other clients.
+Confirm the response and token usage, then use the client's diagnostics
+to check that it selects Protoface and the chosen model.
+
+If authentication or billing blocks verification, report the exact error
+and ask for what is needed. Do not repeatedly retry or switch providers.
+Tell me which client and model are configured and whether a restart is
+needed. I can ask you to switch models later.
+```
+
+## 1. Ottieni una chiave API
+
+Crea una chiave nella [dashboard per sviluppatori](https://app.protoface.com/api-keys).
+Effettua una ricarica di crediti o paga un piano per sbloccare l'accesso all'API LLM
+e mantieni crediti sufficienti per le tue richieste. Non è richiesto alcun abbonamento.
+La stessa chiave funziona per la generazione di contenuti multimediali e Realtime.
+
+```bash
+export PROTOFACE_API_KEY="sk_live_..."
+```
+
+Conserva la chiave sul tuo server o nell'archivio delle credenziali del tuo agente di coding.
+[Autenticazione](/it/guides/authentication) spiega la gestione delle chiavi e gli ambiti.
+
+## 2. Genera testo
+
+Invia una richiesta a `https://llm.protoface.com/v1/chat/completions`.
+Per impostazione predefinita, questi esempi usano **DeepSeek V4.1 Flash 1214** e disattivano il ragionamento
+per ottenere una risposta breve. Sostituisci l'ID del modello per usarne un altro dal [catalogo](#choose-a-model). Installa `openai` con `pip install openai` per Python o
+`npm install openai` per JavaScript.
+
+<CodeGroup>
+
+```bash curl
+curl --fail-with-body https://llm.protoface.com/v1/chat/completions \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "deepseek/deepseek-v4.1-flash-1214",
+    "messages": [{"role": "user", "content": "Explain a database index in two sentences."}],
+    "max_tokens": 256,
+    "reasoning_effort": "none"
+  }'
+```
+
+```python Python
+import os
+from openai import OpenAI
+
+client = OpenAI(
+    api_key=os.environ["PROTOFACE_API_KEY"],
+    base_url="https://llm.protoface.com/v1",
+)
+
+response = client.chat.completions.create(
+    model="deepseek/deepseek-v4.1-flash-1214",
+    messages=[{"role": "user", "content": "Explain a database index in two sentences."}],
+    max_tokens=256,
+    reasoning_effort="none",
+)
+print(response.choices[0].message.content)
+print(response.usage)
+```
+
+```javascript JavaScript
+import OpenAI from "openai";
+
+const client = new OpenAI({
+  apiKey: process.env.PROTOFACE_API_KEY,
+  baseURL: "https://llm.protoface.com/v1",
+});
+
+const response = await client.chat.completions.create({
+  model: "deepseek/deepseek-v4.1-flash-1214",
+  messages: [{ role: "user", content: "Explain a database index in two sentences." }],
+  max_tokens: 256,
+  reasoning_effort: "none",
+});
+console.log(response.choices[0].message.content);
+console.log(response.usage);
+```
+
+</CodeGroup>
+
+Il testo arriva in `choices[0].message.content`. `usage` riporta i token di input e
+output, con i token di input memorizzati nella cache in `prompt_tokens_details.cached_tokens`.
+Le richieste LLM restituiscono direttamente la risposta; non creano esecuzioni di contenuti multimediali
+e non richiedono polling.
+
+## 3. Trasmetti la risposta in streaming
+
+Imposta `stream: true` per ricevere il testo man mano che viene generato. Con il client Python
+qui sopra:
+
+```python
+stream = client.chat.completions.create(
+    model="deepseek/deepseek-v4.1-flash-1214",
+    messages=[{"role": "user", "content": "Write a short Python function that checks a palindrome."}],
+    max_tokens=512,
+    reasoning_effort="none",
+    stream=True,
+    stream_options={"include_usage": True},
+)
+for chunk in stream:
+    if chunk.choices:
+        print(chunk.choices[0].delta.content or "", end="", flush=True)
+    if chunk.usage:
+        print("\nUsage:", chunk.usage)
+```
+
+I client HTTP diretti ricevono eventi Server-Sent Events che terminano con `data: [DONE]`.
+L'ultimo blocco di utilizzo può avere un array `choices` vuoto. I modelli di ragionamento
+possono anche restituire `reasoning_content` separatamente dal testo della risposta.
+
+## Scegli un modello
+
+`GET /v1/models` elenca i modelli che accettano richieste, insieme ai limiti dei token,
+alle funzionalità e ai prezzi in USD per milione di token. La consultazione è pubblica.
+
+```bash
+curl https://llm.protoface.com/v1/models
+```
+
+| Modello | ID modello |
+| --- | --- |
+| DeepSeek V4.1 Flash 1214 | `deepseek/deepseek-v4.1-flash-1214` |
+| Kimi K3.1 Pro | `moonshotai/kimi-k3.1-pro` |
+| GLM 5.3 | `z-ai/glm-5.3` |
+| GLM 5.3 Flash | `z-ai/glm-5.3-flash` |
+
+Quando scegli un modello, considera i campi restituiti `context_length`, `max_output_tokens` e le relative funzionalità.
+[Prezzi dei modelli](https://protoface.com/pricing)
+riporta le tariffe per input, input memorizzato nella cache e output.
+[Crediti e limiti](/it/reference/quotas#llm-inference) spiega la fatturazione e
+la concorrenza. [Utilizzo](/it/guides/usage#llm-usage) mostra i totali dei token e la spesa.
+
+## Altri formati API
+
+Gli stessi ID modello e la stessa chiave API funzionano con tutti e tre i formati.
+
+<Tabs>
+  <Tab title="OpenAI Responses">
+
+```bash
+curl --fail-with-body https://llm.protoface.com/v1/responses \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "deepseek/deepseek-v4.1-flash-1214",
+    "input": "Explain a database index in two sentences.",
+    "max_output_tokens": 256,
+    "reasoning": {"effort": "none"},
+    "store": false
+  }'
+```
+
+Le risposte sono senza stato. Invia l'intera conversazione in `input` a ogni
+turno e usa `store: false`. Gli strumenti per le funzioni sono supportati; la continuazione delle conversazioni lato server
+e gli strumenti integrati non sono supportati.
+
+  </Tab>
+  <Tab title="Anthropic Messages">
+
+```bash
+curl --fail-with-body https://llm.protoface.com/v1/messages \
+  -H "x-api-key: $PROTOFACE_API_KEY" \
+  -H "anthropic-version: 2023-06-01" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "deepseek/deepseek-v4.1-flash-1214",
+    "messages": [{"role": "user", "content": "Explain a database index in two sentences."}],
+    "max_tokens": 256,
+    "thinking": {"type": "disabled"}
+  }'
+```
+
+Per l'SDK Anthropic, usa `https://llm.protoface.com` come URL di base.
+`max_tokens` è obbligatorio. Il testo viene restituito in blocchi di testo `content`.
+
+  </Tab>
+</Tabs>
+
+## Errori e privacy
+
+Un `401` indica che la chiave API non è valida. Un `402` indica che è necessario un pagamento idoneo
+o che servono crediti sufficienti. Un `429` indica che è stato raggiunto un limite di frequenza o
+concorrenza dell'account oppure che la capacità del modello disponibile è esaurita.
+[Codici di errore LLM](/it/reference/errors#llm-error-codes) elenca i codici e
+il comportamento dei tentativi.
+
+I prompt e le risposte LLM non vengono conservati. Mantieni la cronologia delle conversazioni
+nel client. I conteggi dei token, i costi e i tempi delle richieste sono visibili nella
+[dashboard Utilizzo](https://app.protoface.com/usage).

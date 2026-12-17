@@ -1,17 +1,20 @@
 ---
-title: "模型"
-description: "了解每个模型的字段、操作、请求架构和定价信息。"
+title: "媒体模型"
+description: "了解视频、图像、音频和 3D 生成模型的定价、操作、请求架构及可用性。"
 ---
 
 import SupportedModels from '/snippets/zh/supported-models.mdx';
 
-`GET /v1/models` 是所有模型的实时契约，包含操作、请求架构、支持和返回的媒体类型、定价及可用性。
-模型新增或退役时，该契约会随之变化，因此应在运行时读取，而不是固定使用某个列表。模型的 `id` 格式为 `publisher/model`，同时也是 `POST /v1/run/{model_id}` 的路径。
+`GET https://api.protoface.com/v1/models` 是媒体和文本生成模型的公开目录。媒体条目会说明操作、请求架构、接受和返回的媒体、定价及可用性。
+模型会不断新增或停用，因此请在运行时读取目录，而不要固定使用某个列表。模型的 `id` 格式为 `publisher/model`。在 `POST /v1/run/{model_id}` 中使用媒体模型 ID。
 
-`GET /v1/models`、`GET /v1/models/{model_id}`、`GET /v1/pricing.json` 和
-`GET /v1/pricing.csv` 均为公开端点，无需 API 密钥。
-四个端点都支持 `gzip` 压缩（`--compressed`）和 `ETag` 条件请求（`304 Not Modified`）。
-向 `/v1/models` 传递 `Authorization: Bearer $PROTOFACE_API_KEY` 请求头是可选的；如果提供，该请求头会验证密钥。
+`GET /v1/models`、`GET /v1/models/{model_id}`、`GET /v1/pricing.json` 和 `GET /v1/pricing.csv` 均为公开端点，无需 API 密钥。
+这四个端点都支持 `gzip` 压缩（`--compressed`）和 `ETag` 条件请求（`304 Not Modified`）。向 `/v1/models` 传递 `Authorization: Bearer $PROTOFACE_API_KEY` 标头是可选的；如果提供，系统会验证该密钥。
+
+文本生成条目具有 `serving_api: "llm_gateway"`，并提供 `endpoints`、`context_length`、`max_output_tokens`、`capabilities`、`zdr` 和 `us_only` 字段。请使用其 LLM 端点，而不是媒体运行端点。
+如需仅检索这些条目，请请求 `https://api.protoface.com/v1/models?serving_api=llm_gateway`。
+LLM 主机也会在 `https://llm.protoface.com/v1/models` 提供实时目录。
+[LLM 快速入门](/zh/guides/llm-inference#choose-a-model)介绍了模型 ID、令牌限制和功能。
 
 ## 列出模型
 
@@ -19,33 +22,31 @@ import SupportedModels from '/snippets/zh/supported-models.mdx';
 curl --compressed https://api.protoface.com/v1/models
 ```
 
-`data` 中的每个对象都描述一个模型的契约。
+`data` 中的每个对象都定义了一个模型的契约。对于媒体条目：
 
 | 字段 | 含义 |
 | --- | --- |
-| `id` | `POST /v1/run/{model_id}` 使用的值 |
+| `id` | 用于 `POST /v1/run/{model_id}` 的值 |
 | `owner` | 发布者，也是 ID 的前半部分 |
 | `display_name` / `description` | 面向用户的名称和摘要 |
-| `family` | 将同一模型的不同版本归为一组 |
-| `aliases` | 解析到此模型的其他 ID |
-| `tags` | 自由格式的标签，例如 `video`、`generation`、`self-hosted` |
-| `operations` | 各项操作及其输入角色和参数名称 |
-| `request_schemas` | 模型提供架构时，包含每项操作对应的 JSON Schema |
-| `input_modalities` / `output_modalities` | 支持输入和返回的媒体类型 |
+| `family` | 对同一模型的不同版本进行分组 |
+| `aliases` | 可解析为此模型的其他 ID |
+| `tags` | 自由格式标签，例如 `video`、`generation`、`self-hosted` |
+| `operations` | 每个操作及其输入角色和参数名称 |
+| `request_schemas` | 每个操作对应的 JSON Schema（如果模型提供） |
+| `input_modalities` / `output_modalities` | 接受和返回的媒体类型 |
 | `execution_modes` | 模型的运行方式 |
-| `execution_targets` | `shared`，或可预留容量时使用的 `dedicated` |
-| `pricing` | 模型的计量方式，详见[计量](#metering) |
+| `execution_targets` | `shared`；如果可预留容量，也可能为 `dedicated` |
+| `pricing` | 模型的计费方式，详见[计量](#metering) |
 | `available` | 模型是否接受运行请求 |
 | `revision` / `contract_revision` | 模型版本和契约版本 |
-| `output_quality_descriptions` | 模型提供时，包含质量档位说明 |
+| `output_quality_descriptions` | 质量等级说明（如果模型提供） |
 
-如果模型的 `available` 为 `false`，它会在预留任何额度之前拒绝运行请求，并返回
-`error.code: "model.not_available"`。
+如果模型的 `available` 为 `false`，它会在预留任何额度之前拒绝运行请求，并返回 `error.code: "model.not_available"`。
 
-## 按模型输出类型筛选
+## 按模型输出内容筛选
 
-通过 `output_modalities` 筛选，其取值为 `video`、`image`、
-`audio` 和 `model.3d`。
+按 `output_modalities` 筛选，其值包括 `text`、`video`、`image`、`audio` 和 `model.3d`。
 
 ```bash
 curl -s --compressed https://api.protoface.com/v1/models \
@@ -60,12 +61,12 @@ curl -s --compressed https://api.protoface.com/v1/models \
 curl --compressed https://api.protoface.com/v1/models/minimax/minimax-h3
 ```
 
-获取单个模型时，返回的字段与模型列表中的条目相同。
-`operations` 和 `request_schemas` 定义了请求格式。
+获取单个模型时，返回的字段与模型列表条目相同。
+`operations` 和 `request_schemas` 定义了请求。
 
 ### 操作 {#operations}
 
-`operations` 以操作名称为键。每项操作都声明媒体输入角色、参数名称，以及角色之间的依赖关系（如有）。
+`operations` 以操作名称为键。每个操作都会声明媒体输入角色、参数名称，以及角色之间的依赖关系（如有）。
 
 ```json
 {
@@ -86,15 +87,13 @@ curl --compressed https://api.protoface.com/v1/models/minimax/minimax-h3
 }
 ```
 
-违反 `role_dependencies` 会返回
-`error.code: "run.input_role_dependency"`。在此示例中，`last_frame` 依赖 `first_frame`。如果模型不接受某种组合，则会返回 `error.code: "run.input_role_conflict"`，并指出涉及的字段。
+违反 `role_dependencies` 会返回 `error.code: "run.input_role_dependency"`。在此示例中，`last_frame` 依赖 `first_frame`。如果模型不接受某种组合，则会返回 `error.code: "run.input_role_conflict"`，并指出涉及的字段。
 
-对于具有多项操作的模型，每个请求都必须包含 `operation`。
-省略该字段会返回 `error.code: "run.operation_required"`，并列出有效名称。
+包含多个操作的模型要求每个请求都提供 `operation`。省略该字段会返回 `error.code: "run.operation_required"`，并列出有效名称。
 
 ### 请求架构 {#request-schemas}
 
-`request_schemas` 保存每项操作对应的 JSON Schema，涵盖类型、枚举、默认值和边界值。`additionalProperties` 为 `false`，因此无法识别的字段会被拒绝，而不会被忽略。
+`request_schemas` 包含每个操作的 JSON Schema，涵盖类型、枚举、默认值和边界。`additionalProperties` 为 `false`，因此无法识别的字段会被拒绝，而不会被忽略。
 
 ```json
 {
@@ -114,28 +113,25 @@ curl --compressed https://api.protoface.com/v1/models/minimax/minimax-h3
 }
 ```
 
-边界值和枚举因模型而异。值超出限制时会返回
-`error.code: "run.parameter_invalid"`，并指出对应字段。
+边界和枚举因模型而异。值超出限制时，会返回 `error.code: "run.parameter_invalid"` 并指出字段。
 
 ## 计量 {#metering}
 
-`pricing` 描述模型的计量方式，而非收费标准。`meter` 的值可以是
-`output_seconds`（按输出时长计费）或 `request`（每次调用收取固定费用）。
+`pricing` 描述模型的计费方式，而非收费金额。`meter` 可以是 `output_seconds`（按输出时长计费），也可以是 `request`（每次调用收取固定费用）。
 
-部分按时长计量的模型还包含 `rounding` 和 `duration_basis`，后者说明计量依据是请求时长还是实际交付时长。按请求计量的模型包含 `minimum_credits`。
+部分按时长计费的模型还包含 `rounding` 和 `duration_basis`，用于说明计量的是请求时长还是实际交付时长。按请求计费的模型则包含 `minimum_credits`。
 
-[额度与限制](/zh/reference/quotas)介绍一次运行实际收取的额度。
+[额度与限制](/zh/reference/quotas)介绍了运行请求的实际扣费方式。
 
 ## 机器可读定价数据源 {#pricing-feeds}
 
-无需 API 密钥即可获取所有公开列出模型的标准化 USD 费率表（每额度 $0.01，平台费率 0%，按量付费，无需订阅）：
+无需 API 密钥，即可获取所有公开列出模型的标准化 USD 费率卡（每个额度 $0.01，平台费 0%，按量付费且无需订阅）：
 
 - **JSON：** `GET https://api.protoface.com/v1/pricing.json`
 - **CSV (RFC-4180)：** `GET https://api.protoface.com/v1/pricing.csv`
 
-两个数据源都接受可选的 `modality`（`video`、`image`、`audio`、
-`model.3d`）、`owner` 和 `model_id` 查询筛选条件，并支持 `gzip`
-压缩和 `ETag` 条件请求（`304 Not Modified`）。
+两个数据源都接受可选的 `modality`（`text`、`video`、`image`、`audio`、`model.3d`）、`owner` 和 `model_id` 查询筛选条件，并支持 `gzip` 压缩及 `ETag` 条件请求（`304 Not Modified`）。
+文本费率行对输入、缓存输入和输出定价使用 `unit: "million_tokens"`。请参阅 [LLM 定价](/zh/guides/llm-inference#choose-a-model)。
 
 ```bash
 # Full rate card in JSON or CSV (no API key required)
@@ -149,6 +145,6 @@ curl "https://api.protoface.com/v1/pricing.csv?model_id=bytedance/seedance-2.5"
 
 ## 支持的模型
 
-下表按类型列出支持的推理模型。要查看最新模型，请访问 [protoface.com/models](https://protoface.com/models?utm_source=docs&utm_medium=referral&utm_campaign=models&utm_content=guides-models)。
+下表按类型列出了受支持的推理模型。如需查看最新模型，请访问 [protoface.com/models](https://protoface.com/models?utm_source=docs&utm_medium=referral&utm_campaign=models&utm_content=guides-models)。
 
 <SupportedModels />

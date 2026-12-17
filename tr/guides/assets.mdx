@@ -3,13 +3,13 @@ title: "Varlıklar"
 description: "Bir dosyayı bir kez yükleyin ve farklı üretimlerde yeniden kullanın."
 ---
 
-Varlık, bir kez yüklediğiniz ve ardından `asset_...` kimliğiyle herhangi bir üretime ilettiğiniz dosyadır.
+Varlık, bir kez yüklediğiniz ve ardından `asset_...` kimliğiyle herhangi bir üretime aktardığınız dosyadır.
 
-Tamamlanan çalıştırmalar, her dosya çıktısında `asset_id` döndürür. Böylece bir üretimin çıktısını sonrakine aktarmak için sonucu önce indirmeniz gerekmez.
+Tamamlanan çalıştırmalar, her dosya çıktısında `asset_id` döndürür. Böylece bir üretimin çıktısını sonraki üretime aktarmak için sonucu önce indirmeniz gerekmez.
 
 ## Yükleme
 
-`POST /v1/assets`, `file` ve `modality` alanlarını içeren `multipart/form-data` verisi alır. Yüklemeler en fazla 100 MB olabilir ve görüntü, ses, video, JSON ile ikili model yapıtlarını kabul eder. `schema_uri` ve `duration_ms` isteğe bağlı form alanlarıdır.
+`POST /v1/assets`, `file` ve `modality` alanlarını içeren `multipart/form-data` kabul eder. Yükleme boyutu en fazla 100 MB olabilir. Görsel, ses, video, JSON ve ikili model yapıtları kabul edilir. `schema_uri` ve `duration_ms` isteğe bağlı form alanlarıdır.
 
 ```bash
 curl -X POST https://api.protoface.com/v1/assets \
@@ -18,7 +18,7 @@ curl -X POST https://api.protoface.com/v1/assets \
   -F "modality=image"
 ```
 
-Başarılı yanıt `201` ve kimliği döndürür.
+Başarılı istek `201` ve kimliği döndürür.
 
 ```json
 {
@@ -31,9 +31,9 @@ Başarılı yanıt `201` ve kimliği döndürür.
 }
 ```
 
-`status` değeri `ready` olduğunda kimlik bir çalıştırmada kullanılabilir.
+`status` değeri `ready` olduğunda çalıştırma bu kimliği kabul eder.
 
-Kimliği, modelin bu girdi için kullandığı alana koyun. Aşağıdaki örnekte MiniMax H3 bu alanı `first_frame` olarak adlandırır.
+Kimliği, modelin bu girdi için kullandığı alana ekleyin. Aşağıdaki örnekte MiniMax H3 bu alanı `first_frame` olarak adlandırır.
 
 ```bash
 curl -X POST https://api.protoface.com/v1/run/minimax/minimax-h3 \
@@ -50,11 +50,11 @@ curl -X POST https://api.protoface.com/v1/run/minimax/minimax-h3 \
 
 Alan adları modele göre değişir. `GET /v1/models/{model_id}` bu alanları listeler.
 
-Yüklemeler üç nedenle başarısız olabilir. Boş dosya `error.code: "asset.empty"` döndürür. Boyut sınırını aşan dosya `error.code: "asset.too_large"` döndürür. Protoface tarafından desteklenmeyen bir medya türü `error.code: "asset.media_type_unsupported"` döndürür.
+Yükleme üç nedenle başarısız olabilir. Boş dosya `error.code: "asset.empty"` hatasını döndürür. Boyut sınırını aşan dosya `error.code: "asset.too_large"` hatasını döndürür. Protoface'ın desteklemediği medya türü ise `error.code: "asset.media_type_unsupported"` hatasını döndürür.
 
 ## Varlıkları yönetme
 
-Varlıklar, `limit` ve `starting_after` parametreleriyle çalıştırmalar gibi sayfalanır. Bir varlığı incelemek için getirebilir, ham baytlarını `/content` üzerinden alabilir veya silebilirsiniz. Silinen varlık gelecekteki çalıştırmalarda kullanılamaz; geçmiş kayıtlar olduğu gibi kalır.
+Varlıklar, çalıştırmalar gibi `limit` ve `starting_after` parametreleriyle sayfalanır. Bir varlığı incelemek için getirebilir, ham baytlarını `/content` yolundan alabilir veya silebilirsiniz. Silinen varlık gelecekteki çalıştırmalarda kullanılamaz; geçmiş kayıtlar değişmeden kalır.
 
 ```bash
 curl "https://api.protoface.com/v1/assets?limit=20" \

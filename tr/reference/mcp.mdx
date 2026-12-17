@@ -1,31 +1,34 @@
 ---
-title: "MCP sunucusu"
+title: "MCP Sunucusu"
 description: "Codex, Claude Code veya Cursor ile barındırılan uzak MCP ya da yerel stdio üzerinden medya oluşturun."
 ---
 
-Protoface, medya oluşturma API'si için bir MCP sunucusunu iki şekilde sunar:
+Protoface, medya oluşturma API'si için iki şekilde bir MCP sunucusu sunar:
 
 - **Barındırılan uzak MCP (`https://api.protoface.com/mcp`)** — Streamable HTTP,
-  yerel kurulum gerektirmez. Salt okunur keşif ve fiyatlandırma araçları API
-  anahtarı olmadan çalışır; oluşturma çalıştırmaları ve hesap araçları için
-  `Authorization: Bearer sk_live_…` gönderin.
+  yerel kurulum gerekmez. Salt okunur keşif ve fiyatlandırma araçları API
+  anahtarı olmadan çalışır; oluşturma istekleri ve hesap araçları için
+  `Authorization: Bearer sk_live_…` iletin.
 - **Yerel stdio MCP (`uvx protoface-mcp@latest`)** — makinenizde çalışır
-  (Python 3.10+) ve yerel diske yönelik `upload_asset` ile `download_asset`
-  araçlarını ekler.
+  (Python 3.10+) ve yerel diskteki dosyalar için `upload_asset` ile
+  `download_asset` araçlarını ekler.
 
-Her ikisi de modelleri, çalıştırmaları, fiyatlandırmayı ve hesap kotasını kapsar.
-Gerçek zamanlı oturumlar ve avatarlar ayrı API'lerdir ve bu kapsama dahil değildir.
+Her ikisi de medya modellerini, istekleri, fiyatlandırmayı ve hesap kotasını
+kapsar. Protoface dil modeli üzerinde bir kodlama aracısı çalıştırmak için
+[LLM Hızlı Başlangıç](/tr/guides/llm-inference#connect-a-coding-agent) bölümündeki
+yönergeleri izleyerek LLM API'sine bağlayın.
+Realtime oturumları ve avatarlar kendi API'lerini kullanır.
 
-## Barındırılan uzak MCP (yerel kurulum gerekmez)
+## Barındırılan Uzak MCP (Yerel Kurulum Gerekmez)
 
 Barındırılan Streamable-HTTP uç noktasını `https://api.protoface.com/mcp`
-üzerinden kullanın (keşif kartı: `https://api.protoface.com/.well-known/mcp/server-card.json`).
+kullanın (keşif kartı: `https://api.protoface.com/.well-known/mcp/server-card.json`).
 Salt okunur araçlar (`list_models`, `get_model`, `get_pricing`,
 `list_billing_plans`, `get_status`) API anahtarı olmadan çalışır.
 
-Çalıştırma göndermek veya hesap kotası ve kullanımını okumak için
+İstek göndermek veya hesap kotası ve kullanımını okumak için
 [dashboard](https://app.protoface.com) üzerinden bir anahtar alın ve oluşturma
-sırasında gösterilen tam gizli değeri dışa aktarın (anahtar listesindeki kısa
+sırasında gösterilen tam gizli anahtarı dışa aktarın (anahtar listesindeki kısa
 kimliği değil):
 
 ```bash
@@ -60,18 +63,18 @@ codex mcp add protoface --url https://api.protoface.com/mcp \
 
 </CodeGroup>
 
-Yalnızca kimlik doğrulaması gerektirmeyen model kataloğu ve fiyatlandırma
-keşiflerini kullanmak istiyorsanız `--header` / `--bearer-token-env-var` / `headers`
-seçeneğini belirtmeyin.
+Kimlik doğrulaması olmadan yalnızca model kataloğunu ve fiyatlandırmayı keşfetmek
+istiyorsanız `--header` / `--bearer-token-env-var` / `headers` seçeneğini
+kullanmayın.
 
-## Yerel stdio MCP (`uvx protoface-mcp@latest`)
+## Yerel Stdio MCP (`uvx protoface-mcp@latest`)
 
 Aracınızın yerel dosyaları yüklemesini (`upload_asset`) veya oluşturulan medyayı
-doğrudan diske kaydetmesini (`download_asset`) istiyorsanız yerel stdio sunucusunu
-kullanın. [uv](https://docs.astral.sh/uv/) gerekir (Python 3.10+).
-`PROTOFACE_API_KEY`, salt okunur keşif (`list_models`, `get_model`,
-`list_billing_plans`, `get_status`) için isteğe bağlıdır; çalıştırmalar, varlıklar
-ve kota için gereklidir.
+doğrudan diske kaydetmesini (`download_asset`) istiyorsanız yerel stdio
+sunucusunu kullanın. [uv](https://docs.astral.sh/uv/) (Python 3.10+) gerekir.
+Salt okunur keşif (`list_models`, `get_model`, `list_billing_plans`,
+`get_status`) için `PROTOFACE_API_KEY` isteğe bağlıdır; istekler, varlıklar ve
+kota için gereklidir.
 
 Otomatik kurulum için bunu aracınıza yapıştırın:
 
@@ -82,7 +85,7 @@ which is already set in my shell. Register it under the name "protoface"
 at user scope, then call its list_models tool to confirm it works.
 ```
 
-Ya da tek komut çalıştırın:
+Ya da tek bir komut çalıştırın:
 
 <CodeGroup>
 
@@ -109,9 +112,9 @@ claude mcp add --scope user --env PROTOFACE_API_KEY="$PROTOFACE_API_KEY" protofa
 
 </CodeGroup>
 
-`@latest`, MCP sunucusu her başladığında yayımlanmış en yeni sürümü denetler.
+MCP sunucusu her başlatıldığında `@latest` yayımlanmış en yeni sürümü denetler.
 Mevcut bir kurulumda komut bağımsız değişkenini `protoface-mcp` yerine
-`protoface-mcp@latest` yapın ve MCP bağlantısını yeniden başlatın.
+`protoface-mcp@latest` olarak değiştirin ve MCP bağlantısını yeniden başlatın.
 
 Aracıyı yeniden başlatın, ardından şunu sorun:
 
@@ -119,20 +122,20 @@ Aracıyı yeniden başlatın, ardından şunu sorun:
 List the Protoface models and my credit balance.
 ```
 
-## Skill'i ekleme
+## Skill'i Ekleme
 
-Sunucu araçları sunar. Eşlik eden skill (`protoface-media`), Codex, Claude Code,
-Cursor ve diğer Agent Skills istemcilerinde aracı hangi sırayla çağıracağını
-belirtir.
+Sunucu araçları sunar. Yardımcı skill (`protoface-media`), Codex, Claude Code,
+Cursor ve diğer Agent Skills istemcilerinde bu araçların çağrılacağı kesin
+sırayı aracıya bildirir.
 
-[`protoface-ai/agent-skills`](https://github.com/protoface-ai/agent-skills) deposundan
-tek komutla yükleyin:
+[`protoface-ai/agent-skills`](https://github.com/protoface-ai/agent-skills)
+üzerinden tek bir komutla yükleyin:
 
 ```bash
 npx skills add protoface-ai/agent-skills
 ```
 
-Ya da `SKILL.md` dosyasını istemcinize uygun yola elle kaydedin:
+Ya da `SKILL.md` dosyasını istemciniz için belirtilen yola elle kaydedin:
 
 | İstemci | Yol |
 | --- | --- |
@@ -197,7 +200,7 @@ Media generation only. Realtime sessions, avatars, and embeds are separate
 APIs; send the user to https://docs.protoface.com rather than improvising.
 ```
 
-## Örnek istemler
+## Örnek İstemler
 
 ```text
 Compare Seedance 2.5, Kling 4, and Wan 3.0 720p prices on Protoface.
@@ -224,28 +227,28 @@ How many credits do I have left, and what did I spend this month?
 | Grup | Araçlar | Kimlik doğrulama | Aktarım |
 | --- | --- | --- | --- |
 | Modeller ve fiyatlandırma | `list_models`, `get_model`, `get_pricing` (barındırılan) | İsteğe bağlı | Barındırılan ve yerel |
-| Çalıştırmalar | `submit_run`, `get_run_status`, `get_run`, `cancel_run`, `list_runs`, `list_run_events` | Gerekli | Barındırılan ve yerel |
+| İstekler | `submit_run`, `get_run_status`, `get_run`, `cancel_run`, `list_runs`, `list_run_events` | Gerekli | Barındırılan ve yerel |
 | Varlıklar | `upload_asset`, `list_assets`, `get_asset`, `download_asset`, `delete_asset` | Gerekli | Yalnızca yerel stdio |
-| Hesap | `list_billing_plans`, `get_status` (isteğe bağlı kimlik doğrulama); `get_quota_limits`, `get_usage_summary` (gerekli) | Karma | Barındırılan ve yerel |
+| Hesap | `list_billing_plans`, `get_status` (isteğe bağlı kimlik doğrulama); `get_quota_limits`, `get_usage_summary` (zorunlu) | Değişken | Barındırılan ve yerel |
 
-Her araç, [API Reference](/api-reference/index) içindeki tek bir uç noktaya karşılık gelir.
-`submit_run`, çalıştırma kabul edildiğinde kredi tahminini ayırır. Çalıştırma
-başladıktan sonra iletilen iptal, yapılan işin ücretini iade etmez.
-Yüklemeler dosya başına 100 MB ile sınırlıdır.
+Her araç, [API Referansı](/api-reference/index) içindeki tek bir uç noktaya
+karşılık gelir. `submit_run`, istek kabul edildiğinde tahmini kredi tutarını
+bloke eder. İstek başladıktan sonra ulaşan iptal, yapılan iş için geri ödeme
+sağlamaz. Yüklemeler dosya başına 100 MB ile sınırlıdır.
 
-## Sorun giderme
+## Sorun Giderme
 
 | Belirti | Çözüm |
 | --- | --- |
-| `PROTOFACE_API_KEY is not set` | Aracıyı başlatan kabukta anahtarı dışa aktarın ve ardından aracıyı yeniden başlatın. Salt okunur keşif araçları anahtar olmadan da çalışır. |
-| `[missing_authorization]` | İstemci, ayrıştırılabilir bir `Authorization: Bearer sk_live_…` başlığı göndermedi. Barındırılan MCP için yapılandırılmış başlığı denetleyin; yerel stdio için aracıyı başlatan kabukta tam anahtarı dışa aktarın (ve kayıtlı `--env` kaydını güncelleyin), ardından yeniden başlatın. [Authentication](/tr/guides/authentication#troubleshoot-authentication) bölümüne bakın. |
-| `[api_key.unknown]` | Belirteç başlık ayrıştırmasını geçti ancak hiçbir anahtarla eşleşmedi. Kaydedilmiş tam gizli değeri ve MCP yapılandırmasındaki anahtar değerini denetleyin. |
-| `[api_key.revoked]` | Anahtar iptal edilmiş. [Dashboard](https://app.protoface.com) üzerinden etkin bir anahtar yapılandırın ve aracıyı yeniden başlatın. |
-| `[api_key.expired]` | Süresi dolmamış bir anahtar yapılandırın ve aracıyı yeniden başlatın. |
+| `PROTOFACE_API_KEY is not set` | Aracıyı başlatan kabukta anahtarı dışa aktarın, ardından aracıyı yeniden başlatın. Salt okunur keşif araçları anahtar olmadan da çalışır. |
+| `[missing_authorization]` | İstemci, ayrıştırılabilir bir `Authorization: Bearer sk_live_…` başlığı göndermedi. Barındırılan MCP için yapılandırılan başlığı denetleyin; yerel stdio için aracıyı başlatan kabukta tam anahtarı dışa aktarın (ve kayıtlı `--env` ayarını güncelleyin), ardından yeniden başlatın. [Kimlik doğrulama](/tr/guides/authentication#troubleshoot-authentication) bölümüne bakın. |
+| `[api_key.unknown]` | Belirteç başlık ayrıştırmasını geçti ancak hiçbir anahtarla eşleşmedi. Kaydedilen tam gizli anahtarı ve MCP yapılandırmasındaki anahtar değerini denetleyin. |
+| `[api_key.revoked]` | Anahtar iptal edildi. [dashboard](https://app.protoface.com) üzerinden etkin bir anahtar yapılandırın, ardından aracıyı yeniden başlatın. |
+| `[api_key.expired]` | Süresi dolmamış bir anahtar yapılandırın, ardından aracıyı yeniden başlatın. |
 | `[api_key.environment]` | `https://api.protoface.com` ile bir dashboard anahtarı kullanın. `PROTOFACE_BASE_URL` geçersiz kılmasını denetleyin. |
-| `[org.suspended]` | Hesap askıya alınmış. |
-| `[api_key.scope_required]` | Anahtarın `runs:read` ve `runs:write` kapsamlarına ihtiyacı var. [Authentication](/tr/guides/authentication) bölümüne bakın. |
-| `[model.not_found]` | `list_models` çağrısını yapın; kimlikler tam eşleşmelidir ve katalog değişebilir. |
-| `[connection_error]` | Makineniz ile API arasında ağ sorunu var. [Durum sayfasını](https://status.protoface.com) denetleyin. |
-| Çalıştırma `queued` durumunda kalıyor | `queue_position`, önündeki çalıştırmaların sayısını gösterir. Yoklamaya devam edin; yeniden göndermeyin. |
-| Diğer `[code]` | Kimlik doğrulama hataları için [Authentication codes](/tr/reference/errors#authentication-codes), belgelenen diğer kodlar için [Errors](/tr/reference/errors) bölümüne bakın. |
+| `[org.suspended]` | Hesap askıya alındı. |
+| `[api_key.scope_required]` | Anahtar için `runs:read` ve `runs:write` izinleri gerekir. [Kimlik doğrulama](/tr/guides/authentication) bölümüne bakın. |
+| `[model.not_found]` | `list_models` çağrısını yapın; kimlikler birebir eşleşmelidir ve katalog değişebilir. |
+| `[connection_error]` | Makineniz ile API arasında ağ sorunu var. [Durum](https://status.protoface.com) sayfasını denetleyin. |
+| İstek `queued` durumunda kalıyor | `queue_position`, sırada önünde bulunan istekleri sayar. Durumu sorgulamaya devam edin; yeniden göndermeyin. |
+| Diğer `[code]` hataları | Kimlik doğrulama hataları için [Kimlik doğrulama kodları](/tr/reference/errors#authentication-codes), belgelenen diğer kodlar için [Hatalar](/tr/reference/errors) bölümüne bakın. |

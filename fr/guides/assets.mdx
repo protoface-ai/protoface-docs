@@ -1,16 +1,16 @@
 ---
 title: "Ressources"
-description: "Téléversez un fichier une fois et réutilisez-le pour plusieurs générations."
+description: "Importez un fichier une seule fois et réutilisez-le dans plusieurs générations."
 ---
 
-Un fichier de ressource est un fichier que vous téléversez une fois, puis transmettez à n’importe quelle génération avec son ID `asset_...`.
+Un asset est un fichier que vous importez une seule fois, puis transmettez à n’importe quelle génération à l’aide de son ID `asset_...`.
 
-Les exécutions terminées renvoient un `asset_id` pour chaque fichier produit. Vous pouvez donc enchaîner les générations sans télécharger d’abord le résultat.
+Les exécutions terminées renvoient un `asset_id` pour chaque fichier en sortie. Vous pouvez donc enchaîner les générations sans télécharger d’abord le résultat.
 
-## Téléverser
+## Importer un fichier
 
-`POST /v1/assets` attend des données `multipart/form-data` contenant `file` et `modality`.
-La taille des fichiers téléversés est limitée à 100 MB. Les formats image, audio, vidéo, JSON et les artefacts de modèle binaires sont acceptés. `schema_uri` et `duration_ms` sont des champs de formulaire facultatifs.
+`POST /v1/assets` accepte des données `multipart/form-data` contenant `file` et `modality`.
+La taille des fichiers importés est limitée à 100 MB. Les types acceptés sont les images, l’audio, la vidéo, le JSON et les artefacts de modèles binaires. `schema_uri` et `duration_ms` sont des champs de formulaire facultatifs.
 
 ```bash
 curl -X POST https://api.protoface.com/v1/assets \
@@ -19,7 +19,7 @@ curl -X POST https://api.protoface.com/v1/assets \
   -F "modality=image"
 ```
 
-En cas de succès, l’API renvoie `201` et l’ID.
+En cas de réussite, la réponse renvoie `201` et l’ID.
 
 ```json
 {
@@ -32,9 +32,9 @@ En cas de succès, l’API renvoie `201` et l’ID.
 }
 ```
 
-Une exécution accepte l’ID lorsque `status` indique `ready`.
+Une exécution peut utiliser l’ID dès que `status` indique `ready`.
 
-L’ID doit être placé dans le champ utilisé par le modèle pour cette entrée. Dans l’exemple ci-dessous, MiniMax H3 utilise le champ `first_frame`.
+L’ID doit être renseigné dans le champ utilisé par le modèle pour cette entrée. Dans l’exemple ci-dessous, MiniMax H3 utilise le champ `first_frame`.
 
 ```bash
 curl -X POST https://api.protoface.com/v1/run/minimax/minimax-h3 \
@@ -49,13 +49,13 @@ curl -X POST https://api.protoface.com/v1/run/minimax/minimax-h3 \
   }'
 ```
 
-Les noms des champs varient selon le modèle. `GET /v1/models/{model_id}` les répertorie.
+Les noms de champ varient selon le modèle. `GET /v1/models/{model_id}` les répertorie.
 
-Les téléversements échouent pour trois raisons. Un fichier vide renvoie `error.code: "asset.empty"`. Un fichier dépassant la limite de taille renvoie `error.code: "asset.too_large"`. Un type de média non pris en charge par Protoface renvoie `error.code: "asset.media_type_unsupported"`.
+Les imports échouent pour trois raisons. Un fichier vide renvoie `error.code: "asset.empty"`. Un fichier dépassant la taille maximale renvoie `error.code: "asset.too_large"`. Un type de média non pris en charge par Protoface renvoie `error.code: "asset.media_type_unsupported"`.
 
-## Gérer les ressources
+## Gérer les assets
 
-La pagination des ressources fonctionne comme celle des exécutions, avec `limit` et `starting_after`. Récupérez une ressource pour l’inspecter, lisez ses octets bruts depuis `/content` ou supprimez-la. Sa suppression la rend indisponible pour les exécutions futures, sans modifier les enregistrements historiques.
+La pagination des assets fonctionne comme celle des exécutions, avec `limit` et `starting_after`. Récupérez un asset pour l’inspecter, obtenez ses octets bruts via `/content` ou supprimez-le. Sa suppression le rend indisponible pour les exécutions futures, sans modifier les données historiques.
 
 ```bash
 curl "https://api.protoface.com/v1/assets?limit=20" \

@@ -1,61 +1,92 @@
 ---
 title: "Créditos e limites"
-description: "Entenda as reservas de créditos, os limites de concorrência e as restrições de sessão da API Protoface."
+description: "Entenda a cobrança por tokens, as reservas de créditos, a concorrência e os limites de taxa das APIs Media e LLM e do Realtime."
 ---
 
-O uso da API é cobrado em créditos no valor de $0.01 cada. As tarifas por modelo estão em
+O uso da API é cobrado em créditos, cada um no valor de $0.01. As tarifas por modelo estão em
 [protoface.com/pricing](https://www.protoface.com/pricing).
 
-`GET /v1/billing/plans` retorna os limites publicados dos planos, e
-`GET /v1/billing/quota` mostra como sua conta se compara a eles.
-`balance_credits` é o total disponível para gastos, e `can_start_session`
-considera esse saldo e sua concorrência.
+Esta página aborda a Media API, a LLM API e o Realtime. Cada um tem seus próprios
+limites de concorrência e de taxa.
 
-## Inferência de modelos
+Em `api.protoface.com`, `GET /v1/billing/plans` retorna os limites publicados dos planos do Realtime. `GET /v1/billing/quota` retorna seu saldo de créditos e a cota de sessões. `balance_credits` é o total disponível para gastos, e `can_start_session`
+leva em conta esse saldo e sua concorrência no Realtime.
 
-Uma geração reserva `credit_estimate.maximum_reserved_credits` do seu saldo
-antecipadamente. Uma execução concluída é cobrada por esse valor, e uma
+## Media API
+
+Uma geração reserva antecipadamente do seu saldo o valor de
+`credit_estimate.maximum_reserved_credits`. Uma execução concluída é cobrada nesse valor, e uma
 execução com falha libera a reserva.
 
-O cancelamento antes do início da execução libera a reserva. O cancelamento
-após o início cobra o valor total reservado. Uma solicitação rejeitada
-imediatamente pelo Protoface não reserva créditos.
+Cancelar antes do início da execução libera a reserva. Cancelar depois
+que ela começa cobra o valor total reservado. Uma solicitação que o Protoface rejeita
+imediatamente não reserva nada.
 
 ### Concorrência
 
 Concorrência é o número máximo de tarefas que podem ser executadas
-simultaneamente. O valor ativo de Monthly Top Up determina sua concorrência.
-Tarefas adicionais entram na fila até que uma tarefa em execução seja concluída.
+simultaneamente. Seu valor ativo de Monthly Top Up determina sua concorrência.
+As tarefas adicionais entram na fila até que uma tarefa em execução seja concluída.
 
 | Valor de Monthly Top Up | Concorrência |
 | --- | --- |
-| Desativado, sem pagamento qualificável | 1 |
-| Desativado, com pagamento qualificável | 3 |
+| Desativado, sem pagamento qualificado | 1 |
+| Desativado, com pagamento qualificado | 3 |
 | \$100–\$499.99 | 10 |
 | \$500–\$999.99 | 20 |
 | \$1,000–\$1,999.99 | 30 |
 | \$2,000–\$2,999.99 | 40 |
 | \$3,000 | 50 |
 
-Sem um Monthly Top Up ativo, um pagamento qualificável é uma compra de
-créditos não reembolsada ou uma fatura paga dos últimos 30 dias, ou uma
-fatura paga referente ao período de cobrança atual.
+Sem um Monthly Top Up ativo, um pagamento qualificado é uma compra de créditos não reembolsada
+ou uma fatura paga nos últimos 30 dias, ou uma fatura paga
+que cubra o período de cobrança atual.
 
 Usuários que não são enterprise podem ter no máximo **5,000 solicitações em andamento**
-(combinando solicitações na fila e em execução). Os limites de enterprise são
-acordados separadamente. Atingir o limite de solicitações em andamento retorna `429` com
+(combinando as que estão na fila e as que estão em execução). Os limites enterprise são acordados separadamente.
+Atingir o limite de solicitações em andamento retorna `429` com
 `error.code: "run.concurrency_exceeded"`.
 
-O envio de execuções também tem um limite separado de 60 por minuto por chave,
-e excedê-lo retorna `429` com `error.code: "run.rate_limited"`.
+O envio de execuções tem um limite separado de 60 por minuto por chave, e
+ultrapassá-lo retorna `429` com `error.code: "run.rate_limited"`.
 
 Precisa de limites maiores? [Fale conosco](https://protoface.com/enterprise?utm_source=docs&utm_medium=referral&utm_campaign=enterprise&utm_content=reference-quotas).
 
-## Sessões Realtime
+## LLM API {#llm-inference}
 
-Seu plano define a duração de cada sessão e — exceto no Scale — quantas
-sessões você pode executar ao mesmo tempo. Cada resposta de sessão inclui os
-limites efetivos daquela sessão.
+O uso da LLM é cobrado por tokens de entrada, entrada em cache e saída. As tarifas atuais
+estão no catálogo de modelos da LLM em `https://llm.protoface.com/v1/models`
+e em [Preços dos modelos](https://protoface.com/pricing). Tokens de raciocínio
+contam como tokens de saída. O uso é contabilizado em frações de centavo e
+liquidado com o mesmo saldo de créditos; os valores inferiores a um centavo são acumulados.
+
+Faça uma recarga de créditos ou pague um plano para liberar o acesso à LLM API.
+As solicitações reservam saldo suficiente para a entrada estimada e o limite de saída solicitado.
+Defina `max_tokens` ou `max_output_tokens` para limitar cada turno.
+Respostas interrompidas ainda podem gerar cobranças por tokens.
+
+Os limites da conta da LLM são separados dos limites de execução de mídia. Todas as chaves de API
+em uma conta compartilham estes limites:
+
+| Monthly Top Up | Solicitações simultâneas | Solicitações/min | Solicitações de pico/s |
+| --- | --- | --- | --- |
+| Abaixo de \$500 ou desativado | 60 | 3,600 | 100 |
+| \$500–\$1,999.99 | 80 | 4,800 | 140 |
+| \$2,000 ou mais | 160 | 9,600 | 280 |
+
+Os limites enterprise são acordados separadamente. Atingir um limite retorna `429` com
+`org_concurrency_exceeded` ou `org_rate_limit_exceeded`.
+
+`context_length` e `max_output_tokens` de cada modelo definem os limites de tokens.
+Uma solicitação que os exceda é rejeitada. Consulte
+[Início rápido da LLM](/pt/guides/llm-inference) e
+[Códigos de erro da LLM](/pt/reference/errors#llm-error-codes).
+
+## Sessões do Realtime
+
+Seu plano define a duração de cada sessão e — exceto no Scale —
+o número de sessões que você pode executar simultaneamente. A resposta de cada sessão inclui
+os limites efetivos daquela sessão.
 
 | Plano | Sessões simultâneas | Duração máxima da sessão |
 | --- | --- | --- |
@@ -64,43 +95,42 @@ limites efetivos daquela sessão.
 | Launch | 10 | 20 minutos |
 | Scale | Sem limite* | 60 minutos |
 
-*Sem limite significa que não há um teto artificial para o número de sessões
-simultâneas. Ainda se aplicam os limites de capacidade e os limites técnicos
-do sistema; sem limite não significa concorrência garantida.
+*Sem limite significa que não há um teto artificial para sessões simultâneas. Os limites de rampa e
+os limites técnicos do sistema ainda se aplicam; sem limite não significa
+concorrência garantida.
 
-Nos planos com limite, exceder a concorrência retorna `429` com
+Nos planos com limite, ultrapassar a concorrência retorna `429` com
 `error.type: "quota_exceeded"` e `error.code: "concurrent_sessions"`.
 
-O início de sessões é limitado pela taxa de ramp-up em todos os planos para
-evitar abusos (veja abaixo o limite de criação); isso afeta apenas a velocidade
-do ramp-up, não o limite total de concorrência. Se a produção atingir os
-limites de ramp-up com frequência,
-[fale conosco](https://protoface.com/enterprise?utm_source=docs&utm_medium=referral&utm_campaign=enterprise&utm_content=reference-quotas) para discutir limites de ramp-up
-maiores.
+O início de sessões está sujeito a limites de taxa de rampa em todos os planos para evitar abuso (consulte
+abaixo o limite de criação); isso afeta apenas a velocidade de aumento da atividade, não seu
+limite total de concorrência. Se a produção atingir frequentemente os limites de rampa,
+[entre em contato conosco](https://protoface.com/enterprise?utm_source=docs&utm_medium=referral&utm_campaign=enterprise&utm_content=reference-quotas) para discutir limites de rampa
+mais altos.
 
 | Limite | Padrão |
 | --- | --- |
-| Tempo limite de inatividade | 30 segundos sem áudio de entrada, configurável de 1 a 600 |
+| Tempo limite de inatividade | 30 segundos sem áudio recebido, configurável de 1 a 600 |
 | Tamanho dos metadados | 8 KB |
-| Limite de criação | 4 solicitações por minuto por organização |
+| Limite de taxa de criação | 4 solicitações por minuto por organização |
 | Janela de idempotência | 24 horas |
 
 Se você enviar `max_duration_seconds`, o Protoface aplica o menor valor entre
-o da solicitação e o limite do seu plano.
+sua solicitação e o limite do seu plano.
 
-Para o planejamento inicial de capacidade, divida o número de usuários ativos
-por dia por 250 para estimar as sessões simultâneas.
+Para planejar a capacidade inicial, divida o número de usuários ativos diários por 250 para estimar
+as sessões simultâneas.
 
-## Créditos Realtime
+## Créditos do Realtime
 
-O tempo de sessão é arredondado para o minuto mais próximo, à razão de um
-crédito por minuto. Se seu saldo estiver zerado, a criação da sessão retorna
-`402` com `error.code: "insufficient_credit_balance"`. Os créditos mensais
-gratuitos não são acumulados. Os créditos comprados são acumulados e não expiram.
+O tempo de sessão é arredondado para cima até o minuto mais próximo, a um crédito por minuto.
+Se seu saldo estiver zerado, a criação da sessão retorna `402` com
+`error.code: "insufficient_credit_balance"`. Os créditos mensais gratuitos não
+são acumulados. Os créditos comprados são acumulados e não expiram.
 
 ## Chaves de metadados
 
-`metadata` é um JSON controlado pelo cliente com duas reservas. As chaves de
-sessão que começam com `_avatar.` são gerenciadas pelo Protoface e reservadas
-para uso direcionado pelo suporte. As chaves de execução de modelo que começam
-com `protoface_` são rejeitadas.
+`metadata` é um JSON controlado pelo cliente com duas reservas. As chaves de sessão
+que começam com `_avatar.` são gerenciadas pelo Protoface e reservadas
+para uso direcionado pelo suporte. As chaves de execução de modelo que começam com `protoface_` são
+rejeitadas.

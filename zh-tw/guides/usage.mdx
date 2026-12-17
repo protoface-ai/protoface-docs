@@ -1,40 +1,60 @@
 ---
 title: "用量"
-description: "依日期、操作和使用介面查看帳戶層級的支出。"
+description: "追蹤媒體與 Realtime 支出，以及 LLM 輸入、快取與輸出 Token 數量和精確用量成本。"
 ---
 
-`GET /v1/usage` 會回傳某個月份或自訂期間的帳戶層級總額，且只計入已結算的工作。資料會晚於進行中的工作階段，因此請勿用於即時工作階段控制。若要查看單一執行中工作階段的用量，請改讀取工作階段物件上的 `usage`。
+`GET /v1/usage` 會傳回帳戶層級在某個月份或自訂範圍內已結算的點數總額，只計入已結算的工作。資料會落後於進行中的工作階段，因此請勿用於即時工作階段控制。若要查詢單一執行中工作階段，請改讀取工作階段物件上的 `usage`。
 
-## 當月
+## 本月
 
 ```bash
 curl "https://api.protoface.com/v1/usage?period=current_month" \
   -H "Authorization: Bearer $PROTOFACE_API_KEY"
 ```
 
-`period` 接受 `current_month` 或 `previous_month`，且不能與 `period_start` 和 `period_end` 一起使用。
+`period` 接受 `current_month` 或 `previous_month`，且不能與 `period_start` 和 `period_end` 同時使用。
 
 | 欄位 | 說明 |
 | --- | --- |
-| `period_start` / `period_end` | 總額涵蓋的期間 |
-| `credits_charged` | 期間內已結算的點數 |
-| `by_operation` | 各計費操作的點數，例如 `video.general` |
+| `period_start` / `period_end` | 統計總額涵蓋的時間範圍 |
+| `credits_charged` | 此時間範圍內已結算的點數 |
+| `by_operation` | 各計費作業的點數，例如 `video.general` |
 | `by_billing_surface` | 依使用介面拆分的點數，例如 `api` 和 `studio` |
-| `daily_credits_by_billing_surface` | 相同的拆分方式，按日計算 |
+| `daily_credits_by_billing_surface` | 相同的拆分方式，按日曆日統計 |
 | `by_quality` | 各品質等級的點數 |
-| `recent_charges` | 構成總額的個別費用 |
-| `billable_seconds` / `sessions` | 即時工作階段時間與數量 |
-| `by_speech_billing_mode` | 依語音計費模式拆分的即時點數 |
-| `by_embed` | 各嵌入項目的即時點數 |
+| `recent_charges` | 組成總額的個別扣款 |
+| `billable_seconds` / `sessions` | Realtime 工作階段的時間與數量 |
+| `by_speech_billing_mode` | 依語音計費模式拆分的 Realtime 點數 |
+| `by_embed` | 各嵌入項目的 Realtime 點數 |
 
-每日彙總以 UTC 為準；若要指定時區，請傳入 `time_zone`，並使用 IANA 時區名稱，例如
-`America/Los_Angeles`。
+每日資料桶預設使用 UTC；傳入 IANA 時區名稱（例如 `America/Los_Angeles`）可指定其他時區。
 
-## 自訂期間
+## 自訂範圍
 
 ```bash
 curl "https://api.protoface.com/v1/usage?period_start=2026-06-01T00:00:00Z&period_end=2026-07-01T00:00:00Z" \
   -H "Authorization: Bearer $PROTOFACE_API_KEY"
 ```
 
-兩個邊界都使用 ISO-8601 UTC 格式；`period_start` 為包含邊界，`period_end` 為不包含邊界。
+兩個界限皆為 ISO-8601 UTC 格式，`period_start` 包含在範圍內，`period_end` 則不包含。
+
+## LLM 用量 {#llm-usage}
+
+透過帳戶 API `api.protoface.com` 上的 `GET /v1/usage/llm`，讀取 LLM Token 用量與成本。[用量儀表板](https://app.protoface.com/usage)會顯示相同的 Token、模型和支出明細。受限範圍的金鑰需要具備 `runs:read` 權限。
+
+```bash
+curl "https://api.protoface.com/v1/usage/llm?period=current_month" \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+| 欄位 | 說明 |
+| --- | --- |
+| `summary` | 請求數、輸入、快取輸入、輸出、Token 總數及成本 |
+| `daily` / `models` / `daily_models` | 按日、按模型，以及按日與模型彙總的總額 |
+| `unsettled` | 尚未記入點數帳本的目前用量，與所選期間無關 |
+| `recent_calls` | 請求 ID、模型 ID、Token 數量、成本、狀態及時間資訊 |
+| `next_cursor` | 用於取得下一頁近期請求的游標 |
+
+`prompt_tokens` 包含快取輸入。`output_tokens` 包含推理 Token。`cost_micros` 是以百萬分之一美元為單位記錄的成本：除以 1,000,000 即可換算為 USD。`cache_savings_micros` 使用歷史零售費率；`cache_savings_missing_requests` 則計算未記錄費率的呼叫數。回應不包含提示詞和完成內容。
+
+期間依據 `recorded_at` 計算；若有資料，`request_started_at` 會提供實際開始時間。若要查詢固定範圍，請同時提供 `period_start` 和 `period_end`，而非使用 `period`。開始分頁前，請先從第一個回應固定這兩個界限，再搭配 `recent_cursor` 傳入 `next_cursor`，並維持相同的 `model_id` 篩選條件。`recent_limit` 接受 1–100。明確指定的時間範圍最長可涵蓋 366 天；`time_zone` 用於控制每日資料桶的時區。

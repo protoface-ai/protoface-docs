@@ -3,10 +3,10 @@ title: "LiveKit Agents"
 description: "Använd Protoface-avatarpluginen i en LiveKit Agents-app."
 ---
 
-Om din röstagent körs med LiveKit Agents är `livekit-plugins-protoface`
+Om din röstagent körs på LiveKit Agents är `livekit-plugins-protoface`
 det snabbaste sättet att lägga till en avatar. Pluginen startar en Protoface-session och ansluter
-avataren till ditt rum som deltagare. Därefter strömmar den agentens ljud
-till avataren.
+avataren till ditt rum som en deltagare, och strömmar sedan agentens ljud
+till den.
 
 LiveKit underhåller och publicerar pluginen och dokumenterar den på
 [docs.livekit.io](https://docs.livekit.io/agents/models/avatar/plugins/protoface/).
@@ -36,10 +36,10 @@ await session.start(
 )
 ```
 
-När pluginen har startats skickar den agentens ljud via en LiveKit
-DataStream adresserad till avatarens deltagare.
+När pluginen har startats dirigeras agentens ljud genom en LiveKit
+DataStream adresserad till avatardeltagaren.
 
-## Hantering av token
+## Tokenhantering
 
 `AvatarSession.start(...)` skapar en kortlivad rumstoken i agentprocessen
 med din LiveKit API-nyckel och hemlighet och skickar den sedan till Protoface
@@ -74,25 +74,25 @@ await avatar.start(
 )
 ```
 
-## Alternativ för AvatarSession
+## AvatarSession-alternativ
 
 | Alternativ | Syfte |
 | --- | --- |
-| `avatar_id` | Avatar som ska renderas. Använd ett ID från kontrollpanelen eller `/v1/avatars`. |
+| `avatar_id` | Avatar som ska återges. Använd ett ID från instrumentpanelen eller `/v1/avatars`. |
 | `api_key` | Protoface API-nyckel. Standardvärdet är `PROTOFACE_API_KEY`. |
 | `api_url` | Protoface API-bas-URL. Standardvärdet är `PROTOFACE_API_URL` eller `https://api.protoface.com`. |
 | `avatar_participant_identity` | LiveKit-identitet för avatardeltagaren. |
-| `avatar_participant_name` | Visningsnamn för avatardeltagaren i LiveKit. |
+| `avatar_participant_name` | LiveKit-visningsnamn för avatardeltagaren. |
 | `max_duration_seconds` | Valfri övre gräns för Protoface-sessionen. |
 | `conn_options` | Alternativ för anslutningstimeout och återförsök i LiveKit Agents. |
 
 ## Session
 
-`avatar.start(...)` skapar en Protoface-session och lägger dess `sess_...`-ID
+`avatar.start(...)` skapar en Protoface-session och anger dess `sess_...`-ID
 på `avatar.session_id`. Sessionen går igenom tillstånden `queued`, `starting`
 och `running`. `first_frame_at` anges när den första bildrutan når
-rummet, och en deltagare med namnet `protoface-avatar-agent` publicerar ljud och
-video dit.
+rummet, och en `protoface-avatar-agent`-deltagare publicerar ljud och
+video i rummet.
 
 ```bash
 curl https://api.protoface.com/v1/sessions/sess_... \
@@ -100,10 +100,10 @@ curl https://api.protoface.com/v1/sessions/sess_... \
 ```
 
 En session avslutas med `await avatar.aclose()` eller `POST /v1/sessions/{id}/end`,
-efter `idle_timeout_seconds` utan inkommande ljud eller när planens
-tidsgräns nås. Standardvärdet för inaktivitet är 30 sekunder, och timern följer
+efter `idle_timeout_seconds` utan inkommande ljud eller när din plans
+tidsgräns nås. Standardvärdet för inaktivitet är 30 sekunder, och timern räknar utifrån
 ljudet som agenten skickar, inte när besökaren slutar prata.
 
 Faktureringen avrundas uppåt till närmaste minut, och `usage.billable_seconds` fastställs
-i efterhand i stället för att uppdateras i realtid.
-[Credits and limits](/sv/reference/quotas) beskriver gränserna.
+i efterhand i stället för att räknas upp i realtid.
+[Credits and Limits](/sv/reference/quotas) beskriver gränserna.

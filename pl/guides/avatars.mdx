@@ -5,11 +5,12 @@ description: "Twórz awatary, wyświetlaj ich listę i używaj ich w sesjach cza
 ---
 
 Każda sesja czasu rzeczywistego korzysta z jednego awatara. Zacznij od awatara standardowego
-`av_stock_001`, aby sprawdzić tworzenie sesji i kierowanie mediów,
-a następnie przełącz się na własny awatar utworzony w panelu lub za pomocą API.
+`av_stock_001`, aby sprawdzić tworzenie sesji i routing multimediów,
+a następnie przełącz się na niestandardowy awatar utworzony z poziomu panelu lub API.
 
-Tworzenie odbywa się asynchronicznie. Prześlij portret w formacie PNG lub JPEG. Awatar musi osiągnąć stan `status: "ready"`, zanim będzie można użyć go w sesji.
-[Obrazy źródłowe](/pl/guides/avatar-source-images) zawierają przykłady portretów, które można przetworzyć, oraz tych, których przetworzyć się nie da.
+Tworzenie jest asynchroniczne. Prześlij portret PNG lub JPEG. Awatar musi osiągnąć stan `status: "ready"`, zanim będzie można użyć go w sesji.
+[Obrazy źródłowe](/pl/guides/avatar-source-images) zawierają przykłady portretów,
+które przechodzą proces tworzenia, oraz tych, które go nie przechodzą.
 
 ## Utwórz awatara {#create-an-avatar}
 
@@ -20,7 +21,7 @@ curl -X POST https://api.protoface.com/v1/avatars \
   -F "name=Demo Avatar"
 ```
 
-Na portrecie powinna być wyraźnie widoczna jedna twarz lub obiekt przypominający twarz, skierowany przodem do aparatu. Unikaj mocnego zasłaniania, skrajnego kadrowania, ostrego oświetlenia i wielu twarzy. Jeśli przetwarzanie zakończy się niepowodzeniem (`"failed"`), przyczyna będzie dostępna w polu `failure_reason`.
+Na portrecie musi być wyraźnie widoczna jedna twarz lub obiekt przypominający twarz, skierowana przodem do kamery. Unikaj silnego zasłonięcia, ekstremalnego kadrowania, ostrego oświetlenia i wielu twarzy. Jeśli tworzenie zakończy się stanem `"failed"`, przyczyna będzie podana w polu `failure_reason`.
 
 ## Wyświetl listę awatarów
 
@@ -48,10 +49,14 @@ from livekit.plugins import protoface
 avatar = protoface.AvatarSession(avatar_id="av_stock_001")
 ```
 
-Awatar uruchamia się przed sesją agenta. Po uruchomieniu `avatar.session_id` zawiera identyfikator sesji Protoface w formacie `sess_...`, a `GET /v1/sessions/{id}` zwraca wartości `status` i `usage`. Zakończ sesję za pomocą `await avatar.aclose()` lub `POST /v1/sessions/{id}/end`.
-[LiveKit Agents](/pl/guides/livekit-agents) zawiera pełny opis wtyczki.
+Awatar uruchamia się przed sesją agenta. Po uruchomieniu
+`avatar.session_id` zawiera identyfikator Protoface `sess_...`, a
+`GET /v1/sessions/{id}` zwraca `status` i `usage`. Zakończ sesję za pomocą
+`await avatar.aclose()` lub `POST /v1/sessions/{id}/end`.
+[LiveKit Agents](/pl/guides/livekit-agents) zawiera pełne omówienie wtyczki.
 
-Jeśli nie używasz wtyczki, przekaż identyfikator awatara w polu `avatar_id` do `POST /v1/sessions`. Strukturę żądania znajdziesz w [dokumentacji API](/api-reference).
+Jeśli nie używasz wtyczki, przekaż identyfikator awatara w polu
+`avatar_id` do `POST /v1/sessions`. Struktura żądania znajduje się w [dokumentacji API](/api-reference).
 
 ## Usuń awatara
 
@@ -60,4 +65,4 @@ curl -X DELETE https://api.protoface.com/v1/avatars/av_... \
   -H "Authorization: Bearer $PROTOFACE_API_KEY"
 ```
 
-Usunięcie własnego awatara usuwa jego obraz źródłowy i wygenerowane zasoby. Wcześniejsze rekordy sesji i użycia pozostają. Awatarów standardowych nie można usuwać.
+Usunięcie niestandardowego awatara usuwa jego obraz źródłowy i wygenerowane zasoby. Wcześniejsze rekordy sesji i użycia pozostają. Awatarów standardowych nie można usuwać.

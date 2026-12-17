@@ -1,19 +1,19 @@
 ---
-title: "推論快速入門"
-sidebarTitle: "快速入門"
-description: "使用 curl、Python 或 JavaScript 產生你的第一支影片。"
+title: "媒體快速入門"
+sidebarTitle: "媒體快速入門"
+description: "使用 curl、Python 或 JavaScript 生成你的第一支影片。"
 ---
 
-在 [控制台](https://app.protoface.com) 建立金鑰。範圍受限的金鑰需要 `runs:write` 才能提交，並需要 `runs:read` 才能擷取。
-[驗證](/zh-tw/guides/authentication) 說明如何撤銷金鑰，以及金鑰應存放的位置。
+在[控制台](https://app.protoface.com)建立金鑰。範圍受限的金鑰需要 `runs:write` 才能提交，並需要 `runs:read` 才能擷取。
+[驗證](/zh-tw/guides/authentication)說明如何撤銷金鑰，以及應將金鑰存放於何處。
 
 ```bash
 export PROTOFACE_API_KEY="sk_live_..."
 ```
 
-## 產生影片
+## 生成影片
 
-將提示詞和模型參數提交至 `/v1/run/{model_id}`。以下範例使用 MiniMax H3，此模型需要以秒為單位的片長、品質等級和長寬比。產生的影片會帶有聲音。
+將提示詞和模型參數提交至 `/v1/run/{model_id}`。以下範例使用 MiniMax H3，參數包括秒數、品質等級和長寬比。生成的影片會包含音訊。
 
 <CodeGroup>
 
@@ -77,7 +77,7 @@ const { id: runId } = await created.json();
 
 </CodeGroup>
 
-回應會傳回 `202` 和執行 ID。生成作業會在背景繼續進行。
+回應會以 `202` 狀態碼傳回執行 ID。生成作業會在背景中繼續執行。
 
 ```json
 {
@@ -96,13 +96,13 @@ const { id: runId } = await created.json();
 }
 ```
 
-`credit_estimate` 是從餘額中暫時保留的額度；如果執行作業沒有產生輸出，這筆額度就會退回。費率會變動，因此請讀取回應中的估算值，而不要將上方的數字寫死。
+`credit_estimate` 是從帳戶餘額中暫扣的金額；若執行作業未產生輸出，這筆金額會退回。費率可能變動，請讀取回應中的估算值，不要將上述數字寫死在程式碼中。
 
-`Idempotency-Key` 可以是你選擇的任何字串；重複傳送相同的值會傳回相同的 `202`，而不會再次生成。
+`Idempotency-Key` 可使用任意字串；重複傳送相同的值時，會傳回相同的 `202`，而不會重複生成。
 
 ## 等待檔案
 
-每秒左右輪詢一次 `status_url`，直到 `status` 變為 `completed`、`failed` 或 `canceled`。此端點會回報狀態，但不會包含檔案。
+每秒左右輪詢一次 `status_url`，直到 `status` 變為 `completed`、`failed` 或 `canceled`。此端點會回報狀態，但不會帶回檔案。
 
 ```bash
 curl https://api.protoface.com/v1/runs/run_.../status \
@@ -120,7 +120,7 @@ curl https://api.protoface.com/v1/runs/run_.../status \
 }
 ```
 
-執行所需時間取決於模型、要求的片長和目前負載。等待期間，`queue_position` 會計算排在前面的執行作業數量。開始後，`progress` 會追蹤作業進度直到完成。完成後擷取執行結果：
+執行所需時間取決於模型、要求的影片長度，以及目前的負載。在等待期間，`queue_position` 會顯示排在前面的執行作業數量。作業開始後，`progress` 會追蹤進度直到完成。完成後擷取執行結果：
 
 ```bash
 curl https://api.protoface.com/v1/runs/run_... \
@@ -153,7 +153,7 @@ curl https://api.protoface.com/v1/runs/run_... \
 
 ## 完整流程
 
-curl 版本使用 [jq](https://jqlang.github.io/jq/) 讀取每個回應中的欄位。
+curl 範例使用 [jq](https://jqlang.github.io/jq/) 從各個回應中讀取欄位。
 
 <CodeGroup>
 
@@ -271,9 +271,8 @@ console.log(body.video.url);
 
 </CodeGroup>
 
-不同模型之間只有本文會有所不同。欄位名稱、預設值和範圍請參閱模型的[目錄項目](/zh-tw/guides/models)。
-[執行作業](/zh-tw/guides/runs) 說明其餘的執行 API。
+不同模型之間只有 request body 會改變。欄位名稱、預設值和範圍請參閱模型的[目錄項目](/zh-tw/guides/models)。[Runs](/zh-tw/guides/runs) 文件說明其餘的執行 API。
 
 ## 失敗
 
-生成失敗時，狀態負載和執行結果都會包含 `error`。請依據 `error.code` 分支處理。超過並行數限制時，會傳回 `429` 和 `run.concurrency_exceeded`。餘額不足時，會傳回 `402` 和 `insufficient_credit_balance`。[錯誤](/zh-tw/reference/errors) 列出其他錯誤。
+生成失敗時，狀態 payload 和執行結果都會包含 `error`。請依據 `error.code` 分支處理。超過並行數限制時，會傳回 `429` 和 `run.concurrency_exceeded`。餘額不足時，會傳回 `402` 和 `insufficient_credit_balance`。[錯誤](/zh-tw/reference/errors)列出其他錯誤。

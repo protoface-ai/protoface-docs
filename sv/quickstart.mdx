@@ -1,7 +1,7 @@
 ---
 title: "Snabbstart för Realtime"
-sidebarTitle: "Snabbstart"
-description: "Lägg till en liveavatar i en LiveKit-agent."
+sidebarTitle: "Snabbstart för Realtime"
+description: "Lägg till en avatar i realtid till en LiveKit-agent."
 ---
 
 <div
@@ -15,16 +15,16 @@ description: "Lägg till en liveavatar i en LiveKit-agent."
 >
   <img
     src="/images/home/welcome-avatar-grid.webp"
-    alt="Protoface-avatarer som visas som videorutor i realtid"
+    alt="Protoface-avatarer visade som videorutor i realtid"
     style={{ display: "block", height: "auto", margin: 0, width: "100%" }}
   />
 </div>
 
-Protoface Realtime omvandlar en agents ljud till liveavatarvideo. Det här
-exemplet använder Gemini Live, och samma avatarflöde gäller för agenter
-som byggs med separata STT-, LLM- och TTS-komponenter. Fler exempel som du
-kan klona och köra finns i
-[snabbstartsarkivet](https://github.com/protoface-ai/protoface-quickstart).
+Protoface Realtime omvandlar en agents ljud till avatarvideo i realtid. Det här
+exemplet använder Gemini Live, och samma avatarflöde gäller för agenter som
+byggts med separata STT-, LLM- och TTS-komponenter. Fler exempel som du kan
+klona och köra finns i
+[snabbstartsrepot](https://github.com/protoface-ai/protoface-quickstart).
 
 ## Förutsättningar
 
@@ -32,7 +32,7 @@ kan klona och köra finns i
   som beskrivs i [Autentisering](/sv/guides/authentication).
 - Ett LiveKit-projekt med `LIVEKIT_URL`, `LIVEKIT_API_KEY` och
   `LIVEKIT_API_SECRET`.
-- En Google Gemini API-nyckel för exempelmodellen i realtid, angiven som
+- En Google Gemini API-nyckel för exempelmodellen för realtid, angiven som
   `GOOGLE_API_KEY`.
 
 ## 1. Installera
@@ -126,11 +126,11 @@ till ditt LiveKit-projekt, gå med i rummet och prata med agenten.
 
 ## Förväntat resultat
 
-- En deltagare med namnet `protoface-avatar-agent` går med i samma LiveKit-rum.
+- En deltagare med namnet `protoface-avatar-agent` ansluter till samma LiveKit-rum.
 - Avataren publicerar ljud och video.
 - `avatar.session_id` innehåller ID:t `sess_...`, som går igenom tillstånden
   `queued`, `starting` och `running` innan den första bildrutan visas.
-- Sessionen avslutas när agenten stannar eller när `await avatar.aclose()` anropas.
+- Sessionen avslutas när agenten stoppas eller vid `await avatar.aclose()`.
 
 ## Felsökning
 
@@ -139,9 +139,9 @@ till ditt LiveKit-projekt, gå med i rummet och prata med agenten.
 | `Protoface API key is required` | Ange `PROTOFACE_API_KEY` eller skicka `api_key` till `AvatarSession`. |
 | `livekit_url, livekit_api_key, and livekit_api_secret must be set` | Ange de tre `LIVEKIT_*`-variablerna eller skicka dem till `avatar.start(...)`. |
 | Ingen avatardeltagare visas | Kontrollera att agenten anslöt till samma LiveKit-rum som Playground. |
-| Avataren ansluter men förblir tyst | Kontrollera att agenten kan generera tal och att avatardeltagaren gick med i samma rum. |
+| Avataren ansluter men är tyst | Kontrollera att agenten kan generera tal och att avatardeltagaren anslöt till samma rum. |
 
-[LiveKit Agents](/sv/guides/livekit-agents) beskriver pluginalternativ,
+[LiveKit Agents](/sv/guides/livekit-agents) beskriver plugin-alternativ,
 sessionslivscykeln och de underliggande REST-slutpunkterna.
 [Avatarer](/sv/guides/avatars) visar hur du byter ut standardavataren mot
-din egen.
+en egen.

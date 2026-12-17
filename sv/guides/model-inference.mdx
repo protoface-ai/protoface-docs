@@ -1,13 +1,13 @@
 ---
-title: "Snabbstart för inferens"
-sidebarTitle: "Snabbstart"
+title: "Snabbstart för media"
+sidebarTitle: "Snabbstart för media"
 description: "Generera din första video med curl, Python eller JavaScript."
 ---
 
-Skapa en nyckel i [kontrollpanelen](https://app.protoface.com). En begränsad nyckel
-behöver `runs:write` för att skicka in en körning och `runs:read` för att hämta resultat.
-[Autentisering](/sv/guides/authentication) beskriver hur du återkallar nycklar och var du
-bör förvara dem.
+Skapa en nyckel i [instrumentpanelen](https://app.protoface.com). En begränsad nyckel
+behöver `runs:write` för att skicka in körningar och `runs:read` för att hämta dem.
+[Autentisering](/sv/guides/authentication) beskriver hur du återkallar nycklar och
+var du bör förvara dem.
 
 ```bash
 export PROTOFACE_API_KEY="sk_live_..."
@@ -81,8 +81,8 @@ const { id: runId } = await created.json();
 
 </CodeGroup>
 
-Svaret har statusen `202` och ett körnings-ID. Genereringen fortsätter i
-bakgrunden.
+Svaret har statusen `202` och innehåller ett körnings-ID. Genereringen fortsätter
+i bakgrunden.
 
 ```json
 {
@@ -101,18 +101,18 @@ bakgrunden.
 }
 ```
 
-`credit_estimate` är ett reserverat belopp från ditt saldo, och en körning som inte
-producerar något resultat frigör det. Priserna ändras, så läs uppskattningen i svaret
-i stället för att hårdkoda beloppet ovan.
+`credit_estimate` är en reservation av ditt saldo, och en körning som inte
+producerar något släpper reservationen. Priserna ändras, så läs uppskattningen
+i svaret i stället för att hårdkoda värdet ovan.
 
-`Idempotency-Key` kan vara valfri sträng. Om du skickar samma nyckel
-två gånger får du samma `202` tillbaka i stället för att generera två gånger.
+`Idempotency-Key` kan vara en valfri sträng. Om du skickar samma värde två gånger
+returneras samma `202`, i stället för att genereringen körs två gånger.
 
 ## Vänta på filen
 
-Fråga `status_url` ungefär en gång i sekunden tills `status` blir
-`completed`, `failed` eller `canceled`. Svaret rapporterar tillståndet utan
-att innehålla filen.
+Fråga `status_url` ungefär en gång per sekund tills `status` blir
+`completed`, `failed` eller `canceled`. Statussvaret rapporterar tillståndet
+utan att innehålla filen.
 
 ```bash
 curl https://api.protoface.com/v1/runs/run_.../status \
@@ -130,10 +130,10 @@ curl https://api.protoface.com/v1/runs/run_.../status \
 }
 ```
 
-Hur lång tid en körning tar beror på modellen, den begärda längden och
-den aktuella belastningen. Medan den väntar räknar `queue_position` antalet
-körningar före den. När den väl har startat följer `progress` förloppet fram till
-slutförandet. Hämta körningen när den är klar:
+Körtiden beror på modellen, den begärda längden och den aktuella belastningen.
+Medan körningen väntar anger `queue_position` hur många körningar som ligger före
+den. När körningen startar följer `progress` förloppet fram till slutförandet.
+Hämta körningen när den är klar:
 
 ```bash
 curl https://api.protoface.com/v1/runs/run_... \
@@ -285,13 +285,14 @@ console.log(body.video.url);
 
 </CodeGroup>
 
-Det är bara innehållet i begäran som ändras mellan modellerna. Fältnamn, standardvärden och gränser
-finns i modellens [katalogpost](/sv/guides/models).
+Det är bara innehållet i begäran som ändras mellan modeller. Fältnamn,
+defaultvärden och gränser anges i modellens [katalogpost](/sv/guides/models).
 [Runs](/sv/guides/runs) beskriver resten av körnings-API:t.
 
 ## Fel
 
-En misslyckad generering lägger till `error` i både statusobjektet och körningen.
-Gör en kontroll baserad på `error.code`. Om samtidighetsgränsen överskrids returneras `429` med
-`run.concurrency_exceeded`. Ett tomt saldo returnerar `402` med
-`insufficient_credit_balance`. [Fel](/sv/reference/errors) listar resten.
+En misslyckad generering placerar `error` både i statussvaret och i körningen.
+Hantera felet utifrån `error.code`. Om du överskrider gränsen för samtidiga
+körningar returneras `429` med `run.concurrency_exceeded`. Ett tomt saldo
+returnerar `402` med `insufficient_credit_balance`. [Fel](/sv/reference/errors)
+listar övriga fel.

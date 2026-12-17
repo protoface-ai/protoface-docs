@@ -1,9 +1,9 @@
 ---
 title: "Animare un'immagine"
-description: "Usa un'immagine fissa come fotogramma iniziale di un clip generato."
+description: "Usa un'immagine statica come fotogramma iniziale di un clip generato."
 ---
 
-Un modello video può iniziare da un'immagine fissa fornita da te. L'immagine va nel campo usato dal modello per il fotogramma iniziale e può essere specificata come URL pubblico, URI dati o ID `asset_...`. Nell'esempio qui sotto, MiniMax H3 chiama questo campo `first_frame`.
+Un modello video può iniziare da un'immagine statica che fornisci. L'immagine va inserita nel campo che quel modello usa per il fotogramma iniziale, sotto forma di URL pubblico, data URI o ID `asset_...`. Nell'esempio qui sotto, MiniMax H3 chiama questo campo `first_frame`.
 
 ```bash
 curl -X POST https://api.protoface.com/v1/run/minimax/minimax-h3 \
@@ -20,8 +20,8 @@ curl -X POST https://api.protoface.com/v1/run/minimax/minimax-h3 \
 
 Al termine dell'esecuzione, il clip è disponibile in `video.url`.
 
-Un'immagine fissa ottenuta con [Generare un'immagine](/it/guides/generate-image) ha già un `asset_id` negli `outputs` di quell'esecuzione. Passalo direttamente all'esecuzione successiva invece di scaricare il file.
+Un'immagine statica ottenuta con [Generare un'immagine](/it/guides/generate-image) ha già un `asset_id` negli `outputs` di quella run. Passalo direttamente alla run successiva, senza scaricare il file.
 
-I modelli impongono vincoli sulle combinazioni di input. Con MiniMax H3, `last_frame` richiede `first_frame`; se lo invii da solo, viene restituito `error.code: "run.input_role_dependency"`. Nessuno dei due fotogrammi può essere combinato con `reference`, `reference_video` o `audio`; se li invii insieme, viene restituito `error.code: "run.input_role_conflict"`.
+I modelli impongono vincoli sulle combinazioni di input. In MiniMax H3, `last_frame` richiede `first_frame`; se lo invii da solo, la risposta contiene `error.code: "run.input_role_dependency"`. Nessuno dei due fotogrammi può essere combinato con `reference`, `reference_video` o `audio`; se li invii insieme, la risposta contiene `error.code: "run.input_role_conflict"`.
 
-Molti modelli espongono l'animazione come operazione separata, `video.animate`, che riceve l'immagine nel campo `image` e richiede `operation`. Consulta la [voce del catalogo](/it/guides/models#operations) del modello che usi.
+Molti modelli espongono l'animazione come operazione separata, `video.animate`, che accetta l'immagine nel campo `image` e richiede `operation`. Consulta la [voce del catalogo](/it/guides/models#operations) del modello che usi.

@@ -1,34 +1,32 @@
 ---
 title: "Compliance"
-description: "Beheer de bewaring en verwijdering van gegevens voor zakelijke accounts."
+description: "Bewaartermijnen voor LLM-gegevens, verwijdering van bedrijfsmedia en privacy van Realtime-audio."
 ---
 
-<Info>
-  Alles op deze pagina geldt alleen voor zakelijke accounts.
-</Info>
+## Media-API
 
-## Aangepaste gegevensbewaring
+Bewaar- en verwijderingsopties voor media zijn beschikbaar voor enterprise-accounts.
 
-Open in het dashboard **Instellingen → Enterprise** en stel de **Bewaarperiode voor gegevens
-(dagen)** in. Hiermee bepaal je hoeveel dagen gegevens van modelaanroepen
-worden bewaard voor nieuwe API-runs. Wis de waarde om automatische verwijdering uit te schakelen.
+### Aangepaste gegevensbewaartermijn
 
-### Realtime
+Open in het dashboard **Settings → Enterprise** en stel de **bewaartermijn voor gegevens (dagen)** in. Hiermee bepaal je hoeveel dagen gegevens van modelaanroepen worden bewaard voor nieuwe mediaruns. Wis de waarde om automatische verwijdering uit te schakelen.
 
-Deze instellingen voor de bewaring van modelaanroepen zijn niet van toepassing op de Realtime API.
-
-## Geen gegevens bewaren
+### Inhoud van runs verwijderen
 
 Met de [Deletion API](/api-reference/runs/delete-a-runs-content)
 kun je de prompts, aanvraaginhoud en gegenereerde assets van een run verwijderen.
-Haal de benodigde uitvoer op en vraag verwijdering aan zodra de generatie
-is voltooid, zodat inhoud van modelaanroepen zo kort mogelijk wordt bewaard. Controleer het
-verwijderingsbewijs om de voltooiing te bevestigen. Afzonderlijk opgeslagen of gedeelde invoerassets
-moeten mogelijk afzonderlijk worden verwijderd.
+Haal de benodigde uitvoer op en vraag verwijdering aan zodra de generatie is voltooid om de bewaartermijn van inhoud van modelaanroepen te beperken. Controleer het verwijderingsbewijs om de voltooiing te bevestigen. Afzonderlijk opgeslagen of gedeelde invoerassets moeten mogelijk apart worden verwijderd.
 
-Facturatiegegevens en auditgegevens over verwijderingen blijven bewaard nadat de inhoud van een run is verwijderd.
+Factureringsgegevens en auditgegevens over verwijderingen blijven bewaard nadat de runinhoud is verwijderd.
 
-### Realtime
+## LLM-API
 
-Gesprekken die zijn geïntegreerd met onze Realtime API bewaren geen audio van klanten
-en gebruiken die audio niet voor training.
+LLM-prompts en -antwoorden worden niet bewaard. Dit geldt voor alle accounts en voor Chat Completions, Responses en Messages. Bewaar de gespreksgeschiedenis in je client. Responses zijn stateless; verstuur bij elke beurt de volledige invoer en gebruik `store: false`.
+
+Tokenaantallen, kosten, aanvraag-ID's en timings worden bewaard voor facturering en gebruiksrapportage. De [LLM Quickstart](/nl/guides/llm-inference) beschrijft aanvragen en [Usage](/nl/guides/usage#llm-usage) licht de vastgelegde metadata toe.
+
+## Realtime
+
+Bewaarinstellingen voor media-modelaanroepen zijn niet van toepassing op de Realtime API.
+
+Gesprekken die zijn geïntegreerd met onze Realtime API bewaren geen audio van klanten en gebruiken deze audio niet voor training.

@@ -5,9 +5,8 @@ description: "API keys, scopes, and where to keep them."
 
 Most requests need an API key sent as a Bearer token. A key created in
 the [dashboard](https://app.protoface.com) is a production key for
-`https://api.protoface.com`, ready to use without an activation step or
-an environment switch. One key covers both media generation and realtime
-sessions.
+both `https://api.protoface.com` and `https://llm.protoface.com`.
+One key covers media generation, LLM inference, and Realtime sessions.
 
 The full secret is shown once when you create the key. Save it then.
 The key list later shows only `sk_live_` plus the last four characters,
@@ -31,7 +30,23 @@ Most other `/v1` calls use the Bearer header above; [Agora](#agora) uses
 export PROTOFACE_API_KEY="sk_live_..."
 ```
 
-## Test your key
+## LLM Authentication
+
+LLM requests use `Authorization: Bearer $PROTOFACE_API_KEY` at
+`https://llm.protoface.com`. Anthropic SDKs can send the same key in
+`x-api-key`. Use `https://llm.protoface.com/v1` as the OpenAI SDK base URL
+and `https://llm.protoface.com` as the Anthropic SDK base URL.
+
+LLM model discovery (`GET /v1/models`, `GET /v1/models/{model_id}`, and
+`GET /codex/models`) is public. Supplying a key validates it and applies
+its scopes. Inference always needs a valid key and a credit balance.
+Complete one credit top-up or paid plan payment to unlock LLM API access.
+A `402` is a billing error; LLM authentication failures return `401` with
+`error.code: "invalid_api_key"`.
+
+[LLM Quickstart](/guides/llm-inference) includes requests for each API format.
+
+## Test Your Key
 
 `GET /v1/billing/quota` requires a valid key and returns `200` with your
 current credit balance and limits, including on the Free plan. Insufficient
@@ -62,7 +77,7 @@ Send the secret directly as the header value, without a `Bearer` scheme.
 An absent or empty `X-API-Key` returns `401` with
 `error.code: "missing_api_key"`, even if an Authorization header is present.
 
-## Troubleshoot authentication {#troubleshoot-authentication}
+## Troubleshoot Authentication {#troubleshoot-authentication}
 
 Use the stable `error.code` to choose the next step:
 
@@ -91,18 +106,20 @@ but its wording can change.
 ## Scopes {#scopes}
 
 A key is either unrestricted, with access to the whole API, or limited to
-named scopes. Generating media needs both scopes below, since creating a
-run and reading its result are separate permissions.
+named scopes. Media generation uses both scopes below. LLM inference
+uses `runs:write`; authenticated LLM model discovery, token counting,
+and LLM usage use `runs:read`.
 
 | Scope | Access |
 | --- | --- |
-| `runs:write` | Create and cancel runs |
-| `runs:read` | List runs, poll status, retrieve results |
+| `runs:write` | Create and cancel media runs; generate LLM responses |
+| `runs:read` | List media runs, poll status, retrieve results; read LLM models and usage, count tokens |
 
 A valid key without the required scope returns `403` with
-`error.code: "api_key.scope_required"`.
+`error.code: "api_key.scope_required"` on the media API or
+`error.code: "permission_denied"` on the LLM API.
 
-## Browsers and embeds
+## Browsers and Embeds
 
 Keep API keys server-side. Anything shipped to a browser is readable.
 [Embeds](/guides/embeds) let a visitor reach an avatar directly, using a

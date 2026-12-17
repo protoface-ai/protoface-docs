@@ -1,7 +1,7 @@
 ---
 title: "Realtime クイックスタート"
-sidebarTitle: "クイックスタート"
-description: "LiveKit エージェントにリアルタイムアバターを追加する方法を紹介します。"
+sidebarTitle: "Realtime クイックスタート"
+description: "LiveKit エージェントにライブアバターを追加する方法を説明します。"
 ---
 
 <div
@@ -15,18 +15,18 @@ description: "LiveKit エージェントにリアルタイムアバターを追�
 >
   <img
     src="/images/home/welcome-avatar-grid.webp"
-    alt="リアルタイム動画タイルに表示されたProtofaceのアバター"
+    alt="リアルタイム動画タイルに表示されたProtofaceアバター"
     style={{ display: "block", height: "auto", margin: 0, width: "100%" }}
   />
 </div>
 
-Protoface Realtime は、エージェントの音声をリアルタイムのアバター動画に変換します。このサンプルでは Gemini Live を使用しますが、STT、LLM、TTS の各コンポーネントを組み合わせて構築したエージェントでも、同じアバターのフローを利用できます。クローンして実行できるその他のサンプルは、[クイックスタート用リポジトリ](https://github.com/protoface-ai/protoface-quickstart)をご覧ください。
+Protoface Realtime は、エージェントの音声をライブアバター動画に変換します。このサンプルでは Gemini Live を使用します。同じアバターフローは、STT、LLM、TTS コンポーネントを個別に組み合わせて構築したエージェントにも適用できます。クローンして実行できるその他のサンプルについては、[クイックスタートリポジトリ](https://github.com/protoface-ai/protoface-quickstart)を参照してください。
 
 ## 前提条件
 
-- [app.protoface.com](https://app.protoface.com) で取得した Protoface API キー。[認証](/ja/guides/authentication)で詳しく説明しています。
-- `LIVEKIT_URL`、`LIVEKIT_API_KEY`、`LIVEKIT_API_SECRET` を設定した LiveKit プロジェクト。
-- サンプルのリアルタイムモデルに使用する Google Gemini API キー。`GOOGLE_API_KEY` として設定します。
+- [app.protoface.com](https://app.protoface.com)から取得した Protoface API キー。[認証](/ja/guides/authentication)で詳しく説明しています。
+- `LIVEKIT_URL`、`LIVEKIT_API_KEY`、`LIVEKIT_API_SECRET`を設定した LiveKit プロジェクト。
+- サンプルのリアルタイムモデル用の Google Gemini API キー。`GOOGLE_API_KEY`として設定します。
 
 ## 1. インストール
 
@@ -38,7 +38,7 @@ pip install livekit-plugins-protoface livekit-plugins-google python-dotenv
 
 ## 2. 環境変数を設定
 
-`.env` ファイルを作成します。
+`.env`ファイルを作成します。
 
 ```bash
 LIVEKIT_URL="wss://your-project.livekit.cloud"
@@ -53,7 +53,7 @@ GOOGLE_API_KEY="..."
 
 ## 3. アバターを追加
 
-`agent.py` を作成します。
+`agent.py`を作成します。
 
 ```python
 import os
@@ -114,22 +114,22 @@ if __name__ == "__main__":
 python agent.py start
 ```
 
-[Agents Playground](https://agents-playground.livekit.io) を開き、LiveKit プロジェクトに接続してルームに参加し、エージェントに話しかけます。
+[Agents Playground](https://agents-playground.livekit.io)を開き、LiveKit プロジェクトに接続してルームに参加し、エージェントに話しかけます。
 
 ## 実行結果
 
-- `protoface-avatar-agent` という参加者が、同じ LiveKit ルームに参加します。
+- `protoface-avatar-agent`参加者が同じ LiveKit ルームに参加します。
 - アバターが音声と動画を配信します。
-- `avatar.session_id` に `sess_...` ID が格納されます。最初のフレームが表示されるまでに、状態は `queued`、`starting`、`running` の順に遷移します。
-- エージェントの停止時、または `await avatar.aclose()` の実行時にセッションが終了します。
+- `avatar.session_id`に`sess_...` ID が格納されます。最初のフレームが表示される前に、状態は`queued`、`starting`、`running`と遷移します。
+- エージェントの停止時、または`await avatar.aclose()`の実行時にセッションが終了します。
 
 ## トラブルシューティング
 
 | 症状 | 確認事項 |
 | --- | --- |
-| `Protoface API key is required` | `PROTOFACE_API_KEY` を設定するか、`AvatarSession` に `api_key` を渡します。 |
-| `livekit_url, livekit_api_key, and livekit_api_secret must be set` | 3つの `LIVEKIT_*` 変数を設定するか、`avatar.start(...)` に渡します。 |
+| `Protoface API key is required` | `PROTOFACE_API_KEY`を設定するか、`AvatarSession`に`api_key`を渡します。 |
+| `livekit_url, livekit_api_key, and livekit_api_secret must be set` | 3つの`LIVEKIT_*`変数を設定するか、`avatar.start(...)`に渡します。 |
 | アバター参加者が表示されない | エージェントが Playground と同じ LiveKit ルームに接続していることを確認します。 |
-| アバターは参加するが、音声が出ない | エージェントが音声を生成できること、およびアバター参加者が同じルームに参加していることを確認します。 |
+| アバターは参加するが音声が出ない | エージェントが音声を生成できることと、アバター参加者が同じルームに参加していることを確認します。 |
 
-[LiveKit Agents](/ja/guides/livekit-agents)では、プラグインのオプション、セッションのライフサイクル、および内部で使用するRESTエンドポイントについて説明しています。[アバター](/ja/guides/avatars)では、既定のアバターを独自のアバターに置き換える方法を紹介しています。
+[LiveKit Agents](/ja/guides/livekit-agents)では、プラグインのオプション、セッションのライフサイクル、およびその基盤となる REST エンドポイントについて説明しています。[アバター](/ja/guides/avatars)では、標準アバターを独自のアバターに置き換える方法を紹介しています。

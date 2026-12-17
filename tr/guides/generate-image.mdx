@@ -1,11 +1,11 @@
 ---
-title: "Görsel oluşturma"
-description: "Sabit bir görsel oluşturun ve bunu başka bir modele girdi olarak yeniden kullanın."
+title: "Görsel Oluşturma"
+description: "Sabit bir görsel oluşturun ve başka bir modele girdi olarak yeniden kullanın."
 ---
 
-Metinden görsele, bir görsel modeline gönderilen tek bir istektir. Çoğu görsel modeli, genellikle generate ve edit olmak üzere birkaç işlem sunar; bu nedenle istekte bir işlem adı belirtilmelidir. `operation` belirtilmezse, geçerli işlem adlarını mesajında veren `error.code: "run.operation_required"` hatası döndürülür.
+Metinden görsele dönüşüm, bir görsel modeline gönderilen tek bir istektir. Çoğu görsel modeli, genellikle oluşturma ve düzenleme olmak üzere birkaç işlem sunar; bu nedenle istekte bir işlem belirtilmelidir. `operation` belirtilmezse, geçerli adları mesajında veren `error.code: "run.operation_required"` hatası döndürülür.
 
-Aşağıdaki örnekte, işlem adına ek olarak kalite düzeyi ve çözünürlük alan GPT Image 2 kullanılıyor.
+Aşağıdaki örnekte, işlem adıyla birlikte kalite seviyesi ve çözünürlük alan GPT Image 2 kullanılıyor.
 
 ```bash
 curl -X POST https://api.protoface.com/v1/run/openai/gpt-image-2 \
@@ -19,7 +19,7 @@ curl -X POST https://api.protoface.com/v1/run/openai/gpt-image-2 \
   }'
 ```
 
-Çalıştırma tamamlandığında dosya `image.url` alanına gelir. `outputs` içindeki `asset_id` ise [Bir görseli canlandırma](/tr/guides/image-to-video) örneğinde olduğu gibi başka bir çalıştırmaya doğrudan girdi olarak verilebilir.
+Çalıştırma tamamlandığında dosya `image.url` alanına gelir. `outputs` içindeki `asset_id`, [Bir görseli canlandırma](/tr/guides/image-to-video) örneğinde olduğu gibi doğrudan başka bir çalıştırmaya girdi olarak aktarılabilir.
 
 ```bash
 curl https://api.protoface.com/v1/runs/run_... \

@@ -1,18 +1,18 @@
 ---
-title: "Çıkarım hızlı başlangıç"
-sidebarTitle: "Hızlı başlangıç"
-description: "curl, Python veya JavaScript kullanarak ilk videonuzu oluşturun."
+title: "Medya Hızlı Başlangıç"
+sidebarTitle: "Medya Hızlı Başlangıç"
+description: "curl, Python veya JavaScript ile ilk videonuzu oluşturun."
 ---
 
-[Kontrol panelinde](https://app.protoface.com) bir anahtar oluşturun. Kapsamı sınırlandırılmış bir anahtarın gönderim için `runs:write`, sonuçları almak için `runs:read` izinlerine ihtiyacı vardır. Anahtarları iptal etme ve nerede saklama gerektiği için [Kimlik doğrulama](/tr/guides/authentication) sayfasına bakın.
+[Kontrol panelinde](https://app.protoface.com) bir anahtar oluşturun. Kapsamı sınırlandırılmış bir anahtarın gönderim için `runs:write`, sonucu almak için `runs:read` izinlerine ihtiyacı vardır. Anahtarları iptal etme ve nerede saklama gerektiği hakkında bilgi için [Kimlik doğrulama](/tr/guides/authentication) sayfasına bakın.
 
 ```bash
 export PROTOFACE_API_KEY="sk_live_..."
 ```
 
-## Video oluşturma
+## Video oluşturun
 
-Bir istemi ve model parametrelerini `/v1/run/{model_id}` adresine gönderin. Aşağıdaki örnekte saniye cinsinden süre, kalite seviyesi ve en-boy oranı alan MiniMax H3 kullanılıyor. Sonuç olarak sesli bir video döner.
+Bir istemi ve model parametrelerini `/v1/run/{model_id}` adresine gönderin. Aşağıdaki örnekte saniye cinsinden süre, kalite düzeyi ve en-boy oranı alan MiniMax H3 kullanılır. Sesli video döndürür.
 
 <CodeGroup>
 
@@ -76,7 +76,7 @@ const { id: runId } = await created.json();
 
 </CodeGroup>
 
-Yanıt, bir çalıştırma kimliği içeren `202` durum kodudur. Oluşturma işlemi arka planda devam eder.
+Yanıt, bir çalıştırma kimliğiyle birlikte `202` durum kodunu içerir. Oluşturma işlemi arka planda devam eder.
 
 ```json
 {
@@ -95,13 +95,13 @@ Yanıt, bir çalıştırma kimliği içeren `202` durum kodudur. Oluşturma işl
 }
 ```
 
-`credit_estimate` bakiyenizde geçici olarak ayrılan tutardır; çıktı üretmeyen bir çalıştırma bu tutarı serbest bırakır. Ücretler değişebilir, bu nedenle yukarıdaki sayıyı sabit kodlamak yerine tahmini yanıttan okuyun.
+`credit_estimate`, bakiyenizde geçici olarak ayrılan tutardır; çıktı üretmeyen bir çalıştırmada bu tutar serbest bırakılır. Ücretler değişebileceğinden yukarıdaki sayıyı sabit kodlamak yerine tahmini yanıttan okuyun.
 
-`Idempotency-Key` seçtiğiniz herhangi bir dize olabilir. Aynı değeri iki kez gönderirseniz işlem iki kez başlatılmaz; aynı `202` yanıtı döner.
+`Idempotency-Key`, sizin belirleyeceğiniz herhangi bir dizgedir. Aynı anahtarı iki kez gönderirseniz işlem iki kez başlatılmaz; aynı `202` yanıtı döndürülür.
 
-## Dosyayı bekleme
+## Dosyanın hazır olmasını bekleyin
 
-`status` değeri `completed`, `failed` veya `canceled` olana kadar `status_url` adresini yaklaşık saniyede bir sorgulayın. Bu uç nokta, dosyayı içermeden işlemin durumunu bildirir.
+`status` değeri `completed`, `failed` veya `canceled` olana kadar `status_url` adresini yaklaşık saniyede bir sorgulayın. Bu uç nokta, dosyayı içermeden durumu bildirir.
 
 ```bash
 curl https://api.protoface.com/v1/runs/run_.../status \
@@ -119,7 +119,7 @@ curl https://api.protoface.com/v1/runs/run_.../status \
 }
 ```
 
-Bir çalıştırmanın ne kadar süreceği modele, istediğiniz süreye ve mevcut yüke bağlıdır. Beklerken `queue_position`, önündeki çalıştırmaların sayısını gösterir. İşlem başladığında `progress`, tamamlanana kadar ilerlemeyi izler. Tamamlandığında çalıştırma sonucunu alın:
+Bir çalıştırmanın ne kadar süreceği modele, istediğiniz süreye ve mevcut yüke bağlıdır. Beklerken `queue_position`, önündeki çalıştırmaların sayısını gösterir. İşlem başladığında `progress`, tamamlanana kadar ilerlemeyi izler. Tamamlandığında çalıştırmayı alın:
 
 ```bash
 curl https://api.protoface.com/v1/runs/run_... \
@@ -150,9 +150,9 @@ curl https://api.protoface.com/v1/runs/run_... \
 }
 ```
 
-## Tüm adımlar
+## Tüm işlem sırası
 
-curl örneği, her yanıttan alanları okumak için [jq](https://jqlang.github.io/jq/) kullanır.
+curl sürümü, her yanıttaki alanları okumak için [jq](https://jqlang.github.io/jq/) kullanır.
 
 <CodeGroup>
 
@@ -270,8 +270,8 @@ console.log(body.video.url);
 
 </CodeGroup>
 
-Modeller arasında yalnızca gövde değişir. Alan adları, varsayılan değerler ve sınırlar modelin [katalog girdisinde](/tr/guides/models) bulunur. Çalıştırma API'sinin geri kalanını [Çalıştırmalar](/tr/guides/runs) açıklar.
+Modeller arasında yalnızca gövde değişir. Alan adları, varsayılan değerler ve sınırlar modelin [katalog kaydında](/tr/guides/models) bulunur. Çalıştırma API'sinin geri kalanı [Çalıştırmalar](/tr/guides/runs) sayfasında açıklanır.
 
 ## Hatalar
 
-Oluşturma başarısız olursa hem durum yükünde hem de çalıştırma nesnesinde `error` alanı bulunur. `error.code` değerine göre işlem yapın. Eşzamanlılık sınırınızı aşarsanız `run.concurrency_exceeded` ile birlikte `429` döner. Bakiyeniz yetersizse `insufficient_credit_balance` ile birlikte `402` döner. Diğer hatalar için [Hatalar](/tr/reference/errors) sayfasına bakın.
+Başarısız bir oluşturma işleminde hem durum yüküne hem de çalıştırmaya `error` eklenir. `error.code` değerine göre işlem yapın. Eşzamanlılık sınırınızı aşmanız durumunda `run.concurrency_exceeded` ile `429` döner. Bakiyenin boş olması durumunda `insufficient_credit_balance` ile `402` döner. Diğer hatalar için [Hatalar](/tr/reference/errors) sayfasına bakın.

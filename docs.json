@@ -2,7 +2,7 @@
   "$schema": "https://mintlify.com/docs.json",
   "theme": "mint",
   "name": "Protoface",
-  "description": "The cheapest generative AI models and realtime avatars behind one API.",
+  "description": "Frontier LLMs, generative media, and realtime avatars at economy prices.",
   "colors": {
     "primary": "#0c0d0e",
     "light": "#fcfbfa",
@@ -106,7 +106,7 @@
             "pages": [
               "index",
               {
-                "group": "Inference",
+                "group": "Media Inference",
                 "pages": [
                   "guides/model-inference",
                   {
@@ -121,6 +121,12 @@
                   "guides/runs",
                   "guides/models",
                   "guides/assets"
+                ]
+              },
+              {
+                "group": "LLM Inference",
+                "pages": [
+                  "guides/llm-inference"
                 ]
               },
               {
@@ -173,7 +179,7 @@
             "pages": [
               "api-reference/index",
               {
-                "group": "Model inference",
+                "group": "Media Inference",
                 "pages": [
                   "GET /v1/models",
                   "GET /v1/models/{model_id}",
@@ -185,6 +191,18 @@
                   "POST /v1/runs/{run_id}/cancel",
                   "DELETE /v1/runs/{run_id}",
                   "GET /v1/runs/{run_id}/deletion"
+                ]
+              },
+              {
+                "group": "LLM Inference",
+                "pages": [
+                  "api-reference/llm/list-models",
+                  "api-reference/llm/get-model",
+                  "api-reference/llm/chat-completions",
+                  "api-reference/llm/responses",
+                  "api-reference/llm/messages",
+                  "api-reference/llm/count-tokens",
+                  "api-reference/llm/codex-models"
                 ]
               },
               {
@@ -207,7 +225,7 @@
                 ]
               },
               {
-                "group": "Realtime sessions",
+                "group": "Realtime Sessions",
                 "pages": [
                   "POST /v1/pipecat/sessions",
                   "GET /v1/sessions",
@@ -217,11 +235,12 @@
                 ]
               },
               {
-                "group": "Account and platform",
+                "group": "Account and Platform",
                 "pages": [
                   "GET /v1/billing/plans",
                   "GET /v1/billing/quota",
                   "GET /v1/usage",
+                  "GET /v1/usage/llm",
                   "GET /v1/status"
                 ]
               }
@@ -280,7 +299,7 @@
             "pages": [
               "ar/index",
               {
-                "group": "الاستدلال",
+                "group": "استدلال الوسائط",
                 "pages": [
                   "ar/guides/model-inference",
                   {
@@ -295,6 +314,12 @@
                   "ar/guides/runs",
                   "ar/guides/models",
                   "ar/guides/assets"
+                ]
+              },
+              {
+                "group": "استدلال نماذج اللغة الكبيرة",
+                "pages": [
+                  "ar/guides/llm-inference"
                 ]
               },
               {
@@ -398,7 +423,7 @@
             "pages": [
               "de/index",
               {
-                "group": "Inferenz",
+                "group": "Medieninferenz",
                 "pages": [
                   "de/guides/model-inference",
                   {
@@ -413,6 +438,12 @@
                   "de/guides/runs",
                   "de/guides/models",
                   "de/guides/assets"
+                ]
+              },
+              {
+                "group": "LLM-Inferenz",
+                "pages": [
+                  "de/guides/llm-inference"
                 ]
               },
               {
@@ -516,7 +547,7 @@
             "pages": [
               "es/index",
               {
-                "group": "Inferencia",
+                "group": "Inferencia de medios",
                 "pages": [
                   "es/guides/model-inference",
                   {
@@ -531,6 +562,12 @@
                   "es/guides/runs",
                   "es/guides/models",
                   "es/guides/assets"
+                ]
+              },
+              {
+                "group": "Inferencia de LLM",
+                "pages": [
+                  "es/guides/llm-inference"
                 ]
               },
               {
@@ -634,7 +671,7 @@
             "pages": [
               "fr/index",
               {
-                "group": "Inférence",
+                "group": "Inférence multimédia",
                 "pages": [
                   "fr/guides/model-inference",
                   {
@@ -649,6 +686,12 @@
                   "fr/guides/runs",
                   "fr/guides/models",
                   "fr/guides/assets"
+                ]
+              },
+              {
+                "group": "Inférence LLM",
+                "pages": [
+                  "fr/guides/llm-inference"
                 ]
               },
               {
@@ -752,7 +795,7 @@
             "pages": [
               "id/index",
               {
-                "group": "Inferensi",
+                "group": "Inferensi Media",
                 "pages": [
                   "id/guides/model-inference",
                   {
@@ -767,6 +810,12 @@
                   "id/guides/runs",
                   "id/guides/models",
                   "id/guides/assets"
+                ]
+              },
+              {
+                "group": "Inferensi LLM",
+                "pages": [
+                  "id/guides/llm-inference"
                 ]
               },
               {
@@ -870,7 +919,7 @@
             "pages": [
               "it/index",
               {
-                "group": "Inferenza",
+                "group": "Inferenza multimediale",
                 "pages": [
                   "it/guides/model-inference",
                   {
@@ -885,6 +934,12 @@
                   "it/guides/runs",
                   "it/guides/models",
                   "it/guides/assets"
+                ]
+              },
+              {
+                "group": "Inferenza LLM",
+                "pages": [
+                  "it/guides/llm-inference"
                 ]
               },
               {
@@ -988,7 +1043,7 @@
             "pages": [
               "ja/index",
               {
-                "group": "推論",
+                "group": "メディア推論",
                 "pages": [
                   "ja/guides/model-inference",
                   {
@@ -1003,6 +1058,12 @@
                   "ja/guides/runs",
                   "ja/guides/models",
                   "ja/guides/assets"
+                ]
+              },
+              {
+                "group": "LLM推論",
+                "pages": [
+                  "ja/guides/llm-inference"
                 ]
               },
               {
@@ -1106,7 +1167,7 @@
             "pages": [
               "ko/index",
               {
-                "group": "추론",
+                "group": "미디어 추론",
                 "pages": [
                   "ko/guides/model-inference",
                   {
@@ -1121,6 +1182,12 @@
                   "ko/guides/runs",
                   "ko/guides/models",
                   "ko/guides/assets"
+                ]
+              },
+              {
+                "group": "LLM 추론",
+                "pages": [
+                  "ko/guides/llm-inference"
                 ]
               },
               {
@@ -1224,7 +1291,7 @@
             "pages": [
               "nl/index",
               {
-                "group": "Inferentie",
+                "group": "Mediainferentie",
                 "pages": [
                   "nl/guides/model-inference",
                   {
@@ -1239,6 +1306,12 @@
                   "nl/guides/runs",
                   "nl/guides/models",
                   "nl/guides/assets"
+                ]
+              },
+              {
+                "group": "LLM-inferentie",
+                "pages": [
+                  "nl/guides/llm-inference"
                 ]
               },
               {
@@ -1342,7 +1415,7 @@
             "pages": [
               "pl/index",
               {
-                "group": "Inferencja",
+                "group": "Wnioskowanie multimedialne",
                 "pages": [
                   "pl/guides/model-inference",
                   {
@@ -1357,6 +1430,12 @@
                   "pl/guides/runs",
                   "pl/guides/models",
                   "pl/guides/assets"
+                ]
+              },
+              {
+                "group": "Wnioskowanie LLM",
+                "pages": [
+                  "pl/guides/llm-inference"
                 ]
               },
               {
@@ -1460,7 +1539,7 @@
             "pages": [
               "pt/index",
               {
-                "group": "Inferência",
+                "group": "Inferência de mídia",
                 "pages": [
                   "pt/guides/model-inference",
                   {
@@ -1475,6 +1554,12 @@
                   "pt/guides/runs",
                   "pt/guides/models",
                   "pt/guides/assets"
+                ]
+              },
+              {
+                "group": "Inferência de LLM",
+                "pages": [
+                  "pt/guides/llm-inference"
                 ]
               },
               {
@@ -1578,7 +1663,7 @@
             "pages": [
               "ru/index",
               {
-                "group": "Инференс",
+                "group": "Обработка медиа",
                 "pages": [
                   "ru/guides/model-inference",
                   {
@@ -1593,6 +1678,12 @@
                   "ru/guides/runs",
                   "ru/guides/models",
                   "ru/guides/assets"
+                ]
+              },
+              {
+                "group": "Обработка LLM",
+                "pages": [
+                  "ru/guides/llm-inference"
                 ]
               },
               {
@@ -1696,7 +1787,7 @@
             "pages": [
               "sv/index",
               {
-                "group": "Inferens",
+                "group": "Mediainferens",
                 "pages": [
                   "sv/guides/model-inference",
                   {
@@ -1711,6 +1802,12 @@
                   "sv/guides/runs",
                   "sv/guides/models",
                   "sv/guides/assets"
+                ]
+              },
+              {
+                "group": "LLM-inferens",
+                "pages": [
+                  "sv/guides/llm-inference"
                 ]
               },
               {
@@ -1814,7 +1911,7 @@
             "pages": [
               "th/index",
               {
-                "group": "การอนุมาน",
+                "group": "การอนุมานสื่อ",
                 "pages": [
                   "th/guides/model-inference",
                   {
@@ -1829,6 +1926,12 @@
                   "th/guides/runs",
                   "th/guides/models",
                   "th/guides/assets"
+                ]
+              },
+              {
+                "group": "การอนุมาน LLM",
+                "pages": [
+                  "th/guides/llm-inference"
                 ]
               },
               {
@@ -1932,7 +2035,7 @@
             "pages": [
               "tr/index",
               {
-                "group": "Çıkarım",
+                "group": "Medya Çıkarımı",
                 "pages": [
                   "tr/guides/model-inference",
                   {
@@ -1947,6 +2050,12 @@
                   "tr/guides/runs",
                   "tr/guides/models",
                   "tr/guides/assets"
+                ]
+              },
+              {
+                "group": "LLM Çıkarımı",
+                "pages": [
+                  "tr/guides/llm-inference"
                 ]
               },
               {
@@ -2050,7 +2159,7 @@
             "pages": [
               "vi/index",
               {
-                "group": "Suy luận",
+                "group": "Suy luận đa phương tiện",
                 "pages": [
                   "vi/guides/model-inference",
                   {
@@ -2065,6 +2174,12 @@
                   "vi/guides/runs",
                   "vi/guides/models",
                   "vi/guides/assets"
+                ]
+              },
+              {
+                "group": "Suy luận LLM",
+                "pages": [
+                  "vi/guides/llm-inference"
                 ]
               },
               {
@@ -2168,7 +2283,7 @@
             "pages": [
               "zh/index",
               {
-                "group": "推理",
+                "group": "媒体推理",
                 "pages": [
                   "zh/guides/model-inference",
                   {
@@ -2183,6 +2298,12 @@
                   "zh/guides/runs",
                   "zh/guides/models",
                   "zh/guides/assets"
+                ]
+              },
+              {
+                "group": "LLM 推理",
+                "pages": [
+                  "zh/guides/llm-inference"
                 ]
               },
               {
@@ -2286,7 +2407,7 @@
             "pages": [
               "zh-tw/index",
               {
-                "group": "推論",
+                "group": "媒體推論",
                 "pages": [
                   "zh-tw/guides/model-inference",
                   {
@@ -2301,6 +2422,12 @@
                   "zh-tw/guides/runs",
                   "zh-tw/guides/models",
                   "zh-tw/guides/assets"
+                ]
+              },
+              {
+                "group": "LLM 推論",
+                "pages": [
+                  "zh-tw/guides/llm-inference"
                 ]
               },
               {

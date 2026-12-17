@@ -3,7 +3,7 @@ title: "Générer une vidéo"
 description: "Générez une vidéo avec Seedance 2.5, avec audio synchronisé."
 ---
 
-La génération de texte en vidéo se fait en une seule requête. Dans l’exemple ci-dessous, Seedance 2.5 génère une vidéo de huit secondes en 720p avec audio synchronisé à partir d’un prompt textuel.
+La génération de texte en vidéo s’effectue en une seule requête. Dans l’exemple ci-dessous, Seedance 2.5 génère huit secondes de vidéo en 720p avec audio synchronisé à partir d’un prompt textuel.
 
 ```bash
 curl -X POST https://api.protoface.com/v1/run/bytedance/seedance-2.5 \
@@ -19,7 +19,7 @@ curl -X POST https://api.protoface.com/v1/run/bytedance/seedance-2.5 \
   }'
 ```
 
-La requête renvoie immédiatement un ID d’exécution. Le clip apparaît dans `video.url` dès que `status` atteint `completed`.
+La requête renvoie immédiatement un ID d’exécution. Le clip est disponible dans `video.url` dès que `status` atteint `completed`.
 
 ```bash
 curl https://api.protoface.com/v1/runs/run_... \
@@ -38,6 +38,6 @@ curl https://api.protoface.com/v1/runs/run_... \
 }
 ```
 
-Pour obtenir des brouillons à moindre coût, utilisez une valeur plus courte pour `duration` ou définissez `resolution` sur `480p`. Consultez les [tarifs actuels des modèles](https://protoface.com/pricing) pour connaître les prix en fonction de la durée et de la résolution.
+Pour créer des brouillons à moindre coût, réduisez `duration` ou définissez `resolution` sur `480p`. Consultez les [tarifs actuels des modèles](https://protoface.com/pricing) pour connaître les prix selon la durée et la résolution.
 
-Les corps de requête ne sont pas interchangeables entre les modèles vidéo. Seedance 2.5 utilise `duration` et `resolution`, et nécessite `operation` pour sélectionner `video.generate`. MiniMax H3 utilise `duration_seconds` et `quality` ; son [guide de démarrage rapide pour l’inférence](/fr/guides/model-inference) présente la séquence complète de génération. Construisez chaque corps à partir de son [schéma de requête](/fr/guides/models#request-schemas).
+Les corps de requête ne sont pas interchangeables entre les modèles vidéo. Seedance 2.5 utilise `duration` et `resolution`, et nécessite `operation` pour sélectionner `video.generate`. MiniMax H3 utilise `duration_seconds` et `quality` ; son [guide de démarrage rapide Media](/fr/guides/model-inference) présente la séquence complète de génération. Construisez chaque corps à partir de son [schéma de requête](/fr/guides/models#request-schemas).

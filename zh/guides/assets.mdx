@@ -1,6 +1,6 @@
 ---
 title: "素材"
-description: "上传文件一次，即可在后续生成中重复使用。"
+description: "上传一次文件，即可在后续生成中重复使用。"
 ---
 
 素材是你上传一次后，可通过其 `asset_...` ID 传入任意生成任务的文件。
@@ -10,7 +10,7 @@ description: "上传文件一次，即可在后续生成中重复使用。"
 ## 上传
 
 `POST /v1/assets` 接受包含 `file` 和 `modality` 的 `multipart/form-data`。
-上传文件大小上限为 100 MB，支持图像、音频、视频、JSON 和二进制模型产物。`schema_uri` 和 `duration_ms` 是可选表单字段。
+上传文件大小上限为 100 MB，支持图像、音频、视频、JSON 和二进制模型工件。`schema_uri` 和 `duration_ms` 是可选表单字段。
 
 ```bash
 curl -X POST https://api.protoface.com/v1/assets \
@@ -34,7 +34,7 @@ curl -X POST https://api.protoface.com/v1/assets \
 
 当 `status` 为 `ready` 时，运行即可接受该 ID。
 
-将 ID 放入模型用于该输入的字段即可。在下面的示例中，MiniMax H3 将该字段命名为 `first_frame`。
+请将 ID 放入模型用于该输入的字段中。在下面的示例中，MiniMax H3 将该字段称为 `first_frame`。
 
 ```bash
 curl -X POST https://api.protoface.com/v1/run/minimax/minimax-h3 \
@@ -51,11 +51,11 @@ curl -X POST https://api.protoface.com/v1/run/minimax/minimax-h3 \
 
 字段名称因模型而异。`GET /v1/models/{model_id}` 会列出这些字段。
 
-上传失败有三种原因。文件为空时返回 `error.code: "asset.empty"`。文件超过大小上限时返回 `error.code: "asset.too_large"`。Protoface 不支持该媒体类型时返回 `error.code: "asset.media_type_unsupported"`。
+上传失败有三种原因。空文件会返回 `error.code: "asset.empty"`。超过大小上限的文件会返回 `error.code: "asset.too_large"`。Protoface 不支持的媒体类型会返回 `error.code: "asset.media_type_unsupported"`。
 
 ## 管理素材
 
-素材的分页方式与运行相同，使用 `limit` 和 `starting_after`。你可以检索素材以查看详情、从 `/content` 获取原始字节，或将其删除。删除后，该素材将无法用于后续运行，但历史记录会保留。
+素材的分页方式与运行相同，使用 `limit` 和 `starting_after`。你可以检索单个素材以查看详情、从 `/content` 获取原始字节，或删除素材。删除后，该素材将无法用于后续运行，但历史记录会保留。
 
 ```bash
 curl "https://api.protoface.com/v1/assets?limit=20" \

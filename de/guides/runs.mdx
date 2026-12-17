@@ -1,6 +1,6 @@
 ---
 title: "Runs"
-description: "Generierungen einreichen, ihren Status abfragen, Ergebnisse abrufen und Runs abbrechen."
+description: "Reichen Sie eine Generierung ein, fragen Sie ihren Status ab, rufen Sie Ergebnisse ab und brechen Sie sie ab."
 ---
 
 Ein Run ist eine einzelne Modellinferenz-Anfrage. Beim Einreichen werden Credits von Ihrem Guthaben reserviert und sofort eine Run-ID zurückgegeben. Sobald der Run abgeschlossen ist, verweist diese ID auf die fertige Datei.
@@ -11,13 +11,13 @@ Ein Run ist eine einzelne Modellinferenz-Anfrage. Beim Einreichen werden Credits
 | --- | --- |
 | `queued` | Angenommen, wartet auf den Start |
 | `running` | Generierung läuft |
-| `completed` | Ausgabe ist bereit |
+| `completed` | Ausgabe ist verfügbar |
 | `failed` | Generierung fehlgeschlagen und die Reservierung wurde freigegeben |
 | `canceled` | Vom Aufrufer abgebrochen |
 
 ## Generieren
 
-Senden Sie einen flachen JSON-Body an `POST /v1/run/{model_id}`. Im [Katalogeintrag](/de/guides/models) des Modells ist festgelegt, welche Felder der Body akzeptiert.
+Senden Sie einen flachen JSON-Body an `POST /v1/run/{model_id}`. Der [Katalogeintrag](/de/guides/models) des Modells legt fest, welche Felder der Body akzeptiert.
 
 ```bash
 curl -X POST https://api.protoface.com/v1/run/minimax/minimax-h3 \
@@ -32,7 +32,7 @@ curl -X POST https://api.protoface.com/v1/run/minimax/minimax-h3 \
   }'
 ```
 
-Die `202`-Antwort enthält die Run-ID, die URLs für Statusabfragen und den Abruf sowie eine Schätzung der Credits.
+Die `202`-Antwort enthält die Run-ID, die URLs für Statusabfragen und den Ergebnisabruf sowie eine Schätzung der Credit-Kosten.
 
 ```json
 {
@@ -64,17 +64,17 @@ Die `202`-Antwort enthält die Run-ID, die URLs für Statusabfragen und den Abru
 }
 ```
 
-`maximum_reserved_credits` ist der Betrag, der von Ihrem Guthaben reserviert wird, und `lines` schlüsselt ihn nach Zähler auf. `queue_position` wird zu `null`, sobald der Run startet. Unter [Credits und Limits](/de/reference/quotas) erfahren Sie mehr zur Abrechnung.
+`maximum_reserved_credits` ist der von Ihrem Guthaben reservierte Betrag, und `lines` schlüsselt ihn nach Verbrauchszähler auf. `queue_position` wird zu `null`, sobald der Run startet. [Credits und Limits](/de/reference/quotas) erläutert die Abrechnung.
 
-`metadata` akzeptiert beliebiges JSON und `external_id` einen String. Beide ermöglichen es, einen Run einem Datensatz in Ihrer eigenen Datenbank zuzuordnen. Schlüssel, die mit `protoface_` beginnen, sind reserviert und führen zu `error.code: "run.metadata_reserved"`.
+`metadata` akzeptiert beliebiges JSON und `external_id` einen String. Beide Felder verknüpfen einen Run mit einem Datensatz in Ihrer eigenen Datenbank. Schlüssel, die mit `protoface_` beginnen, sind reserviert und führen zu `error.code: "run.metadata_reserved"`.
 
 ### Operation
 
-Bei einem Modell mit nur einer Operation wird diese standardmäßig verwendet. Bei einem Modell mit mehreren Operationen muss die Anfrage `operation` enthalten. Fehlt das Feld, wird `error.code: "run.operation_required"` zurückgegeben. Wird eine Operation angegeben, die das Modell nicht unterstützt, wird `error.code: "run.operation_unsupported"` zurückgegeben.
+Bei einem Modell mit nur einer Operation wird diese standardmäßig verwendet. Bei einem Modell mit mehreren Operationen muss die Anfrage `operation` enthalten. Fehlt das Feld, wird `error.code: "run.operation_required"` zurückgegeben. Wird eine Operation angegeben, die das Modell nicht unterstützt, lautet der Fehler `error.code: "run.operation_unsupported"`.
 
 ## Idempotenz {#idempotency}
 
-Verwenden Sie einen `Idempotency-Key`, wenn eine Anfrage möglicherweise wiederholt wird. Wird derselbe Schlüssel mit demselben Body erneut verwendet, wird der ursprüngliche Run zurückgegeben. Wird er mit einem anderen Body erneut verwendet, erhalten Sie `409` und `error.type: "conflict"`.
+Verwenden Sie einen `Idempotency-Key`, wenn eine Anfrage möglicherweise wiederholt wird. Wird der Schlüssel mit demselben Body erneut verwendet, wird der ursprüngliche Run zurückgegeben. Bei Wiederverwendung mit einem anderen Body werden `409` und `error.type: "conflict"` zurückgegeben.
 
 Der Schlüssel kann ein beliebiger eindeutiger String mit bis zu 255 Zeichen sein. Protoface speichert ihn 24 Stunden lang.
 
@@ -84,19 +84,19 @@ Modelle, die Bilder, Videos oder Audio akzeptieren, können Folgendes entgegenne
 
 - Eine `asset_...`-ID, die von `POST /v1/assets` oder einem vorherigen Run zurückgegeben wurde.
 - Eine öffentliche URL.
-- Eine Data-URI.
+- Eine Daten-URI.
 
-Verwenden Sie für einmalige Eingaben eine URL oder Data-URI. Mit einer Asset-ID können Sie Medien in mehreren Runs wiederverwenden. Unter [Assets](/de/guides/assets) erfahren Sie mehr zum Hochladen und Wiederverwenden.
+Verwenden Sie für einmalige Eingaben eine URL oder Daten-URI. Mit einer Asset-ID können Sie Medien über mehrere Runs hinweg wiederverwenden. Unter [Assets](/de/guides/assets) erfahren Sie, wie Sie Assets hochladen und wiederverwenden.
 
-Feldnamen, Größenlimits und die maximale Anzahl von Dateien variieren je nach Modell. `GET /v1/models/{model_id}` enthält alle drei Angaben.
+Feldnamen, Größenbeschränkungen und die maximale Anzahl von Dateien unterscheiden sich je nach Modell. `GET /v1/models/{model_id}` enthält alle drei Angaben.
 
-Modelle schränken außerdem ein, welche Eingaben gemeinsam verwendet werden können. Wird ein Feld ausgelassen, das ein anderes voraussetzt, wird `error.code: "run.input_role_dependency"` zurückgegeben. Die entsprechenden Anforderungen sind im Katalog unter `role_dependencies` aufgeführt. Wird eine vom Modell nicht unterstützte Kombination gesendet, wird `error.code: "run.input_role_conflict"` zurückgegeben. Siehe [Modelle](/de/guides/models#operations).
+Modelle schränken außerdem ein, welche Eingaben gemeinsam übermittelt werden können. Wird ein Feld ausgelassen, das ein anderes voraussetzt, wird `error.code: "run.input_role_dependency"` zurückgegeben. Der Katalog nennt diese Anforderungen unter `role_dependencies`. Wird eine vom Modell nicht unterstützte Kombination gesendet, lautet der Fehler `error.code: "run.input_role_conflict"`. Siehe [Modelle](/de/guides/models#operations).
 
 ## Status
 
 Verwenden Sie den schlanken Status-Endpunkt, solange der Run aktiv ist. Er gibt `status`, `progress`, `queue_position` und `error` zurück, aber nicht die Datei.
 
-Fragen Sie den Status ungefähr einmal pro Sekunde ab und beenden Sie die Abfragen, sobald `status` den Wert `completed`, `failed` oder `canceled` erreicht.
+Fragen Sie den Status etwa einmal pro Sekunde ab und beenden Sie die Abfragen, sobald `status` den Wert `completed`, `failed` oder `canceled` erreicht.
 
 ```bash
 curl https://api.protoface.com/v1/runs/run_.../status \
@@ -105,7 +105,7 @@ curl https://api.protoface.com/v1/runs/run_.../status \
 
 ## Ergebnis abrufen
 
-Rufen Sie das vollständige Objekt ab, sobald der Run abgeschlossen ist:
+Rufen Sie nach Abschluss des Runs das vollständige Objekt ab:
 
 ```bash
 curl https://api.protoface.com/v1/runs/run_... \
@@ -155,39 +155,39 @@ curl https://api.protoface.com/v1/runs/run_... \
 }
 ```
 
-`outputs` enthält das vollständige Ergebnis. Jeder Eintrag enthält eine `modality` und einen `type` mit dem Wert `asset`, `text` oder `data`; der Wert steht im jeweils passenden Feld `file`, `text` oder `data`. Dateieinträge enthalten eine `asset_id`, die Sie im nächsten Run verwenden können.
+`outputs` enthält das vollständige Ergebnis. Jeder Eintrag hat eine `modality` und einen `type` mit dem Wert `asset`, `text` oder `data`. Der Wert steht im jeweils passenden Feld `file`, `text` oder `data`. Dateieinträge enthalten eine `asset_id`, die als Eingabe für den nächsten Run verwendet werden kann.
 
-Eine einzelne Datei einer bestimmten Modalität wird zusätzlich als Kurzform in `image`, `video` oder `audio` kopiert. Ergebnisse mit mehreren Teilen, Text und strukturierte Daten erscheinen nur in `outputs`.
+Eine einzelne Datei einer bestimmten Modalität wird zusätzlich als Kurzform in `image`, `video` oder `audio` kopiert. Mehrteilige Ergebnisse, Text und strukturierte Daten sind nur unter `outputs` verfügbar.
 
-`credits` enthält die Werte `reserved` und `charged`, die anhand der bei der Erstellung festgelegten `pricing_version` erfasst werden. Die Zeitspanne von `created_at` bis `started_at` entspricht der Wartezeit in der Warteschlange, die von `started_at` bis `completed_at` der Generierungszeit.
+`credits` enthält die Werte `reserved` und `charged`, berechnet auf Grundlage der bei der Erstellung festgelegten `pricing_version`. Der Zeitraum von `created_at` bis `started_at` ist die Wartezeit in der Warteschlange; von `started_at` bis `completed_at` läuft die Generierung.
 
-Bei einem fehlgeschlagenen Run bleiben `error.code` und `error.message` erhalten. Bei einem nicht abgerechneten Run ist `charged` gleich `0`; `reserved` bleibt auf dem ursprünglichen Reservierungsbetrag.
+Bei einem fehlgeschlagenen Run bleiben `error.code` und `error.message` erhalten. Bei einem Run ohne Kosten beträgt `charged` `0`, während `reserved` beim ursprünglich reservierten Betrag bleibt.
 
 ## Abbrechen
 
-Runs mit dem Status „queued“ oder „running“ können abgebrochen werden.
+Runs in der Warteschlange und laufende Runs können abgebrochen werden.
 
 ```bash
 curl -X POST https://api.protoface.com/v1/runs/run_.../cancel \
   -H "Authorization: Bearer $PROTOFACE_API_KEY"
 ```
 
-Wird ein Run abgebrochen, bevor die Arbeit beginnt, wird die Reservierung freigegeben und `charged` ist gleich `0`. Wird er nach dem Start abgebrochen, wird der reservierte Betrag berechnet. Bei einem bereits abgeschlossenen Run wird `409` mit `error.code: "run.not_cancelable"` zurückgegeben.
+Wird ein Run abgebrochen, bevor die Arbeit beginnt, wird die Reservierung freigegeben und `charged` ist `0`. Erfolgt der Abbruch nach Beginn der Arbeit, wird der reservierte Betrag berechnet. Für einen bereits abgeschlossenen Run wird `409` mit `error.code: "run.not_cancelable"` zurückgegeben.
 
 ## Runs und Ereignisse auflisten
 
-Listen geben die neuesten Einträge zuerst zurück und verwenden für die Seitennavigation `limit` und `starting_after`, das eine Run-ID entgegennimmt. `has_more` und `next_cursor` zeigen an, ob eine weitere Seite verfügbar ist.
+Listen werden mit den neuesten Einträgen zuerst zurückgegeben und über `limit` und `starting_after` paginiert. `starting_after` erwartet eine Run-ID. `has_more` und `next_cursor` zeigen an, ob eine weitere Seite verfügbar ist.
 
 ```bash
 curl "https://api.protoface.com/v1/runs?limit=20" \
   -H "Authorization: Bearer $PROTOFACE_API_KEY"
 ```
 
-`/events` gibt den geordneten Verlauf eines Runs zurück und ist nützlich, um den Fortschritt im Detail nachzuverfolgen und Fehler zu untersuchen.
+`/events` gibt den chronologischen Verlauf eines einzelnen Runs zurück. Das ist nützlich, um den Fortschritt detailliert nachzuverfolgen und Probleme zu untersuchen.
 
 ```bash
 curl https://api.protoface.com/v1/runs/run_.../events \
   -H "Authorization: Bearer $PROTOFACE_API_KEY"
 ```
 
-Ereignisse sind nach `sequence` geordnet. Abschließende Ereignisse (`run.completed`, `run.failed`, `run.canceled`) enthalten `credits_charged` in `data`. Damit eignet sich dieser Endpunkt zum Abgleich der Abrechnung.
+Ereignisse sind nach `sequence` sortiert. Abschließende Ereignisse (`run.completed`, `run.failed`, `run.canceled`) enthalten `credits_charged` in `data`. Dieser Endpunkt eignet sich daher zum Abgleich der Abrechnung.

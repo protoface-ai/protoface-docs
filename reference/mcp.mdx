@@ -1,5 +1,5 @@
 ---
-title: "MCP server"
+title: "MCP Server"
 description: "Generate media from Codex, Claude Code, or Cursor with hosted remote MCP or local stdio."
 ---
 
@@ -12,10 +12,12 @@ Protoface exposes an MCP server for the media generation API in two ways:
 - **Local stdio MCP (`uvx protoface-mcp@latest`)** — runs on your machine
   (Python 3.10+) and adds local-disk `upload_asset` and `download_asset` tools.
 
-Both cover models, runs, pricing, and account quota. Realtime sessions and
-avatars are separate APIs and are not included.
+Both cover media models, runs, pricing, and account quota. To run a coding
+agent on a Protoface language model, connect it to the LLM API using
+[LLM Quickstart](/guides/llm-inference#connect-a-coding-agent).
+Realtime sessions and avatars use their own APIs.
 
-## Hosted remote MCP (no local install)
+## Hosted Remote MCP (No Local Install)
 
 Use the hosted Streamable-HTTP endpoint at `https://api.protoface.com/mcp`
 (discovery card at `https://api.protoface.com/.well-known/mcp/server-card.json`).
@@ -61,7 +63,7 @@ codex mcp add protoface --url https://api.protoface.com/mcp \
 Omit the `--header` / `--bearer-token-env-var` / `headers` option if you only
 want unauthenticated model catalog and pricing discovery.
 
-## Local stdio MCP (`uvx protoface-mcp@latest`)
+## Local Stdio MCP (`uvx protoface-mcp@latest`)
 
 Use the local stdio server when you want your agent to upload local files
 (`upload_asset`) or save generated media directly to disk (`download_asset`).
@@ -115,7 +117,7 @@ Restart the agent, then ask:
 List the Protoface models and my credit balance.
 ```
 
-## Add the skill
+## Add the Skill
 
 The server exposes tools. The companion skill (`protoface-media`) tells the
 agent the exact order to call them in across Codex, Claude Code, Cursor, and
@@ -192,7 +194,7 @@ Media generation only. Realtime sessions, avatars, and embeds are separate
 APIs; send the user to https://docs.protoface.com rather than improvising.
 ```
 
-## Example prompts
+## Example Prompts
 
 ```text
 Compare Seedance 2.5, Kling 4, and Wan 3.0 720p prices on Protoface.

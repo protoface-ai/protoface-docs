@@ -1,12 +1,9 @@
 ---
 title: "Användning"
-description: "Läs kontots kostnader per dag, åtgärd och gränssnitt."
+description: "Följ kostnader för media och Realtime samt LLM-token för indata, cachad indata och utdata, och exakta användningskostnader."
 ---
 
-`GET /v1/usage` returnerar kontots totalsummor för en månad eller ett anpassat
-intervall och räknar endast avslutat arbete. Uppgifterna släpar efter aktiva sessioner, så använd dem inte
-för att styra sessioner i realtid. För en enskild pågående session läser du `usage`
-i sessionsobjektet i stället.
+`GET /v1/usage` returnerar fastställda kredittotaler på kontonivå för en månad eller ett anpassat intervall och räknar endast fastställd användning. Uppgifterna släpar efter aktiva sessioner, så använd dem inte för att styra sessioner i realtid. För en enskild pågående session läser du i stället `usage` på sessionsobjektet.
 
 ## Aktuell månad
 
@@ -15,24 +12,22 @@ curl "https://api.protoface.com/v1/usage?period=current_month" \
   -H "Authorization: Bearer $PROTOFACE_API_KEY"
 ```
 
-`period` accepterar `current_month` eller `previous_month` och kan inte
-kombineras med `period_start` och `period_end`.
+`period` godtar `current_month` eller `previous_month` och kan inte kombineras med `period_start` och `period_end`.
 
 | Fält | Betydelse |
 | --- | --- |
-| `period_start` / `period_end` | Tidsperioden som totalsummorna omfattar |
-| `credits_charged` | Krediter som slutreglerats under perioden |
-| `by_operation` | Krediter per fakturerbar åtgärd, till exempel `video.general` |
-| `by_billing_surface` | Krediter uppdelade per gränssnitt, till exempel `api` och `studio` |
+| `period_start` / `period_end` | Tidsperioden som totalerna omfattar |
+| `credits_charged` | Krediter som fastställts under perioden |
+| `by_operation` | Krediter per debiterbar operation, till exempel `video.general` |
+| `by_billing_surface` | Krediter uppdelade efter yta, till exempel `api` och `studio` |
 | `daily_credits_by_billing_surface` | Samma uppdelning per kalenderdag |
 | `by_quality` | Krediter per kvalitetsnivå |
-| `recent_charges` | De enskilda debiteringarna bakom totalsummorna |
-| `billable_seconds` / `sessions` | Realtime-sessionernas tid och antal |
-| `by_speech_billing_mode` | Realtime-krediter uppdelade efter faktureringsläge för tal |
+| `recent_charges` | De enskilda debiteringarna bakom totalerna |
+| `billable_seconds` / `sessions` | Realtime-sessionstid och antal sessioner |
+| `by_speech_billing_mode` | Realtime-krediter uppdelade efter talets debiteringsläge |
 | `by_embed` | Realtime-krediter per inbäddning |
 
-Dagliga intervall är i UTC, om du inte anger `time_zone` som ett IANA-namn, till exempel
-`America/Los_Angeles`.
+Dagliga perioder använder UTC om du inte anger `time_zone` som ett IANA-namn, till exempel `America/Los_Angeles`.
 
 ## Anpassat intervall
 
@@ -41,5 +36,26 @@ curl "https://api.protoface.com/v1/usage?period_start=2026-06-01T00:00:00Z&perio
   -H "Authorization: Bearer $PROTOFACE_API_KEY"
 ```
 
-Båda gränserna anges i ISO-8601 UTC, där `period_start` är inkluderande och
-`period_end` exkluderande.
+Båda gränserna anges i ISO-8601 UTC, där `period_start` är inkluderande och `period_end` exkluderande.
+
+## LLM-användning {#llm-usage}
+
+Läs LLM-tokenanvändning och kostnader från `GET /v1/usage/llm` på konto-API:et på `api.protoface.com`. En begränsad nyckel behöver `runs:read`.
+[Användningspanelen](https://app.protoface.com/usage) visar samma uppdelning av token, modeller och kostnader.
+
+```bash
+curl "https://api.protoface.com/v1/usage/llm?period=current_month" \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+| Fält | Betydelse |
+| --- | --- |
+| `summary` | Antal förfrågningar, indata, cachad indata, utdata, totala token och kostnader |
+| `daily` / `models` / `daily_models` | Totaler per dag, modell och kombinationen av båda |
+| `unsettled` | Aktuell användning som ännu inte har bokförts i kreditregistret, oberoende av den valda perioden |
+| `recent_calls` | Förfrågnings-ID:n, modell-ID:n, tokenantal, kostnader, status och tidsangivelser |
+| `next_cursor` | Markör för nästa sida med senaste anrop |
+
+`prompt_tokens` omfattar cachad indata. `output_tokens` omfattar resonemangstoken. `cost_micros` är den registrerade kostnaden i miljondelar av en amerikansk dollar: dividera med 1,000,000 för att få USD. `cache_savings_micros` använder historiska detaljhandelspriser; `cache_savings_missing_requests` räknar anrop där priser inte registrerades. Prompter och kompletteringar ingår inte.
+
+Perioder baseras på `recorded_at`, medan `request_started_at` anger den faktiska starttiden när den finns tillgänglig. För ett fast intervall anger du både `period_start` och `period_end` i stället för `period`. Lås dessa gränser från det första svaret innan du följer `next_cursor` med `recent_cursor`, och behåll samma `model_id`-filter. `recent_limit` godtar 1–100. Explicit angivna intervall kan omfatta upp till 366 dagar; `time_zone` styr de dagliga perioderna.

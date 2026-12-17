@@ -1,9 +1,9 @@
 ---
 title: "为图像添加动画"
-description: "将静态图像用作生成视频片段的起始帧。"
+description: "使用静态图像作为生成片段的首帧。"
 ---
 
-视频模型可以从你提供的静态图像开始生成。图像需要放在该模型用于指定起始帧的字段中，格式可以是公开 URL、数据 URI 或 `asset_...` ID。在下面的示例中，MiniMax H3 将该字段命名为 `first_frame`。
+视频模型可以从你提供的静态图像开始。将图像放入该模型用于指定首帧的字段中，图像可以是公开 URL、数据 URI 或 `asset_...` ID。在下面的示例中，MiniMax H3 使用 `first_frame` 字段。
 
 ```bash
 curl -X POST https://api.protoface.com/v1/run/minimax/minimax-h3 \
@@ -18,10 +18,10 @@ curl -X POST https://api.protoface.com/v1/run/minimax/minimax-h3 \
   }'
 ```
 
-运行完成后，生成的视频片段会出现在 `video.url` 中。
+运行完成后，片段会出现在 `video.url` 中。
 
-[生成图像](/zh/guides/generate-image)生成的静态图像，其运行结果的 `outputs` 中已包含 `asset_id`。你可以直接将它传给下一次运行，无需下载文件。
+[生成图像](/zh/guides/generate-image)生成的静态图像，其运行结果的 `outputs` 中已包含 `asset_id`。可以直接将它传入下一次运行，无需下载文件。
 
-不同模型对可组合的输入有所限制。在 MiniMax H3 中，`last_frame` 必须与 `first_frame` 一起使用；单独发送会返回 `error.code: "run.input_role_dependency"`。这两个帧都不能与 `reference`、`reference_video` 或 `audio` 一起使用；同时发送这些输入会返回 `error.code: "run.input_role_conflict"`。
+模型会限制不同输入的组合方式。在 MiniMax H3 中，`last_frame` 需要与 `first_frame` 一起使用；单独发送时会返回 `error.code: "run.input_role_dependency"`。这两个帧都不能与 `reference`、`reference_video` 或 `audio` 组合；同时发送这些输入会返回 `error.code: "run.input_role_conflict"`。
 
-许多模型通过单独的操作 `video.animate` 提供动画生成功能。该操作将静态图像放在 `image` 字段中，并且要求提供 `operation`。请查看所调用模型的[目录条目](/zh/guides/models#operations)。
+许多模型将动画作为单独的操作 `video.animate` 提供，该操作通过 `image` 接收静态图像，并且需要 `operation`。请查看所调用模型的[目录条目](/zh/guides/models#operations)。

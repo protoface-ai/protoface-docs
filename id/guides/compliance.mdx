@@ -1,34 +1,39 @@
 ---
 title: "Kepatuhan"
-description: "Kontrol retensi dan penghapusan data untuk akun enterprise."
+description: "Retensi data LLM, kontrol penghapusan media untuk perusahaan, dan privasi audio Realtime."
 ---
 
-<Info>
-  Semua informasi di halaman ini hanya berlaku untuk akun enterprise.
-</Info>
+## Media API
 
-## Retensi Data Kustom
+Kontrol retensi dan penghapusan media tersedia untuk akun perusahaan.
 
-Di dasbor, buka **Settings → Enterprise**, lalu atur **Periode retensi data
-(hari)**. Pengaturan ini menentukan jumlah hari data panggilan model disimpan
-untuk eksekusi API baru. Kosongkan nilainya untuk menonaktifkan penghapusan otomatis.
+### Retensi Data Kustom
 
-### Realtime
+Di dasbor, buka **Settings → Enterprise** lalu atur **Data retention
+period (days)**. Pengaturan ini menentukan jumlah hari data panggilan model
+disimpan untuk proses media baru. Kosongkan nilai ini untuk menonaktifkan
+penghapusan otomatis.
 
-Kontrol retensi panggilan model ini tidak berlaku untuk Realtime API.
-
-## Retensi Data Nol
+### Penghapusan Konten Run
 
 [Deletion API](/api-reference/runs/delete-a-runs-content)
-memungkinkan Anda menghapus prompt, konten permintaan, dan aset yang dihasilkan dari suatu run.
-Ambil output yang Anda perlukan, lalu minta penghapusan segera setelah generasi
-selesai untuk meminimalkan retensi konten panggilan model. Periksa tanda terima penghapusan
-untuk mengonfirmasi penyelesaian. Aset input yang disimpan atau dibagikan secara terpisah
-mungkin perlu dihapus secara terpisah.
+memungkinkan Anda menghapus prompt, konten permintaan, dan aset yang dihasilkan
+dari suatu run. Ambil output yang Anda perlukan, lalu minta penghapusan segera
+setelah proses generasi selesai untuk meminimalkan retensi konten panggilan
+model. Periksa tanda terima penghapusan untuk mengonfirmasi penyelesaiannya.
+Aset input yang disimpan atau dibagikan secara terpisah mungkin perlu dihapus
+secara terpisah.
 
-Catatan penagihan dan audit penghapusan tetap ada setelah konten run dihapus.
+Catatan penagihan dan audit penghapusan tetap tersimpan setelah konten run dihapus.
 
-### Realtime
+## LLM API
 
-Percakapan yang terintegrasi dengan Realtime API kami tidak menyimpan audio pelanggan
-atau menggunakan audio pelanggan untuk pelatihan.
+Prompt dan respons LLM tidak disimpan. Ini berlaku untuk semua akun serta Chat Completions, Responses, dan Messages. Simpan riwayat percakapan di klien Anda. Respons bersifat stateless; kirim seluruh input pada setiap giliran dan gunakan `store: false`.
+
+Jumlah token, biaya, ID permintaan, dan waktu pemrosesan disimpan untuk penagihan dan pelaporan penggunaan. [LLM Quickstart](/id/guides/llm-inference) menjelaskan permintaan, sedangkan [Usage](/id/guides/usage#llm-usage) menjelaskan metadata yang dicatat.
+
+## Realtime
+
+Kontrol retensi panggilan model media tidak berlaku untuk Realtime API.
+
+Percakapan yang terintegrasi dengan Realtime API kami tidak menyimpan audio pelanggan atau menggunakan audio pelanggan untuk pelatihan.

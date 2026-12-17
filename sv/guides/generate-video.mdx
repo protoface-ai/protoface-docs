@@ -3,8 +3,8 @@ title: "Skapa en video"
 description: "Skapa en video med Seedance 2.5, inklusive synkroniserat ljud."
 ---
 
-Text till video är en enda begäran. I exemplet nedan skapar Seedance 2.5
-åtta sekunder 720p-video med synkroniserat ljud utifrån en
+Text till video kräver en enda begäran. I exemplet nedan genererar Seedance 2.5
+åtta sekunders 720p-video med synkroniserat ljud från en
 textprompt.
 
 ```bash
@@ -41,13 +41,13 @@ curl https://api.protoface.com/v1/runs/run_... \
 }
 ```
 
-Använd en kortare `duration` eller ange `resolution` till
-`480p` för utkast med lägre kostnad. Se [aktuella modellpriser](https://protoface.com/pricing) för
-priser utifrån längd och upplösning.
+Använd kortare `duration` eller ange `resolution` till
+`480p` för utkast till lägre kostnad. Se [aktuella modellpriser](https://protoface.com/pricing) för
+priser per varaktighet och upplösning.
 
-Begärandekroppar kan inte användas mellan olika videomodeller. Seedance 2.5 använder
+Begärandetext kan inte återanvändas mellan videomodeller. Seedance 2.5 använder
 `duration` och `resolution`, och kräver `operation` för att välja
 `video.generate`. MiniMax H3 använder `duration_seconds` och `quality`; dess
-[snabbstart för inferens](/sv/guides/model-inference) innehåller hela
-genereringssekvensen. Skapa varje begärandekropp utifrån dess
+[snabbstart för media](/sv/guides/model-inference) innehåller hela
+sekvensen för generering. Skapa varje begärandetext utifrån dess
 [begärandeschema](/sv/guides/models#request-schemas).

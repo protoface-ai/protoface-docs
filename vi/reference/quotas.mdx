@@ -1,33 +1,36 @@
 ---
 title: "Tín dụng và giới hạn"
-description: "Tìm hiểu cách đặt trước tín dụng, giới hạn đồng thời và giới hạn phiên theo gói của bạn."
+description: "Tìm hiểu cách tính phí token, giữ chỗ tín dụng, giới hạn đồng thời và giới hạn tốc độ cho Media API, LLM API và Realtime."
 ---
 
-API tính phí sử dụng bằng tín dụng, mỗi tín dụng trị giá $0.01. Mức phí theo từng mô hình được đăng tại
+Mức sử dụng API được tính bằng tín dụng, mỗi tín dụng trị giá $0.01. Mức phí theo từng mô hình có tại
 [protoface.com/pricing](https://www.protoface.com/pricing).
 
-`GET /v1/billing/plans` trả về các giới hạn của gói đã công bố, còn
-`GET /v1/billing/quota` cho biết trạng thái tài khoản của bạn so với các giới hạn đó.
-`balance_credits` là tổng tín dụng bạn có thể sử dụng, còn `can_start_session`
-tính đến số tín dụng này và mức đồng thời của bạn.
+Trang này đề cập đến Media API, LLM API và Realtime. Mỗi dịch vụ có giới hạn
+đồng thời và giới hạn tốc độ riêng.
 
-## Suy luận mô hình
+Trên `api.protoface.com`, `GET /v1/billing/plans` trả về các giới hạn gói Realtime
+đã công bố. `GET /v1/billing/quota` trả về số dư tín dụng và hạn mức phiên
+của bạn. `balance_credits` là tổng tín dụng có thể sử dụng, còn `can_start_session`
+tính đến số dư đó và giới hạn đồng thời của Realtime.
 
-Một lượt tạo sẽ đặt trước `credit_estimate.maximum_reserved_credits` từ
-số dư của bạn ngay từ đầu. Lượt chạy hoàn tất sẽ bị tính khoản đó; lượt chạy
-thất bại sẽ được giải phóng khoản đặt trước.
+## Media API
 
-Hủy trước khi lượt chạy bắt đầu sẽ giải phóng khoản đặt trước. Hủy sau khi
-lượt chạy bắt đầu sẽ bị tính toàn bộ số tín dụng đã đặt trước. Yêu cầu bị
-Protoface từ chối ngay lập tức sẽ không đặt trước tín dụng.
+Mỗi lần tạo sẽ giữ trước số tín dụng bằng
+`credit_estimate.maximum_reserved_credits` trong số dư của bạn. Tác vụ hoàn tất
+sẽ bị tính số tín dụng đó, còn tác vụ thất bại sẽ được hoàn lại.
 
-### Mức đồng thời
+Hủy trước khi tác vụ bắt đầu sẽ giải phóng khoản giữ chỗ. Hủy sau khi tác vụ
+bắt đầu sẽ bị tính toàn bộ số tín dụng đã giữ. Yêu cầu bị Protoface từ chối
+ngay lập tức sẽ không giữ chỗ tín dụng nào.
 
-Mức đồng thời là số công việc tối đa có thể chạy cùng lúc. Mức Monthly Top Up
-đang hoạt động sẽ quyết định mức đồng thời của bạn. Các công việc bổ sung sẽ
-được đưa vào hàng đợi cho đến khi một công việc đang chạy hoàn tất.
+### Giới hạn đồng thời
 
-| Mức Monthly Top Up | Mức đồng thời |
+Giới hạn đồng thời là số tác vụ tối đa có thể chạy cùng lúc. Mức Monthly Top Up
+đang hoạt động sẽ quyết định giới hạn đồng thời của bạn.
+Các tác vụ bổ sung sẽ được xếp hàng cho đến khi một tác vụ đang chạy hoàn tất.
+
+| Mức Monthly Top Up | Giới hạn đồng thời |
 | --- | --- |
 | Tắt, không có khoản thanh toán đủ điều kiện | 1 |
 | Tắt, có khoản thanh toán đủ điều kiện | 3 |
@@ -37,62 +40,99 @@ Mức đồng thời là số công việc tối đa có thể chạy cùng lúc
 | \$2,000–\$2,999.99 | 40 |
 | \$3,000 | 50 |
 
-Nếu không có Monthly Top Up đang hoạt động, khoản thanh toán đủ điều kiện là
-khoản mua tín dụng chưa được hoàn tiền hoặc hóa đơn đã thanh toán trong 30 ngày
-qua, hoặc hóa đơn đã thanh toán cho kỳ thanh toán hiện tại.
+Khi không có Monthly Top Up đang hoạt động, khoản thanh toán đủ điều kiện là
+giao dịch mua tín dụng chưa được hoàn tiền hoặc hóa đơn đã thanh toán trong
+30 ngày qua, hoặc hóa đơn đã thanh toán bao gồm kỳ thanh toán hiện tại.
 
 Người dùng không thuộc gói enterprise có thể có tối đa **5,000 yêu cầu đang xử lý**
-(gồm cả yêu cầu đang chờ và đang chạy). Giới hạn cho gói enterprise được thỏa thuận
-riêng. Khi chạm giới hạn yêu cầu đang xử lý, API trả về `429` cùng với
+(tính cả yêu cầu đang chờ và đang chạy). Giới hạn enterprise được thỏa thuận riêng.
+Khi đạt giới hạn yêu cầu đang xử lý, API trả về `429` cùng với
 `error.code: "run.concurrency_exceeded"`.
 
-Số lượt gửi yêu cầu chạy cũng bị giới hạn riêng ở mức 60 mỗi phút cho mỗi khóa;
-vượt quá giới hạn này sẽ trả về `429` cùng với `error.code: "run.rate_limited"`.
+Số lần gửi yêu cầu chạy cũng được giới hạn riêng ở mức 60 mỗi phút trên mỗi khóa.
+Vượt quá giới hạn này sẽ trả về `429` cùng với `error.code: "run.rate_limited"`.
 
 Cần giới hạn cao hơn? [Liên hệ với chúng tôi](https://protoface.com/enterprise?utm_source=docs&utm_medium=referral&utm_campaign=enterprise&utm_content=reference-quotas).
 
+## API LLM {#llm-inference}
+
+Mức sử dụng LLM được tính phí theo token đầu vào, đầu vào đã lưu vào bộ nhớ đệm
+và đầu ra. Mức phí hiện tại có trong danh mục mô hình LLM tại `https://llm.protoface.com/v1/models`
+và trên trang [Giá mô hình](https://protoface.com/pricing). Token suy luận
+được tính là token đầu ra. Mức sử dụng được ghi nhận theo phần lẻ của một xu và
+đối trừ vào cùng số dư tín dụng; phần dư dưới một xu được chuyển sang kỳ sau.
+
+Hoàn tất một lần nạp tín dụng hoặc thanh toán gói trả phí để mở quyền truy cập LLM API.
+Yêu cầu sẽ giữ đủ số dư để trang trải lượng token đầu vào ước tính và giới hạn đầu ra đã yêu cầu.
+Đặt `max_tokens` hoặc `max_output_tokens` để giới hạn mỗi lượt. Phản hồi bị gián đoạn
+vẫn có thể phát sinh phí token.
+
+Giới hạn tài khoản LLM độc lập với giới hạn tác vụ media. Tất cả khóa API trong
+một tài khoản dùng chung các giới hạn sau:
+
+| Monthly Top Up | Yêu cầu đồng thời | Yêu cầu/phút | Yêu cầu đột biến/giây |
+| --- | --- | --- | --- |
+| Dưới \$500 hoặc tắt | 60 | 3,600 | 100 |
+| \$500–\$1,999.99 | 80 | 4,800 | 140 |
+| \$2,000 trở lên | 160 | 9,600 | 280 |
+
+Giới hạn enterprise được thỏa thuận riêng. Khi đạt giới hạn, API trả về `429` cùng với
+`org_concurrency_exceeded` hoặc `org_rate_limit_exceeded`.
+
+`context_length` và `max_output_tokens` của mỗi mô hình mô tả giới hạn token.
+Yêu cầu vượt quá các giới hạn này sẽ bị từ chối. Xem
+[Hướng dẫn bắt đầu nhanh LLM](/vi/guides/llm-inference) và
+[Mã lỗi LLM](/vi/reference/errors#llm-error-codes).
+
 ## Phiên Realtime
 
-Gói của bạn quy định thời lượng của mỗi phiên và — ngoại trừ gói Scale —
-số phiên bạn có thể chạy cùng lúc. Mỗi phản hồi phiên đều kèm theo các giới hạn
-hiệu lực cho phiên đó.
+Gói của bạn xác định thời lượng mỗi phiên và — ngoại trừ gói Scale —
+số phiên có thể chạy cùng lúc. Phản hồi của mỗi phiên đều có các giới hạn
+hiệu lực áp dụng cho phiên đó.
 
 | Gói | Số phiên đồng thời | Thời lượng phiên tối đa |
 | --- | --- | --- |
-| Free | 1 | 2 phút |
-| Starter | 2 | 10 phút |
-| Launch | 10 | 20 phút |
-| Scale | Không giới hạn* | 60 phút |
+| Free | 1 | 2 minutes |
+| Starter | 2 | 10 minutes |
+| Launch | 10 | 20 minutes |
+| Scale | Không giới hạn* | 60 minutes |
 
-*Không giới hạn nghĩa là không có mức trần nhân tạo đối với số phiên chạy đồng thời. Các giới hạn về tốc độ tăng tải và kỹ thuật của hệ thống vẫn áp dụng; không giới hạn không đồng nghĩa với việc bảo đảm mức đồng thời.
+*Không giới hạn nghĩa là không có giới hạn nhân tạo đối với số phiên chạy đồng thời. Các giới hạn
+kỹ thuật về tăng tải và hệ thống vẫn áp dụng; không giới hạn không đồng nghĩa với việc
+đảm bảo khả năng chạy đồng thời.
 
-Với các gói có giới hạn, vượt mức đồng thời sẽ trả về `429` cùng với
+Trên các gói có giới hạn, vượt quá số phiên đồng thời sẽ trả về `429` cùng với
 `error.type: "quota_exceeded"` và `error.code: "concurrent_sessions"`.
 
-Việc bắt đầu phiên trên tất cả các gói đều bị giới hạn tốc độ tăng tải để ngăn lạm dụng (xem giới hạn tốc độ tạo bên dưới); điều này chỉ ảnh hưởng đến tốc độ tăng tải, không ảnh hưởng đến tổng hạn mức đồng thời. Nếu môi trường production thường xuyên chạm giới hạn tốc độ tăng tải,
-[liên hệ với chúng tôi](https://protoface.com/enterprise?utm_source=docs&utm_medium=referral&utm_campaign=enterprise&utm_content=reference-quotas) để trao đổi về việc tăng giới hạn này.
+Việc khởi tạo phiên được giới hạn tốc độ tăng tải trên tất cả các gói để ngăn lạm dụng (xem
+giới hạn tốc độ tạo bên dưới); điều này chỉ ảnh hưởng đến tốc độ tăng tải, không ảnh hưởng đến
+hạn mức tổng số phiên đồng thời. Nếu môi trường production thường xuyên chạm giới hạn tăng tải,
+[liên hệ với chúng tôi](https://protoface.com/enterprise?utm_source=docs&utm_medium=referral&utm_campaign=enterprise&utm_content=reference-quotas) để trao đổi về giới hạn tăng tải
+cao hơn.
 
 | Giới hạn | Mặc định |
 | --- | --- |
-| Thời gian chờ khi không hoạt động | 30 giây không có âm thanh đầu vào, có thể đặt từ 1 đến 600 |
+| Thời gian chờ khi nhàn rỗi | 30 giây không có âm thanh đầu vào, có thể đặt từ 1 đến 600 |
 | Kích thước metadata | 8 KB |
-| Giới hạn tốc độ tạo | 4 yêu cầu mỗi phút cho mỗi tổ chức |
-| Thời hạn idempotency | 24 giờ |
+| Giới hạn tốc độ tạo | 4 yêu cầu mỗi phút trên mỗi tổ chức |
+| Thời hạn khóa idempotency | 24 giờ |
 
-Nếu bạn gửi `max_duration_seconds`, Protoface sẽ áp dụng giá trị thấp hơn giữa
-thời lượng bạn yêu cầu và giới hạn của gói.
+Nếu bạn gửi `max_duration_seconds`, Protoface sẽ áp dụng giá trị nhỏ hơn giữa
+thời lượng yêu cầu và giới hạn của gói.
 
 Để lập kế hoạch công suất ban đầu, hãy chia số người dùng hoạt động hằng ngày cho 250 để ước tính
 số phiên đồng thời.
 
 ## Tín dụng Realtime
 
-Thời lượng phiên được làm tròn lên đến phút gần nhất, với mức một tín dụng mỗi phút.
+Thời lượng phiên được làm tròn lên phút gần nhất, với mức một tín dụng mỗi phút.
 Nếu số dư của bạn bằng 0, yêu cầu tạo phiên sẽ trả về `402` cùng với
 `error.code: "insufficient_credit_balance"`. Tín dụng miễn phí hằng tháng không
-được chuyển sang tháng sau. Tín dụng đã mua được chuyển sang kỳ tiếp theo và không hết hạn.
+được chuyển sang tháng sau. Tín dụng đã mua được chuyển tiếp và không hết hạn.
 
 ## Khóa metadata
 
-`metadata` là JSON do khách hàng quản lý, với hai vùng dành riêng. Các khóa phiên
-bắt đầu bằng `_avatar.` do Protoface quản lý và được dành riêng cho mục đích hỗ trợ theo yêu cầu. Các khóa lượt chạy mô hình bắt đầu bằng `protoface_` sẽ bị từ chối.
+`metadata` là JSON do khách hàng quản lý, có hai vùng dành riêng. Các khóa phiên
+bắt đầu bằng `_avatar.` do Protoface quản lý và được dành riêng cho mục đích
+hỗ trợ theo hướng dẫn. Các khóa tác vụ chạy mô hình bắt đầu bằng `protoface_` sẽ
+bị từ chối.

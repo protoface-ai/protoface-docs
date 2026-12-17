@@ -3,7 +3,7 @@ title: "运行"
 description: "提交、轮询、获取并取消生成任务。"
 ---
 
-一次运行是一个模型推理请求。提交请求会从余额中预留额度，并立即返回运行 ID。运行完成后，该 ID 会关联已生成的文件。
+一次运行是一个模型推理请求。提交请求会从余额中预留额度，并立即返回运行 ID。运行完成后，该 ID 可用于获取生成的文件。
 
 ## 生命周期
 
@@ -17,7 +17,7 @@ description: "提交、轮询、获取并取消生成任务。"
 
 ## 生成
 
-向 `POST /v1/run/{model_id}` 发送扁平 JSON 请求体。模型的[目录条目](/zh/guides/models)定义了请求体接受哪些字段。
+向 `POST /v1/run/{model_id}` 发送扁平 JSON 请求体。模型的[目录条目](/zh/guides/models)定义了请求体可接受的字段。
 
 ```bash
 curl -X POST https://api.protoface.com/v1/run/minimax/minimax-h3 \
@@ -64,39 +64,39 @@ curl -X POST https://api.protoface.com/v1/run/minimax/minimax-h3 \
 }
 ```
 
-`maximum_reserved_credits` 是从余额中预留的额度，`lines` 按计量项列出明细。运行开始后，`queue_position` 会变为 `null`。[额度与限制](/zh/reference/quotas)介绍了结算方式。
+`maximum_reserved_credits` 是从余额中预留的额度，`lines` 按计量项列出明细。运行开始后，`queue_position` 会变为 `null`。[额度与限制](/zh/reference/quotas)介绍结算方式。
 
-`metadata` 接受任意 JSON，`external_id` 接受字符串；两者都可用于将运行关联回你自己数据库中的记录。以 `protoface_` 开头的键为保留键，使用后会返回 `error.code: "run.metadata_reserved"`。
+`metadata` 接受任意 JSON，`external_id` 接受字符串，两者都可用于将运行关联到你自己的数据库记录。以 `protoface_` 开头的键为保留键，使用时会返回 `error.code: "run.metadata_reserved"`。
 
 ### 操作
 
-只有一个操作的模型会默认使用该操作。包含多个操作的模型要求在请求中提供 `operation`；省略时会返回 `error.code: "run.operation_required"`。指定模型不支持的操作会返回 `error.code: "run.operation_unsupported"`。
+只有一个操作的模型会默认使用该操作。包含多个操作的模型要求在请求中指定 `operation`；省略该字段会返回 `error.code: "run.operation_required"`。指定模型不支持的操作会返回 `error.code: "run.operation_unsupported"`。
 
 ## 幂等性 {#idempotency}
 
-如果请求可能重试，请使用 `Idempotency-Key`。使用相同请求体重用该键会返回原始运行。使用不同请求体重用该键会返回 `409` 和 `error.type: "conflict"`。
+如果请求可能重试，请使用 `Idempotency-Key`。使用相同请求体重用该键会返回原运行。使用不同请求体重用该键会返回 `409` 和 `error.type: "conflict"`。
 
-该键可以是任意唯一字符串，最长 255 个字符；Protoface 会将其保留 24 小时。
+该键可以是任意唯一字符串，最长 255 个字符。Protoface 会保留该键 24 小时。
 
 ## 媒体输入
 
 接受图像、视频或音频的模型可以使用以下输入：
 
-- `POST /v1/assets` 或先前运行返回的 `asset_...` ID。
+- `POST /v1/assets` 或之前的运行返回的 `asset_...` ID。
 - 公共 URL。
 - 数据 URI。
 
-一次性输入可使用 URL 或数据 URI。要在多个运行之间重复使用媒体，请使用资产 ID。[资产](/zh/guides/assets)介绍了上传和重复使用方法。
+单次输入可使用 URL 或数据 URI。若要在多个运行中重复使用媒体，请使用资产 ID。[资产](/zh/guides/assets)介绍上传和重复使用方式。
 
-字段名称、大小限制和文件数量上限因模型而异。`GET /v1/models/{model_id}` 会返回这三项信息。
+字段名称、大小限制和文件数量上限因模型而异。`GET /v1/models/{model_id}` 会提供这三项信息。
 
-模型还会限制哪些输入可以同时使用。如果省略了其他字段所依赖的字段，会返回 `error.code: "run.input_role_dependency"`；目录会通过 `role_dependencies` 声明这些要求。如果发送模型不接受的组合，会返回 `error.code: "run.input_role_conflict"`。请参阅[模型](/zh/guides/models#operations)。
+模型还会限制哪些输入可以组合使用。省略其他字段所依赖的字段会返回 `error.code: "run.input_role_dependency"`，目录中的 `role_dependencies` 字段会注明这些要求。发送模型不接受的组合会返回 `error.code: "run.input_role_conflict"`。请参阅[模型](/zh/guides/models#operations)。
 
 ## 状态
 
-运行处于活动状态时，请使用轻量级状态端点。它会返回 `status`、`progress`、`queue_position` 和 `error`，但不包含文件。
+运行期间使用轻量级状态端点。它会返回 `status`、`progress`、`queue_position` 和 `error`，但不包含文件。
 
-大约每秒轮询一次；当 `status` 变为 `completed`、`failed` 或 `canceled` 后停止。
+大约每秒轮询一次；当 `status` 变为 `completed`、`failed` 或 `canceled` 时停止。
 
 ```bash
 curl https://api.protoface.com/v1/runs/run_.../status \
@@ -155,13 +155,13 @@ curl https://api.protoface.com/v1/runs/run_... \
 }
 ```
 
-`outputs` 是完整结果。每个条目都包含 `modality` 和一个值为 `asset`、`text` 或 `data` 的 `type`，对应的值存放在 `file`、`text` 或 `data` 字段中。文件条目包含 `asset_id`，可用于将文件传入下一次运行。
+`outputs` 是完整结果。每个条目都包含 `modality` 和一个值为 `asset`、`text` 或 `data` 的 `type`，具体值则位于对应的 `file`、`text` 或 `data` 字段中。文件条目包含 `asset_id`，可用于串联到下一次运行。
 
-如果某种模态只有一个文件，也会将其复制到 `image`、`video` 或 `audio` 字段，方便直接访问。多部分结果、文本和结构化数据只会出现在 `outputs` 中。
+如果某种模态只有一个文件，该文件也会复制到 `image`、`video` 或 `audio` 字段，便于快捷访问。多部分结果、文本和结构化数据仅会出现在 `outputs` 中。
 
-`credits` 会记录创建时设定的 `pricing_version` 对应的 `reserved` 和 `charged`。`created_at` 到 `started_at` 表示排队时间，`started_at` 到 `completed_at` 表示生成时间。
+`credits` 会记录按创建时设定的 `pricing_version` 计算的 `reserved` 和 `charged`。从 `created_at` 到 `started_at` 是排队时间，从 `started_at` 到 `completed_at` 是生成时间。
 
-失败的运行会保留 `error.code` 和 `error.message`。未扣费的运行会将 `charged` 设为 `0`，并让 `reserved` 保持为最初预留的额度。
+运行失败时会保留 `error.code` 和 `error.message`。未扣费的运行会将 `charged` 设为 `0`，并让 `reserved` 保持为最初预留的额度。
 
 ## 取消
 
@@ -172,18 +172,18 @@ curl -X POST https://api.protoface.com/v1/runs/run_.../cancel \
   -H "Authorization: Bearer $PROTOFACE_API_KEY"
 ```
 
-在工作开始前取消会释放预留额度，并将 `charged` 设为 `0`。开始后取消则会扣除预留金额。已完成的运行会返回 `409` 和 `error.code: "run.not_cancelable"`。
+在任务开始前取消会释放预留额度，并将 `charged` 设为 `0`。任务开始后取消则会扣除预留额度。已完成的运行会返回 `409` 和 `error.code: "run.not_cancelable"`。
 
 ## 列出运行和事件
 
-列表按时间倒序排列，并使用 `limit` 和 `starting_after` 分页；`starting_after` 接受运行 ID。`has_more` 和 `next_cursor` 用于指示是否还有下一页。
+列表按时间倒序排列，并使用 `limit` 和 `starting_after` 分页；`starting_after` 接受运行 ID。`has_more` 和 `next_cursor` 表示是否还有下一页。
 
 ```bash
 curl "https://api.protoface.com/v1/runs?limit=20" \
   -H "Authorization: Bearer $PROTOFACE_API_KEY"
 ```
 
-`/events` 会返回单次运行按顺序排列的历史记录，可用于查看详细进度和调试。
+`/events` 会返回某个运行的有序历史记录，可用于查看详细进度和调试。
 
 ```bash
 curl https://api.protoface.com/v1/runs/run_.../events \

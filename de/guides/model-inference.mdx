@@ -1,10 +1,11 @@
 ---
-title: "Inference-Schnellstart"
-sidebarTitle: "Schnellstart"
+title: "Medien-Schnellstart"
+sidebarTitle: "Medien-Schnellstart"
 description: "Erzeuge dein erstes Video mit curl, Python oder JavaScript."
 ---
 
-Erstelle einen Schlüssel im [Dashboard](https://app.protoface.com). Ein eingeschränkter Schlüssel benötigt `runs:write`, um Runs zu übermitteln, und `runs:read`, um sie abzurufen. Unter [Authentifizierung](/de/guides/authentication) erfährst du mehr zum Widerrufen und zur sicheren Aufbewahrung von Schlüsseln.
+Erstelle einen Schlüssel im [Dashboard](https://app.protoface.com). Ein Schlüssel mit eingeschränkten Berechtigungen benötigt `runs:write`, um Runs zu übermitteln, und `runs:read`, um sie abzurufen.
+Unter [Authentifizierung](/de/guides/authentication) erfährst du mehr zum Widerruf und zur sicheren Aufbewahrung von Schlüsseln.
 
 ```bash
 export PROTOFACE_API_KEY="sk_live_..."
@@ -12,7 +13,7 @@ export PROTOFACE_API_KEY="sk_live_..."
 
 ## Video generieren
 
-Sende einen Prompt und die Modellparameter an `/v1/run/{model_id}`. Das folgende Beispiel verwendet MiniMax H3, für das du eine Dauer in Sekunden, eine Qualitätsstufe und ein Seitenverhältnis angibst. Das Ergebnis ist ein Video mit Ton.
+Übermittle einen Prompt und die Modellparameter an `/v1/run/{model_id}`. Das folgende Beispiel verwendet MiniMax H3, das eine Länge in Sekunden, eine Qualitätsstufe und ein Seitenverhältnis erwartet. Das Ergebnis ist ein Video mit Ton.
 
 <CodeGroup>
 
@@ -95,13 +96,13 @@ Die Antwort enthält den Status `202` und eine Run-ID. Die Generierung wird im H
 }
 ```
 
-`credit_estimate` ist eine Reservierung von deinem Guthaben. Wenn ein Run keine Ausgabe erzeugt, wird der Betrag freigegeben. Da sich die Preise ändern, lies den Schätzwert aus der Antwort aus, statt die obige Zahl fest zu codieren.
+`credit_estimate` ist eine Reservierung deines Guthabens. Erzeugt ein Run keine Ausgabe, wird der Betrag wieder freigegeben. Da sich die Preise ändern, solltest du die Schätzung aus der Antwort auslesen, statt den obigen Wert fest zu codieren.
 
-`Idempotency-Key` kann eine beliebige Zeichenfolge sein. Wenn du denselben Schlüssel zweimal sendest, erhältst du dieselbe `202`-Antwort, ohne dass die Generierung ein zweites Mal gestartet wird.
+`Idempotency-Key` kann eine beliebige Zeichenfolge sein, die du festlegst. Wird derselbe Schlüssel zweimal gesendet, erhältst du dieselbe `202`-Antwort, ohne dass die Generierung doppelt ausgeführt wird.
 
 ## Auf die Datei warten
 
-Rufe `status_url` ungefähr einmal pro Sekunde ab, bis `status` den Wert `completed`, `failed` oder `canceled` erreicht. Der Statusaufruf gibt den Zustand zurück, enthält aber nicht die Datei.
+Rufe `status_url` etwa einmal pro Sekunde ab, bis `status` den Wert `completed`, `failed` oder `canceled` erreicht. Der Endpunkt meldet den Status, enthält aber nicht die Datei.
 
 ```bash
 curl https://api.protoface.com/v1/runs/run_.../status \
@@ -119,7 +120,7 @@ curl https://api.protoface.com/v1/runs/run_.../status \
 }
 ```
 
-Wie lange ein Run dauert, hängt vom Modell, der angeforderten Dauer und der aktuellen Auslastung ab. Während der Run wartet, zeigt `queue_position` die Anzahl der Runs vor ihm an. Sobald er startet, verfolgt `progress` den Fortschritt bis zum Abschluss. Rufe den Run nach Abschluss ab:
+Wie lange ein Run dauert, hängt vom Modell, der angeforderten Länge und der aktuellen Auslastung ab. Während der Wartezeit gibt `queue_position` an, wie viele Runs noch davor liegen. Sobald der Run startet, verfolgt `progress` den Fortschritt bis zum Abschluss. Rufe den Run ab, sobald er abgeschlossen ist:
 
 ```bash
 curl https://api.protoface.com/v1/runs/run_... \
@@ -150,9 +151,9 @@ curl https://api.protoface.com/v1/runs/run_... \
 }
 ```
 
-## Der vollständige Ablauf
+## Der gesamte Ablauf
 
-Die curl-Version verwendet [jq](https://jqlang.github.io/jq/), um Felder aus den einzelnen Antworten auszulesen.
+Die curl-Version verwendet [jq](https://jqlang.github.io/jq/), um Felder aus den Antworten auszulesen.
 
 <CodeGroup>
 
@@ -270,8 +271,9 @@ console.log(body.video.url);
 
 </CodeGroup>
 
-Nur der Body unterscheidet sich zwischen den Modellen. Feldnamen, Standardwerte und Grenzwerte findest du im [Katalogeintrag](/de/guides/models) des jeweiligen Modells. Die [Runs](/de/guides/runs)-Dokumentation beschreibt die übrige Run-API.
+Zwischen Modellen ändert sich nur der Body. Feldnamen, Standardwerte und Grenzwerte findest du im [Katalogeintrag des Modells](/de/guides/models).
+Die [Runs](/de/guides/runs) dokumentieren den Rest der Run-API.
 
 ## Fehler
 
-Bei einer fehlgeschlagenen Generierung ist `error` sowohl im Status-Payload als auch im Run enthalten. Verzweige anhand von `error.code`. Wird deine Parallelitätsgrenze überschritten, erhältst du `429` mit `run.concurrency_exceeded`. Bei leerem Guthaben erhältst du `402` mit `insufficient_credit_balance`. Unter [Fehler](/de/reference/errors) sind die übrigen Fehler aufgeführt.
+Bei einer fehlgeschlagenen Generierung enthält sowohl die Status-Payload als auch der Run das Feld `error`. Verzweige anhand von `error.code`. Wird deine Parallelitätsgrenze überschritten, lautet die Antwort `429` mit `run.concurrency_exceeded`. Bei leerem Guthaben lautet sie `402` mit `insufficient_credit_balance`. Unter [Fehler](/de/reference/errors) findest du die übrigen Fehler.

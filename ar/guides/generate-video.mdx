@@ -4,7 +4,7 @@ description: "أنشئ فيديو باستخدام Seedance 2.5، مع صوت م
 ---
 
 إنشاء الفيديو من النص هو طلب واحد. في المثال أدناه، ينشئ Seedance 2.5
-فيديو بدقة 720p مدته ثماني ثوانٍ مع صوت متزامن، انطلاقًا من موجّه نصي.
+فيديو بدقة 720p مدته ثماني ثوانٍ، مع صوت متزامن، انطلاقًا من مطالبة نصية.
 
 ```bash
 curl -X POST https://api.protoface.com/v1/run/bytedance/seedance-2.5 \
@@ -21,7 +21,7 @@ curl -X POST https://api.protoface.com/v1/run/bytedance/seedance-2.5 \
 ```
 
 يعيد الطلب معرّف تشغيل فورًا. يظهر المقطع في `video.url`
-عندما تصل `status` إلى `completed`.
+عندما تصبح قيمة `status` هي `completed`.
 
 ```bash
 curl https://api.protoface.com/v1/runs/run_... \
@@ -40,13 +40,12 @@ curl https://api.protoface.com/v1/runs/run_... \
 }
 ```
 
-لإنشاء مسودات بتكلفة أقل، استخدم قيمة أقصر لـ `duration` أو عيّن
-`resolution` إلى `480p`. راجع [الأسعار الحالية للنماذج](https://protoface.com/pricing) لمعرفة
-الأسعار حسب المدة والدقة.
+لإنشاء مسودات بتكلفة أقل، استخدم قيمة أقصر لـ `duration` أو اضبط `resolution` على
+`480p`. راجع [الأسعار الحالية للنماذج](https://protoface.com/pricing) لمعرفة
+الأسعار بحسب المدة والدقة.
 
-لا يمكن نقل أجسام الطلبات بين نماذج الفيديو. يستخدم Seedance 2.5
+لا يمكن استخدام أجسام الطلبات بالتبادل بين نماذج الفيديو. يستخدم Seedance 2.5
 `duration` و`resolution`، ويتطلب `operation` لاختيار
 `video.generate`. يستخدم MiniMax H3 الحقلين `duration_seconds` و`quality`؛ ويتضمن
-[دليل البدء السريع للاستدلال](/ar/guides/model-inference) تسلسل الإنشاء الكامل.
-أنشئ كل جسم طلب استنادًا إلى
+[دليل البدء السريع للوسائط](/ar/guides/model-inference) تسلسل التوليد الكامل. أنشئ كل جسم طلب استنادًا إلى
 [مخطط الطلب](/ar/guides/models#request-schemas).

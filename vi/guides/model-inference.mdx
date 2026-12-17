@@ -1,11 +1,11 @@
 ---
-title: "Bắt đầu nhanh với suy luận"
-sidebarTitle: "Bắt đầu nhanh"
+title: "Bắt đầu nhanh với Media"
+sidebarTitle: "Bắt đầu nhanh với Media"
 description: "Tạo video đầu tiên bằng curl, Python hoặc JavaScript."
 ---
 
-Tạo khóa trong [bảng điều khiển](https://app.protoface.com). Khóa giới hạn phạm vi cần có quyền `runs:write` để gửi yêu cầu và `runs:read` để truy xuất.
-[Hướng dẫn xác thực](/vi/guides/authentication) giải thích cách thu hồi khóa và nơi lưu giữ khóa.
+Tạo khóa trong [bảng điều khiển](https://app.protoface.com). Khóa có phạm vi cần quyền `runs:write` để gửi yêu cầu và `runs:read` để truy xuất.
+[Authentication](/vi/guides/authentication) hướng dẫn cách thu hồi khóa và nơi lưu giữ khóa.
 
 ```bash
 export PROTOFACE_API_KEY="sk_live_..."
@@ -13,7 +13,7 @@ export PROTOFACE_API_KEY="sk_live_..."
 
 ## Tạo video
 
-Gửi câu lệnh và các tham số của mô hình đến `/v1/run/{model_id}`. Ví dụ bên dưới sử dụng MiniMax H3, nhận thời lượng tính bằng giây, cấp chất lượng và tỷ lệ khung hình. Kết quả trả về là video có âm thanh.
+Gửi lời nhắc và các tham số của mô hình đến `/v1/run/{model_id}`. Ví dụ dưới đây dùng MiniMax H3, nhận độ dài tính bằng giây, cấp chất lượng và tỷ lệ khung hình. Kết quả trả về là video có âm thanh.
 
 <CodeGroup>
 
@@ -96,13 +96,13 @@ Phản hồi có mã `202` cùng ID lượt chạy. Quá trình tạo tiếp t�
 }
 ```
 
-`credit_estimate` là khoản tạm giữ trên số dư của bạn; nếu lượt chạy không tạo ra đầu ra, khoản này sẽ được hoàn lại. Mức giá có thể thay đổi, vì vậy hãy đọc ước tính trong phản hồi thay vì mã hóa cứng con số ở trên.
+`credit_estimate` là khoản tạm giữ trên số dư của bạn; nếu lượt chạy không tạo ra đầu ra nào, khoản này sẽ được hoàn lại. Mức giá có thể thay đổi, vì vậy hãy đọc ước tính trong phản hồi thay vì mã hóa cứng con số ở trên.
 
-`Idempotency-Key` là chuỗi bất kỳ do bạn chọn. Gửi cùng một khóa hai lần sẽ trả về chính phản hồi `202` này thay vì tạo hai lần.
+`Idempotency-Key` có thể là bất kỳ chuỗi nào bạn chọn. Gửi cùng một khóa hai lần sẽ trả về chính phản hồi `202` này, thay vì tạo hai lần.
 
 ## Chờ tệp
 
-Thăm dò `status_url` khoảng mỗi giây một lần cho đến khi `status` chuyển thành `completed`, `failed` hoặc `canceled`. Phản hồi cho biết trạng thái nhưng không chứa tệp.
+Thăm dò `status_url` khoảng một lần mỗi giây cho đến khi `status` đạt trạng thái `completed`, `failed` hoặc `canceled`. Trạng thái này báo tiến trình nhưng không chứa tệp.
 
 ```bash
 curl https://api.protoface.com/v1/runs/run_.../status \
@@ -120,7 +120,7 @@ curl https://api.protoface.com/v1/runs/run_.../status \
 }
 ```
 
-Thời gian chạy phụ thuộc vào mô hình, thời lượng bạn yêu cầu và tải hiện tại. Trong khi chờ, `queue_position` đếm số lượt chạy đang xếp trước lượt của bạn. Khi lượt chạy bắt đầu, `progress` theo dõi tiến trình cho đến khi hoàn tất. Truy xuất lượt chạy sau khi hoàn tất:
+Thời gian chạy phụ thuộc vào mô hình, độ dài bạn yêu cầu và tải hiện tại. Trong khi chờ, `queue_position` cho biết số lượt chạy đang chờ trước lượt của bạn. Khi lượt chạy bắt đầu, `progress` theo dõi tiến trình cho đến khi hoàn tất. Truy xuất lượt chạy sau khi hoàn tất:
 
 ```bash
 curl https://api.protoface.com/v1/runs/run_... \
@@ -153,7 +153,7 @@ curl https://api.protoface.com/v1/runs/run_... \
 
 ## Toàn bộ quy trình
 
-Phiên bản curl sử dụng [jq](https://jqlang.github.io/jq/) để đọc các trường trong từng phản hồi.
+Phiên bản curl dùng [jq](https://jqlang.github.io/jq/) để đọc các trường từ từng phản hồi.
 
 <CodeGroup>
 
@@ -271,9 +271,9 @@ console.log(body.video.url);
 
 </CodeGroup>
 
-Chỉ phần nội dung yêu cầu thay đổi giữa các mô hình. Tên trường, giá trị mặc định và giới hạn được lấy từ [mục danh mục](/vi/guides/models) của mô hình.
-[Tài liệu về lượt chạy](/vi/guides/runs) mô tả phần còn lại của API lượt chạy.
+Chỉ phần body thay đổi giữa các mô hình. Tên trường, giá trị mặc định và giới hạn được nêu trong [mục danh mục](/vi/guides/models) của mô hình.
+[Runs](/vi/guides/runs) mô tả phần còn lại của API lượt chạy.
 
 ## Lỗi
 
-Một lần tạo thất bại sẽ có trường `error` trong cả payload trạng thái lẫn lượt chạy. Hãy rẽ nhánh dựa trên `error.code`. Vượt quá giới hạn đồng thời sẽ trả về `429` cùng `run.concurrency_exceeded`. Số dư bằng không sẽ trả về `402` cùng `insufficient_credit_balance`. [Lỗi](/vi/reference/errors) liệt kê các lỗi còn lại.
+Nếu quá trình tạo thất bại, `error` sẽ xuất hiện trong cả payload trạng thái lẫn lượt chạy. Phân nhánh theo `error.code`. Vượt quá giới hạn đồng thời sẽ trả về `429` cùng `run.concurrency_exceeded`. Số dư bằng 0 sẽ trả về `402` cùng `insufficient_credit_balance`. [Errors](/vi/reference/errors) liệt kê các lỗi còn lại.

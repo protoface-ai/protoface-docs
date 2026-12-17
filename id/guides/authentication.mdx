@@ -1,75 +1,126 @@
 ---
 title: "Autentikasi"
-description: "Pelajari kunci API, cakupan akses, dan tempat menyimpannya."
+description: "Pelajari kunci API, cakupannya, dan cara menyimpannya dengan aman."
 ---
 
-Sebagian besar permintaan memerlukan kunci API yang dikirim sebagai token Bearer. Kunci yang dibuat di [dasbor](https://app.protoface.com) adalah kunci produksi untuk `https://api.protoface.com`, siap digunakan tanpa langkah aktivasi atau pergantian lingkungan. Satu kunci mencakup pembuatan media dan sesi realtime.
+Sebagian besar permintaan memerlukan kunci API yang dikirim sebagai token Bearer. Kunci yang dibuat di
+[dasbor](https://app.protoface.com) adalah kunci produksi untuk
+`https://api.protoface.com` dan `https://llm.protoface.com`.
+Satu kunci mencakup pembuatan media, inferensi LLM, dan sesi Realtime.
 
-Secret lengkap hanya ditampilkan sekali saat Anda membuat kunci. Simpan saat itu juga. Daftar kunci nantinya hanya menampilkan `sk_live_` diikuti empat karakter terakhir, seperti `sk_live_ABCD`. Identifier singkat ini tidak dapat digunakan untuk autentikasi. `sk_live_` adalah satu-satunya prefiks kunci API pelanggan; prefiks ini tidak menandakan bahwa permintaan berhasil diautentikasi.
+Rahasia lengkap hanya ditampilkan sekali saat Anda membuat kunci. Simpan saat itu.
+Daftar kunci kemudian hanya menampilkan `sk_live_` ditambah empat karakter terakhir,
+misalnya `sk_live_ABCD`. Pengenal singkat ini tidak dapat digunakan untuk autentikasi.
+`sk_live_` adalah satu-satunya prefiks kunci API pelanggan; prefiks ini tidak menunjukkan
+bahwa permintaan berhasil diautentikasi.
 
 ```http
 Authorization: Bearer sk_live_...
 ```
 
-Endpoint metadata publik (`GET /v1/status`, `GET /v1/billing/plans`, `GET /v1/models`, `GET /v1/models/{model_id}`, `GET /v1/pricing.json`, `GET /v1/pricing.csv`, `POST /v1/verify`, dan alat hanya-baca di `POST /mcp`) tidak memerlukan kunci.
-Sebagian besar panggilan `/v1` lainnya menggunakan header Bearer di atas; [Agora](#agora) menggunakan `X-API-Key`. Simpan secret lengkap di lingkungan. Ganti `sk_live_...` dalam contoh dengan secret tersebut.
+Endpoint metadata publik (`GET /v1/status`, `GET /v1/billing/plans`,
+`GET /v1/models`, `GET /v1/models/{model_id}`, `GET /v1/pricing.json`,
+`GET /v1/pricing.csv`, `POST /v1/verify`, dan alat baca-saja pada
+`POST /mcp`) tidak memerlukan kunci.
+Sebagian besar panggilan `/v1` lainnya menggunakan header Bearer di atas; [Agora](#agora) menggunakan
+`X-API-Key`. Simpan rahasia lengkap di lingkungan. Ganti
+`sk_live_...` dalam contoh dengan rahasia tersebut.
 
 ```bash
 export PROTOFACE_API_KEY="sk_live_..."
 ```
 
-## Uji kunci Anda
+## Autentikasi LLM
 
-`GET /v1/billing/quota` memerlukan kunci yang valid dan mengembalikan `200` beserta saldo kredit dan batas saat ini, termasuk pada paket Free. Kredit yang tidak mencukupi untuk panggilan berbayar akan menghasilkan `402`, bukan error autentikasi.
+Permintaan LLM menggunakan `Authorization: Bearer $PROTOFACE_API_KEY` di
+`https://llm.protoface.com`. SDK Anthropic dapat mengirim kunci yang sama melalui
+`x-api-key`. Gunakan `https://llm.protoface.com/v1` sebagai URL dasar OpenAI SDK
+dan `https://llm.protoface.com` sebagai URL dasar Anthropic SDK.
+
+Penemuan model LLM (`GET /v1/models`, `GET /v1/models/{model_id}`, dan
+`GET /codex/models`) bersifat publik. Menyertakan kunci akan memvalidasi kunci dan menerapkan
+cakupannya. Inferensi selalu memerlukan kunci yang valid dan saldo kredit.
+Selesaikan satu kali pengisian kredit atau pembayaran paket berbayar untuk membuka akses API LLM.
+`402` adalah kesalahan penagihan; kegagalan autentikasi LLM mengembalikan `401` dengan
+`error.code: "invalid_api_key"`.
+
+[Mulai Cepat LLM](/id/guides/llm-inference) mencakup permintaan untuk setiap format API.
+
+## Uji Kunci Anda
+
+`GET /v1/billing/quota` memerlukan kunci yang valid dan mengembalikan `200` beserta
+saldo kredit dan batas saat ini, termasuk pada paket Free. Kredit yang tidak mencukupi
+untuk panggilan berbayar akan menghasilkan `402`, bukan kesalahan autentikasi.
 
 ```bash
 curl https://api.protoface.com/v1/billing/quota \
   -H "Authorization: Bearer $PROTOFACE_API_KEY"
 ```
 
-`GET https://api.protoface.com/v1/billing/quota` tanpa header akan mengembalikan `401` dengan `error.code: "missing_authorization"`. Mengirim header `Authorization` ke `GET /v1/models` juga memvalidasi kunci dan mengembalikan `401` jika header tidak valid atau tidak dikenal, sedangkan `GET /v1/models` tanpa header akan mengembalikan katalog publik.
+Permintaan `GET https://api.protoface.com/v1/billing/quota` tanpa
+header akan mengembalikan `401` dengan `error.code: "missing_authorization"`. Mengirim
+header `Authorization` ke `GET /v1/models` juga memvalidasi kunci dan
+mengembalikan `401` jika header salah format atau tidak dikenal, sedangkan
+`GET /v1/models` tanpa header akan mengembalikan katalog publik.
 
 ## Agora {#agora}
 
-Endpoint Agora Generic Avatar `POST /v1/agora/session/start` dan `DELETE /v1/agora/session/stop` menggunakan kunci API lengkap yang sama, tetapi pada header yang berbeda:
+Endpoint Agora Generic Avatar `POST /v1/agora/session/start` dan
+`DELETE /v1/agora/session/stop` menggunakan kunci API lengkap yang sama di
+header berbeda:
 
 ```http
 X-API-Key: sk_live_...
 ```
 
-Kirim secret secara langsung sebagai nilai header, tanpa skema `Bearer`. `X-API-Key` yang tidak ada atau kosong akan mengembalikan `401` dengan `error.code: "missing_api_key"`, meskipun header Authorization tersedia.
+Kirim rahasia secara langsung sebagai nilai header, tanpa skema `Bearer`.
+`X-API-Key` yang tidak ada atau kosong akan mengembalikan `401` dengan
+`error.code: "missing_api_key"`, meskipun header Authorization tersedia.
 
-## Atasi masalah autentikasi {#troubleshoot-authentication}
+## Atasi Masalah Autentikasi {#troubleshoot-authentication}
 
 Gunakan `error.code` yang stabil untuk menentukan langkah berikutnya:
 
 | `error.code` | HTTP | Hal yang perlu diperiksa |
 | --- | --- | --- |
-| `missing_authorization` | 401 | Header Bearer tidak ada atau tidak valid. Pastikan permintaan benar-benar mengirim `Authorization: Bearer` diikuti secret lengkap, bukan identifier singkat dari dasbor atau placeholder. Kunci belum dicari. |
-| `missing_api_key` | 401 | Panggilan Agora tidak menyertakan nilai `X-API-Key`. Kirim secret lengkap di header tersebut. |
-| `api_key.unknown` | 401 | Kunci API yang diberikan tidak cocok dengan kunci mana pun. Periksa secret lengkap yang disimpan dan header yang diperlukan endpoint ini. |
-| `api_key.revoked` | 401 | Kunci telah dicabut. Gunakan kunci yang masih aktif. |
-| `api_key.expired` | 401 | Kunci telah kedaluwarsa. Gunakan kunci yang belum kedaluwarsa. |
+| `missing_authorization` | 401 | Header Bearer tidak ada atau salah format. Pastikan permintaan benar-benar mengirim `Authorization: Bearer` diikuti rahasia lengkap, bukan pengenal singkat dari dasbor atau placeholder. Kunci belum dicari. |
+| `missing_api_key` | 401 | Panggilan Agora tidak memiliki nilai `X-API-Key`. Kirim rahasia lengkap di header tersebut. |
+| `api_key.unknown` | 401 | Kunci API yang diberikan tidak cocok dengan kunci mana pun. Periksa rahasia lengkap yang disimpan dan header yang diwajibkan endpoint ini. |
+| `api_key.revoked` | 401 | Kunci telah dicabut. Gunakan kunci yang aktif. |
+| `api_key.expired` | 401 | Masa berlaku kunci telah berakhir. Gunakan kunci yang belum kedaluwarsa. |
 | `api_key.environment` | 401 | Kunci berasal dari lingkungan yang berbeda dengan host. Gunakan kunci dari `app.protoface.com` dengan `api.protoface.com`. |
 | `org.suspended` | 403 | Akun ditangguhkan. |
-| `api_key.scope_required` | 403 | Kunci valid, tetapi tidak memiliki cakupan yang diperlukan untuk panggilan ini. Lihat [Cakupan](#scopes). |
+| `api_key.scope_required` | 403 | Kunci valid, tetapi tidak memiliki cakupan yang diwajibkan panggilan ini. Lihat [Cakupan](#scopes). |
 
-Mengganti kunci tidak akan memperbaiki `missing_authorization` jika permintaan masih mengirim header yang tidak ada atau tidak valid. Periksa permintaan keluar di proses yang melakukan panggilan, termasuk apakah proxy atau pengalihan menghapus header. Periksa secara lokal dengan menyamarkan secret; jangan bagikan secret atau permintaan yang belum disamarkan kepada dukungan. Sertakan `request_id` jika Anda memerlukan bantuan.
+Mengganti kunci tidak memperbaiki `missing_authorization` jika permintaan masih
+mengirim header yang tidak ada atau salah format. Periksa permintaan keluar di
+proses yang melakukan panggilan, termasuk apakah proxy atau pengalihan menghapus
+header tersebut. Periksa secara lokal dengan menyamarkan rahasia; jangan bagikan
+rahasia atau permintaan yang belum disamarkan kepada tim dukungan. Sertakan
+`request_id` jika Anda memerlukan bantuan.
 
-[Kode autentikasi](/id/reference/errors#authentication-codes) mencantumkan kondisi parsing secara persis. `error.message` memberikan konteks yang mudah dibaca, tetapi redaksinya dapat berubah.
+[Kode autentikasi](/id/reference/errors#authentication-codes) mencantumkan
+kondisi penguraian yang tepat. `error.message` memberikan konteks yang mudah dibaca,
+tetapi redaksinya dapat berubah.
 
 ## Cakupan {#scopes}
 
-Kunci dapat memiliki akses tanpa batas ke seluruh API atau dibatasi pada cakupan tertentu. Pembuatan media memerlukan kedua cakupan di bawah karena membuat run dan membaca hasilnya merupakan izin yang terpisah.
+Kunci dapat tidak dibatasi, dengan akses ke seluruh API, atau dibatasi pada
+cakupan tertentu. Pembuatan media menggunakan kedua cakupan di bawah. Inferensi LLM
+menggunakan `runs:write`; penemuan model LLM terautentikasi, penghitungan token,
+dan penggunaan LLM menggunakan `runs:read`.
 
 | Cakupan | Akses |
 | --- | --- |
-| `runs:write` | Membuat dan membatalkan run |
-| `runs:read` | Mencantumkan run, memeriksa status, mengambil hasil |
+| `runs:write` | Membuat dan membatalkan proses media; menghasilkan respons LLM |
+| `runs:read` | Mencantumkan proses media, memeriksa status, mengambil hasil; membaca model dan penggunaan LLM, menghitung token |
 
-Kunci valid yang tidak memiliki cakupan yang diperlukan akan mengembalikan `403` dengan `error.code: "api_key.scope_required"`.
+Kunci valid tanpa cakupan yang diwajibkan akan mengembalikan `403` dengan
+`error.code: "api_key.scope_required"` pada API media atau
+`error.code: "permission_denied"` pada API LLM.
 
-## Browser dan embed
+## Browser dan Sematan
 
 Simpan kunci API di sisi server. Apa pun yang dikirim ke browser dapat dibaca.
-[Embed](/id/guides/embeds) memungkinkan pengunjung mengakses avatar secara langsung menggunakan ID embed publik (`emb_...`) yang tidak memberikan akses ke akun.
+[Sematan](/id/guides/embeds) memungkinkan pengunjung mengakses avatar secara langsung menggunakan
+ID sematan publik (`emb_...`) yang tidak memberikan akses ke akun.

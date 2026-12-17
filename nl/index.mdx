@@ -1,6 +1,6 @@
 ---
 title: "Protoface API"
-description: "De voordeligste generatieve AI-modellen en realtime avatars achter één API."
+description: "Toegang tot geavanceerde LLM's, generatieve media en realtime avatars tegen lage prijzen."
 ---
 
 <div
@@ -19,11 +19,18 @@ description: "De voordeligste generatieve AI-modellen en realtime avatars achter
   />
 </div>
 
-Protoface is een kosteneffectief platform voor inferentie van generatieve media, met toonaangevende modellen voor video, afbeeldingen, spraak, muziek, 3D-assets en realtime avatars achter één API-sleutel. Nu met de voordeligste [Seedance 2.5 API](/nl/guides/generate-video).
+**Geavanceerde AI. Lage prijzen.**
 
-## Inferentie
+Protoface biedt goedkope API's voor geavanceerde LLM's, generatieve media en
+realtime avatars. Voorzie een codeeragent van kracht, genereer video, afbeeldingen, audio en
+3D-assets, of voeg een live avatar toe aan je voice-agent—met slechts één API-sleutel.
+Betaal naar gebruik, zonder verplicht abonnement.
 
-Een video genereren vereist één aanroep om het proces te starten en één om het resultaat op te halen. In het onderstaande voorbeeld genereert Seedance 2.5 acht seconden 720p-video met gesynchroniseerde audio.
+## Media-inferentie
+
+Een video genereren vereist één aanroep om te starten en één om het
+resultaat op te halen. In het onderstaande voorbeeld genereert Seedance 2.5 acht seconden
+720p-video met gesynchroniseerde audio.
 
 ```bash
 curl -X POST https://api.protoface.com/v1/run/bytedance/seedance-2.5 \
@@ -39,7 +46,8 @@ curl -X POST https://api.protoface.com/v1/run/bytedance/seedance-2.5 \
   }'
 ```
 
-Het verzoek retourneert direct een run-ID. Zodra de run is voltooid, bevat `GET /v1/runs/{id}` het bestand.
+Het verzoek retourneert direct een run-ID, en `GET /v1/runs/{id}` levert
+het bestand zodra de run is voltooid.
 
 ```json
 {
@@ -53,29 +61,57 @@ Het verzoek retourneert direct een run-ID. Zodra de run is voltooid, bevat `GET 
 }
 ```
 
-Elk model volgt dit patroon. Alleen de body verandert; je stelt die samen op basis van de [catalogusvermelding van het model](/nl/guides/models). De [snelstartgids voor MiniMax H3-inferentie](/nl/guides/model-inference) doorloopt de volledige reeks, met een apart [voorbeeld voor afbeelding-naar-video](/nl/guides/image-to-video).
+Elk mediamodel volgt dit patroon. Alleen de body verandert; je stelt die samen
+op basis van de [catalogusvermelding](/nl/guides/models) van het model. De
+[Media-snelstart](/nl/guides/model-inference) doorloopt de volledige
+procedure, met een afzonderlijk [voorbeeld voor afbeelding-naar-video](/nl/guides/image-to-video).
+
+## LLM-inferentie
+
+Genereer tekst met DeepSeek V4.1 Flash 1214, Kimi K3.1 Pro, GLM 5.3 en
+GLM 5.3 Flash. Gebruik OpenAI-compatibele SDK's, Anthropic Messages of OpenAI
+Responses vanuit je app of codeeragent.
+
+```bash
+curl https://llm.protoface.com/v1/chat/completions \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "deepseek/deepseek-v4.1-flash-1214",
+    "messages": [{"role": "user", "content": "Explain a database index in two sentences."}],
+    "max_tokens": 256,
+    "reasoning_effort": "none"
+  }'
+```
+
+Het antwoord bevat tekst en tokengebruik. Stel `stream: true` in om
+tekst te ontvangen terwijl die wordt gegenereerd. De [LLM-snelstart](/nl/guides/llm-inference)ehandelt SDK-voorbeelden, streaming en de configuratie van codeeragents.
 
 ## Realtime
 
-Protoface Realtime voegt een realtime gezicht toe aan je spraakagent, aangestuurd door de audio die deze al produceert. Het werkt in verschillende talen en met elke pipeline, zowel spraak-naar-spraak als met afzonderlijke STT-, LLM- en TTS-componenten. Gebruik de LiveKit- of Pipecat-plugin, een ander ondersteund platform of de REST API. De [snelstartgids voor realtime](/nl/quickstart) voegt een live avatar toe aan een LiveKit-agent.
+Protoface Realtime voegt een realtime gezicht toe aan je voice-agent, aangestuurd door
+de audio die deze al produceert. Het werkt in alle talen en met elke
+pipeline, zowel speech-to-speech als met afzonderlijke STT, LLM en TTS. Gebruik de
+LiveKit- of Pipecat-plugin, een ander ondersteund platform of de REST API.
+De [Realtime-snelstart](/nl/quickstart) voegt een live avatar toe aan een LiveKit-agent.
 
 ## Volgende stappen
 
 <Columns cols={2}>
-  <Card title="Snelstartgids voor inferentie" href="/nl/guides/model-inference" icon="rocket">
+  <Card title="Snelstart voor media" href="/nl/guides/model-inference" icon="rocket">
     Genereer een MiniMax H3-video met curl, Python of JavaScript.
   </Card>
-  <Card title="Modelcatalogus" href="/nl/guides/models" icon="layers">
-    Bekijk alle modellen en lees de invoerspecificaties.
+  <Card title="Mediamodellen" href="/nl/guides/models" icon="layers">
+    Bekijk mediamodellen en lees hun invoerspecificaties.
   </Card>
-  <Card title="Snelstartgids voor realtime" href="/nl/quickstart" icon="radio">
+  <Card title="Realtime-snelstart" href="/nl/quickstart" icon="radio">
     Voer een LiveKit-agent uit met een live avatar.
   </Card>
   <Card title="Andere integraties" href="/nl/guides/more-integrations" icon="blocks">
     Startprojecten voor Pipecat, Agora, Vapi en meer.
   </Card>
-  <Card title="Avatars" href="/nl/guides/avatars" icon="user-round">
-    Maak en beheer avatars voor realtime sessies.
+  <Card title="LLM-snelstart" href="/nl/guides/llm-inference" icon="message-square">
+    Genereer tekst, stream antwoorden en koppel een codeeragent.
   </Card>
   <Card title="Fouten" href="/nl/reference/errors" icon="triangle-alert">
     Stabiele foutcodes, snelheidslimieten en nieuwe pogingen.

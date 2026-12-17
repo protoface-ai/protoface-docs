@@ -3,7 +3,7 @@ title: "Een video genereren"
 description: "Genereer een video met Seedance 2.5, inclusief gesynchroniseerde audio."
 ---
 
-Tekst-naar-video is één verzoek. In het onderstaande voorbeeld genereert Seedance 2.5 op basis van een tekstprompt een video van acht seconden in 720p met gesynchroniseerde audio.
+Tekst naar video is één verzoek. In het onderstaande voorbeeld genereert Seedance 2.5 acht seconden 720p-video met gesynchroniseerde audio op basis van een tekstprompt.
 
 ```bash
 curl -X POST https://api.protoface.com/v1/run/bytedance/seedance-2.5 \
@@ -19,7 +19,7 @@ curl -X POST https://api.protoface.com/v1/run/bytedance/seedance-2.5 \
   }'
 ```
 
-Het verzoek retourneert direct een run-ID. De clip verschijnt op `video.url` zodra `status` de waarde `completed` bereikt.
+Het verzoek retourneert direct een run-ID. De clip verschijnt in `video.url` zodra `status` de waarde `completed` heeft.
 
 ```bash
 curl https://api.protoface.com/v1/runs/run_... \
@@ -38,6 +38,6 @@ curl https://api.protoface.com/v1/runs/run_... \
 }
 ```
 
-Gebruik voor goedkopere conceptversies een kortere `duration` of stel `resolution` in op `480p`. Bekijk de [actuele modeltarieven](https://protoface.com/pricing) voor prijzen per duur en resolutie.
+Gebruik voor concepten tegen lagere kosten een kortere `duration` of stel `resolution` in op `480p`. Bekijk de [actuele modeltarieven](https://protoface.com/pricing) voor prijzen op basis van duur en resolutie.
 
-Aanvraagbody's zijn niet uitwisselbaar tussen videomodellen. Seedance 2.5 gebruikt `duration` en `resolution` en vereist `operation` om `video.generate` te selecteren. MiniMax H3 gebruikt `duration_seconds` en `quality`; de [snelstartgids voor inferentie](/nl/guides/model-inference) bevat de volledige generatiereeks. Stel elke body samen op basis van het [aanvraagschema](/nl/guides/models#request-schemas).
+Request bodies zijn niet uitwisselbaar tussen videomodellen. Seedance 2.5 gebruikt `duration` en `resolution` en vereist `operation` om `video.generate` te selecteren. MiniMax H3 gebruikt `duration_seconds` en `quality`; de [Media Quickstart](/nl/guides/model-inference) bevat de volledige generatiereeks. Stel elke body samen op basis van het [aanvraagschema](/nl/guides/models#request-schemas).

@@ -3,14 +3,14 @@ title: "Generera en bild"
 description: "Generera en stillbild och återanvänd den som indata till en annan modell."
 ---
 
-Text till bild är en enda begäran till en bildmodell. De flesta bildmodeller
-har flera operationer, vanligtvis generera och redigera, så begäran måste
-ange en. Om `operation` utelämnas returneras
+Text till bild är en enskild begäran till en bildmodell. De flesta bildmodeller
+har flera operationer, vanligtvis generering och redigering, så begäran måste
+ange en av dem. Om du utelämnar `operation` returneras
 `error.code: "run.operation_required"` med de giltiga namnen i
 meddelandet.
 
 Exemplet nedan använder GPT Image 2, som tar emot en kvalitetsnivå och en
-upplösning tillsammans med operationens namn.
+upplösning tillsammans med operationsnamnet.
 
 ```bash
 curl -X POST https://api.protoface.com/v1/run/openai/gpt-image-2 \
@@ -24,8 +24,8 @@ curl -X POST https://api.protoface.com/v1/run/openai/gpt-image-2 \
   }'
 ```
 
-Filen hamnar i `image.url` när körningen är klar, och `asset_id`
-i `outputs` kan användas direkt i en annan körning, som i
+När körningen är klar finns filen på `image.url`, och `asset_id` i
+`outputs` kan användas direkt i en annan körning, som i
 [Animera en bild](/sv/guides/image-to-video).
 
 ```bash

@@ -3,13 +3,13 @@ title: "アセット"
 description: "ファイルを一度アップロードすれば、複数の生成で再利用できます。"
 ---
 
-アセットとは、一度アップロードしてから、その `asset_...` ID を使って任意の生成に渡せるファイルです。
+アセットは、一度アップロードすると、その後は `asset_...` IDを使って任意の生成に渡せるファイルです。
 
-完了した実行では、すべてのファイル出力に `asset_id` が返されるため、結果をダウンロードせずに次の生成へ引き継げます。
+完了した実行では、ファイル出力ごとに `asset_id` が返されるため、結果を先にダウンロードしなくても、ある生成から次の生成へつなげられます。
 
 ## アップロード
 
-`POST /v1/assets` は、`file` と `modality` を含む `multipart/form-data` を受け取ります。アップロード上限は 100 MB で、画像、音声、動画、JSON、バイナリのモデルアーティファクトに対応しています。`schema_uri` と `duration_ms` は任意のフォームフィールドです。
+`POST /v1/assets` は、`file` と `modality` を含む `multipart/form-data` を受け取ります。アップロードの上限は100 MBで、画像、音声、動画、JSON、バイナリのモデルアーティファクトに対応しています。`schema_uri` と `duration_ms` は任意のフォームフィールドです。
 
 ```bash
 curl -X POST https://api.protoface.com/v1/assets \
@@ -18,7 +18,7 @@ curl -X POST https://api.protoface.com/v1/assets \
   -F "modality=image"
 ```
 
-成功すると `201` と ID が返されます。
+成功すると、`201` とIDが返されます。
 
 ```json
 {
@@ -31,9 +31,9 @@ curl -X POST https://api.protoface.com/v1/assets \
 }
 ```
 
-`status` が `ready` になれば、実行でその ID を使用できます。
+`status` が `ready` になったら、実行でそのIDを使用できます。
 
-ID は、その入力に対してモデルが使用するフィールドに指定します。以下の例では、MiniMax H3 はそのフィールドを `first_frame` と呼びます。
+IDは、モデルがその入力に使用するフィールドに指定します。以下の例では、MiniMax H3はこのフィールドを `first_frame` と呼びます。
 
 ```bash
 curl -X POST https://api.protoface.com/v1/run/minimax/minimax-h3 \
@@ -48,13 +48,13 @@ curl -X POST https://api.protoface.com/v1/run/minimax/minimax-h3 \
   }'
 ```
 
-フィールド名はモデルによって異なります。`GET /v1/models/{model_id}` でフィールドを確認できます。
+フィールド名はモデルごとに異なります。`GET /v1/models/{model_id}` でフィールドを確認できます。
 
-アップロードが失敗する原因は 3 つあります。ファイルが空の場合は `error.code: "asset.empty"` が返されます。ファイルサイズが上限を超える場合は `error.code: "asset.too_large"` が返されます。Protoface が処理できないメディアタイプの場合は `error.code: "asset.media_type_unsupported"` が返されます。
+アップロードが失敗する原因は3つあります。空のファイルでは `error.code: "asset.empty"` が返されます。サイズ上限を超えたファイルでは `error.code: "asset.too_large"` が返されます。Protofaceが処理できないメディアタイプでは `error.code: "asset.media_type_unsupported"` が返されます。
 
 ## アセットを管理する
 
-アセットのページネーションは実行と同様で、`limit` と `starting_after` を使用します。アセットを取得して内容を確認したり、`/content` から生のバイトデータを取得したり、削除したりできます。削除すると、そのアセットは今後の実行で使用できなくなりますが、過去の記録は保持されます。
+アセットは実行と同様に、`limit` と `starting_after` を使ってページネーションします。アセットを取得して内容を確認したり、`/content` から生のバイト列を取得したり、削除したりできます。削除すると、今後の実行でそのアセットを使用できなくなりますが、過去の記録はそのまま残ります。
 
 ```bash
 curl "https://api.protoface.com/v1/assets?limit=20" \

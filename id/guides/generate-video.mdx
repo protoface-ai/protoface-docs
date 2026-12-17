@@ -1,11 +1,9 @@
 ---
-title: "Buat video"
+title: "Buat Video"
 description: "Buat video dengan Seedance 2.5, termasuk audio yang tersinkronisasi."
 ---
 
-Teks ke video adalah satu permintaan. Pada contoh di bawah, Seedance 2.5
-menghasilkan video berdurasi delapan detik dengan resolusi 720p dan audio
-yang tersinkronisasi dari prompt teks.
+Pembuatan video dari teks hanya memerlukan satu permintaan. Pada contoh di bawah, Seedance 2.5 menghasilkan video berdurasi delapan detik dengan resolusi 720p dan audio tersinkronisasi dari prompt teks.
 
 ```bash
 curl -X POST https://api.protoface.com/v1/run/bytedance/seedance-2.5 \
@@ -21,8 +19,7 @@ curl -X POST https://api.protoface.com/v1/run/bytedance/seedance-2.5 \
   }'
 ```
 
-Permintaan langsung mengembalikan ID run. Klip tersedia di `video.url`
-setelah `status` mencapai `completed`.
+Permintaan langsung mengembalikan ID run. Klip tersedia di `video.url` setelah `status` mencapai `completed`.
 
 ```bash
 curl https://api.protoface.com/v1/runs/run_... \
@@ -41,12 +38,6 @@ curl https://api.protoface.com/v1/runs/run_... \
 }
 ```
 
-Untuk draf berbiaya lebih rendah, gunakan `duration` yang lebih singkat atau atur `resolution` ke
-`480p`. Lihat [tarif model terkini](https://protoface.com/pricing) untuk
-harga berdasarkan durasi dan resolusi.
+Untuk draf dengan biaya lebih rendah, gunakan `duration` yang lebih singkat atau atur `resolution` ke `480p`. Periksa [tarif model terkini](https://protoface.com/pricing) untuk harga berdasarkan durasi dan resolusi.
 
-Body tidak dapat digunakan lintas model video. Seedance 2.5 menggunakan
-`duration` dan `resolution`, serta memerlukan `operation` untuk memilih
-`video.generate`. MiniMax H3 menggunakan `duration_seconds` dan `quality`; [panduan memulai cepat inferensi](/id/guides/model-inference) menyertakan urutan
-pembuatan lengkap. Susun setiap body berdasarkan
-[skema permintaan](/id/guides/models#request-schemas).
+Isi permintaan tidak dapat digunakan secara langsung untuk model video lain. Seedance 2.5 menggunakan `duration` dan `resolution`, serta memerlukan `operation` untuk memilih `video.generate`. MiniMax H3 menggunakan `duration_seconds` dan `quality`; [Panduan Memulai Cepat Media](/id/guides/model-inference) mencakup seluruh rangkaian proses pembuatan. Susun setiap isi permintaan berdasarkan [skema permintaan](/id/guides/models#request-schemas).

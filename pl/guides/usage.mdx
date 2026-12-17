@@ -1,11 +1,9 @@
 ---
-title: "Użycie"
-description: "Sprawdź wydatki na poziomie konta według dnia, operacji i powierzchni rozliczeniowej."
+title: "Wykorzystanie"
+description: "Śledź wydatki na multimedia i Realtime oraz tokeny wejściowe LLM, tokeny z pamięci podręcznej, tokeny wyjściowe i dokładne koszty użycia."
 ---
 
-`GET /v1/usage` zwraca sumy na poziomie konta za miesiąc lub niestandardowy
-zakres, uwzględniając wyłącznie rozliczone operacje. Dane nie obejmują na bieżąco aktywnych sesji, dlatego nie używaj ich do sterowania sesjami na żywo. W przypadku pojedynczej uruchomionej sesji odczytaj pole `usage`
-z obiektu sesji.
+`GET /v1/usage` zwraca rozliczone sumy kredytów na poziomie konta za miesiąc lub niestandardowy zakres, uwzględniając wyłącznie rozliczone operacje. Dane są opóźnione względem aktywnych sesji, dlatego nie używaj tego endpointu do sterowania sesją na żywo. Aby sprawdzić pojedynczą uruchomioną sesję, odczytaj `usage` z obiektu sesji.
 
 ## Bieżący miesiąc
 
@@ -14,24 +12,22 @@ curl "https://api.protoface.com/v1/usage?period=current_month" \
   -H "Authorization: Bearer $PROTOFACE_API_KEY"
 ```
 
-Pole `period` przyjmuje wartość `current_month` lub `previous_month` i nie może być
-łączone z polami `period_start` i `period_end`.
+`period` przyjmuje wartość `current_month` lub `previous_month` i nie może być używany razem z `period_start` i `period_end`.
 
 | Pole | Znaczenie |
 | --- | --- |
 | `period_start` / `period_end` | Zakres, którego dotyczą sumy |
 | `credits_charged` | Kredyty rozliczone w tym zakresie |
-| `by_operation` | Kredyty dla każdej płatnej operacji, np. `video.general` |
+| `by_operation` | Kredyty według rozliczanej operacji, np. `video.general` |
 | `by_billing_surface` | Podział kredytów według powierzchni, np. `api` i `studio` |
 | `daily_credits_by_billing_surface` | Ten sam podział według dni kalendarzowych |
-| `by_quality` | Kredyty dla każdego poziomu jakości |
-| `recent_charges` | Poszczególne opłaty składające się na sumy |
+| `by_quality` | Kredyty według poziomu jakości |
+| `recent_charges` | Poszczególne obciążenia składające się na sumy |
 | `billable_seconds` / `sessions` | Czas i liczba sesji Realtime |
 | `by_speech_billing_mode` | Podział kredytów Realtime według trybu rozliczania mowy |
-| `by_embed` | Kredyty Realtime dla każdego osadzenia |
+| `by_embed` | Kredyty Realtime według osadzenia |
 
-Dzienne przedziały czasu są wyznaczane w UTC, chyba że przekażesz `time_zone` jako nazwę IANA, np.
-`America/Los_Angeles`.
+Dzienne przedziały czasu są podawane w UTC, chyba że przekażesz `time_zone` jako nazwę strefy IANA, na przykład `America/Los_Angeles`.
 
 ## Niestandardowy zakres
 
@@ -40,5 +36,26 @@ curl "https://api.protoface.com/v1/usage?period_start=2026-06-01T00:00:00Z&perio
   -H "Authorization: Bearer $PROTOFACE_API_KEY"
 ```
 
-Obie granice muszą być podane w formacie ISO-8601 UTC. `period_start` jest włączne,
-a `period_end` — wyłączne.
+Obie granice muszą być w formacie ISO-8601 UTC; `period_start` jest włączne, a `period_end` wyłączne.
+
+## Użycie LLM {#llm-usage}
+
+Odczytuj użycie tokenów LLM i koszty z `GET /v1/usage/llm` w API konta pod adresem `api.protoface.com`. Klucz z ograniczonym zakresem uprawnień wymaga `runs:read`.
+[Panel Usage](https://app.protoface.com/usage) pokazuje ten sam podział tokenów, modeli i wydatków.
+
+```bash
+curl "https://api.protoface.com/v1/usage/llm?period=current_month" \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+| Pole | Znaczenie |
+| --- | --- |
+| `summary` | Liczba żądań, tokeny wejściowe, wejściowe z pamięci podręcznej, wyjściowe i łączne oraz koszty |
+| `daily` / `models` / `daily_models` | Sumy według dnia, modelu oraz obu tych wymiarów łącznie |
+| `unsettled` | Bieżące użycie, które nie zostało jeszcze dodane do rejestru kredytów, niezależnie od wybranego okresu |
+| `recent_calls` | Identyfikatory żądań i modeli, liczby tokenów, koszty, status i czas |
+| `next_cursor` | Kursor następnej strony ostatnich wywołań |
+
+`prompt_tokens` obejmuje wejście z pamięci podręcznej. `output_tokens` obejmuje tokeny wnioskowania. `cost_micros` to zarejestrowany koszt w milionowych częściach dolara amerykańskiego: podziel tę wartość przez 1,000,000, aby otrzymać kwotę w USD. `cache_savings_micros` wykorzystuje historyczne stawki detaliczne; `cache_savings_missing_requests` zlicza wywołania, dla których nie zarejestrowano stawek. Treść promptów i odpowiedzi nie jest uwzględniana.
+
+Okresy opierają się na `recorded_at`, natomiast `request_started_at` podaje rzeczywisty czas rozpoczęcia, jeśli jest dostępny. Aby ustawić stały zakres, podaj zarówno `period_start`, jak i `period_end` zamiast `period`. Przed przejściem dalej za pomocą `next_cursor` i `recent_cursor` ustal granice na podstawie pierwszej odpowiedzi i zachowaj ten sam filtr `model_id`. `recent_limit` przyjmuje wartości od 1 do 100. Jawnie określone zakresy mogą obejmować maksymalnie 366 dni; `time_zone` określa dzienne przedziały czasu.

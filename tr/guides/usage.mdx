@@ -1,39 +1,60 @@
 ---
 title: "Kullanım"
-description: "Hesap düzeyindeki harcamaları güne, işleme ve kullanım alanına göre görüntüleyin."
+description: "Medya ve Realtime harcamalarını, LLM girdi belirteçlerini, önbelleğe alınan belirteçleri, çıktı belirteçlerini ve kesin kullanım maliyetlerini izleyin."
 ---
 
-`GET /v1/usage`, yalnızca kesinleşmiş işlemleri sayarak bir ay veya özel bir tarih aralığı için hesap düzeyindeki toplamları döndürür. Etkin oturumlar gecikmeli yansıtılır; bu nedenle canlı oturum denetiminde kullanmayın. Tek bir çalışan oturum için bunun yerine oturum nesnesindeki `usage` alanını okuyun.
+`GET /v1/usage`, bir ay veya özel bir tarih aralığı için hesaba yansıtılmış kredi toplamlarını döndürür ve yalnızca kesinleşmiş işlemleri sayar. Aktif oturumların gerisinden geldiğinden canlı oturum kontrolü için kullanmayın. Çalışan tek bir oturum için bunun yerine oturum nesnesindeki `usage` alanını okuyun.
 
-## Geçerli ay
+## Geçerli Ay
 
 ```bash
 curl "https://api.protoface.com/v1/usage?period=current_month" \
   -H "Authorization: Bearer $PROTOFACE_API_KEY"
 ```
 
-`period`, `current_month` veya `previous_month` değerini kabul eder ve `period_start` ile `period_end` alanlarıyla birlikte kullanılamaz.
+`period`, `current_month` veya `previous_month` değerini kabul eder ve `period_start` ile `period_end` birlikte kullanılamaz.
 
 | Alan | Anlamı |
 | --- | --- |
-| `period_start` / `period_end` | Toplamların kapsadığı tarih aralığı |
-| `credits_charged` | Tarih aralığında kesinleşen krediler |
-| `by_operation` | `video.general` gibi ücretlendirilebilir işlem başına kredi |
-| `by_billing_surface` | `api` ve `studio` gibi kullanım alanlarına göre ayrılmış krediler |
-| `daily_credits_by_billing_surface` | Aynı ayrımın takvim günlerine göre dökümü |
-| `by_quality` | Kalite düzeyi başına kredi |
-| `recent_charges` | Toplamları oluşturan münferit ücretler |
+| `period_start` / `period_end` | Toplamların kapsadığı zaman aralığı |
+| `credits_charged` | Zaman aralığında kesinleşen krediler |
+| `by_operation` | `video.general` gibi faturalandırılabilir işlem başına krediler |
+| `by_billing_surface` | `api` ve `studio` gibi yüzeylere göre ayrılmış krediler |
+| `daily_credits_by_billing_surface` | Aynı ayrımın takvim günü bazında dökümü |
+| `by_quality` | Kalite kademesi başına krediler |
+| `recent_charges` | Toplamları oluşturan tekil ücretler |
 | `billable_seconds` / `sessions` | Realtime oturum süresi ve sayısı |
-| `by_speech_billing_mode` | Realtime kredilerinin konuşma ücretlendirme moduna göre dağılımı |
-| `by_embed` | Embed başına Realtime kredisi |
+| `by_speech_billing_mode` | Konuşma faturalandırma moduna göre ayrılmış Realtime kredileri |
+| `by_embed` | Embed başına Realtime kredileri |
 
-`time_zone` alanına `America/Los_Angeles` gibi bir IANA adı geçmediğiniz sürece günlük aralıklar UTC kullanır.
+`time_zone` için `America/Los_Angeles` gibi bir IANA adı belirtmediğiniz sürece günlük dilimler UTC kullanır.
 
-## Özel tarih aralığı
+## Özel Tarih Aralığı
 
 ```bash
 curl "https://api.protoface.com/v1/usage?period_start=2026-06-01T00:00:00Z&period_end=2026-07-01T00:00:00Z" \
   -H "Authorization: Bearer $PROTOFACE_API_KEY"
 ```
 
-Her iki sınır da ISO-8601 UTC biçimindedir. `period_start` dahil, `period_end` hariç tutulur.
+Her iki sınır da ISO-8601 UTC biçimindedir; `period_start` dahil, `period_end` hariçtir.
+
+## LLM Kullanımı {#llm-usage}
+
+LLM belirteç kullanımını ve maliyetlerini `api.protoface.com` adresindeki hesap API'sinde bulunan `GET /v1/usage/llm` üzerinden okuyun. Kapsamı sınırlandırılmış bir anahtar için `runs:read` gerekir. [Kullanım panosu](https://app.protoface.com/usage) aynı belirteç, model ve harcama dökümlerini gösterir.
+
+```bash
+curl "https://api.protoface.com/v1/usage/llm?period=current_month" \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+| Alan | Anlamı |
+| --- | --- |
+| `summary` | İstek sayıları, girdi, önbelleğe alınmış girdi, çıktı, toplam belirteç sayıları ve maliyetler |
+| `daily` / `models` / `daily_models` | Gün, model ve her ikisine göre toplamlar |
+| `unsettled` | Seçilen dönemden bağımsız olarak henüz kredi defterine işlenmemiş mevcut kullanım |
+| `recent_calls` | İstek kimlikleri, model kimlikleri, belirteç sayıları, maliyetler, durum ve zamanlama bilgileri |
+| `next_cursor` | Sonraki son çağrı sayfasının imleci |
+
+`prompt_tokens`, önbelleğe alınmış girdiyi de içerir. `output_tokens`, akıl yürütme belirteçlerini de içerir. `cost_micros`, kaydedilen maliyetin ABD dolarının milyonda biri cinsinden değeridir: USD tutarını bulmak için 1,000,000'a bölün. `cache_savings_micros`, geçmiş perakende ücretlerini kullanır; `cache_savings_missing_requests`, ücretleri kaydedilmemiş çağrıların sayısını verir. İstemler ve tamamlamalar dahil değildir.
+
+Dönemler `recorded_at` değerini kullanırken `request_started_at`, kullanılabiliyorsa gerçek başlangıç zamanını bildirir. Sabit bir zaman aralığı için `period` yerine hem `period_start` hem de `period_end` belirtin. `next_cursor` ile devam etmeden önce ilk yanıttaki bu sınırları sabitleyin; `recent_cursor` kullanın ve aynı `model_id` filtresini koruyun. `recent_limit` 1–100 aralığında değer kabul eder. Açıkça belirtilen zaman aralıkları en fazla 366 günü kapsayabilir; `time_zone` günlük dilimleri belirler.

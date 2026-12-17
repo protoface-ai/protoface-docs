@@ -13,7 +13,7 @@ documents the service at
 [docs.pipecat.ai](https://docs.pipecat.ai/api-reference/server/services/video/protoface).
 
 If you are not on Pipecat, Protoface works with many more platforms and
-SDKs. See [Other integrations](/guides/more-integrations).
+SDKs. See [Other Integrations](/guides/more-integrations).
 
 ## Install
 
@@ -24,7 +24,7 @@ uv add pipecat-protoface
 Install Pipecat extras for your transport, STT, LLM, TTS, or realtime
 model separately.
 
-## Basic usage
+## Basic Usage
 
 Create the service with an API key and avatar ID:
 
@@ -57,7 +57,7 @@ pipeline = Pipeline([
 `protoface` then emits synchronized avatar audio and video frames
 downstream.
 
-## Realtime speech-to-speech
+## Realtime Speech-to-Speech
 
 Place `protoface` after the realtime model and before the output
 transport:
@@ -81,7 +81,7 @@ Set both variables in the Pipecat worker environment.
 - `PROTOFACE_AVATAR_ID`: Avatar to render. Start with `av_stock_001` or
   use an ID from `/v1/avatars`.
 
-## ProtofaceVideoService options
+## ProtofaceVideoService Options
 
 | Option | Purpose |
 | --- | --- |
@@ -98,7 +98,7 @@ Set both variables in the Pipecat worker environment.
 session moves through `queued`, `starting`, and `running`. Speech
 produced before the avatar is live is buffered, then streamed. Stopping
 the pipeline ends the session. Billing rounds up to the minute, and
-[Credits and limits](/reference/quotas) covers the caps.
+[Credits and Limits](/reference/quotas) covers the caps.
 
 ## Compatibility
 

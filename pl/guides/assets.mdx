@@ -1,16 +1,16 @@
 ---
 title: "Zasoby"
-description: "Prześlij plik raz i używaj go ponownie w kolejnych generacjach."
+description: "Prześlij plik raz i wykorzystuj go ponownie w kolejnych generacjach."
 ---
 
-Zasób to plik przesłany raz, którego można następnie użyć w dowolnej generacji za pomocą jego identyfikatora `asset_...`.
+Zasób to plik, który przesyłasz raz, a następnie przekazujesz do dowolnej generacji za pomocą jego identyfikatora `asset_...`.
 
-Zakończone uruchomienia zwracają `asset_id` dla każdego pliku wyjściowego, więc przekazanie wyniku do kolejnej generacji nie wymaga wcześniejszego pobierania pliku.
+Zakończone zadania zwracają `asset_id` dla każdego pliku wyjściowego, więc łączenie kolejnych generacji nie wymaga wcześniejszego pobierania wyniku.
 
 ## Przesyłanie
 
-`POST /v1/assets` przyjmuje dane `multipart/form-data` z polami `file` i `modality`.
-Maksymalny rozmiar przesyłanego pliku to 100 MB. Akceptowane są obrazy, pliki audio, wideo, JSON oraz binarne artefakty modeli. Pola formularza `schema_uri` i `duration_ms` są opcjonalne.
+`POST /v1/assets` przyjmuje `multipart/form-data` z polami `file` i `modality`.
+Maksymalny rozmiar przesyłanego pliku to 100 MB. Obsługiwane są obrazy, pliki audio i wideo, JSON oraz binarne artefakty modeli. Pola formularza `schema_uri` i `duration_ms` są opcjonalne.
 
 ```bash
 curl -X POST https://api.protoface.com/v1/assets \
@@ -19,7 +19,7 @@ curl -X POST https://api.protoface.com/v1/assets \
   -F "modality=image"
 ```
 
-W razie powodzenia zwracany jest status `201` i identyfikator.
+W przypadku powodzenia zwracany jest kod `201` i identyfikator.
 
 ```json
 {
@@ -32,9 +32,9 @@ W razie powodzenia zwracany jest status `201` i identyfikator.
 }
 ```
 
-Uruchomienie może użyć identyfikatora, gdy `status` ma wartość `ready`.
+Zadanie może użyć identyfikatora, gdy `status` ma wartość `ready`.
 
-Identyfikator należy umieścić w polu, którego model używa dla danego wejścia. W poniższym przykładzie MiniMax H3 nazywa to pole `first_frame`.
+Identyfikator należy przekazać w polu używanym przez dany model dla tego wejścia. W poniższym przykładzie MiniMax H3 używa pola `first_frame`.
 
 ```bash
 curl -X POST https://api.protoface.com/v1/run/minimax/minimax-h3 \
@@ -51,11 +51,11 @@ curl -X POST https://api.protoface.com/v1/run/minimax/minimax-h3 \
 
 Nazwy pól różnią się w zależności od modelu. `GET /v1/models/{model_id}` wyświetla ich listę.
 
-Przesyłanie może zakończyć się niepowodzeniem z trzech powodów. Pusty plik zwraca `error.code: "asset.empty"`. Plik przekraczający limit rozmiaru zwraca `error.code: "asset.too_large"`. Nieobsługiwany przez Protoface typ multimediów zwraca `error.code: "asset.media_type_unsupported"`.
+Przesyłanie plików może zakończyć się niepowodzeniem z trzech powodów. Pusty plik zwraca `error.code: "asset.empty"`. Plik przekraczający limit rozmiaru zwraca `error.code: "asset.too_large"`. Typ multimediów, którego Protoface nie obsługuje, zwraca `error.code: "asset.media_type_unsupported"`.
 
 ## Zarządzanie zasobami
 
-Zasoby są stronicowane tak samo jak uruchomienia, za pomocą parametrów `limit` i `starting_after`. Pobierz zasób, aby go sprawdzić, pobrać surowe bajty z `/content` lub go usunąć. Usunięcie sprawia, że zasób nie jest dostępny dla przyszłych uruchomień, ale zachowuje historyczne rekordy.
+Zasoby są stronicowane tak samo jak zadania, za pomocą `limit` i `starting_after`. Pobierz pojedynczy zasób, aby go sprawdzić, pobierz surowe bajty ze ścieżki `/content` albo go usuń. Usunięty zasób nie będzie dostępny dla przyszłych zadań, a zapis historyczny pozostanie bez zmian.
 
 ```bash
 curl "https://api.protoface.com/v1/assets?limit=20" \

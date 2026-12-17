@@ -1,11 +1,11 @@
 ---
-title: "推論のクイックスタート"
-sidebarTitle: "クイックスタート"
-description: "curl、Python、JavaScriptを使って、最初の動画を生成する方法を説明します。"
+title: "メディアのクイックスタート"
+sidebarTitle: "メディアのクイックスタート"
+description: "curl、Python、JavaScriptを使って最初の動画を生成します。"
 ---
 
 [ダッシュボード](https://app.protoface.com)でキーを作成します。スコープ付きキーで実行を送信するには `runs:write`、結果を取得するには `runs:read` が必要です。
-[認証](/ja/guides/authentication)では、キーの失効方法と保管場所について説明しています。
+[認証](/ja/guides/authentication)では、キーの失効方法と安全な保管場所について説明しています。
 
 ```bash
 export PROTOFACE_API_KEY="sk_live_..."
@@ -13,7 +13,7 @@ export PROTOFACE_API_KEY="sk_live_..."
 
 ## 動画を生成する
 
-プロンプトとモデルのパラメーターを `/v1/run/{model_id}` に送信します。以下の例では、長さを秒単位で指定し、品質レベルとアスペクト比を設定する MiniMax H3 を使用します。音声付きの動画が返されます。
+プロンプトとモデルのパラメーターを `/v1/run/{model_id}` に送信します。以下の例では、秒単位の長さ、品質ティア、アスペクト比を指定する MiniMax H3 を使用しています。音声付きの動画が返されます。
 
 <CodeGroup>
 
@@ -77,7 +77,7 @@ const { id: runId } = await created.json();
 
 </CodeGroup>
 
-レスポンスは実行 ID を含む `202` です。生成はバックグラウンドで続行されます。
+レスポンスは `202` で、実行 ID が含まれます。生成はバックグラウンドで続行されます。
 
 ```json
 {
@@ -96,13 +96,13 @@ const { id: runId } = await created.json();
 }
 ```
 
-`credit_estimate` は残高から一時的に確保されるクレジットです。出力が生成されなかった実行では、この分が返却されます。料金は変動するため、上記の数値をハードコードせず、レスポンスの見積もりを使用してください。
+`credit_estimate` は残高から確保される額で、出力が生成されなかった実行では返却されます。料金は変わるため、上記の数値をハードコードせず、レスポンスから見積もりを読み取ってください。
 
-`Idempotency-Key` には任意の文字列を指定できます。同じキーを2回送信すると、生成を重複して行わず、同じ `202` が返されます。
+`Idempotency-Key` には任意の文字列を指定できます。同じキーを2回送信すると、二重に生成されず、同じ `202` が返されます。
 
 ## ファイルを待つ
 
-`status` が `completed`、`failed`、または `canceled` になるまで、約1秒間隔で `status_url` をポーリングします。ステータスのレスポンスには状態が含まれますが、ファイルは含まれません。
+`status_url` を1秒に1回程度ポーリングし、`status` が `completed`、`failed`、または `canceled` になるまで待ちます。ステータスのレスポンスには状態が含まれますが、ファイルは含まれません。
 
 ```bash
 curl https://api.protoface.com/v1/runs/run_.../status \
@@ -120,7 +120,7 @@ curl https://api.protoface.com/v1/runs/run_.../status \
 }
 ```
 
-実行にかかる時間は、モデル、指定した長さ、現在の負荷によって異なります。待機中は `queue_position` で先行する実行数を確認できます。処理が始まると、完了まで `progress` で進捗を確認できます。完了したら実行を取得します。
+実行にかかる時間は、モデル、指定した長さ、現在の負荷によって異なります。待機中は `queue_position` で先行する実行の数を確認できます。実行が始まると、`progress` で完了までの進捗を追跡できます。完了したら実行を取得します。
 
 ```bash
 curl https://api.protoface.com/v1/runs/run_... \
@@ -271,9 +271,9 @@ console.log(body.video.url);
 
 </CodeGroup>
 
-モデル間で変わるのはボディだけです。フィールド名、デフォルト値、制約範囲はモデルの[カタログエントリー](/ja/guides/models)に記載されています。
-[Runs](/ja/guides/runs)では、実行APIのその他の機能について説明しています。
+モデル間で変わるのはリクエストボディだけです。フィールド名、デフォルト値、範囲はモデルの[カタログエントリ](/ja/guides/models)で確認できます。
+[Runs](/ja/guides/runs)では、実行APIのその他の仕様を説明しています。
 
-## 失敗
+## エラー
 
-生成に失敗すると、ステータスペイロードと実行の両方に `error` が含まれます。`error.code` に基づいて処理を分岐してください。同時実行数の上限を超えると、`run.concurrency_exceeded` を含む `429` が返されます。残高が空の場合は、`insufficient_credit_balance` を含む `402` が返されます。その他のエラーについては、[エラー](/ja/reference/errors)を参照してください。
+生成に失敗すると、ステータスのペイロードと実行の両方に `error` が含まれます。`error.code` に基づいて処理を分岐してください。同時実行数の上限を超えると、`run.concurrency_exceeded` を伴う `429` が返されます。残高が不足している場合は、`insufficient_credit_balance` を伴う `402` が返されます。[エラー](/ja/reference/errors)では、その他のエラーを一覧しています。

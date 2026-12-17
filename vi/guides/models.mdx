@@ -1,24 +1,27 @@
 ---
-title: "Mô hình"
-description: "Các trường, thao tác và lược đồ yêu cầu cho mọi mô hình."
+title: "Mô hình đa phương tiện"
+description: "Khám phá các mô hình đa phương tiện, giá, thao tác và lược đồ yêu cầu cho việc tạo video, hình ảnh, âm thanh và nội dung 3D."
 ---
 
 import SupportedModels from '/snippets/vi/supported-models.mdx';
 
-`GET /v1/models` là hợp đồng hiện hành cho mọi mô hình: các thao tác,
-lược đồ yêu cầu, loại phương tiện được chấp nhận và trả về, giá cả cũng
-như tình trạng khả dụng.
-Nội dung này thay đổi khi mô hình được thêm hoặc ngừng cung cấp, vì vậy
-hãy đọc dữ liệu tại thời điểm chạy thay vì cố định một danh sách. `id` của
-mô hình có dạng `publisher/model`, đồng thời cũng là đường dẫn cho
-`POST /v1/run/{model_id}`.
+`GET https://api.protoface.com/v1/models` là danh mục công khai dành cho các mô hình đa phương tiện và tạo văn bản. Các mục đa phương tiện mô tả thao tác, lược đồ yêu cầu, loại phương tiện được chấp nhận và trả về, giá cả cũng như tình trạng khả dụng.
+Danh mục thay đổi khi thêm hoặc ngừng cung cấp mô hình, vì vậy hãy truy vấn danh mục lúc chạy thay vì cố định một danh sách. `id` của mô hình có định dạng `publisher/model`. Sử dụng ID mô hình đa phương tiện trong `POST /v1/run/{model_id}`.
 
 `GET /v1/models`, `GET /v1/models/{model_id}`, `GET /v1/pricing.json`,
 và `GET /v1/pricing.csv` là các endpoint công khai — không cần API key.
-Cả bốn đều hỗ trợ nén `gzip` (`--compressed`) và yêu cầu có điều kiện
-`ETag` (`304 Not Modified`). Có thể gửi tiêu đề
-`Authorization: Bearer $PROTOFACE_API_KEY` đến `/v1/models`; nếu được gửi,
-khóa sẽ được xác thực.
+Cả bốn đều hỗ trợ nén `gzip` (`--compressed`) và yêu cầu có điều kiện bằng `ETag`
+(`304 Not Modified`). Có thể gửi tiêu đề
+`Authorization: Bearer $PROTOFACE_API_KEY` đến `/v1/models` để xác thực key nếu được cung cấp; đây là tùy chọn.
+
+Các mục tạo văn bản có `serving_api: "llm_gateway"` và công bố các trường
+`endpoints`, `context_length`, `max_output_tokens`, `capabilities`, `zdr` và
+`us_only`. Hãy sử dụng các endpoint LLM của chúng thay vì endpoint chạy đa phương tiện.
+Để chỉ lấy các mục này, hãy gọi
+`https://api.protoface.com/v1/models?serving_api=llm_gateway`.
+Máy chủ LLM cũng cung cấp danh mục trực tiếp tại `https://llm.protoface.com/v1/models`.
+[Hướng dẫn bắt đầu nhanh với LLM](/vi/guides/llm-inference#choose-a-model) giải thích ID mô hình,
+giới hạn token và các khả năng.
 
 ## Liệt kê mô hình
 
@@ -26,32 +29,32 @@ khóa sẽ được xác thực.
 curl --compressed https://api.protoface.com/v1/models
 ```
 
-Mỗi đối tượng trong `data` là hợp đồng của một mô hình.
+Mỗi đối tượng trong `data` là hợp đồng của một mô hình. Với các mục đa phương tiện:
 
 | Trường | Ý nghĩa |
 | --- | --- |
 | `id` | Giá trị dùng cho `POST /v1/run/{model_id}` |
-| `owner` | Nhà phát hành, đồng thời là nửa đầu của ID |
+| `owner` | Nhà phát hành, đồng thời là phần đầu tiên của ID |
 | `display_name` / `description` | Tên hiển thị và phần tóm tắt dễ đọc |
 | `family` | Nhóm các phiên bản của cùng một mô hình |
-| `aliases` | Các ID khác trỏ đến mô hình này |
-| `tags` | Nhãn tùy ý, chẳng hạn `video`, `generation`, `self-hosted` |
-| `operations` | Các thao tác, cùng vai trò đầu vào và tên tham số của từng thao tác |
-| `request_schemas` | Lược đồ JSON Schema cho mỗi thao tác, nếu mô hình có cung cấp |
-| `input_modalities` / `output_modalities` | Các loại phương tiện được chấp nhận và trả về |
+| `aliases` | Các ID khác được ánh xạ đến mô hình này |
+| `tags` | Nhãn tùy ý như `video`, `generation`, `self-hosted` |
+| `operations` | Từng thao tác cùng các vai trò đầu vào và tên tham số |
+| `request_schemas` | JSON Schema cho từng thao tác, nếu mô hình có công bố |
+| `input_modalities` / `output_modalities` | Loại phương tiện được chấp nhận và trả về |
 | `execution_modes` | Cách mô hình chạy |
-| `execution_targets` | `shared`, hoặc `dedicated` nếu có thể đặt trước năng lực xử lý |
-| `pricing` | Cách tính phí của mô hình, xem chi tiết trong mục [Tính phí](#metering) |
+| `execution_targets` | `shared`, hoặc `dedicated` nếu có thể đặt trước dung lượng |
+| `pricing` | Cách tính phí của mô hình; xem chi tiết trong [Tính phí](#metering) |
 | `available` | Mô hình có nhận yêu cầu chạy hay không |
 | `revision` / `contract_revision` | Phiên bản mô hình và phiên bản hợp đồng |
-| `output_quality_descriptions` | Ghi chú về các mức chất lượng, nếu mô hình có cung cấp |
+| `output_quality_descriptions` | Ghi chú về các mức chất lượng, nếu mô hình cung cấp |
 
-Mô hình có `available` là `false` sẽ từ chối yêu cầu chạy trước khi giữ
-bất kỳ credit nào và trả về `error.code: "model.not_available"`.
+Mô hình có `available` đặt thành `false` sẽ từ chối yêu cầu chạy trước khi giữ bất kỳ khoản tín dụng nào,
+và trả về `error.code: "model.not_available"`.
 
 ## Lọc theo loại đầu ra của mô hình
 
-Lọc theo `output_modalities`, với các giá trị `video`, `image`,
+Lọc theo `output_modalities`, với các giá trị gồm `text`, `video`, `image`,
 `audio` và `model.3d`.
 
 ```bash
@@ -61,21 +64,19 @@ curl -s --compressed https://api.protoface.com/v1/models \
 
 Mô hình trả về nhiều loại tệp sẽ khớp với nhiều bộ lọc trong số này.
 
-## Lấy thông tin một mô hình
+## Truy xuất một mô hình
 
 ```bash
 curl --compressed https://api.protoface.com/v1/models/minimax/minimax-h3
 ```
 
-Lấy thông tin một mô hình sẽ trả về các trường giống như mục của mô hình
-đó trong danh sách.
+Truy xuất một mô hình sẽ trả về các trường giống như mục tương ứng trong danh sách.
 `operations` và `request_schemas` xác định yêu cầu.
 
 ### Thao tác {#operations}
 
-`operations` được lập chỉ mục theo tên thao tác. Mỗi mục khai báo các đầu
-vào phương tiện theo vai trò, tên tham số và mọi quan hệ phụ thuộc giữa
-các vai trò.
+`operations` là một đối tượng được lập chỉ mục theo tên thao tác. Mỗi thao tác khai báo các đầu vào đa phương tiện
+bằng vai trò, tên tham số và mọi phụ thuộc giữa các vai trò.
 
 ```json
 {
@@ -97,20 +98,18 @@ các vai trò.
 ```
 
 Vi phạm `role_dependencies` sẽ trả về
-`error.code: "run.input_role_dependency"`. Trong ví dụ này, `last_frame`
-cần có `first_frame`. Tổ hợp không được mô hình chấp nhận sẽ trả về
-`error.code: "run.input_role_conflict"` và nêu các trường liên quan.
+`error.code: "run.input_role_dependency"`. Trong ví dụ này, `last_frame` cần có
+`first_frame`. Tổ hợp mà mô hình không chấp nhận sẽ trả về
+`error.code: "run.input_role_conflict"`, nêu tên các trường liên quan.
 
-Mô hình có nhiều thao tác yêu cầu mọi yêu cầu đều phải có `operation`.
-Nếu thiếu, phản hồi sẽ là `error.code: "run.operation_required"` kèm
-các tên hợp lệ.
+Mô hình có nhiều thao tác yêu cầu phải có `operation` trong mỗi yêu cầu.
+Nếu thiếu, phản hồi sẽ trả về `error.code: "run.operation_required"` cùng các tên hợp lệ.
 
 ### Lược đồ yêu cầu {#request-schemas}
 
-`request_schemas` chứa JSON Schema cho từng thao tác, bao gồm kiểu dữ
-liệu, enum, giá trị mặc định và giới hạn. `additionalProperties` là
-`false`, vì vậy trường không được nhận diện sẽ bị từ chối thay vì bị bỏ
-qua.
+`request_schemas` chứa JSON Schema cho từng thao tác, bao gồm
+kiểu dữ liệu, enum, giá trị mặc định và giới hạn. `additionalProperties` là `false`, nên
+trường không được nhận diện sẽ bị từ chối thay vì bị bỏ qua.
 
 ```json
 {
@@ -130,36 +129,32 @@ qua.
 }
 ```
 
-Giới hạn và enum được đặt riêng cho từng mô hình. Giá trị nằm ngoài các
-giới hạn đó sẽ trả về `error.code: "run.parameter_invalid"` và nêu tên
-trường.
+Giới hạn và enum được đặt riêng cho từng mô hình. Giá trị nằm ngoài các giới hạn đó sẽ trả về
+`error.code: "run.parameter_invalid"`, nêu tên trường.
 
 ## Tính phí {#metering}
 
-`pricing` mô tả cách mô hình tính phí, không phải mức phí cụ thể.
-`meter` là `output_seconds`, tính phí theo thời lượng đầu ra, hoặc
-`request`, tính phí cố định cho mỗi lần gọi.
+`pricing` mô tả cách tính phí của mô hình, không phải mức phí cụ thể. `meter` là
+`output_seconds` nếu tính phí theo thời lượng đầu ra, hoặc
+`request` nếu tính một khoản cố định cho mỗi lần gọi.
 
-Một số mô hình tính phí theo thời lượng còn có `rounding` và
-`duration_basis`, cho biết bộ tính phí dựa trên thời lượng được yêu cầu
-hay thời lượng thực tế được trả về. Mô hình tính phí theo yêu cầu có
-`minimum_credits`.
+Một số mô hình tính phí theo thời lượng cũng có `rounding` và `duration_basis`,
+cho biết bộ tính phí tính thời lượng được yêu cầu hay thời lượng thực tế được cung cấp. Mô hình tính phí theo yêu cầu có `minimum_credits`.
 
-[Mức phí và giới hạn](/vi/reference/quotas) giải thích số tiền thực tế bị
-tính cho một lần chạy.
+[Tín dụng và giới hạn](/vi/reference/quotas) giải thích khoản phí thực tế
+cho một lần chạy.
 
-## Nguồn dữ liệu giá máy đọc được {#pricing-feeds}
+## Nguồn dữ liệu giá có thể đọc bằng máy {#pricing-feeds}
 
-Lấy bảng giá USD đã chuẩn hóa của tất cả mô hình được công bố công khai mà
-không cần API key ($0.01 mỗi credit, phí nền tảng 0%, thanh toán theo mức
-sử dụng và không cần đăng ký gói):
+Lấy bảng giá chuẩn hóa bằng USD cho tất cả mô hình được liệt kê công khai mà không cần API key ($0.01 cho mỗi tín dụng, phí nền tảng 0%, thanh toán theo mức sử dụng, không cần đăng ký):
 
 - **JSON:** `GET https://api.protoface.com/v1/pricing.json`
 - **CSV (RFC-4180):** `GET https://api.protoface.com/v1/pricing.csv`
 
-Cả hai nguồn dữ liệu đều chấp nhận bộ lọc truy vấn tùy chọn `modality`
-(`video`, `image`, `audio`, `model.3d`), `owner` và `model_id`, đồng thời
-hỗ trợ nén `gzip` cùng yêu cầu có điều kiện `ETag` (`304 Not Modified`).
+Cả hai nguồn đều hỗ trợ các bộ lọc truy vấn tùy chọn `modality` (`text`, `video`, `image`, `audio`,
+`model.3d`), `owner` và `model_id`, đồng thời hỗ trợ nén `gzip`
+và yêu cầu có điều kiện bằng `ETag` (`304 Not Modified`). Các hàng giá văn bản dùng
+`unit: "million_tokens"` cho giá đầu vào, đầu vào đã lưu trong bộ nhớ đệm và đầu ra. Xem [Giá LLM](/vi/guides/llm-inference#choose-a-model).
 
 ```bash
 # Full rate card in JSON or CSV (no API key required)
@@ -173,7 +168,7 @@ curl "https://api.protoface.com/v1/pricing.csv?model_id=bytedance/seedance-2.5"
 
 ## Mô hình được hỗ trợ
 
-Bảng dưới đây liệt kê các mô hình suy luận được hỗ trợ theo loại. Để xem
-các mô hình mới nhất, truy cập [protoface.com/models](https://protoface.com/models?utm_source=docs&utm_medium=referral&utm_campaign=models&utm_content=guides-models).
+Bảng dưới đây liệt kê các mô hình suy luận được hỗ trợ theo loại. Để xem các mô hình mới nhất,
+truy cập [protoface.com/models](https://protoface.com/models?utm_source=docs&utm_medium=referral&utm_campaign=models&utm_content=guides-models).
 
 <SupportedModels />

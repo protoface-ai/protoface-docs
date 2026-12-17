@@ -3,14 +3,14 @@ title: "Incorporações"
 description: "Compartilhe links, iframes e interfaces personalizadas para conversas ao vivo."
 ---
 
-As incorporações permitem que visitantes conversem com um avatar pronto, personalizado ou padrão. O Protoface hospeda a conversa, então você não precisa criar um agente nem colocar uma chave de API na página: basta usar um ID público de incorporação.
+As incorporações permitem que visitantes conversem com um avatar pronto, personalizado ou padrão. Protoface hospeda a conversa, então não é necessário criar um agente nem colocar uma chave de API na página: basta um ID público de incorporação.
 
-As três opções usam as mesmas configurações, créditos e limites.
+As três opções compartilham as mesmas configurações, créditos e limites.
 
 | Opção | O que faz |
 | --- | --- |
-| Link compartilhável | Abre uma página hospedada pelo Protoface que você pode enviar para qualquer pessoa. |
-| Incorporação em iframe | Coloca o avatar em uma página do seu site. |
+| Link de compartilhamento | Abre uma página hospedada pela Protoface que você pode enviar a qualquer pessoa. |
+| Incorporação por iframe | Coloca o avatar em uma página do seu site. |
 | Interface personalizada | Envolve a conversa na sua própria interface com `protoface-client`. |
 
 ## Incorporação padrão
@@ -21,29 +21,29 @@ Todo avatar pronto tem uma incorporação padrão, habilitada em qualquer origem
 2. Selecione um avatar pronto e, em seguida, **Incorporar**.
 3. Encontre a incorporação padrão em **Incorporação atual**.
 
-Esse painel define a introdução, o posicionamento, os limites da conversa e as restrições de domínio. A voz e as instruções ficam no avatar, em **Configurações do avatar**, e se aplicam a todos os lugares em que ele é usado.
+Esse painel configura a introdução, o posicionamento, os limites da conversa e as restrições de domínio. A voz e as instruções ficam no avatar, em **Configurações do avatar**, e se aplicam a todos os lugares em que ele é usado.
 
 ## Incorporações adicionais
 
 **Nova incorporação** cria uma segunda configuração para outro site, ambiente ou campanha. Ela começa habilitada, com as restrições de domínio desativadas.
 
-Para restringi-la, abra **Opções avançadas**, ative **Restrições de domínio** e adicione origens em **Origens de sites permitidas**. Uma origem consiste em esquema, host e porta opcional. Caminhos, strings de consulta, fragmentos e curingas não são aceitos.
+Para restringi-la, abra **Opções avançadas**, ative **Restrições de domínio** e adicione origens em **Origens de sites permitidas**. Uma origem consiste em esquema, host e porta opcional. Caminhos, strings de consulta, fragmentos e curingas são rejeitados.
 
-| Aceito | Rejeitado |
+| Aceitas | Rejeitadas |
 | --- | --- |
 | `https://acme.com` | `https://acme.com/products` |
 | `https://app.acme.com` | `https://acme.com/*` |
 | `http://localhost:3000` | `*.acme.com` |
 
-Use uma origem por linha. Cada domínio e subdomínio é separado, então `https://acme.com` não permite `https://www.acme.com`.
+Uma origem por linha. Cada domínio e subdomínio é separado, portanto `https://acme.com` não permite `https://www.acme.com`.
 
 Com as restrições desativadas, a incorporação funciona em qualquer site, o que é conveniente durante os testes. Restrinja as incorporações de produção às origens que você realmente usa.
 
-## Link compartilhável
+## Link de compartilhamento
 
-O link compartilhável no painel de incorporação abre uma página hospedada pelo Protoface. Nada é adicionado ao seu site.
+O link de compartilhamento no painel de incorporação abre uma página hospedada pela Protoface. Nada é adicionado ao seu site.
 
-## Incorporação em iframe
+## Incorporação por iframe
 
 Copie **Código de incorporação** no painel:
 
@@ -52,9 +52,9 @@ Copie **Código de incorporação** no painel:
 <script src="https://app.protoface.com/embed-widget.js" async></script>
 ```
 
-Defina o **Posicionamento** antes de copiar. O posicionamento é salvo na incorporação e se aplica a todos os lugares em que você usar esse ID. **Em linha** acompanha o fluxo do documento. Os quatro posicionamentos nos cantos permanecem visíveis enquanto os visitantes rolam a página.
+Defina o **Posicionamento** antes de copiar. O posicionamento é salvo na incorporação, então se aplica em todos os lugares em que você usa esse ID. **Em linha** fica no fluxo do documento. Os quatro posicionamentos nos cantos permanecem visíveis enquanto os visitantes rolam a página.
 
-Uma incorporação em linha preenche a largura disponível, e o trecho inclui uma proporção de tela baseada no retrato. Você pode substituir qualquer um dos valores com CSS.
+Uma incorporação em linha preenche a largura disponível, e o trecho inclui uma proporção de aspecto obtida do retrato. Você pode substituir qualquer um dos dois com CSS.
 
 ```css
 protoface-avatar {
@@ -65,7 +65,7 @@ protoface-avatar {
 
 ### Eventos da incorporação
 
-O elemento `<protoface-avatar>` dispara eventos do navegador conforme a conversa avança. Você pode usá-los para atualizar sua própria página. Eles informam o estado, mas não o controlam; a incorporação funciona mesmo que você não os escute.
+O elemento `<protoface-avatar>` dispara eventos do navegador conforme a conversa avança, que você pode usar para atualizar sua própria página. Eles informam o estado, mas não o controlam; a incorporação funciona mesmo que você não os escute.
 
 ```html
 <p id="avatar-status">Ready to talk</p>
@@ -84,12 +84,12 @@ O elemento `<protoface-avatar>` dispara eventos do navegador conforme a conversa
 </script>
 ```
 
-Escute os eventos no elemento ou em um elemento pai. `detail` contém os dados.
+Escute no elemento ou em um elemento pai. `detail` contém a carga útil.
 
 | Evento | Quando | `detail` útil |
 | --- | --- | --- |
-| `protoface-avatar:config-loaded` | O carregamento das configurações foi concluído | `enabled`, `avatarName`, `placement` |
-| `protoface-avatar:consent-changed` | A caixa de consentimento mudou | `checked` |
+| `protoface-avatar:config-loaded` | O carregamento das configurações terminou | `enabled`, `avatarName`, `placement` |
+| `protoface-avatar:consent-changed` | A caixa de seleção de consentimento mudou | `checked` |
 | `protoface-avatar:conversation-started` | A conversa foi criada | `room`, `expiresAt` |
 | `protoface-avatar:live` | A conversa foi conectada | `room` |
 | `protoface-avatar:transcript` | Fala do visitante ou do avatar (pode ser disparado mais de uma vez) | `role`, `content`, `final` |
@@ -98,19 +98,19 @@ Escute os eventos no elemento ou em um elemento pai. `detail` contém os dados.
 | `protoface-avatar:closed` | O visitante oculta uma incorporação no canto | `reason` |
 | `protoface-avatar:reopened` | O visitante reabre uma incorporação no canto | nenhum |
 
-Nos eventos de transcrição, `role` pode ser `user` ou `agent`, e `final` é `true` quando aquele trecho da transcrição está completo. `room` identifica a conversa específica.
+Nos eventos de transcrição, `role` é `user` ou `agent`, e `final` é `true` quando aquela parte da transcrição está completa. `room` identifica a conversa individual.
 
 ## Interface personalizada
 
-Com `protoface-client`, você controla o consentimento, os controles, o posicionamento, as transcrições, os erros e o status no seu próprio layout. Comece pelo [guia rápido de conversas](https://github.com/protoface-ai/protoface-quickstart-conversations) e substitua o ID pelo ID público do painel de incorporação.
+Com `protoface-client`, você controla o consentimento, os controles, o posicionamento, as transcrições, os erros e o status no seu próprio layout. Comece pelo [guia de início rápido de conversas](https://github.com/protoface-ai/protoface-quickstart-conversations) e substitua o ID público pelo ID do painel de incorporação.
 
-O frontend precisa apenas desse ID. As configurações de incorporação e os limites da conta continuam sendo aplicados no servidor.
+O frontend precisa apenas desse ID. As configurações da incorporação e os limites da conta continuam sendo aplicados no servidor.
 
 ## O que os visitantes veem
 
-O iframe e o link compartilhável mostram o retrato e a introdução, seguidos pelo consentimento e pelo acesso ao microfone. Uma interface personalizada apresenta as mesmas etapas com o próprio design. Os visitantes podem encerrar uma conversa a qualquer momento, e as interfaces hospedadas explicam quando uma incorporação está desativada, um limite foi esgotado ou há uma interrupção do serviço.
+O iframe e o link de compartilhamento exibem o retrato e a introdução, seguidos do consentimento e do acesso ao microfone. Uma interface personalizada apresenta as mesmas etapas com seu próprio design. Os visitantes podem encerrar uma conversa a qualquer momento, e as interfaces hospedadas explicam quando uma incorporação está desativada, um limite foi esgotado ou há uma interrupção do serviço.
 
-O Protoface fornece a infraestrutura dos avatares. Você é responsável por informar adequadamente os visitantes sobre o uso de IA, obter o consentimento necessário e cumprir as leis aplicáveis ao compartilhar ou incorporar um avatar.
+A Protoface fornece a infraestrutura do avatar. Você é responsável por informar adequadamente os visitantes sobre o uso de IA, obter o consentimento necessário e cumprir as leis aplicáveis ao compartilhar ou incorporar um avatar.
 
 ## Acesso e limites
 
@@ -119,16 +119,16 @@ Cada conversa consome os créditos do proprietário da incorporação e conta pa
 | Controle | Efeito |
 | --- | --- |
 | Desativar | Impede novas conversas e mantém as configurações |
-| Gerar link novamente | Emite um novo ID público, invalidando as incorporações em iframe, interfaces personalizadas e links compartilháveis existentes |
+| Gerar link novamente | Emite um novo ID público, invalidando incorporações por iframe, interfaces personalizadas e links de compartilhamento existentes |
 | Inícios por hora | Limita o número de novas conversas na incorporação |
-| Ativas por visitante | Limita o número de conversas simultâneas por visitante |
-| Segundos máximos | Encerra uma conversa após o tempo definido, até 3.600 segundos |
+| Ativas por visitante | Limita as conversas simultâneas por visitante |
+| Máximo de segundos | Encerra uma conversa após o tempo definido, até 3.600 segundos |
 
 ## Solução de problemas
 
 | Sintoma | Verifique |
 | --- | --- |
-| O avatar não aparece | A incorporação está habilitada. Se as restrições de domínio estiverem ativadas, a origem da página consta em **Origens de sites permitidas**. |
-| O avatar não consegue ouvir o visitante | A permissão do navegador para usar o microfone nessa origem e, em seguida, recarregue a página. |
-| A conversa não começa | **Inícios por hora**, **Ativas por visitante** e o saldo de créditos da conta. |
-| Links antigos retornam 404 | O ID público foi gerado novamente. Abra **Avatares**, selecione **Incorporar** e copie o link compartilhável ou o código de incorporação atual. |
+| O avatar não aparece | Se a incorporação está habilitada. Se as restrições de domínio estiverem ativadas, verifique se a origem da página está em **Origens de sites permitidas**. |
+| O avatar não consegue ouvir o visitante | Verifique a permissão do navegador para usar o microfone nessa origem e recarregue a página. |
+| A conversa não começa | Verifique **Inícios por hora**, **Ativas por visitante** e o saldo de créditos da conta. |
+| Links antigos retornam 404 | O ID público foi gerado novamente. Abra **Avatares**, selecione **Incorporar** e copie o link de compartilhamento ou o código de incorporação atual. |

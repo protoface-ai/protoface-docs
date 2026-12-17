@@ -1,6 +1,6 @@
 ---
 title: "Protoface API"
-description: "En uygun fiyatlı üretken yapay zekâ modelleri ve gerçek zamanlı avatarlar tek bir API üzerinden."
+description: "Ekonomik fiyatlarla öncü LLM’ler, üretken medya ve gerçek zamanlı avatarlar."
 ---
 
 <div
@@ -14,16 +14,18 @@ description: "En uygun fiyatlı üretken yapay zekâ modelleri ve gerçek zamanl
 >
   <img
     src="/images/home/studio-video-still.webp"
-    alt="Üretilen bir Protoface videosundan kare"
+    alt="Üretilmiş bir Protoface videosundan kare"
     style={{ display: "block", height: "auto", margin: 0, width: "100%" }}
   />
 </div>
 
-Protoface; video, görsel, konuşma, müzik, 3D varlıklar ve gerçek zamanlı avatarlar için önde gelen modelleri tek bir API anahtarı üzerinden çalıştıran, uygun maliyetli bir üretken medya çıkarım platformudur. Artık en uygun fiyatlı [Seedance 2.5 API](/tr/guides/generate-video) ile.
+**Birinci sınıf yapay zekâ. Ekonomik fiyatlar.**
 
-## Çıkarım
+Protoface, öncü LLM’ler, üretken medya ve gerçek zamanlı avatarlar için düşük maliyetli API’ler sunar. Bir kodlama aracısına güç verin, video, görsel, ses ve 3D varlıklar üretin ya da sesli aracınıza canlı bir avatar ekleyin—hepsini tek bir API anahtarıyla yapın. Kullandıkça ödeyin; abonelik zorunluluğu yoktur.
 
-Video oluşturmak için başlatma ve sonucu alma olmak üzere iki çağrı yeterlidir. Aşağıdaki örnekte Seedance 2.5, eşzamanlı sesle birlikte 720p çözünürlükte sekiz saniyelik video oluşturur.
+## Medya Çıkarımı
+
+Video üretmek için işlemi başlatan bir çağrı ve sonucu alan bir çağrı gerekir. Aşağıdaki örnekte Seedance 2.5, senkronize sesle birlikte sekiz saniyelik 720p video üretir.
 
 ```bash
 curl -X POST https://api.protoface.com/v1/run/bytedance/seedance-2.5 \
@@ -39,7 +41,7 @@ curl -X POST https://api.protoface.com/v1/run/bytedance/seedance-2.5 \
   }'
 ```
 
-İstek hemen bir run ID döndürür; işlem tamamlandığında dosya `GET /v1/runs/{id}` üzerinden alınabilir.
+İstek hemen bir çalışma kimliği döndürür; çalışma tamamlandığında `GET /v1/runs/{id}` dosyayı iletir.
 
 ```json
 {
@@ -53,29 +55,47 @@ curl -X POST https://api.protoface.com/v1/run/bytedance/seedance-2.5 \
 }
 ```
 
-Tüm modeller bu düzeni izler. Yalnızca gövde değişir; gövdeyi modelin [katalog girdisine](/tr/guides/models) göre oluşturursunuz. [MiniMax H3 çıkarım hızlı başlangıç kılavuzu](/tr/guides/model-inference) tüm adımları uygular; ayrıca [görselden videoya örneği](/tr/guides/image-to-video) de bulabilirsiniz.
+Tüm medya modelleri bu düzeni izler. Yalnızca gövde değişir; gövdeyi modelin [katalog girdisinden](/tr/guides/models) oluşturursunuz. [Medya Hızlı Başlangıç](/tr/guides/model-inference), tüm adımları uygular; ayrıca ayrı bir [görselden videoya örneği](/tr/guides/image-to-video) sunar.
 
-## Gerçek zamanlı
+## LLM Çıkarımı
 
-Protoface Realtime, ses aracınızın zaten ürettiği sesi kullanarak ona gerçek zamanlı bir yüz ekler. Diller arasında ve konuşmadan konuşmaya ya da ayrı STT, LLM ve TTS bileşenlerinden oluşan tüm işlem hatlarında çalışır. LiveKit veya Pipecat eklentisini, desteklenen başka bir platformu ya da REST API'yi kullanın. [Gerçek zamanlı hızlı başlangıç kılavuzu](/tr/quickstart), LiveKit aracısına canlı bir avatar ekler.
+DeepSeek V4.1 Flash 1214, Kimi K3.1 Pro, GLM 5.3 ve GLM 5.3 Flash ile metin üretin. Uygulamanızdan veya kodlama aracınızdan OpenAI uyumlu SDK’ları, Anthropic Messages’ı ya da OpenAI Responses’ı kullanın.
 
-## Sonraki adımlar
+```bash
+curl https://llm.protoface.com/v1/chat/completions \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "deepseek/deepseek-v4.1-flash-1214",
+    "messages": [{"role": "user", "content": "Explain a database index in two sentences."}],
+    "max_tokens": 256,
+    "reasoning_effort": "none"
+  }'
+```
+
+Yanıt, metni ve belirteç kullanımını içerir. Metni üretildikçe almak için `stream: true` ayarını yapın. [LLM Hızlı Başlangıç](/tr/guides/llm-inference), SDK örneklerini, akışı ve kodlama aracısı kurulumunu ele alır.
+
+## Gerçek Zamanlı
+
+Protoface Realtime, sesli aracınızın zaten ürettiği sesle çalışan gerçek zamanlı bir yüz ekler. Diller arasında ve ister konuşmadan konuşmaya ister ayrı STT, LLM ve TTS kullanılsın, her türlü işlem hattıyla çalışır. LiveKit veya Pipecat eklentisini, desteklenen başka bir platformu ya da REST API’yi kullanın. [Gerçek Zamanlı Hızlı Başlangıç](/tr/quickstart), bir LiveKit aracısına canlı avatar ekler.
+
+## Sonraki Adımlar
 
 <Columns cols={2}>
-  <Card title="Çıkarım hızlı başlangıç kılavuzu" href="/tr/guides/model-inference" icon="rocket">
-    curl, Python veya JavaScript ile MiniMax H3 videosu oluşturun.
+  <Card title="Medya Hızlı Başlangıç" href="/tr/guides/model-inference" icon="rocket">
+    curl, Python veya JavaScript ile MiniMax H3 videosu üretin.
   </Card>
-  <Card title="Model kataloğu" href="/tr/guides/models" icon="layers">
-    Tüm modellere göz atın ve her birinin girdi sözleşmesini inceleyin.
+  <Card title="Medya Modelleri" href="/tr/guides/models" icon="layers">
+    Medya modellerine göz atın ve girdi sözleşmelerini inceleyin.
   </Card>
-  <Card title="Gerçek zamanlı hızlı başlangıç kılavuzu" href="/tr/quickstart" icon="radio">
-    Canlı avatarla bir LiveKit aracısı çalıştırın.
+  <Card title="Gerçek Zamanlı Hızlı Başlangıç" href="/tr/quickstart" icon="radio">
+    Canlı avatarlı bir LiveKit aracısı çalıştırın.
   </Card>
-  <Card title="Diğer entegrasyonlar" href="/tr/guides/more-integrations" icon="blocks">
-    Pipecat, Agora, Vapi ve diğerleri için başlangıç örnekleri.
+  <Card title="Diğer Entegrasyonlar" href="/tr/guides/more-integrations" icon="blocks">
+    Pipecat, Agora, Vapi ve daha fazlası için başlangıç örnekleri.
   </Card>
-  <Card title="Avatarlar" href="/tr/guides/avatars" icon="user-round">
-    Gerçek zamanlı oturumlar için avatar oluşturun ve yönetin.
+  <Card title="LLM Hızlı Başlangıç" href="/tr/guides/llm-inference" icon="message-square">
+    Metin üretin, yanıtları akış hâlinde alın ve bir kodlama aracısına bağlanın.
   </Card>
   <Card title="Hatalar" href="/tr/reference/errors" icon="triangle-alert">
     Kararlı hata kodları, hız sınırları ve yeniden deneme işlemleri.

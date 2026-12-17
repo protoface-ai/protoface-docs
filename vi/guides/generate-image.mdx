@@ -1,11 +1,11 @@
 ---
-title: "Tạo ảnh"
-description: "Tạo ảnh tĩnh và dùng lại ảnh đó làm đầu vào cho mô hình khác."
+title: "Tạo hình ảnh"
+description: "Tạo ảnh tĩnh và dùng lại ảnh đó làm đầu vào cho một mô hình khác."
 ---
 
-Chuyển văn bản thành hình ảnh là một yêu cầu duy nhất gửi đến mô hình tạo ảnh. Hầu hết mô hình tạo ảnh cung cấp một số thao tác, thường là tạo và chỉnh sửa, vì vậy yêu cầu phải chỉ định một thao tác. Nếu bỏ qua `operation`, hệ thống trả về `error.code: "run.operation_required"` cùng các giá trị hợp lệ trong thông báo.
+Chuyển văn bản thành hình ảnh là một yêu cầu duy nhất gửi đến mô hình hình ảnh. Hầu hết mô hình hình ảnh cung cấp một số thao tác, thường là tạo và chỉnh sửa, vì vậy yêu cầu phải chỉ định một thao tác. Nếu bỏ qua `operation`, hệ thống sẽ trả về `error.code: "run.operation_required"` cùng các tên thao tác hợp lệ trong thông báo.
 
-Ví dụ dưới đây sử dụng GPT Image 2, yêu cầu chỉ định mức chất lượng và độ phân giải cùng với tên thao tác.
+Ví dụ bên dưới sử dụng GPT Image 2, mô hình này nhận cấp chất lượng và độ phân giải cùng với tên thao tác.
 
 ```bash
 curl -X POST https://api.protoface.com/v1/run/openai/gpt-image-2 \
@@ -19,7 +19,7 @@ curl -X POST https://api.protoface.com/v1/run/openai/gpt-image-2 \
   }'
 ```
 
-Khi quá trình chạy hoàn tất, tệp sẽ nằm tại `image.url`, còn `asset_id` trong `outputs` có thể được chuyển thẳng làm đầu vào cho một lượt chạy khác, như trong [Tạo ảnh động từ ảnh](/vi/guides/image-to-video).
+Khi lượt chạy hoàn tất, tệp sẽ xuất hiện tại `image.url`, còn `asset_id` trong `outputs` có thể được chuyển thẳng vào lượt chạy khác, như trong bài [Tạo video từ hình ảnh](/vi/guides/image-to-video).
 
 ```bash
 curl https://api.protoface.com/v1/runs/run_... \

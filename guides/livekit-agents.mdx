@@ -12,7 +12,7 @@ LiveKit maintains and publishes the plugin, and documents it at
 [docs.livekit.io](https://docs.livekit.io/agents/models/avatar/plugins/protoface/).
 
 If you are not on LiveKit, Protoface works with many more platforms and
-SDKs. See [Other integrations](/guides/more-integrations).
+SDKs. See [Other Integrations](/guides/more-integrations).
 
 ## Install
 
@@ -20,7 +20,7 @@ SDKs. See [Other integrations](/guides/more-integrations).
 pip install livekit-plugins-protoface
 ```
 
-## Basic usage
+## Basic Usage
 
 Create an `AvatarSession` and start it before `session.start(...)`:
 
@@ -39,7 +39,7 @@ await session.start(
 Once started, the plugin routes your agent's audio through a LiveKit
 DataStream addressed to the avatar participant.
 
-## Token handling
+## Token Handling
 
 `AvatarSession.start(...)` mints a short-lived room token in the agent
 process from your LiveKit API key and secret, then passes it to Protoface
@@ -74,7 +74,7 @@ await avatar.start(
 )
 ```
 
-## AvatarSession options
+## AvatarSession Options
 
 | Option | Purpose |
 | --- | --- |
@@ -106,4 +106,4 @@ audio your agent sends rather than when the visitor stops speaking.
 
 Billing rounds up to the minute, and `usage.billable_seconds` settles
 after the fact rather than ticking live.
-[Credits and limits](/reference/quotas) covers the caps.
+[Credits and Limits](/reference/quotas) covers the caps.

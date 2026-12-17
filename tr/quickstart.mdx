@@ -1,7 +1,7 @@
 ---
-title: "Realtime hızlı başlangıç"
-sidebarTitle: "Hızlı başlangıç"
-description: "LiveKit agent'ınıza canlı bir avatar ekleyin."
+title: "Realtime Hızlı Başlangıç"
+sidebarTitle: "Realtime Hızlı Başlangıç"
+description: "LiveKit ajanınıza canlı bir avatar ekleyin."
 ---
 
 <div
@@ -15,21 +15,21 @@ description: "LiveKit agent'ınıza canlı bir avatar ekleyin."
 >
   <img
     src="/images/home/welcome-avatar-grid.webp"
-    alt="Protoface avatarları gerçek zamanlı video kutucukları olarak gösteriliyor"
+    alt="Protoface avatarlarının gerçek zamanlı video kutucukları olarak görüntülenmesi"
     style={{ display: "block", height: "auto", margin: 0, width: "100%" }}
   />
 </div>
 
-Protoface Realtime, bir agent'ın sesini canlı avatar videosuna dönüştürür. Bu
+Protoface Realtime, bir ajanın sesini canlı avatar videosuna dönüştürür. Bu
 örnekte Gemini Live kullanılır; aynı avatar akışı, ayrı STT, LLM ve TTS
-bileşenleriyle oluşturulan agent'lar için de geçerlidir. Klonlayıp
-çalıştırabileceğiniz diğer örnekler için
+bileşenlerinden oluşturulan ajanlar için de geçerlidir. Klonlayıp
+çalıştırabileceğiniz daha fazla örnek için
 [quickstart deposuna](https://github.com/protoface-ai/protoface-quickstart) bakın.
 
 ## Ön koşullar
 
 - [Authentication](/tr/guides/authentication) bölümünde açıklanan,
-  [app.protoface.com](https://app.protoface.com) adresinden alabileceğiniz bir Protoface API anahtarı.
+  [app.protoface.com](https://app.protoface.com) adresinden alacağınız bir Protoface API anahtarı.
 - `LIVEKIT_URL`, `LIVEKIT_API_KEY` ve `LIVEKIT_API_SECRET` değerlerine sahip bir LiveKit projesi.
 - Örnek gerçek zamanlı model için `GOOGLE_API_KEY` olarak ayarlanmış bir Google Gemini API anahtarı.
 
@@ -113,29 +113,32 @@ if __name__ == "__main__":
     cli.run_app(server)
 ```
 
-## 4. Agent'ı çalıştırma
+## 4. Ajanı çalıştırma
 
 ```bash
 python agent.py start
 ```
 
-[Agents Playground](https://agents-playground.livekit.io) sayfasını açın, LiveKit projenize bağlanın, odaya katılın ve agent'la konuşun.
+[Agents Playground](https://agents-playground.livekit.io) sayfasını açın,
+LiveKit projenize bağlanın, odaya katılın ve ajanla konuşun.
 
 ## Beklenen sonuç
 
 - `protoface-avatar-agent` katılımcısı aynı LiveKit odasına katılır.
 - Avatar ses ve video yayınlar.
-- `avatar.session_id`, ilk kare gönderilmeden önce `queued`, `starting` ve `running` aşamalarından geçen `sess_...` kimliğini içerir.
-- Oturum, agent durduğunda veya `await avatar.aclose()` çağrıldığında sona erer.
+- `avatar.session_id`, ilk kareden önce `queued`, `starting` ve `running` aşamalarından geçen `sess_...` kimliğini içerir.
+- Oturum, ajan durduğunda veya `await avatar.aclose()` çağrıldığında sona erer.
 
 ## Sorun giderme
 
 | Belirti | Kontrol |
 | --- | --- |
-| `Protoface API key is required` | `PROTOFACE_API_KEY` değerini ayarlayın veya `AvatarSession` için `api_key` sağlayın. |
+| `Protoface API key is required` | `PROTOFACE_API_KEY` değişkenini ayarlayın veya `AvatarSession` için `api_key` değerini belirtin. |
 | `livekit_url, livekit_api_key, and livekit_api_secret must be set` | Üç `LIVEKIT_*` değişkenini ayarlayın veya `avatar.start(...)` çağrısına iletin. |
-| Avatar katılımcısı görünmüyor | Agent'ın Playground ile aynı LiveKit odasına bağlandığını doğrulayın. |
-| Avatar katılıyor ancak sessiz kalıyor | Agent'ın konuşma üretebildiğini ve avatar katılımcısının aynı odaya katıldığını doğrulayın. |
+| Avatar katılımcısı görünmüyor | Ajanın Playground ile aynı LiveKit odasına bağlandığını doğrulayın. |
+| Avatar katılıyor ancak sessiz kalıyor | Ajanın konuşma üretebildiğini ve avatar katılımcısının aynı odaya katıldığını doğrulayın. |
 
-[LiveKit Agents](/tr/guides/livekit-agents), eklenti seçeneklerini, oturum yaşam döngüsünü ve altta kullanılan REST uç noktalarını açıklar.
-[Avatars](/tr/guides/avatars), varsayılan avatarı kendi avatarınızla nasıl değiştireceğinizi gösterir.
+[LiveKit Agents](/tr/guides/livekit-agents), eklenti seçeneklerini, oturum
+yaşam döngüsünü ve temel REST uç noktalarını açıklar.
+[Avatars](/tr/guides/avatars), varsayılan avatarı kendi avatarınızla nasıl
+değiştireceğinizi gösterir.

@@ -1,33 +1,34 @@
 ---
 title: "使用量"
-description: "日別、操作別、利用面別にアカウントの利用額を確認します。"
+description: "メディアとRealtimeの利用額に加え、LLMの入力・キャッシュ済み入力・出力トークン数と正確な利用コストを確認できます。"
 ---
 
-`GET /v1/usage` は、精算済みの処理のみを対象に、月単位またはカスタム期間のアカウント全体の合計を返します。アクティブなセッションの情報は反映に遅れがあるため、実行中セッションの制御には使用しないでください。単一の実行中セッションについては、セッションオブジェクトの `usage` を参照してください。
+`GET /v1/usage` は、月単位またはカスタム期間の確定済みアカウントレベルのクレジット合計を返します。確定済みの処理のみが対象です。
+アクティブなセッションの情報は反映が遅れるため、ライブセッションの制御には使用しないでください。実行中の単一セッションについては、セッションオブジェクトの `usage` を参照してください。
 
-## 当月
+## 今月
 
 ```bash
 curl "https://api.protoface.com/v1/usage?period=current_month" \
   -H "Authorization: Bearer $PROTOFACE_API_KEY"
 ```
 
-`period` には `current_month` または `previous_month` を指定できます。`period_start` および `period_end` との併用はできません。
+`period` は `current_month` または `previous_month` を指定します。`period_start` および `period_end` とは併用できません。
 
 | フィールド | 意味 |
 | --- | --- |
 | `period_start` / `period_end` | 合計の対象期間 |
-| `credits_charged` | 対象期間内に精算されたクレジット |
-| `by_operation` | `video.general` など、課金対象の操作ごとのクレジット |
-| `by_billing_surface` | `api` や `studio` など、利用面ごとのクレジット内訳 |
-| `daily_credits_by_billing_surface` | 同じ内訳の日別データ |
+| `credits_charged` | 対象期間中に確定したクレジット |
+| `by_operation` | `video.general` など、課金対象オペレーションごとのクレジット |
+| `by_billing_surface` | `api` や `studio` など、課金面ごとのクレジット内訳 |
+| `daily_credits_by_billing_surface` | 日ごとの課金面別内訳 |
 | `by_quality` | 品質ティアごとのクレジット |
 | `recent_charges` | 合計の内訳となる個別の課金 |
-| `billable_seconds` / `sessions` | Realtime セッションの時間と件数 |
-| `by_speech_billing_mode` | 音声の課金モードごとの Realtime クレジット |
-| `by_embed` | 埋め込みごとの Realtime クレジット |
+| `billable_seconds` / `sessions` | Realtimeセッションの時間と件数 |
+| `by_speech_billing_mode` | 音声課金モードごとのRealtimeクレジット内訳 |
+| `by_embed` | 埋め込みごとのRealtimeクレジット |
 
-`time_zone` に `America/Los_Angeles` などの IANA 名を指定しない場合、日別の集計は UTC になります。
+`time_zone` に `America/Los_Angeles` などのIANA名を指定しない限り、日次バケットはUTCです。
 
 ## カスタム期間
 
@@ -36,4 +37,27 @@ curl "https://api.protoface.com/v1/usage?period_start=2026-06-01T00:00:00Z&perio
   -H "Authorization: Bearer $PROTOFACE_API_KEY"
 ```
 
-両方の境界には ISO-8601 形式の UTC 時刻を指定します。`period_start` は期間に含まれ、`period_end` は含まれません。
+両方の境界にはISO-8601形式のUTC日時を指定します。`period_start` は期間に含まれ、`period_end` は含まれません。
+
+## LLMの使用量 {#llm-usage}
+
+アカウントAPIの `api.protoface.com` にある `GET /v1/usage/llm` から、LLMのトークン使用量とコストを確認できます。
+スコープ付きキーには `runs:read` が必要です。
+[使用量ダッシュボード](https://app.protoface.com/usage) では、同じトークン数、モデル、利用額の内訳を確認できます。
+
+```bash
+curl "https://api.protoface.com/v1/usage/llm?period=current_month" \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+| フィールド | 意味 |
+| --- | --- |
+| `summary` | リクエスト数、入力、キャッシュ済み入力、出力、合計トークン数、コスト |
+| `daily` / `models` / `daily_models` | 日別、モデル別、および日別・モデル別の合計 |
+| `unsettled` | 選択した期間とは独立した、クレジット台帳にまだ計上されていない現在の使用量 |
+| `recent_calls` | リクエストID、モデルID、トークン数、コスト、ステータス、タイミング |
+| `next_cursor` | 最近のリクエストの次ページを取得するカーソル |
+
+`prompt_tokens` にはキャッシュ済み入力が含まれます。`output_tokens` には推論トークンが含まれます。`cost_micros` は記録されたコストを米ドルの100万分の1単位で表します。USDに換算するには1,000,000で割ります。`cache_savings_micros` は過去の小売料金を使用します。`cache_savings_missing_requests` は料金が記録されていない呼び出しの件数です。プロンプトと補完は含まれません。
+
+期間の判定には `recorded_at` が使われます。一方、`request_started_at` は取得可能な場合に実際の開始時刻を示します。固定期間を指定するには、`period` の代わりに `period_start` と `period_end` の両方を指定します。`next_cursor` を `recent_cursor` とともに使用して次のページを取得する前に、最初のレスポンスから境界を固定し、同じ `model_id` フィルターを維持してください。`recent_limit` は1～100を指定できます。明示的な期間は最長366日まで指定でき、`time_zone` で日次バケットのタイムゾーンを制御します。

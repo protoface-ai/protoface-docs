@@ -3,18 +3,20 @@ title: "خادم MCP"
 description: "أنشئ الوسائط من Codex أو Claude Code أو Cursor باستخدام MCP مستضاف عن بُعد أو stdio محلي."
 ---
 
-يوفّر Protoface خادم MCP لواجهة برمجة تطبيقات توليد الوسائط بطريقتين:
+يوفّر Protoface خادم MCP لواجهة برمجة تطبيقات إنشاء الوسائط بطريقتين:
 
-- **MCP مستضاف عن بُعد (`https://api.protoface.com/mcp`)** — ‏Streamable HTTP، من دون تثبيت محلي. تعمل أدوات الاستكشاف للقراءة فقط والتسعير من دون مفتاح API؛ أرسل `Authorization: Bearer sk_live_…` لتنفيذ عمليات التوليد واستخدام أدوات الحساب.
-- **MCP محلي عبر stdio (`uvx protoface-mcp@latest`)** — يعمل على جهازك (Python 3.10+) ويضيف أداتي `upload_asset` و`download_asset` للتعامل مع الملفات المحلية.
+- **MCP مستضاف عن بُعد (`https://api.protoface.com/mcp`)** — ‏Streamable HTTP، دون تثبيت محلي. تعمل أدوات الاستكشاف للقراءة فقط والتسعير دون مفتاح API؛ مرّر `Authorization: Bearer sk_live_…` لتشغيل مهام الإنشاء واستخدام أدوات الحساب.
+- **MCP محلي عبر stdio (`uvx protoface-mcp@latest`)** — يعمل على جهازك (Python 3.10+) ويضيف أداتي `upload_asset` و`download_asset` للتعامل مع الملفات على القرص المحلي.
 
-يدعم كلا الخيارين النماذج والعمليات والتسعير وحصة الحساب. جلسات Realtime والصور الرمزية واجهات API منفصلة وغير مشمولة.
+يدعم كلا الخيارين نماذج الوسائط والمهام والتسعير وحصة الحساب. لتشغيل وكيل برمجي على نموذج لغة من Protoface، صِله بواجهة LLM API باستخدام [دليل البدء السريع لـ LLM](/ar/guides/llm-inference#connect-a-coding-agent).
+تستخدم جلسات Realtime والصور الرمزية واجهات API خاصة بها.
 
-## MCP مستضاف عن بُعد (من دون تثبيت محلي)
+## MCP المستضاف عن بُعد (دون تثبيت محلي)
 
-استخدم نقطة النهاية المستضافة عبر Streamable HTTP على `https://api.protoface.com/mcp` (بطاقة الاستكشاف على `https://api.protoface.com/.well-known/mcp/server-card.json`). تعمل الأدوات المخصصة للقراءة فقط (`list_models` و`get_model` و`get_pricing` و`list_billing_plans` و`get_status`) من دون مفتاح API.
+استخدم نقطة نهاية Streamable-HTTP المستضافة على `https://api.protoface.com/mcp` (بطاقة الاكتشاف على `https://api.protoface.com/.well-known/mcp/server-card.json`).
+تعمل أدوات القراءة فقط (`list_models` و`get_model` و`get_pricing` و`list_billing_plans` و`get_status`) دون مفتاح API.
 
-لإرسال العمليات أو قراءة حصة الحساب واستخدامه، احصل على مفتاح من [لوحة التحكم](https://app.protoface.com) وصدّر السر الكامل الظاهر عند إنشائه (وليس المعرّف المختصر في قائمة المفاتيح):
+لإرسال المهام أو الاطلاع على حصة الحساب واستخدامه، احصل على مفتاح من [لوحة التحكم](https://app.protoface.com) وصدّر السر الكامل الذي يظهر عند إنشائه (وليس المعرّف المختصر في قائمة المفاتيح):
 
 ```bash
 export PROTOFACE_API_KEY="sk_live_..."
@@ -48,11 +50,11 @@ codex mcp add protoface --url https://api.protoface.com/mcp \
 
 </CodeGroup>
 
-احذف الخيار `--header` أو `--bearer-token-env-var` أو `headers` إذا كنت تريد استكشاف كتالوج النماذج والتسعير من دون مصادقة فقط.
+احذف خيار `--header` أو `--bearer-token-env-var` أو `headers` إذا كنت تريد فقط استكشاف كتالوج النماذج والأسعار دون مصادقة.
 
 ## MCP محلي عبر stdio (`uvx protoface-mcp@latest`)
 
-استخدم خادم stdio المحلي عندما تريد من الوكيل رفع الملفات المحلية (`upload_asset`) أو حفظ الوسائط المنشأة مباشرةً على القرص (`download_asset`). يتطلب [uv](https://docs.astral.sh/uv/) (Python 3.10+). المتغير `PROTOFACE_API_KEY` اختياري للاستكشاف للقراءة فقط (`list_models` و`get_model` و`list_billing_plans` و`get_status`)، لكنه مطلوب للعمليات والأصول والحصة.
+استخدم خادم stdio المحلي عندما تريد من وكيلك رفع الملفات المحلية (`upload_asset`) أو حفظ الوسائط المُنشأة مباشرةً على القرص (`download_asset`). يتطلب [uv](https://docs.astral.sh/uv/) (Python 3.10+). متغير `PROTOFACE_API_KEY` اختياري للاستكشاف للقراءة فقط (`list_models` و`get_model` و`list_billing_plans` و`get_status`)، ومطلوب للمهام والأصول والحصة.
 
 الصق هذا في وكيلك لإجراء التثبيت تلقائيًا:
 
@@ -90,9 +92,9 @@ claude mcp add --scope user --env PROTOFACE_API_KEY="$PROTOFACE_API_KEY" protofa
 
 </CodeGroup>
 
-يتحقق `@latest` من أحدث إصدار منشور عند كل بدء لخادم MCP. إذا كان الإعداد قائمًا، فغيّر وسيط الأمر من `protoface-mcp` إلى `protoface-mcp@latest`، ثم أعد تشغيل اتصال MCP.
+يتحقق `@latest` من أحدث إصدار منشور عند كل تشغيل لخادم MCP. إذا كان الإعداد موجودًا بالفعل، غيّر وسيطة الأمر من `protoface-mcp` إلى `protoface-mcp@latest`، ثم أعد تشغيل اتصال MCP.
 
-أعد تشغيل الوكيل، ثم اطلب منه:
+أعد تشغيل الوكيل، ثم اسأله:
 
 ```text
 List the Protoface models and my credit balance.
@@ -100,7 +102,7 @@ List the Protoface models and my credit balance.
 
 ## إضافة المهارة
 
-يعرض الخادم الأدوات. أما المهارة المصاحبة (`protoface-media`) فتوضح للوكيل الترتيب الدقيق لاستدعائها ضمن Codex وClaude Code وCursor وعملاء Agent Skills الآخرين.
+يعرض الخادم الأدوات. وتوضح المهارة المصاحبة (`protoface-media`) للوكيل الترتيب الدقيق لاستدعائها عبر Codex وClaude Code وCursor وعملاء Agent Skills الآخرين.
 
 ثبّتها بأمر واحد من [`protoface-ai/agent-skills`](https://github.com/protoface-ai/agent-skills):
 
@@ -173,7 +175,7 @@ Media generation only. Realtime sessions, avatars, and embeds are separate
 APIs; send the user to https://docs.protoface.com rather than improvising.
 ```
 
-## أمثلة على الطلبات
+## أمثلة على المطالبات
 
 ```text
 Compare Seedance 2.5, Kling 4, and Wan 3.0 720p prices on Protoface.
@@ -197,30 +199,30 @@ How many credits do I have left, and what did I spend this month?
 
 ## الأدوات
 
-| المجموعة | الأدوات | المصادقة | النقل |
+| المجموعة | الأدوات | المصادقة | وسيلة النقل |
 | --- | --- | --- | --- |
-| النماذج والتسعير | `list_models` و`get_model` و`get_pricing` (المستضاف) | اختيارية | مستضاف ومحلي |
-| العمليات | `submit_run` و`get_run_status` و`get_run` و`cancel_run` و`list_runs` و`list_run_events` | مطلوبة | مستضاف ومحلي |
-| الأصول | `upload_asset` و`list_assets` و`get_asset` و`download_asset` و`delete_asset` | مطلوبة | stdio محلي فقط |
-| الحساب | `list_billing_plans` و`get_status` (مصادقة اختيارية)؛ و`get_quota_limits` و`get_usage_summary` (مصادقة مطلوبة) | متفاوتة | مستضاف ومحلي |
+| النماذج والأسعار | `list_models` و`get_model` و`get_pricing` (المستضاف) | اختيارية | المستضاف والمحلي |
+| المهام | `submit_run` و`get_run_status` و`get_run` و`cancel_run` و`list_runs` و`list_run_events` | مطلوبة | المستضاف والمحلي |
+| الأصول | `upload_asset` و`list_assets` و`get_asset` و`download_asset` و`delete_asset` | مطلوبة | stdio المحلي فقط |
+| الحساب | `list_billing_plans` و`get_status` (مصادقة اختيارية)؛ `get_quota_limits` و`get_usage_summary` (مصادقة مطلوبة) | متفاوتة | المستضاف والمحلي |
 
-ترتبط كل أداة بنقطة نهاية واحدة في [مرجع API](/api-reference/index). تحجز `submit_run` تقدير الرصيد عند قبول العملية. وإذا وصل طلب الإلغاء بعد بدء العملية، فلا يُسترد الرصيد المقابل للعمل المنجز.
-
-يقتصر حجم الرفع على 100 MB لكل ملف.
+تقابل كل أداة نقطة نهاية واحدة في [مرجع API](/api-reference/index).
+تحجز `submit_run` الرصيد التقديري عند قبول المهمة. إذا وصل طلب الإلغاء بعد بدء المهمة، فلن يُسترد رصيد العمل المنفّذ.
+يقتصر حجم الملفات المرفوعة على 100 MB لكل ملف.
 
 ## استكشاف الأخطاء وإصلاحها
 
 | العَرَض | الحل |
 | --- | --- |
-| `PROTOFACE_API_KEY is not set` | صدّر المفتاح في الصدفة التي تشغّل الوكيل، ثم أعد تشغيله. تظل أدوات الاستكشاف للقراءة فقط متاحة من دون مفتاح. |
-| `[missing_authorization]` | لم يرسل العميل ترويسة `Authorization: Bearer sk_live_…` قابلة للتحليل. في MCP المستضاف، تحقق من الترويسة المُعدّة؛ وفي stdio المحلي، صدّر المفتاح الكامل في الصدفة التي تشغّل الوكيل (وحدّث أي تسجيل محفوظ يستخدم `--env`)، ثم أعد تشغيله. راجع [المصادقة](/ar/guides/authentication#troubleshoot-authentication). |
-| `[api_key.unknown]` | اجتاز الرمز تحليل الترويسة لكنه لم يطابق أي مفتاح. تحقق من السر الكامل المحفوظ وقيمة المفتاح في إعدادات MCP. |
-| `[api_key.revoked]` | أُلغي المفتاح. أعد إعداد مفتاح فعّال من [لوحة التحكم](https://app.protoface.com)، ثم أعد تشغيل الوكيل. |
-| `[api_key.expired]` | أعد إعداد مفتاح غير منتهٍ، ثم أعد تشغيل الوكيل. |
-| `[api_key.environment]` | استخدم مفتاحًا من لوحة التحكم مع `https://api.protoface.com`. تحقق من أي تجاوز للمتغير `PROTOFACE_BASE_URL`. |
-| `[org.suspended]` | الحساب معلّق. |
+| `PROTOFACE_API_KEY is not set` | صدّر المفتاح في الصدفة التي تشغّل الوكيل، ثم أعد تشغيله. تظل أدوات الاستكشاف للقراءة فقط متاحة دون مفتاح. |
+| `[missing_authorization]` | لم يرسل العميل ترويسة `Authorization: Bearer sk_live_…` قابلة للتحليل. في MCP المستضاف، تحقّق من الترويسة المُعدّة؛ وفي stdio المحلي، صدّر المفتاح الكامل في الصدفة التي تشغّل الوكيل (وحدّث أي تسجيل محفوظ لخيار `--env`)، ثم أعد تشغيله. راجع [المصادقة](/ar/guides/authentication#troubleshoot-authentication). |
+| `[api_key.unknown]` | اجتاز الرمز تحليل الترويسة، لكنه لا يطابق أي مفتاح. تحقّق من السر الكامل المحفوظ وقيمة المفتاح في إعدادات MCP. |
+| `[api_key.revoked]` | أُبطل المفتاح. أعد ضبط مفتاح نشط من [لوحة التحكم](https://app.protoface.com)، ثم أعد تشغيل الوكيل. |
+| `[api_key.expired]` | أعد ضبط مفتاح غير منتهي الصلاحية، ثم أعد تشغيل الوكيل. |
+| `[api_key.environment]` | استخدم مفتاحًا من لوحة التحكم مع `https://api.protoface.com`. تحقّق من أي تجاوز للمتغير `PROTOFACE_BASE_URL`. |
+| `[org.suspended]` | الحساب موقوف. |
 | `[api_key.scope_required]` | يحتاج المفتاح إلى `runs:read` و`runs:write`. راجع [المصادقة](/ar/guides/authentication). |
 | `[model.not_found]` | استدعِ `list_models`؛ فالمعرّفات مطابقة تمامًا ويتغير الكتالوج. |
-| `[connection_error]` | مشكلة شبكة بين جهازك وواجهة API. تحقق من [الحالة](https://status.protoface.com). |
-| تظل العملية `queued` | يوضّح `queue_position` عدد العمليات التي تسبقها. واصل الاستطلاع ولا تُعِد الإرسال. |
-| `[code]` أخرى | راجع [رموز المصادقة](/ar/reference/errors#authentication-codes) لأخطاء المصادقة، و[الأخطاء](/ar/reference/errors) لسائر الرموز الموثقة. |
+| `[connection_error]` | مشكلة في الشبكة بين جهازك وواجهة API. تحقّق من [الحالة](https://status.protoface.com). |
+| تظل المهمة `queued` | يوضح `queue_position` عدد المهام التي تسبقها. واصل الاستعلام عن الحالة، ولا تعِد الإرسال. |
+| رمز آخر بصيغة `[code]` | راجع [رموز المصادقة](/ar/reference/errors#authentication-codes) لأخطاء المصادقة، و[الأخطاء](/ar/reference/errors) للرموز الأخرى الموثقة. |

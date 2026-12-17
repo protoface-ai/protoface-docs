@@ -3,19 +3,19 @@ title: "Çalıştırmalar"
 description: "Bir üretim isteği gönderin, durumunu sorgulayın, sonucunu alın ve isteği iptal edin."
 ---
 
-Bir çalıştırma, tek bir model çıkarım isteğidir. İstek gönderildiğinde bakiyenizden kredi ayrılır ve hemen bir çalıştırma kimliği döndürülür. Çalıştırma tamamlandığında, tamamlanan dosya bu kimlik üzerinden alınabilir.
+Bir çalıştırma, tek bir model çıkarım isteğidir. İstek gönderildiğinde bakiyenizden kredi rezerve edilir ve hemen bir çalıştırma kimliği döndürülür. Çalıştırma tamamlandığında bu kimlik, tamamlanmış dosyayı içerir.
 
 ## Yaşam döngüsü
 
 | Durum | Anlamı |
 | --- | --- |
-| `queued` | Kabul edildi, başlamayı bekliyor |
+| `queued` | Kabul edildi, başlamak için bekliyor |
 | `running` | Üretim devam ediyor |
 | `completed` | Çıktı hazır |
-| `failed` | Üretim başarısız oldu ve ayrılan kredi bakiyeye iade edildi |
-| `canceled` | İsteği gönderen tarafından iptal edildi |
+| `failed` | Üretim başarısız oldu ve rezervasyon serbest bırakıldı |
+| `canceled` | Çağıran tarafından iptal edildi |
 
-## Üret
+## Üretme
 
 `POST /v1/run/{model_id}` adresine düz bir JSON gövdesi gönderin. Modelin [katalog girdisi](/tr/guides/models), gövdenin hangi alanları kabul ettiğini belirtir.
 
@@ -32,7 +32,7 @@ curl -X POST https://api.protoface.com/v1/run/minimax/minimax-h3 \
   }'
 ```
 
-`202` yanıtı; çalıştırma kimliğini, durum sorgulama ve sonuç alma URL'lerini ve tahmini kredi miktarını içerir.
+`202`, çalıştırma kimliğini, durum sorgulama ve sonuç alma URL'lerini ve kredi tahminini içerir.
 
 ```json
 {
@@ -64,39 +64,39 @@ curl -X POST https://api.protoface.com/v1/run/minimax/minimax-h3 \
 }
 ```
 
-`maximum_reserved_credits`, bakiyenizden ayrılan tutardır; `lines` ise bu tutarı ölçüm türlerine göre kalem kalem gösterir. Çalıştırma başladığında `queue_position` değeri `null` olur. [Krediler ve limitler](/tr/reference/quotas), mutabakat sürecini açıklar.
+`maximum_reserved_credits`, bakiyenize konan bekletme miktarıdır; `lines` ise bu miktarı ölçüm birimine göre ayrıntılandırır. Çalıştırma başladığında `queue_position` değeri `null` olur. [Krediler ve Limitler](/tr/reference/quotas), hesaplaşmayı açıklar.
 
-`metadata` rastgele JSON, `external_id` ise bir dize alır. Her ikisi de çalıştırmayı kendi veritabanınızdaki bir kayda bağlamak için kullanılır. `protoface_` ile başlayan anahtarlar ayrılmıştır ve `error.code: "run.metadata_reserved"` hatasına yol açar.
+`metadata` herhangi bir JSON değerini, `external_id` ise bir dizeyi kabul eder; her ikisi de çalıştırmayı kendi veritabanınızdaki bir kayda bağlar. `protoface_` ile başlayan anahtarlar ayrılmıştır ve `error.code: "run.metadata_reserved"` hatasına yol açar.
 
 ### İşlem
 
-Tek bir işlemi olan modelde bu işlem varsayılan olarak kullanılır. Birden fazla işlemi olan modellerde istekte `operation` belirtilmelidir; belirtilmezse `error.code: "run.operation_required"` hatası döndürülür. Modelde bulunmayan bir işlem adı verilirse `error.code: "run.operation_unsupported"` hatası döndürülür.
+Tek bir işlemi olan model bu işlemi varsayılan olarak kullanır. Birden fazla işlemi olan model için istekte `operation` alanı gerekir; bu alanı belirtmemek `error.code: "run.operation_required"` hatasına yol açar. Modelin desteklemediği bir işlem adı vermek `error.code: "run.operation_unsupported"` hatasına yol açar.
 
 ## İdempotency {#idempotency}
 
-İstek yeniden denenebilecekse `Idempotency-Key` kullanın. Aynı anahtarı aynı gövdeyle yeniden kullanmak özgün çalıştırmayı döndürür. Anahtarı farklı bir gövdeyle yeniden kullanmak `409` ve `error.type: "conflict"` yanıtını döndürür.
+Bir isteğin yeniden denenebileceği durumlarda `Idempotency-Key` kullanın. Aynı gövdeyle anahtarı yeniden kullanmak özgün çalıştırmayı döndürür. Farklı bir gövdeyle yeniden kullanmak `409` ve `error.type: "conflict"` döndürür.
 
-Anahtar, en fazla 255 karakter uzunluğunda herhangi bir benzersiz dize olabilir. Protoface bu anahtarı 24 saat boyunca saklar.
+Anahtar, en fazla 255 karakter uzunluğunda herhangi bir benzersiz dize olabilir ve Protoface bu anahtarı 24 saat boyunca saklar.
 
 ## Medya girdileri
 
-Görüntü, video veya ses kabul eden modeller şu girdileri alabilir:
+Görüntü, video veya ses kabul eden modeller şunları alabilir:
 
-- `POST /v1/assets` veya önceki bir çalıştırma tarafından döndürülen `asset_...` kimliği.
+- `POST /v1/assets` veya önceki bir çalıştırma tarafından döndürülen bir `asset_...` kimliği.
 - Herkese açık bir URL.
 - Bir veri URI'si.
 
-Tek seferlik girdi için URL veya veri URI'si kullanın. Medyayı birden fazla çalıştırmada yeniden kullanmak için varlık kimliği kullanın. [Varlıklar](/tr/guides/assets), bunları yükleme ve yeniden kullanma konularını açıklar.
+Tek seferlik girdiler için URL veya veri URI'si kullanın. Medyayı farklı çalıştırmalarda yeniden kullanmak için bir varlık kimliği kullanın. [Varlıklar](/tr/guides/assets), yükleme ve yeniden kullanma işlemlerini açıklar.
 
 Alan adları, boyut sınırları ve en fazla dosya sayısı modele göre değişir. `GET /v1/models/{model_id}` bu üçünü de içerir.
 
-Modeller, hangi girdilerin birlikte gönderilebileceğini de sınırlar. Başka bir alanın gerektirdiği bir alan atlanırsa `error.code: "run.input_role_dependency"` hatası döndürülür; bu gereksinimler katalogda `role_dependencies` alanında belirtilir. Modelin kabul etmediği bir girdi birleşimi gönderilirse `error.code: "run.input_role_conflict"` hatası döndürülür. Bkz. [Modeller](/tr/guides/models#operations).
+Modeller, hangi girdilerin birlikte gönderilebileceğini de sınırlar. Başka bir alanın gerektirdiği bir alanı göndermemek `error.code: "run.input_role_dependency"` hatasına yol açar; katalog bu gereksinimleri `role_dependencies` alanında belirtir. Modelin reddettiği bir birleşimi göndermek `error.code: "run.input_role_conflict"` hatasına yol açar. Bkz. [Modeller](/tr/guides/models#operations).
 
 ## Durum
 
-Çalıştırma etkinken hafif durum uç noktasını kullanın. Bu uç nokta `status`, `progress`, `queue_position` ve `error` alanlarını döndürür, ancak dosyayı döndürmez.
+Çalıştırma etkinken hafif durum uç noktasını kullanın. Bu uç nokta `status`, `progress`, `queue_position` ve `error` değerlerini döndürür, ancak dosyayı döndürmez.
 
-Saniyede yaklaşık bir kez sorgulayın ve `status` değeri `completed`, `failed` veya `canceled` olduğunda sorgulamayı durdurun.
+Yaklaşık saniyede bir sorgulayın ve `status` değeri `completed`, `failed` veya `canceled` olduğunda sorgulamayı durdurun.
 
 ```bash
 curl https://api.protoface.com/v1/runs/run_.../status \
@@ -155,39 +155,39 @@ curl https://api.protoface.com/v1/runs/run_... \
 }
 ```
 
-`outputs`, sonucun tamamını içerir. Her girdide bir `modality` ve `asset`, `text` veya `data` değerlerinden birini alan `type` bulunur; değer, eşleşen `file`, `text` veya `data` alanındadır. Dosya girdileri, sonraki çalıştırmada zincirleme kullanıma uygun bir `asset_id` içerir.
+`outputs`, sonucun tamamıdır. Her girdi bir `modality` ve `asset`, `text` veya `data` değerlerinden birini alan `type` içerir; değer, eşleşen `file`, `text` veya `data` alanında bulunur. Dosya girdileri, bir sonraki çalıştırmaya aktarılabilmeleri için `asset_id` içerir.
 
-Belirli bir modalitede tek bir dosya varsa kısayol olarak `image`, `video` veya `audio` alanına da kopyalanır. Birden çok parçalı sonuçlar, metin ve yapılandırılmış veriler yalnızca `outputs` alanında yer alır.
+Belirli bir türdeki tek dosya, kısayol olarak `image`, `video` veya `audio` alanına da kopyalanır. Çok parçalı sonuçlar, metin ve yapılandırılmış veriler yalnızca `outputs` alanında görünür.
 
-`credits`, oluşturma sırasında belirlenen `pricing_version` için `reserved` ve `charged` değerlerini kaydeder. `created_at` ile `started_at` arasındaki süre kuyrukta bekleme süresidir; `started_at` ile `completed_at` arasındaki süre ise üretim süresidir.
+`credits`, oluşturma sırasında belirlenen `pricing_version` üzerinden `reserved` ve `charged` değerlerini kaydeder. `created_at` ile `started_at` arasındaki süre kuyrukta bekleme süresidir; `started_at` ile `completed_at` arasındaki süre ise üretim süresidir.
 
-Başarısız bir çalıştırmada `error.code` ve `error.message` korunur. Ücret alınmayan çalıştırmada `charged` değeri `0` olarak bildirilir ve `reserved` başlangıçta ayrılan tutarı gösterir.
+Başarısız bir çalıştırmada `error.code` ve `error.message` korunur. Ücret alınmayan bir çalıştırmada `charged` değeri `0` olur ve `reserved` özgün bekletme miktarında kalır.
 
-## İptal et
+## İptal etme
 
-Kuyruktaki ve devam eden çalıştırmalar iptal edilebilir.
+Kuyrukta olan ve çalışan çalıştırmalar iptal edilebilir.
 
 ```bash
 curl -X POST https://api.protoface.com/v1/runs/run_.../cancel \
   -H "Authorization: Bearer $PROTOFACE_API_KEY"
 ```
 
-İş başlamadan önce iptal edilirse ayrılan tutar serbest bırakılır ve `charged` değeri `0` olarak bildirilir. İş başladıktan sonra iptal edilirse ayrılan tutar ücretlendirilir. Zaten tamamlanmış bir çalıştırma, `409` ve `error.code: "run.not_cancelable"` yanıtını döndürür.
+İş başlamadan önce iptal etmek bekletilen kredileri serbest bırakır ve `charged` değerini `0` olarak bildirir. İş başladıktan sonra iptal etmek rezerve edilen tutarı ücretlendirir. Zaten tamamlanmış bir çalıştırma `409` ve `error.code: "run.not_cancelable"` döndürür.
 
 ## Çalıştırmaları ve olayları listeleme
 
-Listeler en yeni kayıtları önce döndürür ve `limit` ile bir çalıştırma kimliği alan `starting_after` parametrelerini kullanarak sayfalanır. `has_more` ve `next_cursor` sonraki bir sayfanın bulunduğunu belirtir.
+Listeler en yeniden başlayarak sıralanır ve çalıştırma kimliği alan `limit` ile `starting_after` kullanılarak sayfalanır. `has_more` ve `next_cursor`, sonraki bir sayfanın bulunduğunu belirtir.
 
 ```bash
 curl "https://api.protoface.com/v1/runs?limit=20" \
   -H "Authorization: Bearer $PROTOFACE_API_KEY"
 ```
 
-`/events`, ayrıntılı ilerleme takibi ve hata ayıklama için yararlı olan, tek bir çalıştırmanın sıralı geçmişini döndürür.
+`/events`, bir çalıştırmanın sıralı geçmişini döndürür; ayrıntılı ilerlemeyi izlemek ve hata ayıklamak için kullanışlıdır.
 
 ```bash
 curl https://api.protoface.com/v1/runs/run_.../events \
   -H "Authorization: Bearer $PROTOFACE_API_KEY"
 ```
 
-Olaylar `sequence` değerine göre sıralanır. Son durum olayları (`run.completed`, `run.failed`, `run.canceled`), `data` içinde `credits_charged` değerini içerir. Bu nedenle faturalandırmayla mutabakat için kullanılacak uç nokta budur.
+Olaylar `sequence` değerine göre sıralanır. Sonlandırıcı olaylar (`run.completed`, `run.failed`, `run.canceled`), `data` içinde `credits_charged` değerini içerir. Bu nedenle faturalandırmayı mutabık kılmak için kullanılacak uç nokta budur.

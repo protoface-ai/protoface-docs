@@ -1,46 +1,60 @@
 ---
 title: "Penggunaan"
-description: "Lihat pengeluaran tingkat akun berdasarkan hari, operasi, dan permukaan penagihan."
+description: "Lacak pengeluaran media dan Realtime, serta token input LLM, token yang di-cache, token output, dan biaya penggunaan yang akurat."
 ---
 
-`GET /v1/usage` mengembalikan total tingkat akun untuk satu bulan atau
-rentang khusus, dan hanya menghitung pekerjaan yang telah diselesaikan.
-Data ini tertinggal dari sesi aktif, jadi jangan gunakan untuk mengontrol
-sesi secara langsung. Untuk satu sesi yang sedang berjalan, baca `usage`
-pada objek sesi.
+`GET /v1/usage` mengembalikan total kredit akun yang telah diselesaikan untuk satu bulan atau rentang khusus, dan hanya menghitung pekerjaan yang sudah diselesaikan. Data ini tertinggal dari sesi aktif, jadi jangan gunakan untuk mengontrol sesi secara langsung. Untuk satu sesi yang sedang berjalan, baca `usage` pada objek sesi.
 
-## Bulan ini
+## Bulan Ini
 
 ```bash
 curl "https://api.protoface.com/v1/usage?period=current_month" \
   -H "Authorization: Bearer $PROTOFACE_API_KEY"
 ```
 
-`period` menerima `current_month` atau `previous_month` dan tidak dapat
-digabungkan dengan `period_start` dan `period_end`.
+`period` menerima `current_month` atau `previous_month` dan tidak dapat digabungkan dengan `period_start` dan `period_end`.
 
 | Field | Arti |
 | --- | --- |
-| `period_start` / `period_end` | Rentang waktu yang dicakup oleh total |
-| `credits_charged` | Kredit yang diselesaikan dalam rentang waktu tersebut |
-| `by_operation` | Kredit per operasi yang ditagih, seperti `video.general` |
-| `by_billing_surface` | Pembagian kredit berdasarkan permukaan, seperti `api` dan `studio` |
-| `daily_credits_by_billing_surface` | Pembagian yang sama, per hari kalender |
+| `period_start` / `period_end` | Rentang waktu yang dicakup total |
+| `credits_charged` | Kredit yang diselesaikan dalam rentang waktu |
+| `by_operation` | Kredit per operasi yang dikenai biaya, seperti `video.general` |
+| `by_billing_surface` | Kredit yang dipisahkan menurut permukaan, seperti `api` dan `studio` |
+| `daily_credits_by_billing_surface` | Rincian yang sama, per hari kalender |
 | `by_quality` | Kredit per tingkat kualitas |
-| `recent_charges` | Tagihan individual yang membentuk total tersebut |
+| `recent_charges` | Biaya individual yang membentuk total |
 | `billable_seconds` / `sessions` | Durasi dan jumlah sesi Realtime |
-| `by_speech_billing_mode` | Pembagian kredit Realtime berdasarkan mode penagihan ucapan |
+| `by_speech_billing_mode` | Kredit Realtime yang dipisahkan menurut mode penagihan ucapan |
 | `by_embed` | Kredit Realtime per embed |
 
-Bucket harian menggunakan UTC, kecuali jika Anda mengirimkan `time_zone`
-dalam format nama IANA seperti `America/Los_Angeles`.
+Bucket harian menggunakan UTC, kecuali jika Anda menetapkan `time_zone` dengan nama IANA seperti `America/Los_Angeles`.
 
-## Rentang khusus
+## Rentang Khusus
 
 ```bash
 curl "https://api.protoface.com/v1/usage?period_start=2026-06-01T00:00:00Z&period_end=2026-07-01T00:00:00Z" \
   -H "Authorization: Bearer $PROTOFACE_API_KEY"
 ```
 
-Kedua batas harus menggunakan format UTC ISO-8601, dengan `period_start`
-inklusif dan `period_end` eksklusif.
+Kedua batas waktu harus menggunakan format ISO-8601 UTC, dengan `period_start` inklusif dan `period_end` eksklusif.
+
+## Penggunaan LLM {#llm-usage}
+
+Baca penggunaan token dan biaya LLM dari `GET /v1/usage/llm` pada API akun di `api.protoface.com`. Kunci dengan cakupan terbatas memerlukan `runs:read`. [Dasbor Usage](https://app.protoface.com/usage) menampilkan perincian token, model, dan pengeluaran yang sama.
+
+```bash
+curl "https://api.protoface.com/v1/usage/llm?period=current_month" \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+| Field | Arti |
+| --- | --- |
+| `summary` | Jumlah permintaan, token input, input yang di-cache, output, total token, dan biaya |
+| `daily` / `models` / `daily_models` | Total per hari, model, dan kombinasi keduanya |
+| `unsettled` | Penggunaan saat ini yang belum dicatat ke buku besar kredit, terlepas dari periode yang dipilih |
+| `recent_calls` | ID permintaan, ID model, jumlah token, biaya, status, dan waktu |
+| `next_cursor` | Kursor untuk halaman berikutnya dari panggilan terbaru |
+
+`prompt_tokens` mencakup input yang di-cache. `output_tokens` mencakup token penalaran. `cost_micros` adalah biaya tercatat dalam sepersejuta dolar AS: bagi dengan 1,000,000 untuk mendapatkan USD. `cache_savings_micros` menggunakan tarif retail historis; `cache_savings_missing_requests` menghitung panggilan yang tarifnya tidak tercatat. Prompt dan completion tidak disertakan.
+
+Periode menggunakan `recorded_at`, sedangkan `request_started_at` melaporkan waktu mulai sebenarnya jika tersedia. Untuk rentang waktu tetap, berikan `period_start` dan `period_end`, bukan `period`. Tetapkan batas waktu tersebut dari respons pertama sebelum melanjutkan dengan `next_cursor` menggunakan `recent_cursor`, dan gunakan filter `model_id` yang sama. `recent_limit` menerima nilai 1–100. Rentang eksplisit dapat mencakup hingga 366 hari; `time_zone` mengatur bucket harian.

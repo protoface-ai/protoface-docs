@@ -1,6 +1,6 @@
 ---
 title: "Protoface API"
-description: "Die kostengünstigsten generativen KI-Modelle und Echtzeit-Avatare hinter einer einzigen API."
+description: "Kostengünstige APIs für führende LLMs, generative Medien und Echtzeit-Avatare."
 ---
 
 <div
@@ -19,11 +19,18 @@ description: "Die kostengünstigsten generativen KI-Modelle und Echtzeit-Avatare
   />
 </div>
 
-Protoface ist eine kostengünstige Inferenzplattform für generative Medien. Sie stellt führende Modelle für Video, Bilder, Sprache, Musik, 3D-Assets und Echtzeit-Avatare über einen einzigen API-Schlüssel bereit. Jetzt mit der günstigsten [Seedance 2.5 API](/de/guides/generate-video).
+**KI auf Spitzenniveau. Günstige Preise.**
 
-## Inferenz
+Protoface bietet kostengünstige APIs für führende LLMs, generative Medien und
+Echtzeit-Avatare. Betreiben Sie einen Coding-Agent, generieren Sie Videos, Bilder,
+Audio und 3D-Assets oder ergänzen Sie Ihren Sprachagenten um einen Live-Avatar – alles
+mit einem API-Schlüssel. Sie zahlen nach Verbrauch, ohne verpflichtendes Abonnement.
 
-Zum Generieren eines Videos genügt ein Aufruf zum Starten und ein weiterer zum Abrufen des Ergebnisses. Im folgenden Beispiel erzeugt Seedance 2.5 ein acht Sekunden langes Video in 720p mit synchronisiertem Audio.
+## Medieninferenz
+
+Zum Generieren eines Videos genügt ein Aufruf, um den Vorgang zu starten, und ein weiterer, um das
+Ergebnis abzurufen. Im folgenden Beispiel generiert Seedance 2.5 ein acht Sekunden langes
+720p-Video mit synchronisiertem Audio.
 
 ```bash
 curl -X POST https://api.protoface.com/v1/run/bytedance/seedance-2.5 \
@@ -39,7 +46,8 @@ curl -X POST https://api.protoface.com/v1/run/bytedance/seedance-2.5 \
   }'
 ```
 
-Die Anfrage gibt sofort eine Run-ID zurück. Nach Abschluss des Vorgangs enthält `GET /v1/runs/{id}` die Datei.
+Die Anfrage gibt sofort eine Run-ID zurück. `GET /v1/runs/{id}` liefert
+die Datei, sobald der Vorgang abgeschlossen ist.
 
 ```json
 {
@@ -53,29 +61,57 @@ Die Anfrage gibt sofort eine Run-ID zurück. Nach Abschluss des Vorgangs enthäl
 }
 ```
 
-Alle Modelle folgen diesem Muster. Nur der Body ändert sich. Du erstellst ihn anhand des [Katalogeintrags des Modells](/de/guides/models). Der [Schnellstart zur MiniMax H3-Inferenz](/de/guides/model-inference) führt die gesamte Abfolge aus; außerdem gibt es ein separates [Beispiel für Bild-zu-Video](/de/guides/image-to-video).
+Alle Medienmodelle folgen diesem Muster. Nur der Body ändert sich, und Sie erstellen ihn
+anhand des [Katalogeintrags](/de/guides/models) des Modells. Der
+[Medien-Schnellstart](/de/guides/model-inference) führt die gesamte
+Sequenz aus, ergänzt durch ein separates [Beispiel für die Umwandlung von Bildern in Videos](/de/guides/image-to-video).
+
+## LLM-Inferenz
+
+Generieren Sie Text mit DeepSeek V4.1 Flash 1214, Kimi K3.1 Pro, GLM 5.3 und
+GLM 5.3 Flash. Verwenden Sie OpenAI-kompatible SDKs, Anthropic Messages oder OpenAI
+Responses in Ihrer App oder Ihrem Coding-Agent.
+
+```bash
+curl https://llm.protoface.com/v1/chat/completions \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "deepseek/deepseek-v4.1-flash-1214",
+    "messages": [{"role": "user", "content": "Explain a database index in two sentences."}],
+    "max_tokens": 256,
+    "reasoning_effort": "none"
+  }'
+```
+
+Die Antwort enthält den Antworttext und die Token-Nutzung. Setzen Sie `stream: true`, um
+Text während der Generierung zu empfangen. Der [LLM-Schnellstart](/de/guides/llm-inference)ehandelt SDK-Beispiele, Streaming und die Einrichtung von Coding-Agenten.
 
 ## Echtzeit
 
-Protoface Realtime ergänzt deinen Sprachagenten um ein Echtzeit-Gesicht, das von den bereits erzeugten Audiodaten gesteuert wird. Es funktioniert sprachübergreifend und mit jeder Pipeline – ob Speech-to-Speech oder mit getrenntem STT, LLM und TTS. Nutze das LiveKit- oder Pipecat-Plugin, eine andere unterstützte Plattform oder die REST API. Der [Echtzeit-Schnellstart](/de/quickstart) ergänzt einen LiveKit-Agenten um einen Live-Avatar.
+Protoface Realtime ergänzt Ihren Sprachagenten um ein Echtzeitgesicht, das von dem
+Audio gesteuert wird, das er bereits erzeugt. Es funktioniert in allen Sprachen und mit jeder
+Pipeline, ob Speech-to-Speech oder mit getrenntem STT, LLM und TTS. Verwenden Sie das
+LiveKit- oder Pipecat-Plugin, eine andere unterstützte Plattform oder die REST API.
+Der [Echtzeit-Schnellstart](/de/quickstart) ergänzt einen LiveKit-Agenten um einen Live-Avatar.
 
 ## Nächste Schritte
 
 <Columns cols={2}>
-  <Card title="Schnellstart zur Inferenz" href="/de/guides/model-inference" icon="rocket">
-    Generiere mit curl, Python oder JavaScript ein MiniMax H3-Video.
+  <Card title="Medien-Schnellstart" href="/de/guides/model-inference" icon="rocket">
+    Generieren Sie mit curl, Python oder JavaScript ein MiniMax H3-Video.
   </Card>
-  <Card title="Modellkatalog" href="/de/guides/models" icon="layers">
-    Sieh dir alle Modelle an und lies die Eingabeanforderungen.
+  <Card title="Medienmodelle" href="/de/guides/models" icon="layers">
+    Durchsuchen Sie Medienmodelle und lesen Sie die Vorgaben für ihre Eingaben.
   </Card>
   <Card title="Echtzeit-Schnellstart" href="/de/quickstart" icon="radio">
-    Starte einen LiveKit-Agenten mit einem Live-Avatar.
+    Führen Sie einen LiveKit-Agenten mit einem Live-Avatar aus.
   </Card>
   <Card title="Weitere Integrationen" href="/de/guides/more-integrations" icon="blocks">
-    Starter für Pipecat, Agora, Vapi und mehr.
+    Einstiegshilfen für Pipecat, Agora, Vapi und mehr.
   </Card>
-  <Card title="Avatare" href="/de/guides/avatars" icon="user-round">
-    Erstelle und verwalte Avatare für Echtzeitsitzungen.
+  <Card title="LLM-Schnellstart" href="/de/guides/llm-inference" icon="message-square">
+    Generieren Sie Text, streamen Sie Antworten und verbinden Sie einen Coding-Agenten.
   </Card>
   <Card title="Fehler" href="/de/reference/errors" icon="triangle-alert">
     Stabile Fehlercodes, Ratenbegrenzungen und Wiederholungsversuche.

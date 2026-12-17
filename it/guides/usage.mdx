@@ -1,13 +1,9 @@
 ---
 title: "Utilizzo"
-description: "Consulta la spesa dell’account per giorno, operazione e superficie di fatturazione."
+description: "Monitora la spesa per media e Realtime, i token LLM in input, quelli memorizzati nella cache, quelli in output e i costi esatti."
 ---
 
-`GET /v1/usage` restituisce i totali dell’account per un mese o un
-intervallo personalizzato e conteggia solo le attività contabilizzate. I dati
-non sono aggiornati durante le sessioni attive: non usarli per gestire sessioni
-in tempo reale. Per una singola sessione in corso, consulta `usage`
-nell’oggetto della sessione.
+`GET /v1/usage` restituisce i totali dei crediti contabilizzati a livello di account per un mese o un intervallo personalizzato, considerando solo le operazioni contabilizzate. I dati non sono aggiornati in tempo reale durante le sessioni attive: non usarli per controllare sessioni live. Per una singola sessione in corso, leggi invece `usage` nell'oggetto sessione.
 
 ## Mese corrente
 
@@ -16,13 +12,12 @@ curl "https://api.protoface.com/v1/usage?period=current_month" \
   -H "Authorization: Bearer $PROTOFACE_API_KEY"
 ```
 
-`period` accetta `current_month` o `previous_month` e non può essere
-combinato con `period_start` e `period_end`.
+`period` accetta `current_month` o `previous_month` e non può essere combinato con `period_start` e `period_end`.
 
 | Campo | Significato |
 | --- | --- |
 | `period_start` / `period_end` | Intervallo coperto dai totali |
-| `credits_charged` | Crediti contabilizzati nell’intervallo |
+| `credits_charged` | Crediti contabilizzati nell'intervallo |
 | `by_operation` | Crediti per operazione fatturabile, ad esempio `video.general` |
 | `by_billing_surface` | Crediti suddivisi per superficie, ad esempio `api` e `studio` |
 | `daily_credits_by_billing_surface` | La stessa suddivisione, per giorno di calendario |
@@ -32,8 +27,7 @@ combinato con `period_start` e `period_end`.
 | `by_speech_billing_mode` | Crediti Realtime suddivisi per modalità di fatturazione vocale |
 | `by_embed` | Crediti Realtime per embed |
 
-Le fasce giornaliere sono in UTC, a meno che non si passi `time_zone` con un nome
-IANA, come `America/Los_Angeles`.
+I raggruppamenti giornalieri usano UTC, a meno che non passi `time_zone` con un identificatore IANA, ad esempio `America/Los_Angeles`.
 
 ## Intervallo personalizzato
 
@@ -42,5 +36,26 @@ curl "https://api.protoface.com/v1/usage?period_start=2026-06-01T00:00:00Z&perio
   -H "Authorization: Bearer $PROTOFACE_API_KEY"
 ```
 
-Entrambi i limiti sono espressi in formato ISO-8601 UTC. `period_start` è incluso,
-mentre `period_end` è escluso.
+Entrambi i limiti devono essere in formato ISO-8601 UTC; `period_start` è incluso, mentre `period_end` è escluso.
+
+## Utilizzo LLM {#llm-usage}
+
+Leggi l'utilizzo dei token LLM e i relativi costi da `GET /v1/usage/llm` nell'API dell'account su `api.protoface.com`. Una chiave con ambito limitato richiede `runs:read`.
+La [dashboard Usage](https://app.protoface.com/usage) mostra le stesse suddivisioni per token, modelli e spesa.
+
+```bash
+curl "https://api.protoface.com/v1/usage/llm?period=current_month" \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+| Campo | Significato |
+| --- | --- |
+| `summary` | Numero di richieste, token in input, in input dalla cache, in output e totali, oltre ai costi |
+| `daily` / `models` / `daily_models` | Totali per giorno, per modello e per entrambe le dimensioni |
+| `unsettled` | Utilizzo corrente non ancora registrato nel registro dei crediti, indipendentemente dal periodo selezionato |
+| `recent_calls` | ID richieste, ID modelli, conteggi dei token, costi, stato e tempistiche |
+| `next_cursor` | Cursore per la pagina successiva delle chiamate recenti |
+
+`prompt_tokens` include i token in input dalla cache. `output_tokens` include i token di ragionamento. `cost_micros` è il costo registrato in milionesimi di dollaro statunitense: dividilo per 1,000,000 per ottenere l'importo in USD. `cache_savings_micros` usa tariffe storiche al dettaglio; `cache_savings_missing_requests` conta le chiamate per cui le tariffe non sono state registrate. Prompt e completamenti non sono inclusi.
+
+I periodi si basano su `recorded_at`, mentre `request_started_at` indica l'ora effettiva di inizio, se disponibile. Per un intervallo fisso, specifica sia `period_start` sia `period_end` invece di `period`. Prima di seguire `next_cursor` con `recent_cursor`, fissa i limiti usando la prima risposta e mantieni lo stesso filtro `model_id`. `recent_limit` accetta valori da 1 a 100. Gli intervalli espliciti possono coprire fino a 366 giorni; `time_zone` determina i raggruppamenti giornalieri.

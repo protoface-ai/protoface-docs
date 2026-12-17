@@ -1,25 +1,36 @@
 ---
-title: "Krediler ve sınırlar"
-description: "Kredi rezervasyonlarını, eşzamanlılık sınırlarını ve oturum limitlerini öğrenin."
+title: "Krediler ve Limitler"
+description: "Media API, LLM API ve Realtime için token ücretlendirmesini, kredi rezervasyonlarını, eşzamanlılık ve hız limitlerini öğrenin."
 ---
 
-API kullanımı, her biri $0.01 değerinde olan kredilerle ücretlendirilir. Model bazında ücretleri
-[protoface.com/pricing](https://www.protoface.com/pricing) sayfasında bulabilirsiniz.
+API kullanımı, her biri $0.01 değerinde kredilerle ücretlendirilir. Model başına ücretler
+[protoface.com/pricing](https://www.protoface.com/pricing) adresindedir.
 
-`GET /v1/billing/plans`, yayımlanan plan limitlerini; `GET /v1/billing/quota` ise hesabınızın bu limitlere göre durumunu döndürür.
-`balance_credits` harcayabileceğiniz toplam bakiyedir; `can_start_session` ise bu bakiyeyi ve eşzamanlılık durumunuzu dikkate alır.
+Bu sayfada Media API, LLM API ve Realtime ele alınır. Her birinin kendine ait
+eşzamanlılık ve hız limitleri vardır.
 
-## Model çıkarımı
+`api.protoface.com` üzerinde `GET /v1/billing/plans`, yayımlanmış Realtime
+plan limitlerini döndürür. `GET /v1/billing/quota` ise kredi bakiyenizi ve oturum
+kotanızı döndürür. `balance_credits` harcayabileceğiniz toplam krediyi gösterir;
+`can_start_session` bu değeri ve Realtime eşzamanlılık limitinizi hesaba katar.
 
-Bir üretim işlemi, başlamadan önce bakiyenizden `credit_estimate.maximum_reserved_credits` kadar kredi ayırır. Tamamlanan bir işlemde bu tutar tahsil edilir; başarısız olan işlemde ise ayrılan krediler serbest bırakılır.
+## Media API
 
-İşlem başlamadan önce iptal ederseniz ayrılan krediler serbest bırakılır. İşlem başladıktan sonra iptal ederseniz ayrılan tutarın tamamı tahsil edilir. Protoface'ın doğrudan reddettiği bir istek için kredi ayrılmaz.
+Bir üretim işlemi, `credit_estimate.maximum_reserved_credits` değerini
+bakiyenizden başlangıçta rezerve eder. Tamamlanan bir işlemde bu tutar
+ücretlendirilir; başarısız bir işlemde rezervasyon serbest bırakılır.
+
+İşlem başlamadan önce iptal ederseniz rezervasyon serbest bırakılır. İşlem
+başladıktan sonra iptal ederseniz rezerve edilen tutarın tamamı ücretlendirilir.
+Protoface'ın doğrudan reddettiği bir istek için rezervasyon yapılmaz.
 
 ### Eşzamanlılık
 
-Eşzamanlılık, aynı anda çalışabilen işlerin en yüksek sayısıdır. Eşzamanlılık limitinizi etkin Monthly Top Up tutarınız belirler. Ek işler, çalışan bir iş tamamlanana kadar kuyruğa alınır.
+Eşzamanlılık, aynı anda çalışabilecek işlerin en yüksek sayısıdır. Aktif
+Monthly Top Up tutarınız eşzamanlılık limitinizi belirler. Ek işler, çalışan
+bir iş tamamlanana kadar kuyruğa alınır.
 
-| Monthly Top Up tutarı | Eşzamanlılık |
+| Monthly Top Up Tutarı | Eşzamanlılık |
 | --- | --- |
 | Kapalı, uygun ödeme yok | 1 |
 | Kapalı, uygun ödeme var | 3 |
@@ -29,46 +40,103 @@ Eşzamanlılık, aynı anda çalışabilen işlerin en yüksek sayısıdır. Eş
 | \$2,000–\$2,999.99 | 40 |
 | \$3,000 | 50 |
 
-Etkin bir Monthly Top Up yoksa uygun ödeme; son 30 gün içinde iade edilmemiş bir kredi satın alımı veya ödenmiş fatura ya da geçerli faturalandırma dönemini kapsayan ödenmiş bir faturadır.
+Aktif bir Monthly Top Up yoksa uygun ödeme; son 30 gün içinde iade edilmemiş
+bir kredi satın alımı veya ödenmiş bir fatura ya da mevcut fatura dönemini
+kapsayan ödenmiş bir faturadır.
 
-Enterprise dışındaki kullanıcılar en fazla **5,000 eşzamanlı isteğe** (kuyruktaki ve çalışan isteklerin toplamı) sahip olabilir. Enterprise limitleri ayrıca kararlaştırılır. Eşzamanlı istek sınırına ulaşıldığında `429` ve `error.code: "run.concurrency_exceeded"` döndürülür.
+Kurumsal olmayan kullanıcılar en fazla **5,000 bekleyen istek** (kuyruktaki
+ve çalışan isteklerin toplamı) bulundurabilir. Kurumsal limitler ayrı olarak
+belirlenir. Bekleyen istek limitine ulaşılması, `error.code: "run.concurrency_exceeded"`
+ile birlikte `429` döndürür.
 
-İstek gönderimleri ayrıca anahtar başına dakikada 60 istekle sınırlandırılır. Bu sınır aşıldığında `429` ve `error.code: "run.rate_limited"` döndürülür.
+İş gönderimleri ayrıca anahtar başına dakikada 60 istekle sınırlandırılır.
+Bu limit aşılırsa `error.code: "run.rate_limited"` ile birlikte `429` döndürülür.
 
-Daha yüksek limitlere mi ihtiyacınız var? [Bizimle iletişime geçin](https://protoface.com/enterprise?utm_source=docs&utm_medium=referral&utm_campaign=enterprise&utm_content=reference-quotas).
+Daha yüksek limitlere mi ihtiyacınız var? [Bize ulaşın](https://protoface.com/enterprise?utm_source=docs&utm_medium=referral&utm_campaign=enterprise&utm_content=reference-quotas).
 
-## Realtime oturumları
+## LLM API {#llm-inference}
 
-Planınız her oturumun süresini, Scale dışındaki planlarda ise aynı anda çalıştırabileceğiniz oturum sayısını belirler. Her oturum yanıtı, o oturum için geçerli limitleri içerir.
+LLM kullanımı, girdi, önbelleğe alınmış girdi ve çıktı token’larına göre
+ücretlendirilir. Güncel ücretler, `https://llm.protoface.com/v1/models` adresindeki
+LLM model kataloğunda ve [Model Fiyatlandırması](https://protoface.com/pricing)
+sayfasında yer alır. Akıl yürütme token’ları çıktı token’ı olarak sayılır.
+Kullanım sentin kesirleri cinsinden izlenir ve aynı kredi bakiyesinden tahsil
+edilir; sentin altındaki kalan tutarlar sonraki döneme aktarılır.
 
-| Plan | Eşzamanlı oturumlar | En uzun oturum süresi |
+LLM API erişimini açmak için bir kredi yüklemesini veya ücretli plan ödemesini
+tamamlayın. İstekler, tahmini girdi ve istenen çıktı limiti için yeterli
+bakiyeyi rezerve eder. Her turu sınırlandırmak için `max_tokens` veya
+`max_output_tokens` ayarlayın. Kesintiye uğrayan yanıtlar da token ücreti
+doğurabilir.
+
+LLM hesap limitleri, Media API işlem limitlerinden ayrıdır. Bir hesaptaki tüm
+API anahtarları bu limitleri paylaşır:
+
+| Monthly Top Up | Eşzamanlı İstekler | İstek/dakika | Ani İstek Yükü/s |
+| --- | --- | --- | --- |
+| \$500 altı veya kapalı | 60 | 3,600 | 100 |
+| \$500–\$1,999.99 | 80 | 4,800 | 140 |
+| \$2,000 veya üzeri | 160 | 9,600 | 280 |
+
+Kurumsal limitler ayrı olarak belirlenir. Limite ulaşılması, `org_concurrency_exceeded`
+veya `org_rate_limit_exceeded` ile birlikte `429` döndürür.
+
+Her modelin `context_length` ve `max_output_tokens` alanları token sınırlarını
+belirtir. Bu sınırları aşan istekler reddedilir. Bkz.
+[LLM Hızlı Başlangıç](/tr/guides/llm-inference) ve
+[LLM Hata Kodları](/tr/reference/errors#llm-error-codes).
+
+## Realtime Oturumları
+
+Planınız her oturumun süresini ve Scale planı dışındaki planlarda aynı anda
+çalıştırabileceğiniz oturum sayısını belirler. Her oturum yanıtı, o oturum
+ için geçerli limitleri içerir.
+
+| Plan | Eşzamanlı Oturumlar | Oturum Süresi Üst Sınırı |
 | --- | --- | --- |
 | Free | 1 | 2 dakika |
 | Starter | 2 | 10 dakika |
 | Launch | 10 | 20 dakika |
 | Scale | Sınırsız* | 60 dakika |
 
-*Sınırsız, eşzamanlı oturum sayısına yapay bir sınır uygulanmadığı anlamına gelir. Yine de artış ve sistemin teknik limitleri geçerlidir; sınırsız olması eşzamanlılığın garanti edildiği anlamına gelmez.
+*Sınırsız, aynı anda çalışan oturum sayısına yapay bir üst sınır uygulanmadığı
+anlamına gelir. Kademeli artış ve sistemin teknik limitleri yine geçerlidir;
+sınırsız olması eşzamanlılığın garanti edildiği anlamına gelmez.
 
-Sınırlandırılmış planlarda eşzamanlılık limitini aşmak, `429` yanıtıyla birlikte `error.type: "quota_exceeded"` ve `error.code: "concurrent_sessions"` döndürür.
+Limitli planlarda eşzamanlılık sınırının aşılması, `error.type: "quota_exceeded"`
+ve `error.code: "concurrent_sessions"` ile birlikte `429` döndürür.
 
-Kötüye kullanımı önlemek için tüm planlarda oturum başlatma hızı artış sınırlarına tabidir (aşağıdaki oluşturma hız sınırına bakın). Bu yalnızca artış hızını etkiler, toplam eşzamanlılık bütçenizi etkilemez. Üretim ortamında artış limitlerine sık sık takılıyorsanız, daha yüksek artış limitlerini görüşmek için [bizimle iletişime geçin](https://protoface.com/enterprise?utm_source=docs&utm_medium=referral&utm_campaign=enterprise&utm_content=reference-quotas).
+Kötüye kullanımı önlemek için tüm planlarda oturum başlatma hızı kademeli
+artışla sınırlandırılır (aşağıdaki oluşturma hız limitine bakın); bu yalnızca
+başlangıç hızını etkiler, toplam eşzamanlılık kotanızı etkilemez. Üretim
+ortamında kademeli artış limitlerine sık sık takılıyorsanız daha yüksek
+limitleri görüşmek için
+[bize ulaşın](https://protoface.com/enterprise?utm_source=docs&utm_medium=referral&utm_campaign=enterprise&utm_content=reference-quotas).
 
 | Limit | Varsayılan |
 | --- | --- |
 | Boşta kalma zaman aşımı | Gelen ses olmadan 30 saniye; 1 ile 600 arasında ayarlanabilir |
 | Metadata boyutu | 8 KB |
-| Oluşturma hız limiti | Kuruluş başına dakikada 4 istek |
+| Oluşturma hız limiti | Organizasyon başına dakikada 4 istek |
 | İdempotency penceresi | 24 saat |
 
-`max_duration_seconds` gönderirseniz Protoface, istek limitinizle plan limitinizden düşük olanı uygular.
+`max_duration_seconds` gönderirseniz Protoface, isteğinizdeki değerle plan
+limitinizden düşük olanı uygular.
 
-Erken kapasite planlaması için eşzamanlı oturum sayısını tahmin etmek üzere günlük aktif kullanıcı sayısını 250'ye bölün.
+Erken kapasite planlaması için günlük aktif kullanıcı sayısını 250’ye bölerek
+eşzamanlı oturum sayısını tahmin edin.
 
-## Realtime kredileri
+## Realtime Kredileri
 
-Oturum süresi, dakika başına bir kredi üzerinden en yakın dakikaya yukarı yuvarlanır. Bakiyeniz boşsa oturum oluşturma isteği `402` ve `error.code: "insufficient_credit_balance"` döndürür. Aylık ücretsiz krediler devretmez. Satın alınan krediler ise süresiz olarak devreder.
+Oturum süresi en yakın dakikaya yukarı yuvarlanır ve dakika başına bir kredi
+ücretlendirilir. Bakiyeniz boşsa oturum oluşturma isteği,
+`error.code: "insufficient_credit_balance"` ile birlikte `402` döndürür.
+Ücretsiz aylık krediler sonraki aya aktarılmaz. Satın alınan kredilerin
+son kullanma tarihi yoktur ve devreder.
 
-## Metadata anahtarları
+## Metadata Anahtarları
 
-`metadata`, kullanıcıya ait ve iki özel kullanım alanı bulunan bir JSON nesnesidir. `_avatar.` ile başlayan oturum anahtarları Protoface tarafından yönetilir ve destek ekibinin yönlendirdiği kullanımlar için ayrılmıştır. `protoface_` ile başlayan model çalıştırma anahtarları reddedilir.
+`metadata`, iki özel alan içeren ve müşteriye ait bir JSON nesnesidir.
+`_avatar.` ile başlayan oturum anahtarları Protoface tarafından yönetilir ve
+destek ekibinin kullanımına ayrılmıştır. `protoface_` ile başlayan model
+çalıştırma anahtarları reddedilir.

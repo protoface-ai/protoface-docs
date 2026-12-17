@@ -1,18 +1,13 @@
 ---
 title: "LiveKit Agents"
-description: "Integriere das Protoface-Avatar-Plugin in eine LiveKit Agents-App."
+description: "Integrieren Sie das Protoface-Avatar-Plugin in eine LiveKit Agents-App."
 ---
 
-Wenn dein Sprachagent auf LiveKit Agents läuft, ist `livekit-plugins-protoface`
-der schnellste Weg, einen Avatar hinzuzufügen. Das Plugin startet eine Protoface-Sitzung,
-verbindet den Avatar als Teilnehmer mit deinem Raum und streamt anschließend
-das Audio deines Agents an ihn.
+Wenn Ihr Sprachagent mit LiveKit Agents läuft, ist `livekit-plugins-protoface` der schnellste Weg, ein Avatar hinzuzufügen. Das Plugin startet eine Protoface-Sitzung, nimmt den Avatar als Teilnehmer in Ihren Raum auf und überträgt anschließend den Ton Ihres Agents an ihn.
 
-LiveKit wartet das Plugin und veröffentlicht es. Die Dokumentation findest du unter
-[docs.livekit.io](https://docs.livekit.io/agents/models/avatar/plugins/protoface/).
+LiveKit pflegt und veröffentlicht das Plugin und dokumentiert es unter [docs.livekit.io](https://docs.livekit.io/agents/models/avatar/plugins/protoface/).
 
-Wenn du LiveKit nicht verwendest, funktioniert Protoface mit vielen weiteren Plattformen und
-SDKs. Siehe [Weitere Integrationen](/de/guides/more-integrations).
+Wenn Sie LiveKit nicht verwenden, funktioniert Protoface mit vielen weiteren Plattformen und SDKs. Siehe [Weitere Integrationen](/de/guides/more-integrations).
 
 ## Installation
 
@@ -22,7 +17,7 @@ pip install livekit-plugins-protoface
 
 ## Grundlegende Verwendung
 
-Erstelle eine `AvatarSession` und starte sie vor `session.start(...)`:
+Erstellen Sie eine `AvatarSession` und starten Sie sie vor `session.start(...)`:
 
 ```python
 from livekit.plugins import protoface
@@ -36,28 +31,25 @@ await session.start(
 )
 ```
 
-Nach dem Start leitet das Plugin das Audio deines Agents über einen LiveKit-
-DataStream an den Avatar-Teilnehmer weiter.
+Nach dem Start leitet das Plugin den Ton Ihres Agents über einen LiveKit DataStream an den Avatar-Teilnehmer weiter.
 
-## Token-Verarbeitung
+## Token-Verwaltung
 
-`AvatarSession.start(...)` erstellt im Agent-Prozess ein kurzlebiges Raumtoken
-mit deinem LiveKit-API-Schlüssel und -Secret und übergibt es anschließend als `worker_token` an Protoface.
-Dein Secret verlässt den Agent-Prozess nie.
+`AvatarSession.start(...)` erstellt im Agent-Prozess mit Ihrem LiveKit-API-Schlüssel und -Secret ein kurzlebiges Raum-Token und übergibt es als `worker_token` an Protoface. Ihr Secret verlässt den Agent-Prozess niemals.
 
 ## Konfiguration
 
-Lege diese Werte in der Agent-Umgebung fest.
+Legen Sie diese Werte in der Agent-Umgebung fest.
 
-| Variable | Erforderlich | Verwendung |
+| Variable | Erforderlich | Zweck |
 | --- | --- | --- |
 | `PROTOFACE_API_KEY` | ja | Authentifiziert Aufrufe an Protoface. |
 | `PROTOFACE_API_URL` | nein | Überschreibt `https://api.protoface.com`. |
 | `LIVEKIT_URL` | ja | Der LiveKit-Server, dem der Avatar beitritt. |
-| `LIVEKIT_API_KEY` | ja | Wird lokal zum Erstellen des Avatar-Raumtokens verwendet. |
-| `LIVEKIT_API_SECRET` | ja | Wird lokal zum Erstellen des Avatar-Raumtokens verwendet. Nicht an Clients weitergeben. |
+| `LIVEKIT_API_KEY` | ja | Wird lokal zum Erstellen des Avatar-Raum-Tokens verwendet. |
+| `LIVEKIT_API_SECRET` | ja | Wird lokal zum Erstellen des Avatar-Raum-Tokens verwendet. Nicht an Clients weitergeben. |
 
-Alternativ kannst du die Werte direkt übergeben:
+Alternativ können Sie die Werte direkt übergeben:
 
 ```python
 avatar = protoface.AvatarSession(
@@ -78,30 +70,24 @@ await avatar.start(
 
 | Option | Zweck |
 | --- | --- |
-| `avatar_id` | Zu rendernder Avatar. Verwende eine ID aus dem Dashboard oder `/v1/avatars`. |
+| `avatar_id` | Zu rendernder Avatar. Verwenden Sie eine ID aus dem Dashboard oder `/v1/avatars`. |
 | `api_key` | Protoface-API-Schlüssel. Standardmäßig `PROTOFACE_API_KEY`. |
 | `api_url` | Basis-URL der Protoface API. Standardmäßig `PROTOFACE_API_URL` oder `https://api.protoface.com`. |
 | `avatar_participant_identity` | LiveKit-Identität des Avatar-Teilnehmers. |
-| `avatar_participant_name` | Anzeigename des Avatar-Teilnehmers in LiveKit. |
+| `avatar_participant_name` | LiveKit-Anzeigename des Avatar-Teilnehmers. |
 | `max_duration_seconds` | Optionale Obergrenze für die Protoface-Sitzung. |
-| `conn_options` | Verbindungs-Timeout- und Wiederholungsoptionen für LiveKit Agents. |
+| `conn_options` | LiveKit-Agents-Optionen für Verbindungs-Timeouts und Wiederholungsversuche. |
 
 ## Sitzung
 
-`avatar.start(...)` erstellt eine Protoface-Sitzung und speichert ihre `sess_...`-ID
-in `avatar.session_id`. Die Sitzung durchläuft die Zustände `queued`, `starting`
-und `running`. `first_frame_at` wird gesetzt, sobald das erste Bild den Raum erreicht,
-und ein `protoface-avatar-agent`-Teilnehmer veröffentlicht Audio und
-Video im Raum.
+`avatar.start(...)` erstellt eine Protoface-Sitzung und legt deren `sess_...`-ID in `avatar.session_id` ab. Die Sitzung durchläuft die Zustände `queued`, `starting` und `running`. `first_frame_at` wird gesetzt, sobald das erste Bild den Raum erreicht. Ein Teilnehmer namens `protoface-avatar-agent` überträgt Audio und Video in den Raum.
 
 ```bash
 curl https://api.protoface.com/v1/sessions/sess_... \
   -H "Authorization: Bearer $PROTOFACE_API_KEY"
 ```
 
-Eine Sitzung endet mit `await avatar.aclose()` oder `POST /v1/sessions/{id}/end`,
-nach `idle_timeout_seconds` ohne eingehendes Audio oder wenn die Laufzeitbegrenzung deines Tarifs erreicht ist. Der Standardwert für die Leerlaufzeit beträgt 30 Sekunden. Der Timer richtet sich nach dem Audio, das dein Agent sendet, nicht danach, wann der Besucher aufhört zu sprechen.
+Eine Sitzung endet mit `await avatar.aclose()` oder `POST /v1/sessions/{id}/end`, nach `idle_timeout_seconds` ohne eingehendes Audio oder bei Erreichen des Laufzeitlimits Ihres Tarifs. Der Standardwert für die Inaktivitätszeit beträgt 30 Sekunden. Der Timer richtet sich nach dem Audio, das Ihr Agent sendet, nicht danach, wann der Besucher aufhört zu sprechen.
 
-Die Abrechnung wird auf volle Minuten aufgerundet. `usage.billable_seconds` wird
-nachträglich berechnet und nicht laufend aktualisiert.
-[Kontingente und Limits](/de/reference/quotas) erläutert die Obergrenzen.
+Die Abrechnung wird auf die nächste Minute aufgerundet. `usage.billable_seconds` wird nachträglich berechnet und nicht laufend aktualisiert.
+[Kontingente und Limits](/de/reference/quotas) enthält Informationen zu den Obergrenzen.

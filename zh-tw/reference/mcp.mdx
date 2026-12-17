@@ -7,13 +7,14 @@ Protoface 透過兩種方式提供媒體生成 API 的 MCP 伺服器：
 
 - **託管遠端 MCP (`https://api.protoface.com/mcp`)** — Streamable HTTP，
   無需本機安裝。唯讀探索與定價工具不需要 API
-  金鑰；執行生成與使用帳戶工具時，請傳入
+  金鑰；若要執行生成或使用帳戶工具，請傳入
   `Authorization: Bearer sk_live_…`。
-- **本機 stdio MCP (`uvx protoface-mcp@latest`)** — 在你的電腦上執行
+- **本機 stdio MCP (`uvx protoface-mcp@latest`)** — 在您的電腦上執行
   （Python 3.10+），並提供本機磁碟的 `upload_asset` 和 `download_asset` 工具。
 
-兩者都涵蓋模型、執行作業、定價與帳戶配額。Realtime 工作階段與
-avatars 屬於獨立 API，不包含在內。
+兩者皆涵蓋媒體模型、執行作業、定價與帳戶配額。若要讓程式碼代理使用
+Protoface 語言模型，請參閱 [LLM 快速入門](/zh-tw/guides/llm-inference#connect-a-coding-agent)，將其連線至 LLM API。
+即時工作階段與虛擬人像使用各自的 API。
 
 ## 託管遠端 MCP（無需本機安裝）
 
@@ -22,8 +23,8 @@ avatars 屬於獨立 API，不包含在內。
 唯讀工具（`list_models`、`get_model`、`get_pricing`、
 `list_billing_plans`、`get_status`）不需要 API 金鑰。
 
-若要提交執行作業，或讀取帳戶配額與用量，請從
-[控制面板](https://app.protoface.com)取得金鑰，並匯出建立時顯示的完整密鑰（不是金鑰清單中的短識別碼）：
+若要提交執行作業或讀取帳戶配額與用量，請從
+[控制台](https://app.protoface.com)取得金鑰，並匯出建立時顯示的完整密鑰（不是金鑰清單中的短識別碼）：
 
 ```bash
 export PROTOFACE_API_KEY="sk_live_..."
@@ -57,16 +58,16 @@ codex mcp add protoface --url https://api.protoface.com/mcp \
 
 </CodeGroup>
 
-如果只需要未經驗證的模型目錄與定價探索，請省略 `--header` / `--bearer-token-env-var` / `headers` 選項。
+若只需未經驗證的模型目錄與定價探索，請省略 `--header` / `--bearer-token-env-var` / `headers` 選項。
 
-## 本機 stdio MCP (`uvx protoface-mcp@latest`)
+## 本機 Stdio MCP (`uvx protoface-mcp@latest`)
 
-若要讓代理程式上傳本機檔案
-（`upload_asset`），或將生成的媒體直接儲存到磁碟（`download_asset`），請使用本機 stdio 伺服器。
+若您希望代理上傳本機檔案
+（`upload_asset`），或將生成的媒體直接儲存至磁碟（`download_asset`），請使用本機 stdio 伺服器。
 需要安裝 [uv](https://docs.astral.sh/uv/)（Python 3.10+）。唯讀探索（`list_models`、`get_model`、
-`list_billing_plans`、`get_status`）可選擇是否設定 `PROTOFACE_API_KEY`；執行作業、資產操作與配額查詢則必須設定。
+`list_billing_plans`、`get_status`）可選擇設定 `PROTOFACE_API_KEY`；執行作業、資產與配額則必須設定。
 
-將以下內容貼到你的代理程式中，即可自動安裝：
+將以下內容貼到您的代理中即可自動安裝：
 
 ```text
 Install the Protoface MCP server. It is a stdio server: the command is
@@ -102,26 +103,26 @@ claude mcp add --scope user --env PROTOFACE_API_KEY="$PROTOFACE_API_KEY" protofa
 
 </CodeGroup>
 
-每次 MCP 伺服器啟動時，`@latest` 都會檢查最新發布的版本。若已完成設定，請將指令引數從
+每次 MCP 伺服器啟動時，`@latest` 都會檢查最新發布的版本。若要更新現有設定，請將命令引數從
 `protoface-mcp` 改為 `protoface-mcp@latest`，然後重新啟動 MCP 連線。
 
-重新啟動代理程式，然後詢問：
+重新啟動代理，然後詢問：
 
 ```text
 List the Protoface models and my credit balance.
 ```
 
-## 新增 skill
+## 新增 Skill
 
-伺服器提供工具。配套的 skill（`protoface-media`）會告訴代理程式如何依照正確順序呼叫這些工具，適用於 Codex、Claude Code、Cursor 與其他 Agent Skills 用戶端。
+伺服器提供工具。隨附的 skill（`protoface-media`）會告訴代理如何依正確順序呼叫工具，適用於 Codex、Claude Code、Cursor 及其他 Agent Skills 用戶端。
 
-只需一個指令，即可從 [`protoface-ai/agent-skills`](https://github.com/protoface-ai/agent-skills) 安裝：
+只需一個指令即可從 [`protoface-ai/agent-skills`](https://github.com/protoface-ai/agent-skills) 安裝：
 
 ```bash
 npx skills add protoface-ai/agent-skills
 ```
 
-或手動將 `SKILL.md` 儲存到對應用戶端的路徑：
+或者，手動將 `SKILL.md` 儲存至用戶端對應的路徑：
 
 | 用戶端 | 路徑 |
 | --- | --- |
@@ -186,7 +187,7 @@ Media generation only. Realtime sessions, avatars, and embeds are separate
 APIs; send the user to https://docs.protoface.com rather than improvising.
 ```
 
-## 提示範例
+## 範例提示
 
 ```text
 Compare Seedance 2.5, Kling 4, and Wan 3.0 720p prices on Protoface.
@@ -215,25 +216,25 @@ How many credits do I have left, and what did I spend this month?
 | 模型與定價 | `list_models`、`get_model`、`get_pricing`（託管） | 選用 | 託管與本機 |
 | 執行作業 | `submit_run`、`get_run_status`、`get_run`、`cancel_run`、`list_runs`、`list_run_events` | 必要 | 託管與本機 |
 | 資產 | `upload_asset`、`list_assets`、`get_asset`、`download_asset`、`delete_asset` | 必要 | 僅限本機 stdio |
-| 帳戶 | `list_billing_plans`、`get_status`（驗證選用）；`get_quota_limits`、`get_usage_summary`（驗證必要） | 混合 | 託管與本機 |
+| 帳戶 | `list_billing_plans`、`get_status`（驗證選用）；`get_quota_limits`、`get_usage_summary`（必須驗證） | 混合 | 託管與本機 |
 
-每個工具都對應[API 參考文件](/api-reference/index)中的一個端點。
-`submit_run` 會在執行作業獲接受時保留預估額度。若取消請求在執行作業開始後才送達，已完成的工作不會退款。
+每項工具都對應到 [API 參考](/api-reference/index) 中的一個端點。
+`submit_run` 會在執行作業獲接受時保留預估點數。若取消請求在執行作業開始後才送達，已完成的工作不會退還點數。
 每個檔案的上傳上限為 100 MB。
 
 ## 疑難排解
 
-| 症狀 | 解決方法 |
+| 現象 | 修正方式 |
 | --- | --- |
-| `PROTOFACE_API_KEY is not set` | 在啟動代理程式的 shell 中匯出金鑰，然後重新啟動代理程式。唯讀探索工具不需要金鑰也能使用。 |
-| `[missing_authorization]` | 用戶端未傳送可解析的 `Authorization: Bearer sk_live_…` 標頭。使用託管 MCP 時，請檢查已設定的標頭；使用本機 stdio 時，請在啟動代理程式的 shell 中匯出完整金鑰（並更新任何已儲存的 `--env` 註冊），然後重新啟動。請參閱[驗證](/zh-tw/guides/authentication#troubleshoot-authentication)。 |
-| `[api_key.unknown]` | 權杖通過標頭解析，但找不到相符的金鑰。請檢查已儲存的完整密鑰，以及 MCP 設定中的金鑰值。 |
-| `[api_key.revoked]` | 金鑰已撤銷。請從[控制面板](https://app.protoface.com)設定有效金鑰，然後重新啟動代理程式。 |
-| `[api_key.expired]` | 請設定尚未過期的金鑰，然後重新啟動代理程式。 |
-| `[api_key.environment]` | 請使用搭配 `https://api.protoface.com` 的控制面板金鑰。檢查是否有任何 `PROTOFACE_BASE_URL` 覆寫。 |
+| `PROTOFACE_API_KEY is not set` | 在啟動代理的 shell 中匯出金鑰，然後重新啟動代理。唯讀探索工具不設定金鑰也能使用。 |
+| `[missing_authorization]` | 用戶端未傳送可解析的 `Authorization: Bearer sk_live_…` 標頭。使用託管 MCP 時，請檢查已設定的標頭；使用本機 stdio 時，請在啟動代理的 shell 中匯出完整金鑰（並更新任何已儲存的 `--env` 註冊設定），然後重新啟動。請參閱[驗證](/zh-tw/guides/authentication#troubleshoot-authentication)。 |
+| `[api_key.unknown]` | 權杖通過標頭解析，但找不到對應的金鑰。請檢查已儲存的完整密鑰，以及 MCP 設定中的金鑰值。 |
+| `[api_key.revoked]` | 金鑰已撤銷。請從[控制台](https://app.protoface.com)設定有效金鑰，然後重新啟動代理。 |
+| `[api_key.expired]` | 請設定尚未過期的金鑰，然後重新啟動代理。 |
+| `[api_key.environment]` | 使用搭配 `https://api.protoface.com` 的控制台金鑰。請檢查是否有 `PROTOFACE_BASE_URL` 覆寫設定。 |
 | `[org.suspended]` | 帳戶已停用。 |
-| `[api_key.scope_required]` | 金鑰需要 `runs:read` 和 `runs:write`。請參閱[驗證](/zh-tw/guides/authentication)。 |
-| `[model.not_found]` | 呼叫 `list_models`；ID 必須完全相符，且模型目錄會變更。 |
-| `[connection_error]` | 你的電腦與 API 之間發生網路問題。請查看[狀態](https://status.protoface.com)。 |
-| 執行作業持續處於 `queued` | `queue_position` 會計算排在該作業之前的執行作業數量。請持續輪詢，不要重新提交。 |
-| 其他 `[code]` | 驗證失敗請參閱[驗證代碼](/zh-tw/reference/errors#authentication-codes)，其他已記載的代碼請參閱[錯誤](/zh-tw/reference/errors)。 |
+| `[api_key.scope_required]` | 金鑰需要 `runs:read` 和 `runs:write` 權限。請參閱[驗證](/zh-tw/guides/authentication)。 |
+| `[model.not_found]` | 呼叫 `list_models`；ID 必須完全相符，且目錄內容會有所變動。 |
+| `[connection_error]` | 您的電腦與 API 之間發生網路問題。請查看[狀態](https://status.protoface.com)。 |
+| 執行作業停留在 `queued` | `queue_position` 表示排在它前面的執行作業數量。請持續輪詢，不要重新提交。 |
+| 其他 `[code]` | 驗證失敗請參閱[驗證錯誤碼](/zh-tw/reference/errors#authentication-codes)，其他已記錄的錯誤碼請參閱[錯誤](/zh-tw/reference/errors)。 |

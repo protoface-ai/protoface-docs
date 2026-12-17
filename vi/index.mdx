@@ -1,6 +1,6 @@
 ---
 title: "Protoface API"
-description: "Nền tảng suy luận AI tạo sinh và avatar thời gian thực với chi phí thấp nhất, tất cả qua một API."
+description: "LLM tiên tiến, nội dung đa phương tiện tạo sinh và avatar thời gian thực với mức giá tiết kiệm."
 ---
 
 <div
@@ -14,16 +14,19 @@ description: "Nền tảng suy luận AI tạo sinh và avatar thời gian thự
 >
   <img
     src="/images/home/studio-video-still.webp"
-    alt="Khung hình từ video được tạo bằng Protoface"
+    alt="Khung hình từ video Protoface được tạo"
     style={{ display: "block", height: "auto", margin: 0, width: "100%" }}
   />
 </div>
 
-Protoface là nền tảng suy luận nội dung đa phương tiện tạo sinh tiết kiệm chi phí, vận hành các mô hình tiên tiến cho video, hình ảnh, giọng nói, âm nhạc, tài sản 3D và avatar thời gian thực chỉ với một khóa API. Hiện có API [Seedance 2.5 API](/vi/guides/generate-video) với chi phí thấp nhất.
+**AI hàng đầu. Giá tiết kiệm.**
 
-## Suy luận
+Protoface cung cấp API chi phí thấp cho các LLM tiên tiến, nội dung đa phương tiện tạo sinh và avatar thời gian thực. Tạo tác nhân lập trình, tạo video, hình ảnh, âm thanh và nội dung 3D hoặc thêm avatar trực tiếp vào tác nhân thoại — tất cả chỉ với một khóa API.
+Thanh toán theo mức sử dụng, không bắt buộc đăng ký.
 
-Để tạo video, bạn cần một lệnh gọi để bắt đầu và một lệnh gọi để lấy kết quả. Trong ví dụ dưới đây, Seedance 2.5 tạo video dài tám giây ở độ phân giải 720p với âm thanh đồng bộ.
+## Suy luận đa phương tiện
+
+Để tạo video, bạn chỉ cần một lệnh gọi để bắt đầu và một lệnh gọi để lấy kết quả. Trong ví dụ bên dưới, Seedance 2.5 tạo video dài tám giây ở độ phân giải 720p, kèm âm thanh đồng bộ.
 
 ```bash
 curl -X POST https://api.protoface.com/v1/run/bytedance/seedance-2.5 \
@@ -39,7 +42,7 @@ curl -X POST https://api.protoface.com/v1/run/bytedance/seedance-2.5 \
   }'
 ```
 
-Yêu cầu trả về ID lượt chạy ngay lập tức; `GET /v1/runs/{id}` sẽ cung cấp tệp khi lượt chạy hoàn tất.
+Yêu cầu trả về ID lượt chạy ngay lập tức, còn `GET /v1/runs/{id}` sẽ trả về tệp sau khi lượt chạy hoàn tất.
 
 ```json
 {
@@ -53,29 +56,47 @@ Yêu cầu trả về ID lượt chạy ngay lập tức; `GET /v1/runs/{id}` s�
 }
 ```
 
-Mọi mô hình đều tuân theo quy trình này. Chỉ phần nội dung yêu cầu thay đổi; bạn có thể tạo nội dung này từ [mục trong danh mục](/vi/guides/models) của mô hình. [Hướng dẫn bắt đầu nhanh về suy luận MiniMax H3](/vi/guides/model-inference) thực hiện toàn bộ quy trình, kèm theo [ví dụ chuyển ảnh thành video riêng](/vi/guides/image-to-video).
+Mọi mô hình đa phương tiện đều tuân theo quy trình này. Chỉ phần nội dung yêu cầu thay đổi; bạn xây dựng phần đó dựa trên [mục trong danh mục](/vi/guides/models) của mô hình. [Hướng dẫn nhanh về đa phương tiện](/vi/guides/model-inference) trình bày toàn bộ quy trình, cùng một [ví dụ chuyển ảnh thành video riêng](/vi/guides/image-to-video).
+
+## Suy luận LLM
+
+Tạo văn bản bằng DeepSeek V4.1 Flash 1214, Kimi K3.1 Pro, GLM 5.3 và GLM 5.3 Flash. Sử dụng SDK tương thích với OpenAI, Anthropic Messages hoặc OpenAI Responses từ ứng dụng hay tác nhân lập trình của bạn.
+
+```bash
+curl https://llm.protoface.com/v1/chat/completions \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "deepseek/deepseek-v4.1-flash-1214",
+    "messages": [{"role": "user", "content": "Explain a database index in two sentences."}],
+    "max_tokens": 256,
+    "reasoning_effort": "none"
+  }'
+```
+
+Phản hồi chứa văn bản trả lời và mức sử dụng token. Đặt `stream: true` để nhận văn bản trong quá trình tạo. [Hướng dẫn nhanh về LLM](/vi/guides/llm-inference) trình bày các ví dụ SDK, truyền dữ liệu trực tuyến và cách thiết lập tác nhân lập trình.
 
 ## Thời gian thực
 
-Protoface Realtime bổ sung avatar thời gian thực cho tác nhân giọng nói của bạn, được điều khiển bằng âm thanh mà tác nhân vốn đã tạo ra. Công cụ này hoạt động với mọi ngôn ngữ và mọi quy trình, dù là giọng nói sang giọng nói hay các thành phần STT, LLM và TTS riêng biệt. Hãy dùng plugin LiveKit hoặc Pipecat, một nền tảng được hỗ trợ khác hoặc REST API. [Hướng dẫn bắt đầu nhanh về thời gian thực](/vi/quickstart) bổ sung avatar trực tiếp cho tác nhân LiveKit.
+Protoface Realtime bổ sung khuôn mặt thời gian thực cho tác nhân thoại, dựa trên âm thanh mà tác nhân đã tạo ra. Giải pháp này hoạt động với nhiều ngôn ngữ và mọi quy trình, dù là chuyển giọng nói sang giọng nói hay dùng riêng STT, LLM và TTS. Sử dụng plugin LiveKit hoặc Pipecat, một nền tảng được hỗ trợ khác hoặc REST API. [Hướng dẫn nhanh về Realtime](/vi/quickstart) hướng dẫn cách thêm avatar trực tiếp vào tác nhân LiveKit.
 
 ## Bước tiếp theo
 
 <Columns cols={2}>
-  <Card title="Hướng dẫn bắt đầu nhanh về suy luận" href="/vi/guides/model-inference" icon="rocket">
+  <Card title="Hướng dẫn nhanh về đa phương tiện" href="/vi/guides/model-inference" icon="rocket">
     Tạo video MiniMax H3 bằng curl, Python hoặc JavaScript.
   </Card>
-  <Card title="Danh mục mô hình" href="/vi/guides/models" icon="layers">
-    Duyệt tất cả mô hình và xem yêu cầu đầu vào của từng mô hình.
+  <Card title="Mô hình đa phương tiện" href="/vi/guides/models" icon="layers">
+    Duyệt các mô hình đa phương tiện và xem thông số đầu vào của chúng.
   </Card>
-  <Card title="Hướng dẫn bắt đầu nhanh về thời gian thực" href="/vi/quickstart" icon="radio">
-    Chạy tác nhân LiveKit với avatar trực tiếp.
+  <Card title="Hướng dẫn nhanh về Realtime" href="/vi/quickstart" icon="radio">
+    Chạy tác nhân LiveKit cùng avatar trực tiếp.
   </Card>
-  <Card title="Các tích hợp khác" href="/vi/guides/more-integrations" icon="blocks">
-    Bộ khởi tạo cho Pipecat, Agora, Vapi và nhiều nền tảng khác.
+  <Card title="Tích hợp khác" href="/vi/guides/more-integrations" icon="blocks">
+    Các dự án khởi đầu cho Pipecat, Agora, Vapi và nhiều nền tảng khác.
   </Card>
-  <Card title="Avatar" href="/vi/guides/avatars" icon="user-round">
-    Tạo và quản lý avatar cho các phiên thời gian thực.
+  <Card title="Hướng dẫn nhanh về LLM" href="/vi/guides/llm-inference" icon="message-square">
+    Tạo văn bản, truyền trực tuyến phản hồi và kết nối tác nhân lập trình.
   </Card>
   <Card title="Lỗi" href="/vi/reference/errors" icon="triangle-alert">
     Mã lỗi ổn định, giới hạn tốc độ và cơ chế thử lại.

@@ -1,33 +1,40 @@
 ---
 title: "Autentisering"
-description: "API-nycklar, behörighetsomfång och var du ska förvara nycklarna."
+description: "API-nycklar, behörighetsomfång och var du ska förvara dem."
 ---
 
-De flesta förfrågningar behöver en API-nyckel som skickas som en Bearer-token. En nyckel som skapas i [instrumentpanelen](https://app.protoface.com) är en produktionsnyckel för `https://api.protoface.com`, redo att användas utan aktivering eller miljöbyte. En nyckel täcker både mediegenerering och realtidssessioner.
+De flesta anrop behöver en API-nyckel som skickas som en Bearer-token. En nyckel som skapas i [instrumentpanelen](https://app.protoface.com) är en produktionsnyckel för både `https://api.protoface.com` och `https://llm.protoface.com`. En nyckel täcker mediegenerering, LLM-inferens och Realtime-sessioner.
 
-Hela hemligheten visas en gång när du skapar nyckeln. Spara den då. I nyckellistan visas senare bara `sk_live_` plus de fyra sista tecknen, till exempel `sk_live_ABCD`. Den här korta identifieraren kan inte autentisera. `sk_live_` är det enda prefixet för kunders API-nycklar; det betyder inte att en förfrågan har autentiserats korrekt.
+Hela hemligheten visas bara en gång när du skapar nyckeln. Spara den då. I nyckellistan visas senare bara `sk_live_` plus de fyra sista tecknen, till exempel `sk_live_ABCD`. Den här korta identifieraren kan inte användas för autentisering. `sk_live_` är det enda prefixet för kunders API-nycklar; det innebär inte att ett anrop har autentiserats.
 
 ```http
 Authorization: Bearer sk_live_...
 ```
 
-Offentliga metadataendpoints (`GET /v1/status`, `GET /v1/billing/plans`, `GET /v1/models`, `GET /v1/models/{model_id}`, `GET /v1/pricing.json`, `GET /v1/pricing.csv`, `POST /v1/verify` och skrivskyddade verktyg på `POST /mcp`) kräver ingen nyckel.
-De flesta andra `/v1`-anrop använder Bearer-headern ovan; [Agora](#agora) använder `X-API-Key`. Förvara hela hemligheten i miljön. Ersätt `sk_live_...` i exemplen med den hemligheten.
+Publika metadataendpoints (`GET /v1/status`, `GET /v1/billing/plans`, `GET /v1/models`, `GET /v1/models/{model_id}`, `GET /v1/pricing.json`, `GET /v1/pricing.csv`, `POST /v1/verify` och skrivskyddade verktyg på `POST /mcp`) kräver ingen nyckel. De flesta andra `/v1`-anrop använder Bearer-headern ovan; [Agora](#agora) använder `X-API-Key`. Förvara hela hemligheten i miljön. Ersätt `sk_live_...` i exemplen med den hemligheten.
 
 ```bash
 export PROTOFACE_API_KEY="sk_live_..."
 ```
 
+## LLM-autentisering
+
+LLM-anrop använder `Authorization: Bearer $PROTOFACE_API_KEY` på `https://llm.protoface.com`. Anthropic-SDK:er kan skicka samma nyckel i `x-api-key`. Använd `https://llm.protoface.com/v1` som bas-URL för OpenAI SDK och `https://llm.protoface.com` som bas-URL för Anthropic SDK.
+
+LLM-modellupptäckt (`GET /v1/models`, `GET /v1/models/{model_id}` och `GET /codex/models`) är publik. Om du skickar med en nyckel valideras den och dess behörighetsomfång tillämpas. Inferens kräver alltid en giltig nyckel och ett kreditsaldo. Gör en kreditpåfyllning eller betala för en plan för att låsa upp åtkomst till LLM API. `402` är ett faktureringsfel; autentiseringsfel för LLM returnerar `401` med `error.code: "invalid_api_key"`.
+
+[Snabbstart för LLM](/sv/guides/llm-inference) innehåller anrop för varje API-format.
+
 ## Testa din nyckel
 
-`GET /v1/billing/quota` kräver en giltig nyckel och returnerar `200` med ditt aktuella kreditsaldo och dina gränser, även med Free-planen. Otillräckliga krediter vid ett debiterbart anrop ger `402`, inte ett autentiseringsfel.
+`GET /v1/billing/quota` kräver en giltig nyckel och returnerar `200` med ditt aktuella kreditsaldo och dina gränser, även med Free-planen. Otillräckligt antal krediter för ett debiterbart anrop ger `402`, inte ett autentiseringsfel.
 
 ```bash
 curl https://api.protoface.com/v1/billing/quota \
   -H "Authorization: Bearer $PROTOFACE_API_KEY"
 ```
 
-Ett obehörigt `GET https://api.protoface.com/v1/billing/quota` utan headern returnerar `401` med `error.code: "missing_authorization"`. Om du skickar en `Authorization`-header till `GET /v1/models` valideras också nyckeln, och `401` returneras om headern är felaktigt formaterad eller okänd. Ett obehörigt `GET /v1/models` utan headern returnerar däremot den offentliga katalogen.
+Ett fristående `GET https://api.protoface.com/v1/billing/quota` utan headern returnerar `401` med `error.code: "missing_authorization"`. Om du skickar en `Authorization`-header till `GET /v1/models` valideras också nyckeln, och `401` returneras om headern är felaktigt formaterad eller okänd. Ett fristående `GET /v1/models` utan headern returnerar däremot den publika katalogen.
 
 ## Agora {#agora}
 
@@ -39,37 +46,36 @@ X-API-Key: sk_live_...
 
 Skicka hemligheten direkt som headervärde, utan ett `Bearer`-schema. Om `X-API-Key` saknas eller är tom returneras `401` med `error.code: "missing_api_key"`, även om en Authorization-header finns.
 
-## Felsök autentisering {#troubleshoot-authentication}
+## Felsöka autentisering {#troubleshoot-authentication}
 
 Använd det stabila `error.code` för att välja nästa steg:
 
-| `error.code` | HTTP | Vad du ska kontrollera |
+| `error.code` | HTTP | Vad du bör kontrollera |
 | --- | --- | --- |
-| `missing_authorization` | 401 | En Bearer-header saknas eller är felaktigt formaterad. Kontrollera att förfrågan faktiskt skickar `Authorization: Bearer` följt av hela hemligheten, inte den korta identifieraren från instrumentpanelen eller en platshållare. Nyckeln har inte slagits upp. |
-| `missing_api_key` | 401 | Ett Agora-anrop saknar ett värde för `X-API-Key`. Skicka hela hemligheten i den headern. |
-| `api_key.unknown` | 401 | Den angivna API-nyckeln matchade ingen nyckel. Kontrollera den sparade fullständiga hemligheten och vilken header den här endpointen kräver. |
+| `missing_authorization` | 401 | En Bearer-header saknas eller är felaktigt formaterad. Kontrollera att anropet faktiskt skickar `Authorization: Bearer` följt av hela hemligheten, inte den korta identifieraren från instrumentpanelen eller en platshållare. Nyckeln har inte slagits upp. |
+| `missing_api_key` | 401 | Ett Agora-anrop saknar värde för `X-API-Key`. Skicka hela hemligheten i den headern. |
+| `api_key.unknown` | 401 | Den angivna API-nyckeln matchade ingen nyckel. Kontrollera den sparade fullständiga hemligheten och vilken header endpointen kräver. |
 | `api_key.revoked` | 401 | Nyckeln har återkallats. Använd en aktiv nyckel. |
-| `api_key.expired` | 401 | Nyckeln har upphört att gälla. Använd en nyckel som inte har upphört att gälla. |
+| `api_key.expired` | 401 | Nyckeln har gått ut. Använd en nyckel som inte har gått ut. |
 | `api_key.environment` | 401 | Nyckeln tillhör en annan miljö än värden. Använd en nyckel från `app.protoface.com` med `api.protoface.com`. |
 | `org.suspended` | 403 | Kontot är avstängt. |
 | `api_key.scope_required` | 403 | Nyckeln är giltig men saknar det behörighetsomfång som krävs för anropet. Se [Behörighetsomfång](#scopes). |
 
-Att rotera nycklar löser inte `missing_authorization` om förfrågan fortfarande skickar en saknad eller felaktigt formaterad header. Kontrollera den utgående förfrågan i processen som gör anropet, inklusive om en proxy eller omdirigering tar bort headern. Granska den lokalt med hemligheten maskerad; dela inte hemligheten eller en omaskerad förfrågan med supporten. Inkludera `request_id` om du behöver hjälp.
+Att rotera nycklar löser inte `missing_authorization` om anropet fortfarande skickar en header som saknas eller är felaktigt formaterad. Kontrollera det utgående anropet i processen som gör anropet, bland annat om en proxy eller omdirigering tar bort headern. Granska det lokalt med hemligheten maskerad; dela inte hemligheten eller ett omaskerat anrop med supporten. Ta med `request_id` om du behöver hjälp.
 
 [Autentiseringskoder](/sv/reference/errors#authentication-codes) listar de exakta villkoren för parsning. `error.message` ger läsbar kontext, men formuleringen kan ändras.
 
 ## Behörighetsomfång {#scopes}
 
-En nyckel är antingen obegränsad, med åtkomst till hela API:et, eller begränsad till namngivna behörighetsomfång. Mediegenerering kräver båda omfången nedan, eftersom det är separata behörigheter att skapa en körning och läsa dess resultat.
+En nyckel är antingen obegränsad och ger åtkomst till hela API:et, eller begränsad till angivna behörighetsomfång. Mediegenerering använder båda omfången nedan. LLM-inferens använder `runs:write`; autentiserad upptäckt av LLM-modeller, tokenräkning och LLM-användning använder `runs:read`.
 
-| Omfång | Åtkomst |
+| Behörighetsomfång | Åtkomst |
 | --- | --- |
-| `runs:write` | Skapa och avbryta körningar |
-| `runs:read` | Lista körningar, kontrollera status och hämta resultat |
+| `runs:write` | Skapa och avbryta mediekörningar; generera LLM-svar |
+| `runs:read` | Lista mediekörningar, läsa av status och hämta resultat; läsa LLM-modeller och användning samt räkna token |
 
-En giltig nyckel utan det behörighetsomfång som krävs returnerar `403` med `error.code: "api_key.scope_required"`.
+En giltig nyckel utan det behörighetsomfång som krävs returnerar `403` med `error.code: "api_key.scope_required"` för Media API eller `error.code: "permission_denied"` för LLM API.
 
 ## Webbläsare och inbäddningar
 
-Förvara API-nycklar på serversidan. Allt som skickas till en webbläsare går att läsa.
-[Inbäddningar](/sv/guides/embeds) gör att en besökare kan nå en avatar direkt med ett offentligt inbäddnings-ID (`emb_...`) som inte ger åtkomst till något konto.
+Förvara API-nycklar på serversidan. Allt som skickas till en webbläsare går att läsa. [Inbäddningar](/sv/guides/embeds) ger en besökare direkt åtkomst till en avatar via ett publikt inbäddnings-ID (`emb_...`) som inte ger åtkomst till något konto.

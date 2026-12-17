@@ -1,34 +1,43 @@
 ---
 title: "Efterlevnad"
-description: "Kontroller för lagring och radering av data i företagskonton."
+description: "Datalagring för LLM, kontroller för radering av företagsmedia och sekretess för Realtime-ljud."
 ---
 
-<Info>
-  Allt på den här sidan gäller endast företagskonton.
-</Info>
+## Media API
 
-## Anpassad datalagring
+Kontroller för medielagring och radering är tillgängliga för företagskonton.
 
-Öppna **Settings → Enterprise** i kontrollpanelen och ange **Data retention
-period (days)**. Detta styr hur många dagar data från modellkörningar sparas
-för nya API-körningar. Rensa värdet för att stänga av automatisk radering.
+### Anpassad datalagring
 
-### Realtime
+Öppna **Settings → Enterprise** på instrumentpanelen och ange **Data retention
+period (days)**. Detta styr hur många dagar data från modellkörningar
+lagras för nya mediekörningar. Rensa värdet för att stänga av automatisk radering.
 
-Dessa inställningar för lagring av data från modellkörningar gäller inte Realtime API.
-
-## Nollagring av data
+### Radering av körningsinnehåll
 
 Med [Deletion API](/api-reference/runs/delete-a-runs-content)
-kan du radera en körnings promptar, innehåll i begäran och genererade resurser.
+kan du radera en körnings promptar, begäransinnehåll och genererade resurser.
 Hämta de utdata du behöver och begär sedan radering så snart genereringen
-är klar, för att minimera lagringen av innehåll från modellkörningar. Kontrollera
-raderingskvittot för att bekräfta att raderingen är slutförd. Indataresurser
-som lagras eller delas separat kan behöva raderas separat.
+är klar för att minimera lagringen av innehåll från modellkörningar. Kontrollera
+raderingskvittot för att bekräfta att raderingen är klar. Indataresurser som
+lagras separat eller delas kan behöva raderas separat.
 
 Faktureringsuppgifter och granskningsposter för radering finns kvar efter att körningsinnehåll har raderats.
 
-### Realtime
+## LLM API
 
-Konversationer som integreras med vårt Realtime API sparar inte kundljud
+LLM-promptar och svar lagras inte. Detta gäller alla konton
+och Chat Completions, Responses och Messages. Spara konversationshistoriken
+hos klienten. Svar är tillståndslösa; skicka hela indata vid
+varje tur och använd `store: false`.
+
+Tokenantal, kostnader, begärande-ID:n och tidsuppgifter lagras för fakturering och
+användningsrapportering. [LLM Quickstart](/sv/guides/llm-inference) beskriver förfrågningar,
+och [Usage](/sv/guides/usage#llm-usage) beskriver vilka metadata som registreras.
+
+## Realtime
+
+Kontroller för lagring av anrop till mediemodeller gäller inte för Realtime API.
+
+Konversationer som är integrerade med vårt Realtime API lagrar inte kundljud
 och använder inte kundljud för träning.

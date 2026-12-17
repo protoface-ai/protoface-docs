@@ -1,7 +1,7 @@
 ---
 title: "Avvio rapido di Realtime"
-sidebarTitle: "Avvio rapido"
-description: "Aggiungi un avatar live a un agente LiveKit."
+sidebarTitle: "Avvio rapido di Realtime"
+description: "Aggiungi un avatar dal vivo a un agente LiveKit."
 ---
 
 <div
@@ -20,11 +20,11 @@ description: "Aggiungi un avatar live a un agente LiveKit."
   />
 </div>
 
-Protoface Realtime trasforma l'audio di un agente in video live con avatar. Questo
-esempio usa Gemini Live; lo stesso flusso dell'avatar si applica agli agenti creati
-con componenti STT, LLM e TTS separati. Per altri esempi da clonare ed eseguire,
-consulta il
-[repository quickstart](https://github.com/protoface-ai/protoface-quickstart).
+Protoface Realtime trasforma l'audio di un agente in video avatar dal vivo. Questo
+esempio usa Gemini Live; lo stesso flusso avatar si applica agli agenti creati
+con componenti STT, LLM e TTS separati. Per altri esempi che puoi clonare ed
+eseguire, consulta il
+[repository di avvio rapido](https://github.com/protoface-ai/protoface-quickstart).
 
 ## Prerequisiti
 
@@ -43,7 +43,7 @@ source .venv/bin/activate
 pip install livekit-plugins-protoface livekit-plugins-google python-dotenv
 ```
 
-## 2. Impostare le variabili d'ambiente
+## 2. Impostazione delle variabili di ambiente
 
 Crea un file `.env`:
 
@@ -58,7 +58,7 @@ PROTOFACE_AVATAR_ID="av_stock_001"
 GOOGLE_API_KEY="..."
 ```
 
-## 3. Aggiungere l'avatar
+## 3. Aggiunta dell'avatar
 
 Crea `agent.py`:
 
@@ -115,7 +115,7 @@ if __name__ == "__main__":
     cli.run_app(server)
 ```
 
-## 4. Eseguire l'agente
+## 4. Esecuzione dell'agente
 
 ```bash
 python agent.py start
@@ -127,21 +127,21 @@ al tuo progetto LiveKit, entra nella stanza e parla con l'agente.
 ## Risultato previsto
 
 - Un partecipante `protoface-avatar-agent` entra nella stessa stanza LiveKit.
-- L'avatar trasmette audio e video.
-- `avatar.session_id` contiene l'ID `sess_...`, che passa per gli stati
+- L'avatar pubblica audio e video.
+- `avatar.session_id` contiene l'ID `sess_...`, che passa attraverso gli stati
   `queued`, `starting` e `running` prima del primo fotogramma.
-- La sessione termina quando l'agente si arresta o quando viene chiamato `await avatar.aclose()`.
+- La sessione termina quando si arresta l'agente o con `await avatar.aclose()`.
 
 ## Risoluzione dei problemi
 
 | Sintomo | Verifica |
 | --- | --- |
-| `Protoface API key is required` | Imposta `PROTOFACE_API_KEY` o passa `api_key` a `AvatarSession`. |
-| `livekit_url, livekit_api_key, and livekit_api_secret must be set` | Imposta le tre variabili `LIVEKIT_*` o passale a `avatar.start(...)`. |
+| `Protoface API key is required` | Imposta `PROTOFACE_API_KEY` oppure passa `api_key` a `AvatarSession`. |
+| `livekit_url, livekit_api_key, and livekit_api_secret must be set` | Imposta le tre variabili `LIVEKIT_*` oppure passale a `avatar.start(...)`. |
 | Non compare alcun partecipante avatar | Verifica che l'agente si sia connesso alla stessa stanza LiveKit di Playground. |
-| L'avatar entra ma resta in silenzio | Verifica che l'agente possa generare parlato e che il partecipante avatar sia entrato nella stessa stanza. |
+| L'avatar entra ma non emette audio | Verifica che l'agente possa generare parlato e che il partecipante avatar sia entrato nella stessa stanza. |
 
 [LiveKit Agents](/it/guides/livekit-agents) illustra le opzioni del plugin, il
 ciclo di vita della sessione e gli endpoint REST sottostanti.
-[Avatars](/it/guides/avatars) mostra come sostituire l'avatar predefinito con
-uno personalizzato.
+[Avatars](/it/guides/avatars) spiega come sostituire l'avatar predefinito con
+il tuo.

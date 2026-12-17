@@ -1,14 +1,14 @@
 ---
 title: "Avatarlar"
-sidebarTitle: "Genel bakış"
-description: "Gerçek zamanlı oturumlarda avatar oluşturun, listeleyin ve kullanın."
+sidebarTitle: "Genel Bakış"
+description: "Gerçek zamanlı oturumlarda avatar oluşturmayı, listelemeyi ve kullanmayı öğrenin."
 ---
 
-Her gerçek zamanlı oturumda bir avatar çalışır. Oturum oluşturmayı ve medya yönlendirmesini doğrularken stok avatar `av_stock_001` ile başlayın; ardından kontrol panelinden veya API üzerinden oluşturduğunuz özel bir avatara geçin.
+Her gerçek zamanlı oturumda bir avatar kullanılır. Önce oturum oluşturmayı ve medya yönlendirmesini doğrularken stok avatar `av_stock_001` ile başlayın, ardından kontrol panelinden veya API üzerinden oluşturduğunuz özel bir avatara geçin.
 
-Oluşturma işlemi eşzamansızdır. PNG veya JPEG portre yüklersiniz ve oturumun avatarı kabul etmesi için avatarın `status: "ready"` durumuna ulaşması gerekir. Oluşturma işleminin başarılı olduğu ve başarısız olduğu portre örnekleri için [Kaynak görseller](/tr/guides/avatar-source-images) sayfasına bakın.
+Avatar oluşturma işlemi eşzamansızdır. PNG veya JPEG portresi yüklersiniz; oturumda kullanılabilmesi için avatarın `status: "ready"` durumuna ulaşması gerekir. Oluşturma işlemi başarılı olan ve başarısız olan portre örnekleri için [Kaynak görseller](/tr/guides/avatar-source-images) sayfasına bakın.
 
-## Avatar oluşturma {#create-an-avatar}
+## Avatar Oluşturun {#create-an-avatar}
 
 ```bash
 curl -X POST https://api.protoface.com/v1/avatars \
@@ -17,16 +17,16 @@ curl -X POST https://api.protoface.com/v1/avatars \
   -F "name=Demo Avatar"
 ```
 
-Portrede net biçimde görünen, öne bakan tek bir yüz veya yüz benzeri bir özne bulunmalıdır. Yoğun örtülmeden, aşırı kırpmadan, sert ışıktan ve birden fazla yüzden kaçının. Oluşturma işlemi `"failed"` durumuna gelirse neden `failure_reason` alanında belirtilir.
+Portrede, öne bakan ve net biçimde görülebilen tek bir yüz ya da yüz benzeri özne bulunmalıdır. Yüzün büyük ölçüde kapandığı görüntülerden, aşırı kırpmadan, sert ışıktan ve birden fazla yüzden kaçının. Oluşturma işlemi `"failed"` durumuna ulaşırsa neden `failure_reason` alanında belirtilir.
 
-## Avatarları listeleme
+## Avatarları Listeleyin
 
 ```bash
 curl https://api.protoface.com/v1/avatars \
   -H "Authorization: Bearer $PROTOFACE_API_KEY"
 ```
 
-## Avatarı getirme
+## Avatarı Getirin
 
 ```bash
 curl https://api.protoface.com/v1/avatars/av_... \
@@ -35,9 +35,9 @@ curl https://api.protoface.com/v1/avatars/av_... \
 
 `status` değeri `ready` veya `failed` olana kadar bu uç noktayı sorgulayın.
 
-## Avatar kullanma
+## Avatar Kullanın
 
-Hazır bir avatarın kimliğini LiveKit eklentisine iletin:
+Hazır bir avatarın kimliğini LiveKit eklentisine aktarın:
 
 ```python
 from livekit.plugins import protoface
@@ -45,12 +45,12 @@ from livekit.plugins import protoface
 avatar = protoface.AvatarSession(avatar_id="av_stock_001")
 ```
 
-Avatar, agent oturumundan önce başlar. Çalışmaya başladıktan sonra `avatar.session_id`, Protoface `sess_...` kimliğini içerir; `GET /v1/sessions/{id}` ise `status` ve `usage` bilgilerini döndürür. Oturumu `await avatar.aclose()` veya `POST /v1/sessions/{id}/end` ile sonlandırın.
-[LiveKit Agents](/tr/guides/livekit-agents) eklentiyi tüm ayrıntılarıyla açıklar.
+Avatar, aracı oturumu başlamadan önce başlar. Çalışmaya başladıktan sonra `avatar.session_id`, Protoface `sess_...` kimliğini içerir; `GET /v1/sessions/{id}` ise `status` ve `usage` değerlerini döndürür. Oturumu `await avatar.aclose()` veya `POST /v1/sessions/{id}/end` ile sonlandırın.
+[Eklentiyle ilgili tüm ayrıntılar için LiveKit Agents](/tr/guides/livekit-agents) sayfasına bakın.
 
-Eklenti olmadan avatar kimliğini `POST /v1/sessions` isteğine `avatar_id` olarak ekleyin. İstek biçimi için [API Referansı](/api-reference) sayfasına bakın.
+Eklenti kullanmıyorsanız avatar kimliğini `POST /v1/sessions` isteğine `avatar_id` olarak ekleyin. İstek yapısı [API Referansı](/api-reference) sayfasında açıklanmıştır.
 
-## Avatar silme
+## Avatarı Silin
 
 ```bash
 curl -X DELETE https://api.protoface.com/v1/avatars/av_... \

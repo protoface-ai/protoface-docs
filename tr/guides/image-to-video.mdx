@@ -1,9 +1,9 @@
 ---
-title: "Bir görüntüyü canlandırma"
+title: "Bir Görüntüyü Canlandırma"
 description: "Oluşturulan bir klibin açılış karesi olarak sabit bir görüntü kullanın."
 ---
 
-Bir video modeli, sağladığınız sabit bir görüntüyle başlayabilir. Görüntüyü, modelin açılış karesi için kullandığı alana herkese açık bir URL, bir veri URI'si veya `asset_...` kimliği olarak ekleyin. Aşağıdaki örnekte MiniMax H3 bu alanı `first_frame` olarak adlandırır.
+Bir video modeli, sağladığınız sabit bir görüntüyle başlayabilir. Görüntüyü, modelin açılış karesi için kullandığı alana herkese açık bir URL, veri URI'si veya `asset_...` kimliği olarak ekleyin. Aşağıdaki örnekte MiniMax H3 bu alanı `first_frame` olarak adlandırır.
 
 ```bash
 curl -X POST https://api.protoface.com/v1/run/minimax/minimax-h3 \
@@ -20,8 +20,8 @@ curl -X POST https://api.protoface.com/v1/run/minimax/minimax-h3 \
 
 Çalıştırma tamamlandığında klip `video.url` alanında bulunur.
 
-[Bir görüntü oluşturma](/tr/guides/generate-image) kılavuzundaki sabit bir görüntünün, ilgili çalıştırmanın `outputs` alanında zaten bir `asset_id` değeri vardır. Dosyayı indirmek yerine bu değeri doğrudan sonraki çalıştırmaya aktarın.
+[Bir görüntü oluşturma](/tr/guides/generate-image) kılavuzundan alınan sabit görüntünün, o çalıştırmanın `outputs` alanında zaten bir `asset_id` değeri vardır. Dosyayı indirmek yerine bu değeri doğrudan sonraki çalıştırmaya aktarın.
 
-Modeller, hangi girdilerin birlikte kullanılabileceğini sınırlar. MiniMax H3'te `last_frame`, `first_frame` gerektirir; tek başına gönderildiğinde `error.code: "run.input_role_dependency"` hatası döner. Bu karelerden hiçbiri `reference`, `reference_video` veya `audio` ile birlikte kullanılamaz; bunları birlikte göndermek `error.code: "run.input_role_conflict"` hatası döndürür.
+Modeller, hangi girdilerin birlikte kullanılabileceğini kısıtlar. MiniMax H3'te `last_frame`, `first_frame` gerektirir; bu alanı tek başına göndermek `error.code: "run.input_role_dependency"` hatasına yol açar. Bu iki kare `reference`, `reference_video` veya `audio` ile birlikte kullanılamaz; bunları birlikte göndermek `error.code: "run.input_role_conflict"` hatasına yol açar.
 
-Birçok model, canlandırmayı ayrı bir işlem olan `video.animate` olarak sunar. Bu işlem sabit görüntüyü `image` alanında alır ve `operation` gerektirir. Kullandığınız model için [katalog girdisini](/tr/guides/models#operations) inceleyin.
+Birçok model, canlandırmayı ayrı bir işlem olarak sunar: `video.animate`. Bu işlem, sabit görüntüyü `image` alanında alır ve `operation` gerektirir. Çağırdığınız model için [katalog girdisini](/tr/guides/models#operations) kontrol edin.

@@ -1,12 +1,14 @@
 ---
 title: "错误"
-description: "了解错误响应结构、稳定错误代码及请求重试行为。"
+description: "了解错误响应格式、稳定错误代码及重试行为。"
 ---
 
-请求失败时会返回一个 `error` 对象。HTTP 状态码和
-`error.code` 保持稳定。`error.message` 面向用户，可能随时调整措辞。
+请求失败时会返回单个 `error` 对象。HTTP 状态码和
+`error.code` 保持稳定。`error.message` 供人阅读，可能随时调整措辞。
 
-## 错误响应结构
+Media Inference 和 Realtime 使用以下错误格式。LLM API 使用所选协议对应的错误格式；请参阅 [LLM 错误代码](#llm-error-codes)。
+
+## 错误格式
 
 ```json
 {
@@ -22,91 +24,110 @@ description: "了解错误响应结构、稳定错误代码及请求重试行为
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
-| `type` | 字符串 | 稳定的类别。与 HTTP 状态码并非总是一一对应。 |
-| `code` | 字符串 | 稳定的子代码（`lower_snake_case` 或点分格式）。 |
-| `message` | 字符串 | 面向用户，可能变更。 |
-| `param` | 字符串或 null | 出错字段，以点路径表示。 |
-| `request_id` | 字符串 | `req_...`。也会出现在 `X-Request-Id` 中。联系支持时请附上此值。 |
+| `type` | string | 稳定的类别，与 HTTP 状态码并非总是一一对应。 |
+| `code` | string | 稳定的子代码（`lower_snake_case` 或点分格式）。 |
+| `message` | string | 供人阅读，可能会变化。 |
+| `param` | string 或 null | 出错字段，以点路径表示。 |
+| `request_id` | string | `req_...`。也会出现在 `X-Request-Id` 中。联系支持团队时请提供此值。 |
 
 ## 错误类型
 
-| HTTP | `error.type` | 发生场景 |
+| HTTP | `error.type` | 发生时机 |
 | --- | --- | --- |
-| 400 | `invalid_request` | JSON 格式错误，或字段缺失、无效 |
-| 401 | `authentication` | 认证标头缺失或格式错误，或 API 密钥被拒；参见[认证代码](#authentication-codes) |
-| 402 | `quota_exceeded` | 积分不足，或积分限制操作的账单未激活 |
+| 400 | `invalid_request` | JSON 格式错误、字段缺失或字段无效 |
+| 401 | `authentication` | 缺少或格式错误的身份验证标头，或 API 密钥被拒绝；请参阅[身份验证代码](#authentication-codes) |
+| 402 | `quota_exceeded` | 积分不足，或需要积分的操作因账单状态未激活而无法执行 |
 | 403 | `permission` | 账户已暂停，或此密钥无权访问该资源 |
-| 404 | `not_found` | 资源不存在，或此密钥无权查看 |
-| 409 | `conflict` | 同一 `Idempotency-Key` 对应的请求正文已更改，或发生状态冲突 |
+| 404 | `not_found` | 资源不存在，或此密钥无权查看该资源 |
+| 409 | `conflict` | 相同的 `Idempotency-Key` 搭配了不同请求体，或发生状态冲突 |
 | 422 | `unprocessable` | 格式有效，但语义无效 |
-| 429 | `rate_limit` | 单个密钥的速率限制 |
-| 429 | `quota_exceeded` | 组织级并发或用量配额 |
+| 429 | `rate_limit` | 超出单个密钥的速率限制 |
+| 429 | `quota_exceeded` | 超出组织级并发数或使用量配额 |
 | 500 | `internal` | 意外的服务器错误 |
-| 503 | `service_unavailable` | 无可用容量，或正在维护 |
+| 503 | `service_unavailable` | 容量不足或正在维护 |
 
-两种错误都使用 HTTP `429`，但需要采取相反的处理方式。`rate_limit` 表示请求过于频繁，应暂停后重试。`quota_exceeded` 表示配额已满，暂停请求也无济于事，必须等正在运行的任务完成。
+两种失败都会返回 HTTP `429`，但需要采取相反的处理方式。`rate_limit` 表示请求过于频繁，应退避后重试。`quota_exceeded` 表示某项上限已满；在已有任务完成前，退避也无济于事。
 
-## 认证代码 {#authentication-codes}
+## 身份验证代码 {#authentication-codes}
 
 这些代码用于区分 Bearer 标头解析失败、密钥查找失败和权限错误：
 
-| `error.code` | HTTP | 发生场景 |
+| `error.code` | HTTP | 发生时机 |
 | --- | --- | --- |
 | `missing_authorization` | 401 | 对于 Bearer 端点：Authorization 标头缺失、认证方案不是 `Bearer`（不区分大小写）、令牌不以 `sk_live_` 开头，或该前缀后不足 16 个字符。系统尚未查找密钥。 |
-| `missing_api_key` | 401 | Agora 端点的 `X-API-Key` 标头缺失或为空。 |
+| `missing_api_key` | 401 | Agora 端点上的 `X-API-Key` 标头缺失或为空。 |
 | `api_key.unknown` | 401 | 提供的 API 密钥与任何密钥都不匹配。 |
 | `api_key.revoked` | 401 | 密钥已撤销。 |
 | `api_key.expired` | 401 | 密钥已过期。 |
-| `api_key.environment` | 401 | 密钥绑定的环境与此主机不同。 |
+| `api_key.environment` | 401 | 密钥绑定的环境与当前主机不同。 |
 | `org.suspended` | 403 | 账户已暂停。 |
 | `api_key.scope_required` | 403 | 密钥有效，但缺少此调用所需的作用域。 |
 
-`missing_authorization` 表示标头解析失败，而非账户激活错误。消息会说明预期的标头格式：
-`Authorization: Bearer sk_live_…`。请根据 `error.code` 编写分支逻辑；
-消息只提供可读的上下文，不是稳定契约。
+`missing_authorization` 表示标头解析失败，而非账户激活错误。其消息会说明预期的标头格式：`Authorization: Bearer sk_live_…`。请始终根据 `error.code` 分支处理；消息仅提供易读的上下文，并非稳定契约。
 
-对于 Bearer 端点，简短的控制面板标识符（`sk_live_` 加末尾四个字符）无法通过解析。Agora 会直接查找 `X-API-Key` 的值；无法识别的值（包括简短标识符）会返回 `api_key.unknown`。请使用创建时仅显示一次的完整密钥。
-有关如何在不泄露密钥的情况下检查发出的标头，请参阅[认证](/zh/guides/authentication#troubleshoot-authentication)。
+对于 Bearer 端点，简短的控制面板标识符（`sk_live_` 加末尾四个字符）无法通过解析。Agora 会直接查找 `X-API-Key` 的值；无法识别的值（包括简短标识符）会返回 `api_key.unknown`。请使用创建时仅显示一次的完整密钥。有关如何检查传出的标头而不暴露密钥，请参阅[身份验证](/zh/guides/authentication#troubleshoot-authentication)。
 
-## 推理错误代码
+## Media Inference 错误代码
 
-| `error.code` | 发生场景 |
+| `error.code` | 发生时机 |
 | --- | --- |
 | `run.operation_required` | 模型支持多种操作，但未设置 `operation` |
 | `run.operation_unsupported` | 此模型不支持该操作 |
-| `model.not_available` | 模型缺失或当前不接受运行请求 |
-| `run.parameter_invalid` | 某个字段不符合模型契约 |
-| `run.field_unsupported` | 模型的架构未定义此字段 |
+| `model.not_available` | 模型不存在或不接受运行请求 |
+| `run.parameter_invalid` | 某个字段不符合模型的约定 |
+| `run.field_unsupported` | 模型的架构未定义该字段 |
 | `run.concurrency_exceeded` | 排队中或运行中的任务过多 |
-| `run.rate_limited` | 此密钥发出的运行请求过多 |
-| `insufficient_credit_balance` | 预留运行任务所需的积分不足（`402`） |
-| `run.not_cancelable` | 运行任务已完成，无法取消 |
+| `run.rate_limited` | 此密钥的运行请求过多 |
+| `insufficient_credit_balance` | 预留运行所需积分不足（`402`） |
+| `run.not_cancelable` | 运行已完成后才尝试取消 |
 | `run.metadata_reserved` | `metadata` 使用了 `protoface_` 键 |
-| `run.input_role_dependency` | 某个字段依赖未提供的另一个字段 |
-| `run.input_role_conflict` | 此模型不允许同时使用这两个字段 |
-| `asset.not_available` | `asset_...` 输入缺失、已删除或属于其他组织 |
+| `run.input_role_dependency` | 某个字段依赖另一个未提供的字段 |
+| `run.input_role_conflict` | 此模型不允许同时使用两个字段 |
+| `asset.not_available` | `asset_...` 输入缺失、已删除或归属其他组织 |
 | `run.input_url_unreachable` | 无法获取输入 URL |
 
-角色检查之前会先解析输入，因此无效资产错误会优先于不允许的字段组合错误。`param` 使用点路径指向出错输入；对于数组，例如 `reference.0`。
+系统会先解析输入，再检查角色，因此无效资源会优先于不合法的字段组合报错。`param` 指向出错输入的点路径；数组字段示例为 `reference.0`。
 
-如果生成任务在收到 `202` 后失败，错误会记录在运行任务上，此时 `status` 为 `failed`，且 `GET /v1/runs/{id}` 会返回 `error`。
-`/status` 会正常响应并描述失败的运行任务，而不是返回第二个 HTTP 错误。
+如果生成在 `202` 之后失败，失败信息会记录在运行任务上：其 `status` 为 `failed`，且 `GET /v1/runs/{id}` 中会包含 `error`。`/status` 会正常返回失败任务的状态说明，而不是再次返回 HTTP 错误。
+
+## LLM 错误代码 {#llm-error-codes}
+
+`llm.protoface.com` 上的 LLM API 对 Chat Completions 和 Responses 使用 OpenAI 风格的错误格式，对 Messages 使用 Anthropic 风格的错误格式。请根据 HTTP 状态码和 `error.code` 分支处理。
+
+| HTTP | `error.code` | 后续操作 |
+| --- | --- | --- |
+| 400 | `invalid_request` / `invalid_messages` | 修正请求体 |
+| 400 | `context_length_exceeded` / `max_output_tokens_exceeded` | 确保输入和输出均不超出模型的令牌限制 |
+| 400 | `unsupported_feature` | 选择支持所请求功能的模型 |
+| 400 | `data_retention_not_supported` | 使用 `store: false`，并由客户端管理对话历史 |
+| 401 | `invalid_api_key` | 使用控制面板中的完整有效 API 密钥 |
+| 402 | `billing.api_payment_required` | 充值积分或支付付费套餐费用 |
+| 402 | `insufficient_quota` | 添加积分或降低请求的输出上限 |
+| 403 | `permission_denied` | 添加所需的密钥作用域 |
+| 404 | `model_not_found` | 使用 LLM 目录中的模型 ID |
+| 429 | `org_rate_limit_exceeded` | 降低请求速率并退避 |
+| 429 | `org_concurrency_exceeded` | 等待活动请求完成 |
+| 429 | `rate_limit_exceeded` | 退避；模型有可用容量时再重试 |
+| 503 | `auth_unavailable` / `billing_unavailable` | 退避后重试 |
+| 503 | `no_eligible_backend` / `no_healthy_cluster` | 退避；模型有可用容量时再重试 |
+
+响应可能包含 `Retry-After`；如有，请按其指示等待。流开始后若发生失败，错误会通过流传递，随后流会关闭。请保留已收到的部分输出，并在发起下一次请求前处理错误。响应中断仍可能产生令牌费用。成功的推理响应会在 `X-Request-Id` 标头中包含请求 ID，供联系支持团队时使用。
 
 ## 会话错误代码
 
-| `error.code` | 发生场景 |
+| `error.code` | 发生时机 |
 | --- | --- |
-| `concurrent_sessions` | 当前套餐的运行中会话过多（`429`） |
+| `concurrent_sessions` | 当前套餐允许的运行中会话数已满（`429`） |
 | `session_start_rate_limited` | 会话启动过于频繁（`429`） |
-| `avatar.not_found` | 此账户中不存在该虚拟形象 |
+| `avatar.not_found` | 此账户下不存在该 avatar |
 
 ## 速率限制与重试
 
-`429` 和 `503` 响应可能包含以秒为单位的 `Retry-After`。请等待指定时间后再重试。过快提交运行任务会返回 `run.rate_limited`，过快启动会话会返回 `session_start_rate_limited`。活跃运行任务完成后，已满的配额上限会释放，可通过 `/status` 跟踪。请在该处监控排队中的运行任务，不要重复提交。更改请求正文后重试时，必须使用新的 `Idempotency-Key`。
+`429` 和 `503` 响应可能会在 `Retry-After` 中提供等待秒数。重试前请先等待相应时长。过快提交运行请求会返回 `run.rate_limited`，过快启动会话会返回 `session_start_rate_limited`。活动运行任务完成后，已满的上限会释放；可通过 `/status` 查看运行状态。请在那里监控排队中的任务，而不是重新提交。请求体发生变化时，重试必须使用新的 `Idempotency-Key`。
 
 ## 配额耗尽
 
-`error.code` 会指出耗尽的资源。积分不足时返回 `402` 和 `insufficient_credit_balance`。并发会话等运行时上限耗尽时返回 `429`。
+`error.code` 会指出耗尽的资源。积分不足会返回 `402` 和 `insufficient_credit_balance`。并发会话数等运行时上限耗尽会返回 `429`。
 
 ```json
 {
@@ -120,8 +141,8 @@ description: "了解错误响应结构、稳定错误代码及请求重试行为
 }
 ```
 
-## 服务事件
+## 事故
 
-当前服务事件会发布在
-[status.protoface.com](https://status.protoface.com)。如果请求意外失败，但该页面没有列出相关事件，请联系
-[支持团队](https://protoface.discourse.group/)，并提供错误响应中的 `request_id`。
+当前事故会发布在
+[status.protoface.com](https://status.protoface.com)。如果请求意外失败，且该页面没有列出相关信息，请通过
+[support](https://protoface.discourse.group/) 联系支持团队，并提供错误响应中的 `request_id`。
