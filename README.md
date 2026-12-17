@@ -4,11 +4,15 @@ The Protoface docs are live here: [docs.protoface.com](https://docs.protoface.co
 
 ## About Protoface
 
-Protoface is a cost-effective generative media inference platform, running frontier models for video, images, speech, music, 3D assets, and realtime avatars behind a single API key. Now with the cheapest [Seedance 2.5 API](https://docs.protoface.com/guides/generate-video), alongside [MiniMax H3](https://docs.protoface.com/guides/model-inference) and more. Read the docs (published from this repo) to find out more!
+Protoface provides low-cost APIs for frontier LLMs, generative media, and realtime avatars. Power coding agents, generate video, images, audio, and 3D assets, or add a live avatar to your voice agent—all with one API key. Pay as you go, with no required subscription.
 
-Get a **free** API key at [protoface.com](https://protoface.com/?utm_source=github&utm_medium=referral&utm_campaign=github_docs&utm_content=protoface-docs).
+Create a key in the [Developer dashboard](https://app.protoface.com/api-keys), then choose a quickstart:
 
-Want to get started quickly? Check out the [Quickstart Repo](https://github.com/protoface-ai/protoface-quickstart), which has examples you can easily clone and run in under 5 minutes.
+- [Media Quickstart](https://docs.protoface.com/guides/model-inference): generate video, images, audio, and 3D assets.
+- [LLM Quickstart](https://docs.protoface.com/guides/llm-inference): generate text, stream responses, and connect coding agents.
+- [Realtime Quickstart](https://docs.protoface.com/quickstart): add a live avatar to a voice agent.
+
+The [Quickstarts repo](https://github.com/protoface-ai/protoface-quickstart) links the SDKs, plugins, and integration examples.
 
 ## For Docs Developers
 
@@ -21,9 +25,9 @@ mint dev
 
 ## API Reference
 
-The API reference is generated from `openapi.json`.
+The media, Realtime, and account API reference is generated from `openapi.json`. The LLM API reference uses `llm-openapi.json`, which describes the separate `llm.protoface.com` host.
 
-## Supported models table
+## Supported Models Table
 
 The Models page includes a generated inference model table. Refresh it from
 the live catalog with an API key supplied through the environment:
@@ -60,14 +64,14 @@ On every push to `master` (or manual `workflow_dispatch`), `.github/workflows/de
 4. Assembles the full multilingual Mintlify site (`en` as default at `/` + 18 target locales + deterministically localized `snippets/{lang}/supported-models.mdx`) via `node scripts/build-mintlify-deploy.mjs`.
 5. Validates the assembled site with `npx mint@latest validate` and `npx mint@latest broken-links` before pushing to the `mintlify-deploy` branch.
 
-### One-time setup
+### One-Time Setup
 
 1. Add the `OPENAI_API_KEY` repository secret in GitHub: **Settings → Secrets and variables → Actions → Repository secrets → New repository secret**.
 2. Merge to `master` (or run **Actions → Deploy Localized Docs → Run workflow**) once so the workflow creates the `mintlify-deploy` branch.
 3. In the Mintlify Dashboard (**Settings → Project → Git Settings**, `https://app.mintlify.com/settings/project/git-settings`), switch the deployment branch to `mintlify-deploy`.
 4. Optionally enable **Auto-route by language** in **Settings → Project → Site** (`https://app.mintlify.com/settings/project/site`).
 
-### Local localization usage
+### Local Localization Usage
 
 ```sh
 # Dry-run plan (0 API calls)

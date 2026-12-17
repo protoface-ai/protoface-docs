@@ -1,11 +1,11 @@
 ---
-title: "Models"
-description: "Fields, operations, and request schemas for every model."
+title: "Media Models"
+description: "Discover media models, pricing, operations, and request schemas for video, images, audio, and 3D generation."
 ---
 
 import SupportedModels from '/snippets/supported-models.mdx';
 
-`GET /v1/models` is the live contract for every model: operations,
+`GET https://api.protoface.com/v1/models` is the live contract for media models: operations,
 request schemas, accepted and returned media, pricing, and availability.
 It changes as models are added and retired, so read it at runtime rather
 than pinning a fixed list. A model's `id` is `publisher/model`, which is
@@ -18,7 +18,11 @@ conditional requests (`304 Not Modified`). Passing an
 `Authorization: Bearer $PROTOFACE_API_KEY` header to `/v1/models` is
 optional and validates the key when supplied.
 
-## List models
+For text generation, use the LLM catalog at `https://llm.protoface.com/v1/models`.
+[LLM Quickstart](/guides/llm-inference#choose-a-model) explains its model IDs,
+token limits, and capabilities.
+
+## List Models
 
 ```bash
 curl --compressed https://api.protoface.com/v1/models
@@ -47,7 +51,7 @@ Each object in `data` is one model's contract.
 A model with `available` set to `false` rejects runs before any credits
 are reserved, returning `error.code: "model.not_available"`.
 
-## Filter by what a model produces
+## Filter by What a Model Produces
 
 Filter on `output_modalities`, whose values are `video`, `image`,
 `audio`, and `model.3d`.
@@ -60,7 +64,7 @@ curl -s --compressed https://api.protoface.com/v1/models \
 A model that returns more than one kind of file matches more than one of
 these filters.
 
-## Retrieve one model
+## Retrieve One Model
 
 ```bash
 curl --compressed https://api.protoface.com/v1/models/minimax/minimax-h3
@@ -102,7 +106,7 @@ A model with several operations requires `operation` on every request.
 Omitting it returns `error.code: "run.operation_required"` with the valid
 names.
 
-### Request schemas {#request-schemas}
+### Request Schemas {#request-schemas}
 
 `request_schemas` holds the JSON Schema for each operation, covering
 types, enums, defaults, and bounds. `additionalProperties` is `false`, so
@@ -139,10 +143,10 @@ Some duration-metered models also carry `rounding` and a `duration_basis`
 that says whether the meter counts the duration requested or the duration
 delivered. Request-metered models carry `minimum_credits`.
 
-[Credits and limits](/reference/quotas) covers what a run is actually
+[Credits and Limits](/reference/quotas) covers what a run is actually
 charged.
 
-## Machine-readable pricing feeds {#pricing-feeds}
+## Machine-Readable Pricing Feeds {#pricing-feeds}
 
 Fetch normalized USD rate cards across all publicly listed models without
 an API key ($0.01 per credit, 0% platform fee, pay-as-you-go with no
@@ -165,7 +169,7 @@ curl "https://api.protoface.com/v1/pricing.json?modality=video&owner=bytedance"
 curl "https://api.protoface.com/v1/pricing.csv?model_id=bytedance/seedance-2.5"
 ```
 
-## Supported models
+## Supported Models
 
 The table below lists supported inference models by type. For the latest
 models, visit [protoface.com/models](https://protoface.com/models?utm_source=docs&utm_medium=referral&utm_campaign=models&utm_content=guides-models).

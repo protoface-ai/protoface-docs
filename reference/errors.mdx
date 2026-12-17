@@ -7,7 +7,10 @@ A failed request returns a single `error` object. HTTP status and
 `error.code` are stable. `error.message` is human-readable and may be
 reworded at any time.
 
-## The error envelope
+Media Inference and Realtime use the envelope below. The LLM API uses
+the error format for its selected protocol; see [LLM Error Codes](#llm-error-codes).
+
+## The Error Envelope
 
 ```json
 {
@@ -29,7 +32,7 @@ reworded at any time.
 | `param` | string or null | Offending field, as a dot-path. |
 | `request_id` | string | `req_...`. Also on `X-Request-Id`. Include it when contacting support. |
 
-## Error types
+## Error Types
 
 | HTTP | `error.type` | When |
 | --- | --- | --- |
@@ -50,7 +53,7 @@ Two failures share HTTP `429` and call for opposite responses. A
 `quota_exceeded` means a ceiling is full, and backing off will not help
 until something already running finishes.
 
-## Authentication codes {#authentication-codes}
+## Authentication Codes {#authentication-codes}
 
 These codes distinguish a Bearer header parse failure from a key lookup
 or permission failure:
@@ -78,7 +81,7 @@ returns `api_key.unknown`. Use the full secret shown once at creation.
 See [Authentication](/guides/authentication#troubleshoot-authentication)
 for how to check the outgoing header without exposing the secret.
 
-## Inference codes
+## Media Inference Codes
 
 | `error.code` | When |
 | --- | --- |
@@ -106,7 +109,37 @@ where `status` is `failed` and `error` appears on `GET /v1/runs/{id}`.
 `/status` returns a normal response describing the failed run, not a
 second HTTP error.
 
-## Session codes
+## LLM Error Codes {#llm-error-codes}
+
+The LLM API at `llm.protoface.com` uses OpenAI-style errors for Chat
+Completions and Responses, and Anthropic-style errors for Messages.
+Branch on HTTP status and `error.code`.
+
+| HTTP | `error.code` | Next Step |
+| --- | --- | --- |
+| 400 | `invalid_request` / `invalid_messages` | Correct the request body |
+| 400 | `context_length_exceeded` / `max_output_tokens_exceeded` | Keep input and output within the model's token limits |
+| 400 | `unsupported_feature` | Choose a model that supports the requested feature |
+| 400 | `data_retention_not_supported` | Use `store: false` and client-managed conversation history |
+| 401 | `invalid_api_key` | Use the full, active API key from the dashboard |
+| 402 | `billing.api_payment_required` | Complete a credit top-up or paid plan payment |
+| 402 | `insufficient_quota` | Add credits or lower the requested output limit |
+| 403 | `permission_denied` | Add the required key scope |
+| 404 | `model_not_found` | Use a model ID from the LLM catalog |
+| 429 | `org_rate_limit_exceeded` | Reduce request rate and back off |
+| 429 | `org_concurrency_exceeded` | Wait for active requests to finish |
+| 429 | `rate_limit_exceeded` | Back off and retry when model capacity is available |
+| 503 | `auth_unavailable` / `billing_unavailable` | Back off and retry |
+| 503 | `no_eligible_backend` / `no_healthy_cluster` | Back off and retry when model capacity is available |
+
+Responses can include `Retry-After`; follow it when present. Once a
+stream has started, a failure is delivered as a stream error and the
+stream closes. Keep any partial output and handle the error before
+starting another request. An interrupted response can still incur token
+charges. Successful inference responses include an `X-Request-Id` header
+for support.
+
+## Session Codes
 
 | `error.code` | When |
 | --- | --- |
@@ -114,7 +147,7 @@ second HTTP error.
 | `session_start_rate_limited` | Sessions started too quickly (`429`) |
 | `avatar.not_found` | No such avatar on this account |
 
-## Rate limits and retries
+## Rate Limits and Retries
 
 `429` and `503` responses may include `Retry-After` in seconds. Use that
 delay before retrying. Submitting runs too quickly returns
@@ -124,7 +157,7 @@ finishes, which `/status` tracks. Monitor queued runs there rather than
 resubmitting them. A retry with a changed body needs a new
 `Idempotency-Key`.
 
-## Quota exhaustion
+## Quota Exhaustion
 
 `error.code` names whichever resource ran out. Credits return `402` with
 `insufficient_credit_balance`. Runtime ceilings such as concurrent

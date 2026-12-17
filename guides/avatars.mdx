@@ -13,7 +13,7 @@ avatar must reach `status: "ready"` before a session accepts it.
 [Source images](/guides/avatar-source-images) has examples of portraits
 that build and ones that fail.
 
-## Create an avatar {#create-an-avatar}
+## Create an Avatar {#create-an-avatar}
 
 ```bash
 curl -X POST https://api.protoface.com/v1/avatars \
@@ -26,14 +26,14 @@ The portrait needs one clearly visible, forward-facing face or face-like
 subject. Avoid heavy occlusion, extreme crops, harsh lighting, and
 multiple faces. A `"failed"` build puts the reason on `failure_reason`.
 
-## List avatars
+## List Avatars
 
 ```bash
 curl https://api.protoface.com/v1/avatars \
   -H "Authorization: Bearer $PROTOFACE_API_KEY"
 ```
 
-## Retrieve an avatar
+## Retrieve an Avatar
 
 ```bash
 curl https://api.protoface.com/v1/avatars/av_... \
@@ -42,7 +42,7 @@ curl https://api.protoface.com/v1/avatars/av_... \
 
 Poll this endpoint until `status` reaches `ready` or `failed`.
 
-## Use an avatar
+## Use an Avatar
 
 Pass a ready avatar ID into the LiveKit plugin:
 
@@ -61,7 +61,7 @@ The avatar starts before the agent session. Once running,
 Without the plugin, the avatar ID goes to `POST /v1/sessions` as
 `avatar_id`. The request shape is in [API Reference](/api-reference).
 
-## Delete an avatar
+## Delete an Avatar
 
 ```bash
 curl -X DELETE https://api.protoface.com/v1/avatars/av_... \

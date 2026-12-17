@@ -370,7 +370,9 @@ test("synthesizeMultilingualDocsJson keeps en default + OpenAPI intact and avoid
     fs.readFileSync(path.join(REPO_ROOT, "docs.json"), "utf8"),
   );
   const allPages = new Set(extractTranslatablePages(enDocs));
-  assert.equal(allPages.size, 22);
+  assert.equal(allPages.size, 23);
+  assert.equal(allPages.has("guides/llm-inference"), true);
+  assert.equal(allPages.has("api-reference/llm/chat-completions"), false);
   assert.equal(allPages.has("api-reference/index"), false);
 
   const uiKeys = extractUiStrings(enDocs);
@@ -595,7 +597,7 @@ test("real repo English MDX files pass structural invariants (no unescaped multi
     fs.readFileSync(path.join(REPO_ROOT, "docs.json"), "utf8"),
   );
   const pages = extractTranslatablePages(docsJson);
-  assert.equal(pages.length, 22);
+  assert.equal(pages.length, 23);
 
   for (const pageKey of pages) {
     const raw = fs.readFileSync(path.join(REPO_ROOT, `${pageKey}.mdx`), "utf8");
@@ -633,7 +635,7 @@ test("real repo English MDX files pass structural invariants (no unescaped multi
   const quotasBody = parseMdxDocument(
     fs.readFileSync(path.join(REPO_ROOT, "reference/quotas.mdx"), "utf8"),
   ).body;
-  assert.equal(extractPriceTokens(quotasBody).length, 10);
+  assert.equal(extractPriceTokens(quotasBody).length, 14);
 
   // Verify UI validator catches missing/extra keys
   const uiVal = validateTranslatedUiEntries(

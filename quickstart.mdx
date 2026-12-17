@@ -1,6 +1,6 @@
 ---
-title: "Realtime quickstart"
-sidebarTitle: "Quickstart"
+title: "Realtime Quickstart"
+sidebarTitle: "Realtime Quickstart"
 description: "Add a live avatar to a LiveKit agent."
 ---
 
@@ -43,7 +43,7 @@ source .venv/bin/activate
 pip install livekit-plugins-protoface livekit-plugins-google python-dotenv
 ```
 
-## 2. Set environment variables
+## 2. Set Environment Variables
 
 Create a `.env` file:
 
@@ -58,7 +58,7 @@ PROTOFACE_AVATAR_ID="av_stock_001"
 GOOGLE_API_KEY="..."
 ```
 
-## 3. Add the avatar
+## 3. Add the Avatar
 
 Create `agent.py`:
 
@@ -115,7 +115,7 @@ if __name__ == "__main__":
     cli.run_app(server)
 ```
 
-## 4. Run the agent
+## 4. Run the Agent
 
 ```bash
 python agent.py start
@@ -124,7 +124,7 @@ python agent.py start
 Open [Agents Playground](https://agents-playground.livekit.io), connect
 to your LiveKit project, join the room, and talk to the agent.
 
-## Expected result
+## Expected Result
 
 - A `protoface-avatar-agent` participant joins the same LiveKit room.
 - The avatar publishes audio and video.

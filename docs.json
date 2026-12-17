@@ -2,7 +2,7 @@
   "$schema": "https://mintlify.com/docs.json",
   "theme": "mint",
   "name": "Protoface",
-  "description": "The cheapest generative AI models and realtime avatars behind one API.",
+  "description": "Frontier LLMs, generative media, and realtime avatars at economy prices.",
   "colors": {
     "primary": "#0c0d0e",
     "light": "#fcfbfa",
@@ -98,7 +98,7 @@
         "pages": [
           "index",
           {
-            "group": "Inference",
+            "group": "Media Inference",
             "pages": [
               "guides/model-inference",
               {
@@ -113,6 +113,12 @@
               "guides/runs",
               "guides/models",
               "guides/assets"
+            ]
+          },
+          {
+            "group": "LLM Inference",
+            "pages": [
+              "guides/llm-inference"
             ]
           },
           {
@@ -165,7 +171,7 @@
         "pages": [
           "api-reference/index",
           {
-            "group": "Model inference",
+            "group": "Media Inference",
             "pages": [
               "GET /v1/models",
               "GET /v1/models/{model_id}",
@@ -177,6 +183,18 @@
               "POST /v1/runs/{run_id}/cancel",
               "DELETE /v1/runs/{run_id}",
               "GET /v1/runs/{run_id}/deletion"
+            ]
+          },
+          {
+            "group": "LLM Inference",
+            "pages": [
+              "api-reference/llm/list-models",
+              "api-reference/llm/get-model",
+              "api-reference/llm/chat-completions",
+              "api-reference/llm/responses",
+              "api-reference/llm/messages",
+              "api-reference/llm/count-tokens",
+              "api-reference/llm/codex-models"
             ]
           },
           {
@@ -199,7 +217,7 @@
             ]
           },
           {
-            "group": "Realtime sessions",
+            "group": "Realtime Sessions",
             "pages": [
               "POST /v1/pipecat/sessions",
               "GET /v1/sessions",
@@ -209,11 +227,12 @@
             ]
           },
           {
-            "group": "Account and platform",
+            "group": "Account and Platform",
             "pages": [
               "GET /v1/billing/plans",
               "GET /v1/billing/quota",
               "GET /v1/usage",
+              "GET /v1/usage/llm",
               "GET /v1/status"
             ]
           }
