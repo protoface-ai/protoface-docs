@@ -12,10 +12,11 @@ One API key covers three services:
 | Realtime | `https://api.protoface.com/v1` | `POST /sessions` |
 
 Media requests create asynchronous runs. LLM requests return text directly
-or stream it over Server-Sent Events. Both hosts expose `/v1/models`, with
-separate catalogs for media and LLM inference.
+or stream it over Server-Sent Events. Both hosts expose `/v1/models`:
+the account API includes media and text-generation models, while the LLM
+host serves its live text-generation catalog.
 
-Public media discovery and pricing feeds are available without a key at
+Public model discovery and pricing feeds are available without a key at
 `GET /v1/models`, `GET /v1/models/{model_id}`, `GET /v1/pricing.json`, and
 `GET /v1/pricing.csv`. See [Media Models](/guides/models) and
 [LLM Quickstart](/guides/llm-inference).

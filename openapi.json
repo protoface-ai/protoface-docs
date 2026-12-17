@@ -1487,6 +1487,19 @@
           "available": {
             "type": "boolean"
           },
+          "capabilities": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "boolean"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "catalog_visibility": {
             "default": "listed",
             "description": "Presentation policy: api_only models remain callable and discoverable through the API, but are omitted from Studio and browsable marketing catalogs.",
@@ -1496,6 +1509,16 @@
             ],
             "type": "string"
           },
+          "context_length": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "contract_revision": {
             "type": "string"
           },
@@ -1504,6 +1527,19 @@
           },
           "display_name": {
             "type": "string"
+          },
+          "endpoints": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "execution_modes": {
             "items": {
@@ -1528,6 +1564,16 @@
               "type": "string"
             },
             "type": "array"
+          },
+          "max_output_tokens": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "object": {
             "const": "model",
@@ -1588,11 +1634,42 @@
             "description": "Per-operation SHA-256 digests of request controls and validation rules. Pricing and descriptive copy do not affect these digests; a digest does not guarantee backwards compatibility.",
             "type": "object"
           },
+          "serving_api": {
+            "anyOf": [
+              {
+                "const": "llm_gateway",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "tags": {
             "items": {
               "type": "string"
             },
             "type": "array"
+          },
+          "us_only": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "zdr": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -1965,10 +2042,12 @@
             "type": "string"
           },
           "unit": {
+            "description": "Rate denominator. Text input, cached input and output rows use one million tokens; media keeps its existing units.",
             "enum": [
               "second",
               "job",
-              "character"
+              "character",
+              "million_tokens"
             ],
             "type": "string"
           },
@@ -5058,8 +5137,29 @@
     },
     "/v1/models": {
       "get": {
-        "description": "Return the public generative-media model catalog, including operations, request schemas, pricing, and live availability. Unauthenticated; supplying an `Authorization: Bearer sk_live_…` header validates the key and applies any account-scoped rollout visibility.",
+        "description": "Return the public media and text-generation model catalog, including operations, request schemas, pricing, and live availability. Unauthenticated; supplying an `Authorization: Bearer sk_live_…` header validates the key and applies any account-scoped rollout visibility.",
         "operationId": "list_models",
+        "parameters": [
+          {
+            "description": "Return only models served by the LLM gateway.",
+            "in": "query",
+            "name": "serving_api",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "const": "llm_gateway",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Return only models served by the LLM gateway.",
+              "title": "Serving Api"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "content": {
@@ -5234,7 +5334,7 @@
         "operationId": "get_pricing_csv",
         "parameters": [
           {
-            "description": "Optional output modality filter (e.g. `video`, `image`, `audio`, `model.3d`).",
+            "description": "Optional output modality filter (e.g. `text`, `video`, `image`, `audio`, `model.3d`).",
             "in": "query",
             "name": "modality",
             "required": false,
@@ -5247,7 +5347,7 @@
                   "type": "null"
                 }
               ],
-              "description": "Optional output modality filter (e.g. `video`, `image`, `audio`, `model.3d`).",
+              "description": "Optional output modality filter (e.g. `text`, `video`, `image`, `audio`, `model.3d`).",
               "title": "Modality"
             }
           },
@@ -5327,7 +5427,7 @@
         "operationId": "get_pricing_json",
         "parameters": [
           {
-            "description": "Optional output modality filter (e.g. `video`, `image`, `audio`, `model.3d`).",
+            "description": "Optional output modality filter (e.g. `text`, `video`, `image`, `audio`, `model.3d`).",
             "in": "query",
             "name": "modality",
             "required": false,
@@ -5340,7 +5440,7 @@
                   "type": "null"
                 }
               ],
-              "description": "Optional output modality filter (e.g. `video`, `image`, `audio`, `model.3d`).",
+              "description": "Optional output modality filter (e.g. `text`, `video`, `image`, `audio`, `model.3d`).",
               "title": "Modality"
             }
           },
