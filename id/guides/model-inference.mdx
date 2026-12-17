@@ -1,19 +1,23 @@
 ---
-title: "Mulai cepat inferensi"
-sidebarTitle: "Mulai cepat"
-description: "Buat video pertama Anda dengan curl, Python, atau JavaScript."
+title: "Panduan Cepat Media"
+sidebarTitle: "Panduan Cepat Media"
+description: "Buat video pertama Anda menggunakan curl, Python, atau JavaScript."
 ---
 
-Buat kunci di [dasbor](https://app.protoface.com). Kunci dengan cakupan terbatas memerlukan `runs:write` untuk mengirim permintaan dan `runs:read` untuk mengambil hasil.
-[Autentikasi](/id/guides/authentication) menjelaskan pencabutan kunci dan tempat menyimpannya.
+Buat kunci di [dasbor](https://app.protoface.com). Kunci dengan cakupan tertentu
+memerlukan `runs:write` untuk mengirim permintaan dan `runs:read` untuk mengambil hasil.
+[Autentikasi](/id/guides/authentication) menjelaskan pencabutan dan cara
+menyimpan kunci.
 
 ```bash
 export PROTOFACE_API_KEY="sk_live_..."
 ```
 
-## Buat video
+## Buat Video
 
-Kirim prompt dan parameter model ke `/v1/run/{model_id}`. Contoh di bawah menggunakan MiniMax H3, yang menerima durasi dalam detik, tingkat kualitas, dan rasio aspek. Hasilnya berupa video dengan suara.
+Kirim prompt dan parameter model ke `/v1/run/{model_id}`. Contoh di bawah
+menggunakan MiniMax H3, yang menerima durasi dalam detik, tingkat kualitas,
+dan rasio aspek. Hasilnya berupa video dengan suara.
 
 <CodeGroup>
 
@@ -77,7 +81,8 @@ const { id: runId } = await created.json();
 
 </CodeGroup>
 
-Responsnya berstatus `202` dan berisi ID run. Proses pembuatan berlanjut di latar belakang.
+Responsnya adalah `202` dengan ID run. Proses pembuatan berlanjut di
+latar belakang.
 
 ```json
 {
@@ -96,13 +101,18 @@ Responsnya berstatus `202` dan berisi ID run. Proses pembuatan berlanjut di lata
 }
 ```
 
-`credit_estimate` adalah dana yang ditahan dari saldo Anda, dan dana tersebut akan dikembalikan jika run tidak menghasilkan output. Tarif dapat berubah, jadi baca estimasi dari respons alih-alih menetapkan angka di atas secara permanen.
+`credit_estimate` adalah dana yang ditahan dari saldo Anda, dan run yang tidak
+menghasilkan output akan mengembalikannya. Tarif dapat berubah, jadi baca estimasi dari respons
+alih-alih menetapkan angka di atas secara permanen.
 
-`Idempotency-Key` dapat berupa string apa pun yang Anda pilih. Mengirim nilai yang sama dua kali akan mengembalikan `202` yang sama, bukan menjalankan proses dua kali.
+`Idempotency-Key` dapat berupa string apa pun yang Anda pilih. Mengirim string yang sama
+dua kali akan mengembalikan `202` yang sama, bukan menjalankan proses pembuatan dua kali.
 
-## Tunggu file
+## Tunggu File
 
-Periksa `status_url` kira-kira sekali per detik hingga `status` mencapai `completed`, `failed`, atau `canceled`. Endpoint ini melaporkan status tanpa menyertakan file.
+Lakukan polling `status_url` kira-kira sekali per detik hingga `status` mencapai
+`completed`, `failed`, atau `canceled`. Endpoint ini melaporkan status tanpa menyertakan
+file.
 
 ```bash
 curl https://api.protoface.com/v1/runs/run_.../status \
@@ -120,7 +130,10 @@ curl https://api.protoface.com/v1/runs/run_.../status \
 }
 ```
 
-Durasi run bergantung pada model, durasi yang diminta, dan beban saat ini. Selama menunggu, `queue_position` menghitung jumlah run yang berada di depannya. Setelah dimulai, `progress` melacak proses hingga selesai. Ambil run setelah selesai:
+Durasi run bergantung pada model, durasi yang diminta, dan beban saat ini. Selama menunggu,
+`queue_position` menghitung jumlah run yang berada di antrean sebelumnya.
+Setelah run dimulai, `progress` melacaknya hingga selesai. Ambil data run
+setelah selesai:
 
 ```bash
 curl https://api.protoface.com/v1/runs/run_... \
@@ -151,9 +164,10 @@ curl https://api.protoface.com/v1/runs/run_... \
 }
 ```
 
-## Seluruh rangkaian
+## Seluruh Urutan
 
-Versi curl menggunakan [jq](https://jqlang.github.io/jq/) untuk membaca field dari setiap respons.
+Versi curl menggunakan [jq](https://jqlang.github.io/jq/) untuk membaca kolom
+dari setiap respons.
 
 <CodeGroup>
 
@@ -271,9 +285,14 @@ console.log(body.video.url);
 
 </CodeGroup>
 
-Hanya isi permintaan yang berubah antar-model. Nama field, nilai default, dan batasannya tercantum dalam [entri katalog](/id/guides/models) model.
-[Runs](/id/guides/runs) menjelaskan bagian lain dari API run.
+Hanya isi permintaan yang berubah antar-model. Nama kolom, nilai default, dan batas
+berasal dari [entri katalog](/id/guides/models) model.
+[Runs](/id/guides/runs) mendokumentasikan bagian lain dari API run.
 
 ## Kegagalan
 
-Jika pembuatan gagal, `error` akan disertakan dalam payload status dan run. Tentukan tindakan berdasarkan `error.code`. Jika batas konkurensi terlampaui, API mengembalikan `429` dengan `run.concurrency_exceeded`. Jika saldo kosong, API mengembalikan `402` dengan `insufficient_credit_balance`. [Errors](/id/reference/errors) mencantumkan kode lainnya.
+Pembuatan yang gagal menyertakan `error` pada payload status maupun run.
+Tentukan tindakan berdasarkan `error.code`. Jika batas konkurensi terlampaui, responsnya `429` dengan
+`run.concurrency_exceeded`. Saldo kosong menghasilkan `402` dengan
+`insufficient_credit_balance`. [Errors](/id/reference/errors) mencantumkan
+kesalahan lainnya.

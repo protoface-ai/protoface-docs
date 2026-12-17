@@ -1,11 +1,9 @@
 ---
 title: "Gebruik"
-description: "Bekijk de accountuitgaven per dag, bewerking en oppervlak."
+description: "Bekijk de uitgaven aan media en Realtime, plus invoertokens, gecachte tokens, uitvoertokens en exacte kosten voor LLM's."
 ---
 
-`GET /v1/usage` retourneert accounttotalen voor een maand of een aangepast
-bereik en telt alleen afgerond werk mee. De gegevens lopen achter op actieve sessies. Gebruik dit endpoint daarom niet om live sessies te beheren. Voor één actieve sessie leest u `usage`
-van het sessieobject.
+`GET /v1/usage` geeft de verrekende accountbrede creditotalen voor een maand of een aangepaste periode terug, waarbij alleen verrekend werk meetelt. De gegevens lopen achter op actieve sessies; gebruik dit endpoint daarom niet om live sessies aan te sturen. Lees voor één actieve sessie in plaats daarvan `usage` uit het sessieobject.
 
 ## Huidige maand
 
@@ -14,31 +12,50 @@ curl "https://api.protoface.com/v1/usage?period=current_month" \
   -H "Authorization: Bearer $PROTOFACE_API_KEY"
 ```
 
-`period` accepteert `current_month` of `previous_month` en kan niet worden
-gecombineerd met `period_start` en `period_end`.
+`period` accepteert `current_month` of `previous_month` en kan niet worden gecombineerd met `period_start` en `period_end`.
 
 | Veld | Betekenis |
 | --- | --- |
 | `period_start` / `period_end` | Periode waarop de totalen betrekking hebben |
-| `credits_charged` | Credits die in deze periode zijn afgerekend |
+| `credits_charged` | Credits die in de periode zijn verrekend |
 | `by_operation` | Credits per factureerbare bewerking, zoals `video.general` |
-| `by_billing_surface` | Credits uitgesplitst per oppervlak, zoals `api` en `studio` |
+| `by_billing_surface` | Credits uitgesplitst per omgeving, zoals `api` en `studio` |
 | `daily_credits_by_billing_surface` | Dezelfde uitsplitsing, per kalenderdag |
 | `by_quality` | Credits per kwaliteitsniveau |
-| `recent_charges` | De afzonderlijke afschrijvingen achter de totalen |
+| `recent_charges` | De afzonderlijke kostenposten achter de totalen |
 | `billable_seconds` / `sessions` | Realtime-sessieduur en aantal sessies |
-| `by_speech_billing_mode` | Realtime-credits uitgesplitst per spraakfactureringsmodus |
+| `by_speech_billing_mode` | Realtime-credits uitgesplitst per factureringsmodus voor spraak |
 | `by_embed` | Realtime-credits per embed |
 
-Dagelijkse buckets gebruiken UTC, tenzij u `time_zone` meegeeft als IANA-naam, zoals
-`America/Los_Angeles`.
+Dagtotalen zijn in UTC, tenzij je `time_zone` opgeeft als een IANA-naam, zoals `America/Los_Angeles`.
 
-## Aangepast bereik
+## Aangepaste periode
 
 ```bash
 curl "https://api.protoface.com/v1/usage?period_start=2026-06-01T00:00:00Z&period_end=2026-07-01T00:00:00Z" \
   -H "Authorization: Bearer $PROTOFACE_API_KEY"
 ```
 
-Beide grenzen gebruiken ISO-8601 UTC. `period_start` is inclusief en
-`period_end` is exclusief.
+Beide grenzen zijn ISO-8601 UTC; `period_start` is inclusief en `period_end` exclusief.
+
+## LLM-gebruik {#llm-usage}
+
+Haal het LLM-tokengebruik en de kosten op met `GET /v1/usage/llm` via de account-API op `api.protoface.com`. Een sleutel met beperkte rechten vereist `runs:read`.
+Het [gebruiksoverzicht](https://app.protoface.com/usage) toont dezelfde uitsplitsingen van tokens, modellen en uitgaven.
+
+```bash
+curl "https://api.protoface.com/v1/usage/llm?period=current_month" \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+| Veld | Betekenis |
+| --- | --- |
+| `summary` | Aantallen aanvragen, invoer-, gecachte invoer-, uitvoer- en totaaltokens, en kosten |
+| `daily` / `models` / `daily_models` | Totalen per dag, per model en gecombineerd |
+| `unsettled` | Huidig gebruik dat nog niet is geboekt in het creditsgrootboek, onafhankelijk van de geselecteerde periode |
+| `recent_calls` | Aanvraag-ID's, model-ID's, tokentellingen, kosten, status en tijdstippen |
+| `next_cursor` | Cursor voor de volgende pagina met recente aanvragen |
+
+`prompt_tokens` omvat gecachte invoer. `output_tokens` omvat redeneringstokens. `cost_micros` is de geregistreerde kostprijs in miljoensten van een Amerikaanse dollar: deel door 1,000,000 om het bedrag in USD te krijgen. `cache_savings_micros` gebruikt historische detailhandelsprijzen; `cache_savings_missing_requests` telt aanvragen waarvoor geen tarieven zijn geregistreerd. Prompts en gegenereerde antwoorden zijn niet inbegrepen.
+
+Periodes zijn gebaseerd op `recorded_at`, terwijl `request_started_at` waar beschikbaar het werkelijke begintijdstip aangeeft. Geef voor een vaste periode zowel `period_start` als `period_end` op in plaats van `period`. Leg die grenzen vast op basis van het eerste antwoord voordat je `next_cursor` met `recent_cursor` gebruikt, en behoud hetzelfde filter voor `model_id`. `recent_limit` accepteert waarden van 1–100. Expliciete periodes kunnen maximaal 366 dagen beslaan; `time_zone` bepaalt de dagtotalen.

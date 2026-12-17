@@ -1,20 +1,24 @@
 ---
-title: "MCPサーバー"
-description: "Codex、Claude Code、Cursorから、ホスト型リモートMCPまたはローカルstdioを使ってメディアを生成します。"
+title: "MCP サーバー"
+description: "Codex、Claude Code、Cursor から、ホスト型リモート MCP またはローカル stdio を使ってメディアを生成します。"
 ---
 
-Protofaceは、メディア生成API向けのMCPサーバーを2つの方法で提供します。
+Protoface は、メディア生成 API 用の MCP サーバーを次の 2 つの方法で提供します。
 
-- **ホスト型リモートMCP（`https://api.protoface.com/mcp`）** — Streamable HTTPを使用し、ローカルへのインストールは不要です。読み取り専用のモデル検出と料金確認ツールはAPIキーなしで使えます。生成の実行やアカウントツールには、`Authorization: Bearer sk_live_…`を渡してください。
-- **ローカルstdio MCP（`uvx protoface-mcp@latest`）** — マシン上で動作します（Python 3.10以降）。ローカルディスクを使う`upload_asset`および`download_asset`ツールも利用できます。
+- **ホスト型リモート MCP (`https://api.protoface.com/mcp`)** — Streamable HTTP を使用し、ローカルへのインストールは不要です。読み取り専用のモデル検索と料金確認ツールは API キーなしで利用できます。生成の実行やアカウント関連ツールには `Authorization: Bearer sk_live_…` を渡してください。
+- **ローカル stdio MCP (`uvx protoface-mcp@latest`)** — お使いのマシン上で動作し（Python 3.10 以降）、ローカルディスクを使う `upload_asset` ツールと `download_asset` ツールを追加します。
 
-どちらもモデル、実行、料金、アカウントのクォータに対応します。Realtimeセッションとアバターは別のAPIであり、含まれません。
+どちらも、メディアモデル、実行、料金、アカウントのクォータに対応します。Protoface の言語モデルでコーディングエージェントを動かすには、[LLM クイックスタート](/ja/guides/llm-inference#connect-a-coding-agent)に従って LLM API に接続してください。
+リアルタイムセッションとアバターには、それぞれ専用の API を使用します。
 
-## ホスト型リモートMCP（ローカルへのインストール不要）
+## ホスト型リモート MCP（ローカルへのインストール不要）
 
-`https://api.protoface.com/mcp`のホスト型Streamable HTTPエンドポイントを使用します（検出カードは`https://api.protoface.com/.well-known/mcp/server-card.json`）。読み取り専用ツール（`list_models`、`get_model`、`get_pricing`、`list_billing_plans`、`get_status`）はAPIキーなしで使用できます。
+ホスト型 Streamable HTTP エンドポイント `https://api.protoface.com/mcp` を使用します（ディスカバリーカード: `https://api.protoface.com/.well-known/mcp/server-card.json`）。
+読み取り専用ツール（`list_models`、`get_model`、`get_pricing`、
+`list_billing_plans`、`get_status`）は API キーなしで利用できます。
 
-実行を送信したり、アカウントのクォータや使用状況を確認したりするには、[ダッシュボード](https://app.protoface.com)でキーを取得し、作成時に表示されたシークレット全体をエクスポートします（キー一覧に表示される短い識別子ではありません）。
+実行を送信する場合や、アカウントのクォータと使用状況を確認する場合は、
+[ダッシュボード](https://app.protoface.com)でキーを取得し、作成時に表示された完全なシークレット（キー一覧にある短い識別子ではありません）をエクスポートします。
 
 ```bash
 export PROTOFACE_API_KEY="sk_live_..."
@@ -48,13 +52,15 @@ codex mcp add protoface --url https://api.protoface.com/mcp \
 
 </CodeGroup>
 
-認証なしでモデルカタログと料金情報だけを確認する場合は、`--header` / `--bearer-token-env-var` / `headers`オプションを省略します。
+認証なしでモデルカタログと料金のみを確認する場合は、`--header` / `--bearer-token-env-var` / `headers` オプションを省略してください。
 
-## ローカルstdio MCP（`uvx protoface-mcp@latest`）
+## ローカル stdio MCP (`uvx protoface-mcp@latest`)
 
-ローカルファイルをアップロード（`upload_asset`）したり、生成したメディアをディスクに直接保存（`download_asset`）したりする場合は、ローカルstdioサーバーを使用します。[uv](https://docs.astral.sh/uv/)（Python 3.10以降）が必要です。`PROTOFACE_API_KEY`は読み取り専用の検出（`list_models`、`get_model`、`list_billing_plans`、`get_status`）では任意ですが、実行、アセット、クォータには必須です。
+エージェントからローカルファイルをアップロードする（`upload_asset`）場合や、生成したメディアをディスクに直接保存する（`download_asset`）場合は、ローカル stdio サーバーを使用します。
+[uv](https://docs.astral.sh/uv/)（Python 3.10 以降）が必要です。`PROTOFACE_API_KEY`は、読み取り専用の検索（`list_models`、`get_model`、
+`list_billing_plans`、`get_status`）では任意ですが、実行、アセット、クォータには必須です。
 
-エージェントに貼り付けると、自動でインストールできます。
+自動インストールするには、次の内容をエージェントに貼り付けます。
 
 ```text
 Install the Protoface MCP server. It is a stdio server: the command is
@@ -63,7 +69,7 @@ which is already set in my shell. Register it under the name "protoface"
 at user scope, then call its list_models tool to confirm it works.
 ```
 
-または、次のいずれかのコマンドを実行します。
+または、次のコマンドを実行します。
 
 <CodeGroup>
 
@@ -90,9 +96,9 @@ claude mcp add --scope user --env PROTOFACE_API_KEY="$PROTOFACE_API_KEY" protofa
 
 </CodeGroup>
 
-`@latest`は、MCPサーバーの起動時に最新の公開バージョンを確認します。既存の設定では、コマンド引数の`protoface-mcp`を`protoface-mcp@latest`に変更してから、MCP接続を再起動します。
+MCP サーバーの起動時に、`@latest` は公開済みの最新バージョンを確認します。既存の設定を使っている場合は、コマンド引数の `protoface-mcp` を `protoface-mcp@latest` に変更してから、MCP 接続を再起動してください。
 
-エージェントを再起動して、次のように尋ねます。
+エージェントを再起動し、次のように依頼します。
 
 ```text
 List the Protoface models and my credit balance.
@@ -100,21 +106,21 @@ List the Protoface models and my credit balance.
 
 ## スキルを追加する
 
-サーバーはツールを提供します。付属のスキル（`protoface-media`）は、Codex、Claude Code、CursorなどのAgent Skillsクライアントでツールを呼び出す正確な順序をエージェントに伝えます。
+サーバーはツールを提供します。付属のスキル（`protoface-media`）は、Codex、Claude Code、Cursor、その他の Agent Skills クライアントでツールを呼び出す正確な順序をエージェントに伝えます。
 
-[`protoface-ai/agent-skills`](https://github.com/protoface-ai/agent-skills)から、1つのコマンドでインストールできます。
+[`protoface-ai/agent-skills`](https://github.com/protoface-ai/agent-skills) から、次のコマンド 1 つでインストールできます。
 
 ```bash
 npx skills add protoface-ai/agent-skills
 ```
 
-または、クライアントに応じたパスに`SKILL.md`を手動で保存します。
+または、クライアントに応じたパスに `SKILL.md` を手動で保存します。
 
 | クライアント | パス |
 | --- | --- |
 | Codex | `~/.agents/skills/protoface-media/SKILL.md` |
 | Claude Code | `~/.claude/skills/protoface-media/SKILL.md` |
-| Cursor | プロジェクト内の`.cursor/skills/protoface-media/SKILL.md` |
+| Cursor | プロジェクト内の `.cursor/skills/protoface-media/SKILL.md` |
 
 ```markdown
 ---
@@ -173,7 +179,7 @@ Media generation only. Realtime sessions, avatars, and embeds are separate
 APIs; send the user to https://docs.protoface.com rather than improvising.
 ```
 
-## プロンプトの例
+## プロンプト例
 
 ```text
 Compare Seedance 2.5, Kling 4, and Wan 3.0 720p prices on Protoface.
@@ -201,24 +207,26 @@ How many credits do I have left, and what did I spend this month?
 | --- | --- | --- | --- |
 | モデルと料金 | `list_models`、`get_model`、`get_pricing`（ホスト型） | 任意 | ホスト型とローカル |
 | 実行 | `submit_run`、`get_run_status`、`get_run`、`cancel_run`、`list_runs`、`list_run_events` | 必須 | ホスト型とローカル |
-| アセット | `upload_asset`、`list_assets`、`get_asset`、`download_asset`、`delete_asset` | 必須 | ローカルstdioのみ |
+| アセット | `upload_asset`、`list_assets`、`get_asset`、`download_asset`、`delete_asset` | 必須 | ローカル stdio のみ |
 | アカウント | `list_billing_plans`、`get_status`（認証は任意）；`get_quota_limits`、`get_usage_summary`（認証必須） | 混在 | ホスト型とローカル |
 
-各ツールは[APIリファレンス](/api-reference/index)の1つのエンドポイントに対応します。`submit_run`は、実行が受理された時点でクレジットの見積もり分を確保します。実行開始後にキャンセルが処理された場合、すでに行われた処理の分は返金されません。アップロードできるファイルの上限は1ファイルあたり100 MBです。
+各ツールは[API リファレンス](/api-reference/index)の 1 つのエンドポイントに対応します。
+`submit_run` は、実行が受け付けられた時点でクレジット見積もりを確保します。実行開始後にキャンセルが処理された場合、すでに行われた処理の料金は返金されません。
+アップロードできるファイルは 1 件あたり最大 100 MB です。
 
 ## トラブルシューティング
 
 | 症状 | 対処方法 |
 | --- | --- |
-| `PROTOFACE_API_KEY is not set` | エージェントを起動するシェルでキーをエクスポートし、エージェントを再起動します。読み取り専用の検出ツールはキーなしでも動作します。 |
-| `[missing_authorization]` | クライアントから解析可能な`Authorization: Bearer sk_live_…`ヘッダーが送信されていません。ホスト型MCPでは、設定済みのヘッダーを確認します。ローカルstdioでは、エージェントを起動するシェルでキー全体をエクスポートし（保存済みの`--env`登録も更新して）、エージェントを再起動します。[認証](/ja/guides/authentication#troubleshoot-authentication)を参照してください。 |
-| `[api_key.unknown]` | トークンのヘッダー解析には成功しましたが、該当するキーがありません。保存したシークレット全体とMCP設定のキー値を確認してください。 |
-| `[api_key.revoked]` | キーが失効しています。[ダッシュボード](https://app.protoface.com)から有効なキーを設定し、エージェントを再起動してください。 |
+| `PROTOFACE_API_KEY is not set` | エージェントを起動するシェルでキーをエクスポートし、エージェントを再起動してください。読み取り専用の検索ツールはキーなしでも利用できます。 |
+| `[missing_authorization]` | クライアントが解析可能な `Authorization: Bearer sk_live_…` ヘッダーを送信していません。ホスト型 MCP の場合は設定済みのヘッダーを確認してください。ローカル stdio の場合は、エージェントを起動するシェルで完全なキーをエクスポートし（保存済みの `--env` 登録も更新して）、エージェントを再起動してください。[認証](/ja/guides/authentication#troubleshoot-authentication)を参照してください。 |
+| `[api_key.unknown]` | トークンはヘッダー解析を通過しましたが、一致するキーがありません。保存した完全なシークレットと MCP 設定のキー値を確認してください。 |
+| `[api_key.revoked]` | キーは失効しています。[ダッシュボード](https://app.protoface.com)で有効なキーを設定し、エージェントを再起動してください。 |
 | `[api_key.expired]` | 有効期限内のキーを設定し、エージェントを再起動してください。 |
-| `[api_key.environment]` | `https://api.protoface.com`ではダッシュボードのキーを使用してください。`PROTOFACE_BASE_URL`の上書き設定も確認してください。 |
+| `[api_key.environment]` | `https://api.protoface.com` に対応するダッシュボードキーを使用してください。`PROTOFACE_BASE_URL` の上書き設定も確認してください。 |
 | `[org.suspended]` | アカウントが停止されています。 |
-| `[api_key.scope_required]` | キーには`runs:read`と`runs:write`が必要です。[認証](/ja/guides/authentication)を参照してください。 |
-| `[model.not_found]` | `list_models`を呼び出してください。IDは完全一致が必要で、カタログは変更されます。 |
-| `[connection_error]` | マシンとAPI間のネットワークに問題があります。[ステータス](https://status.protoface.com)を確認してください。 |
-| 実行が`queued`のまま | `queue_position`は、先に処理される実行数を示します。ポーリングを続け、再送信はしないでください。 |
-| その他の`[code]` | 認証エラーは[認証コード](/ja/reference/errors#authentication-codes)、その他のドキュメント化されたエラーコードは[エラー](/ja/reference/errors)を参照してください。 |
+| `[api_key.scope_required]` | キーには `runs:read` と `runs:write` が必要です。[認証](/ja/guides/authentication)を参照してください。 |
+| `[model.not_found]` | `list_models` を呼び出してください。ID は完全一致が必要で、カタログは変更されます。 |
+| `[connection_error]` | お使いのマシンと API 間のネットワークに問題があります。[ステータス](https://status.protoface.com)を確認してください。 |
+| 実行が `queued` のまま | `queue_position` は前に並んでいる実行数を示します。ポーリングを続け、再送信はしないでください。 |
+| その他の `[code]` | 認証エラーについては[認証コード](/ja/reference/errors#authentication-codes)、その他の文書化されたコードについては[エラー](/ja/reference/errors)を参照してください。 |

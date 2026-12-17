@@ -1,17 +1,16 @@
 ---
-title: "資產"
+title: "素材"
 description: "上傳一次檔案，即可在多次生成中重複使用。"
 ---
 
-資產是您上傳一次，之後便可透過其 `asset_...` ID 傳入任何生成的檔案。
+素材是您上傳一次的檔案，之後可透過其 `asset_...` ID 傳入任何生成作業。
 
-已完成的執行會在每個檔案輸出中回傳 `asset_id`，因此串接多次生成時，無須先下載結果。
+已完成的執行會在每個檔案輸出中回傳 `asset_id`，因此將一次生成串接到下一次時，無須先下載結果。
 
 ## 上傳
 
 `POST /v1/assets` 接受包含 `file` 和 `modality` 的 `multipart/form-data`。
-上傳檔案上限為 100 MB，並接受圖片、音訊、影片、JSON 和二進位模型產物。
-`schema_uri` 和 `duration_ms` 是選填表單欄位。
+上傳檔案上限為 100 MB，並接受影像、音訊、影片、JSON 和二進位模型成品。`schema_uri` 和 `duration_ms` 是選填表單欄位。
 
 ```bash
 curl -X POST https://api.protoface.com/v1/assets \
@@ -33,9 +32,9 @@ curl -X POST https://api.protoface.com/v1/assets \
 }
 ```
 
-`status` 顯示為 `ready` 後，執行即可接受該 ID。
+當 `status` 顯示為 `ready` 時，執行即可接受該 ID。
 
-ID 必須放入模型用來接收該輸入的欄位。以下範例中，MiniMax H3 將該欄位命名為 `first_frame`。
+請將 ID 放入模型用於該輸入的欄位。在下方範例中，MiniMax H3 將該欄位命名為 `first_frame`。
 
 ```bash
 curl -X POST https://api.protoface.com/v1/run/minimax/minimax-h3 \
@@ -50,13 +49,13 @@ curl -X POST https://api.protoface.com/v1/run/minimax/minimax-h3 \
   }'
 ```
 
-欄位名稱因模型而異。`GET /v1/models/{model_id}` 會列出欄位名稱。
+欄位名稱因模型而異。`GET /v1/models/{model_id}` 會列出欄位。
 
 上傳失敗有三種原因。空檔案會回傳 `error.code: "asset.empty"`。超過大小上限的檔案會回傳 `error.code: "asset.too_large"`。Protoface 不支援的媒體類型會回傳 `error.code: "asset.media_type_unsupported"`。
 
-## 管理資產
+## 管理素材
 
-資產會像執行一樣使用 `limit` 和 `starting_after` 分頁。您可以擷取資產以檢視內容、從 `/content` 取得原始位元組，或刪除資產。刪除後，該資產將無法用於後續執行，但歷史記錄仍會保留。
+素材會像執行記錄一樣使用 `limit` 和 `starting_after` 分頁。您可以擷取素材以檢視內容、從 `/content` 取得原始位元組，或刪除素材。刪除後，該素材將無法用於後續執行，但歷史記錄會保留。
 
 ```bash
 curl "https://api.protoface.com/v1/assets?limit=20" \

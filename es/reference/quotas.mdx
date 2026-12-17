@@ -1,104 +1,104 @@
 ---
 title: "Créditos y límites"
-description: "Consulta las reservas de créditos, los límites de concurrencia y la duración máxima de las sesiones de Protoface."
+description: "Facturación por tokens, reservas de créditos, concurrencia y límites de solicitudes para Media API, LLM API y Realtime."
 ---
 
-El uso de la API se cobra en créditos con un valor de $0.01 cada uno. Las tarifas por modelo están en
+El uso de la API se factura en créditos de $0.01 cada uno. Las tarifas por modelo están en
 [protoface.com/pricing](https://www.protoface.com/pricing).
 
-`GET /v1/billing/plans` devuelve los límites publicados de los planes y
-`GET /v1/billing/quota` indica cómo se compara tu cuenta con ellos.
-`balance_credits` es tu saldo disponible para gastar, y `can_start_session`
-tiene en cuenta tanto ese saldo como tu concurrencia.
+Esta página cubre Media API, LLM API y Realtime. Cada servicio tiene sus propios
+límites de concurrencia y de solicitudes.
 
-## Inferencia de modelos
+En `api.protoface.com`, `GET /v1/billing/plans` devuelve los límites publicados de los planes de Realtime. `GET /v1/billing/quota` devuelve tu saldo de créditos y la cuota de sesiones. `balance_credits` es el total que puedes gastar, y `can_start_session` tiene en cuenta ese saldo y tu concurrencia de Realtime.
 
-Cada generación reserva por adelantado `credit_estimate.maximum_reserved_credits`
-de tu saldo. Cuando una ejecución finaliza, se cobra ese importe; si falla,
-se libera la reserva.
+## Media API
 
-Si cancelas antes de que comience la ejecución, se libera la reserva. Si la cancelas después
-de que comience, se cobra el importe reservado completo. Una solicitud que Protoface
-rechaza directamente no reserva créditos.
+Una generación reserva por adelantado de tu saldo el valor de
+`credit_estimate.maximum_reserved_credits`. Una ejecución completada se cobra por ese importe y una ejecución fallida lo libera.
+
+Cancelar antes de que comience la ejecución libera la reserva. Cancelar después de que comience cobra el importe reservado completo. Las solicitudes que Protoface rechaza directamente no reservan créditos.
 
 ### Concurrencia
 
 La concurrencia es el número máximo de trabajos que pueden ejecutarse
 simultáneamente. El importe activo de Monthly Top Up determina tu concurrencia.
-Los trabajos adicionales se ponen en cola hasta que termine uno de los que está en ejecución.
+Los trabajos adicionales quedan en cola hasta que finalice uno de los trabajos en ejecución.
 
 | Importe de Monthly Top Up | Concurrencia |
 | --- | --- |
-| Desactivado, sin pagos que cumplan los requisitos | 1 |
-| Desactivado, con un pago que cumple los requisitos | 3 |
+| Desactivado, sin pago válido | 1 |
+| Desactivado, con un pago válido | 3 |
 | \$100–\$499.99 | 10 |
 | \$500–\$999.99 | 20 |
 | \$1,000–\$1,999.99 | 30 |
 | \$2,000–\$2,999.99 | 40 |
 | \$3,000 | 50 |
 
-Si no tienes un Monthly Top Up activo, se considera que un pago cumple los requisitos si es una
-compra de créditos no reembolsada o una factura pagada de los últimos 30 días, o una factura pagada
-correspondiente al período de facturación actual.
+Si no tienes un Monthly Top Up activo, se considera válido un pago de créditos no reembolsado o una factura pagada de los últimos 30 días, o bien una factura pagada que cubra el período de facturación actual.
 
-Los usuarios que no son de nivel Enterprise pueden tener un máximo de **5,000 solicitudes en curso**
-(en cola y en ejecución, en conjunto). Los límites de Enterprise se acuerdan por separado.
-Al alcanzar el límite de solicitudes en curso, se devuelve `429` con
+Los usuarios que no sean de Enterprise pueden tener un máximo de **5,000 solicitudes en curso** (en cola y en ejecución en conjunto).
+Los límites de Enterprise se acuerdan por separado. Alcanzar el límite de solicitudes en curso devuelve `429` con
 `error.code: "run.concurrency_exceeded"`.
 
-El envío de ejecuciones tiene además un límite de 60 por minuto y por clave.
-Si lo superas, se devuelve `429` con `error.code: "run.rate_limited"`.
+Los envíos de ejecuciones tienen además un límite de 60 por minuto y por clave; superarlo devuelve `429` con `error.code: "run.rate_limited"`.
 
-¿Necesitas límites más altos? [Ponte en contacto con nosotros](https://protoface.com/enterprise?utm_source=docs&utm_medium=referral&utm_campaign=enterprise&utm_content=reference-quotas).
+¿Necesitas límites más altos? [Contáctanos](https://protoface.com/enterprise?utm_source=docs&utm_medium=referral&utm_campaign=enterprise&utm_content=reference-quotas).
+
+## LLM API {#llm-inference}
+
+El uso de LLM se cobra según los tokens de entrada, de entrada en caché y de salida. Las tarifas actuales están en el catálogo de modelos de LLM en `https://llm.protoface.com/v1/models` y en [Precios de modelos](https://protoface.com/pricing). Los tokens de razonamiento cuentan como tokens de salida. El uso se registra en fracciones de centavo y se liquida contra el mismo saldo de créditos; los importes inferiores a un centavo se acumulan.
+
+Completa una recarga de créditos o paga un plan para habilitar el acceso a LLM API. Las solicitudes reservan saldo suficiente para la entrada estimada y el límite de salida solicitado. Establece `max_tokens` o `max_output_tokens` para limitar cada turno. Las respuestas interrumpidas también pueden generar cargos por tokens.
+
+Los límites de la cuenta de LLM son independientes de los límites de ejecuciones de medios. Todas las claves de API de una cuenta comparten estos límites:
+
+| Recarga mensual | Solicitudes simultáneas | Solicitudes/min | Solicitudes en ráfaga/s |
+| --- | --- | --- | --- |
+| Menos de \$500 o desactivada | 60 | 3,600 | 100 |
+| \$500–\$1,999.99 | 80 | 4,800 | 140 |
+| \$2,000 o más | 160 | 9,600 | 280 |
+
+Los límites de Enterprise se acuerdan por separado. Alcanzar un límite devuelve `429` con `org_concurrency_exceeded` o `org_rate_limit_exceeded`.
+
+`context_length` y `max_output_tokens` describen los límites de tokens de cada modelo. Se rechazan las solicitudes que los superen. Consulta
+[Inicio rápido de LLM](/es/guides/llm-inference) y
+[Códigos de error de LLM](/es/reference/errors#llm-error-codes).
 
 ## Sesiones de Realtime
 
-Tu plan determina la duración de cada sesión y, excepto en Scale, cuántas
-sesiones puedes ejecutar simultáneamente. La respuesta de cada sesión incluye
-los límites efectivos para esa sesión.
+Tu plan determina la duración de cada sesión y, excepto en Scale, cuántas sesiones puedes ejecutar a la vez. Cada respuesta de sesión incluye los límites efectivos de esa sesión.
 
-| Plan | Sesiones simultáneas | Duración máxima de la sesión |
+| Plan | Sesiones simultáneas | Duración máxima de sesión |
 | --- | --- | --- |
 | Free | 1 | 2 minutos |
 | Starter | 2 | 10 minutos |
 | Launch | 10 | 20 minutos |
 | Scale | Sin límite* | 60 minutos |
 
-*«Sin límite» significa que no hay un tope artificial para las sesiones simultáneas. Siguen aplicándose
-los límites técnicos del sistema y de la puesta en marcha; además, no implica
-que la concurrencia esté garantizada.
+*Sin límite significa que no hay un tope artificial para las sesiones simultáneas. Siguen aplicándose los límites de escalado progresivo y los límites técnicos del sistema; no implica que se garantice la concurrencia.
 
 En los planes con límite, superar la concurrencia devuelve `429` con
 `error.type: "quota_exceeded"` y `error.code: "concurrent_sessions"`.
 
-El inicio de sesiones está sujeto a límites de tasa de puesta en marcha en todos los planes para evitar abusos (consulta
-el límite de creación más abajo); esto solo afecta a la velocidad de puesta en marcha, no al
-presupuesto total de concurrencia. Si en producción alcanzas con frecuencia los límites de puesta en marcha,
-[ponte en contacto con nosotros](https://protoface.com/enterprise?utm_source=docs&utm_medium=referral&utm_campaign=enterprise&utm_content=reference-quotas) para consultar los límites
-más altos.
+El inicio de sesiones está sujeto a límites de escalado progresivo en todos los planes para prevenir el abuso (consulta el límite de creación más abajo); esto solo afecta la velocidad de aumento, no tu presupuesto total de concurrencia. Si en producción alcanzas con frecuencia los límites de escalado progresivo,
+[contáctanos](https://protoface.com/enterprise?utm_source=docs&utm_medium=referral&utm_campaign=enterprise&utm_content=reference-quotas) para hablar sobre límites más altos.
 
 | Límite | Valor predeterminado |
 | --- | --- |
 | Tiempo de espera por inactividad | 30 segundos sin audio entrante; se puede establecer entre 1 y 600 |
 | Tamaño de los metadatos | 8 KB |
-| Límite de tasa de creación | 4 solicitudes por minuto y por organización |
+| Límite de creación | 4 solicitudes por minuto por organización |
 | Ventana de idempotencia | 24 horas |
 
-Si envías `max_duration_seconds`, Protoface aplica el valor menor entre el de tu
-solicitud y el límite de tu plan.
+Si envías `max_duration_seconds`, Protoface aplica el valor menor entre el de tu solicitud y el límite de tu plan.
 
-Para planificar la capacidad inicial, divide los usuarios activos diarios entre 250 para estimar
-las sesiones simultáneas.
+Para planificar la capacidad inicial, divide los usuarios activos diarios entre 250 para estimar las sesiones simultáneas.
 
 ## Créditos de Realtime
 
-La duración de las sesiones se redondea al minuto siguiente, a razón de un crédito por minuto.
-Si tu saldo está vacío, la creación de una sesión devuelve `402` con
-`error.code: "insufficient_credit_balance"`. Los créditos mensuales gratuitos no
-se acumulan. Los créditos comprados se acumulan y no vencen.
+El tiempo de sesión se redondea al minuto más cercano hacia arriba, a razón de un crédito por minuto. Si tu saldo está vacío, la creación de una sesión devuelve `402` con
+`error.code: "insufficient_credit_balance"`. Los créditos mensuales gratuitos no se transfieren al mes siguiente. Los créditos comprados se transfieren sin caducidad.
 
 ## Claves de metadatos
 
-`metadata` es un objeto JSON administrado por el cliente que tiene dos reservas. Las claves de sesión
-que comienzan con `_avatar.` las administra Protoface y están reservadas para usos indicados por
-el equipo de soporte. Se rechazan las claves de ejecución de modelos que comienzan con `protoface_`.
+`metadata` es un JSON propiedad del cliente con dos espacios reservados. Las claves de sesión que comienzan con `_avatar.` las administra Protoface y están reservadas para usos indicados por el equipo de soporte. Se rechazan las claves de ejecuciones de modelos que comienzan con `protoface_`.

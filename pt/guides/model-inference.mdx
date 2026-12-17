@@ -1,11 +1,10 @@
 ---
-title: "Início rápido de inferência"
-sidebarTitle: "Início rápido"
+title: "Início rápido de mídia"
+sidebarTitle: "Início rápido de mídia"
 description: "Gere seu primeiro vídeo com curl, Python ou JavaScript."
 ---
 
-Crie uma chave no [painel](https://app.protoface.com). Uma chave com escopo limitado precisa de `runs:write` para enviar solicitações e de `runs:read` para recuperar resultados.
-[Autenticação](/pt/guides/authentication) explica como revogar chaves e onde armazená-las.
+Crie uma chave no [painel](https://app.protoface.com). Uma chave com escopo precisa de `runs:write` para enviar solicitações e de `runs:read` para consultar resultados. [Autenticação](/pt/guides/authentication) explica como revogar e onde guardar as chaves.
 
 ```bash
 export PROTOFACE_API_KEY="sk_live_..."
@@ -13,7 +12,7 @@ export PROTOFACE_API_KEY="sk_live_..."
 
 ## Gerar um vídeo
 
-Envie um prompt e os parâmetros do modelo para `/v1/run/{model_id}`. O exemplo abaixo usa MiniMax H3, que recebe a duração em segundos, um nível de qualidade e uma proporção de tela. A resposta inclui um vídeo com som.
+Envie um prompt e os parâmetros do modelo para `/v1/run/{model_id}`. O exemplo abaixo usa MiniMax H3, que recebe a duração em segundos, um nível de qualidade e uma proporção. O vídeo gerado inclui som.
 
 <CodeGroup>
 
@@ -77,7 +76,7 @@ const { id: runId } = await created.json();
 
 </CodeGroup>
 
-A resposta tem status `202` e um ID de execução. A geração continua em segundo plano.
+A resposta é `202` e inclui um ID de execução. A geração continua em segundo plano.
 
 ```json
 {
@@ -96,13 +95,13 @@ A resposta tem status `202` e um ID de execução. A geração continua em segun
 }
 ```
 
-`credit_estimate` é uma reserva do seu saldo, e uma execução que não produz saída libera esse valor. As tarifas mudam, então consulte a estimativa na resposta em vez de codificar o valor acima.
+`credit_estimate` é uma reserva no seu saldo; se uma execução não produzir nenhuma saída, o valor é liberado. As tarifas mudam, então consulte a estimativa na resposta em vez de fixar o valor acima no código.
 
-`Idempotency-Key` pode ser qualquer string que você escolher. Enviar a mesma chave duas vezes retorna este mesmo `202`, sem gerar o conteúdo novamente.
+`Idempotency-Key` pode ser qualquer string escolhida por você. Se enviar a mesma chave duas vezes, receberá o mesmo `202`, sem gerar o vídeo novamente.
 
 ## Aguardar o arquivo
 
-Consulte `status_url` aproximadamente uma vez por segundo até que `status` chegue a `completed`, `failed` ou `canceled`. Esse endpoint informa o estado, mas não inclui o arquivo.
+Consulte `status_url` aproximadamente uma vez por segundo até `status` chegar a `completed`, `failed` ou `canceled`. Esse endpoint informa o estado, mas não inclui o arquivo.
 
 ```bash
 curl https://api.protoface.com/v1/runs/run_.../status \
@@ -120,7 +119,7 @@ curl https://api.protoface.com/v1/runs/run_.../status \
 }
 ```
 
-O tempo de execução depende do modelo, da duração solicitada e da carga atual. Enquanto aguarda, `queue_position` indica quantas execuções estão à frente. Quando a execução começa, `progress` acompanha o progresso até a conclusão. Busque a execução quando ela for concluída:
+O tempo de execução depende do modelo, da duração solicitada e da carga atual. Enquanto a execução aguarda, `queue_position` informa quantas estão à frente. Quando ela começa, `progress` acompanha o andamento até a conclusão. Consulte a execução quando ela for concluída:
 
 ```bash
 curl https://api.protoface.com/v1/runs/run_... \
@@ -271,9 +270,8 @@ console.log(body.video.url);
 
 </CodeGroup>
 
-Somente o corpo da solicitação muda entre os modelos. Os nomes dos campos, valores padrão e limites estão na [entrada do catálogo](/pt/guides/models) do modelo.
-[Execuções](/pt/guides/runs) documenta o restante da API de execução.
+Somente o corpo da solicitação muda entre os modelos. Os nomes dos campos, os valores padrão e os limites estão na [entrada do catálogo](/pt/guides/models) do modelo. [Execuções](/pt/guides/runs) documenta o restante da API de execução.
 
 ## Falhas
 
-Uma geração com falha inclui `error` no payload de status e na execução. Trate o erro com base em `error.code`. Exceder sua concorrência retorna `429` com `run.concurrency_exceeded`. Um saldo zerado retorna `402` com `insufficient_credit_balance`. [Erros](/pt/reference/errors) lista os demais.
+Uma geração com falha inclui `error` tanto no payload de status quanto na execução. Use `error.code` para definir o tratamento. Exceder o limite de concorrência retorna `429` com `run.concurrency_exceeded`. Um saldo vazio retorna `402` com `insufficient_credit_balance`. [Erros](/pt/reference/errors) lista os demais.

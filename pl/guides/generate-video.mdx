@@ -1,9 +1,9 @@
 ---
 title: "Generowanie wideo"
-description: "Generuj wideo z Seedance 2.5, w tym z zsynchronizowanym dźwiękiem."
+description: "Generuj wideo za pomocą Seedance 2.5, z zsynchronizowanym dźwiękiem."
 ---
 
-Generowanie wideo z tekstu odbywa się w ramach jednego żądania. W poniższym przykładzie Seedance 2.5 generuje ośmiosekundowe wideo w rozdzielczości 720p z zsynchronizowanym dźwiękiem na podstawie promptu tekstowego.
+Generowanie wideo z tekstu wymaga tylko jednego żądania. W poniższym przykładzie Seedance 2.5 generuje z promptu tekstowego ośmiosekundowe wideo w rozdzielczości 720p z zsynchronizowanym dźwiękiem.
 
 ```bash
 curl -X POST https://api.protoface.com/v1/run/bytedance/seedance-2.5 \
@@ -19,7 +19,7 @@ curl -X POST https://api.protoface.com/v1/run/bytedance/seedance-2.5 \
   }'
 ```
 
-Żądanie natychmiast zwraca identyfikator uruchomienia. Klip pojawi się pod adresem `video.url`, gdy `status` osiągnie wartość `completed`.
+Żądanie natychmiast zwraca identyfikator przebiegu. Klip pojawi się w `video.url`, gdy `status` osiągnie wartość `completed`.
 
 ```bash
 curl https://api.protoface.com/v1/runs/run_... \
@@ -38,6 +38,6 @@ curl https://api.protoface.com/v1/runs/run_... \
 }
 ```
 
-Aby tworzyć tańsze wersje robocze, użyj krótszego `duration` lub ustaw `resolution` na `480p`. Aktualne ceny według czasu trwania i rozdzielczości znajdziesz w [aktualnych stawkach modeli](https://protoface.com/pricing).
+Aby przygotować szkice niższym kosztem, użyj krótszego `duration` lub ustaw `resolution` na `480p`. Sprawdź [aktualne stawki modeli](https://protoface.com/pricing), aby poznać ceny zależne od czasu trwania i rozdzielczości.
 
-Treści żądań nie są przenośne między modelami wideo. Seedance 2.5 używa parametrów `duration` i `resolution` oraz wymaga parametru `operation` o wartości `video.generate`. MiniMax H3 używa parametrów `duration_seconds` i `quality`; pełna sekwencja generowania znajduje się w [krótkim przewodniku po inferencji](/pl/guides/model-inference). Treść każdego żądania twórz zgodnie z jego [schematem żądania](/pl/guides/models#request-schemas).
+Treści żądań nie można przenosić między modelami wideo. Seedance 2.5 używa `duration` i `resolution` oraz wymaga pola `operation`, aby wybrać `video.generate`. MiniMax H3 używa `duration_seconds` i `quality`; jego [przewodnik Media Quickstart](/pl/guides/model-inference) zawiera pełną sekwencję generowania. Przygotuj treść każdego żądania na podstawie jego [schematu żądania](/pl/guides/models#request-schemas).

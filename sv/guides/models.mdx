@@ -1,22 +1,28 @@
 ---
-title: "Modeller"
-description: "Fält, operationer och begärandescheman för varje modell."
+title: "Mediamodeller"
+description: "Utforska mediamodeller, prissättning, operationer och förfrågningsscheman för video-, bild-, ljud- och 3D-generering."
 ---
 
 import SupportedModels from '/snippets/sv/supported-models.mdx';
 
-`GET /v1/models` är det aktuella kontraktet för varje modell: operationer,
-begärandescheman, accepterade och returnerade medier, prissättning och tillgänglighet.
-Det ändras när modeller läggs till och tas ur bruk, så läs det vid körning i stället
-för att låsa dig vid en fast lista. En modells `id` är `publisher/model`, vilket
-också är sökvägen för `POST /v1/run/{model_id}`.
+`GET https://api.protoface.com/v1/models` är den offentliga katalogen över modeller för media- och textgenerering. Medieposter beskriver operationer, förfrågningsscheman, accepterade och returnerade medier, prissättning och tillgänglighet.
+Katalogen ändras när modeller läggs till och tas bort. Läs därför in den vid körning i stället för att låsa dig vid en fast lista. En modells `id` har formatet `publisher/model`. Använd mediemodellernas ID:n i `POST /v1/run/{model_id}`.
 
 `GET /v1/models`, `GET /v1/models/{model_id}`, `GET /v1/pricing.json`,
-och `GET /v1/pricing.csv` är offentliga endpoints — ingen API-nyckel krävs.
+och `GET /v1/pricing.csv` är offentliga slutpunkter — ingen API-nyckel krävs.
 Alla fyra stöder `gzip`-komprimering (`--compressed`) och villkorliga
 `ETag`-förfrågningar (`304 Not Modified`). Det är valfritt att skicka en
-`Authorization: Bearer $PROTOFACE_API_KEY`-header till `/v1/models`, men om den
-skickas valideras nyckeln.
+`Authorization: Bearer $PROTOFACE_API_KEY`-header till `/v1/models`;
+nyckeln valideras om den anges.
+
+Textgenereringsposter har `serving_api: "llm_gateway"` och publicerar fälten
+`endpoints`, `context_length`, `max_output_tokens`, `capabilities`, `zdr` och
+`us_only`. Använd deras LLM-slutpunkter i stället för medieslutpunkten för körning.
+Hämta endast dessa poster genom att anropa
+`https://api.protoface.com/v1/models?serving_api=llm_gateway`.
+LLM-värden tillhandahåller även sin aktuella katalog på `https://llm.protoface.com/v1/models`.
+[Snabbstart för LLM](/sv/guides/llm-inference#choose-a-model) beskriver modellernas ID:n,
+tokenbegränsningar och funktioner.
 
 ## Lista modeller
 
@@ -24,32 +30,32 @@ skickas valideras nyckeln.
 curl --compressed https://api.protoface.com/v1/models
 ```
 
-Varje objekt i `data` är ett kontrakt för en modell.
+Varje objekt i `data` beskriver ett modellkontrakt. För medieposter gäller:
 
 | Fält | Betydelse |
 | --- | --- |
-| `id` | Värde för `POST /v1/run/{model_id}` |
-| `owner` | Utgivare, vilket också är ID:ts första del |
+| `id` | Värdet för `POST /v1/run/{model_id}` |
+| `owner` | Utgivaren, som också utgör ID:ts första del |
 | `display_name` / `description` | Läsbar etikett och sammanfattning |
 | `family` | Grupperar revisioner av samma modell |
-| `aliases` | Andra ID:n som leder till den här modellen |
-| `tags` | Fria etiketter som `video`, `generation`, `self-hosted` |
+| `aliases` | Andra ID:n som matchar den här modellen |
+| `tags` | Fritt formulerade etiketter, till exempel `video`, `generation`, `self-hosted` |
 | `operations` | Varje operation med dess inmatningsroller och parameternamn |
-| `request_schemas` | JSON Schema per operation, om modellen tillhandahåller ett |
-| `input_modalities` / `output_modalities` | Accepterade och returnerade medier |
+| `request_schemas` | JSON Schema per operation, om modellen publicerar ett sådant |
+| `input_modalities` / `output_modalities` | Medier som accepteras och returneras |
 | `execution_modes` | Hur modellen körs |
-| `execution_targets` | `shared`, eller `dedicated` när kapacitet kan reserveras |
-| `pricing` | Hur modellen mäts, mer information under [Mätning](#metering) |
+| `execution_targets` | `shared` eller `dedicated` när kapacitet kan reserveras |
+| `pricing` | Hur modellen debiteras, beskrivet under [Debitering](#metering) |
 | `available` | Om modellen tar emot körningar |
 | `revision` / `contract_revision` | Modellversion och kontraktsversion |
-| `output_quality_descriptions` | Anteckningar om kvalitetsnivåer, om modellen tillhandahåller sådana |
+| `output_quality_descriptions` | Beskrivningar av kvalitetsnivåer, om modellen tillhandahåller sådana |
 
 En modell där `available` är `false` avvisar körningar innan några krediter
 reserveras och returnerar `error.code: "model.not_available"`.
 
-## Filtrera efter vad en modell producerar
+## Filtrera efter modellens utdata
 
-Filtrera på `output_modalities`, vars värden är `video`, `image`,
+Filtrera på `output_modalities`, vars värden omfattar `text`, `video`, `image`,
 `audio` och `model.3d`.
 
 ```bash
@@ -57,23 +63,21 @@ curl -s --compressed https://api.protoface.com/v1/models \
   | jq -r '.data[] | select(.output_modalities | contains(["video"])) | .id'
 ```
 
-En modell som returnerar mer än en typ av fil matchar mer än ett av
-dessa filter.
+En modell som returnerar mer än en typ av fil matchar mer än ett av dessa
+filter.
 
-## Hämta en modell
+## Hämta en enskild modell
 
 ```bash
 curl --compressed https://api.protoface.com/v1/models/minimax/minimax-h3
 ```
 
-När du hämtar en enskild modell får du samma fält som i dess post i listan.
-`operations` och `request_schemas` definierar begäran.
+Hämtning av en enskild modell returnerar samma fält som modellens post i listan.
+`operations` och `request_schemas` definierar förfrågan.
 
 ### Operationer {#operations}
 
-`operations` är en nycklad samling av operationer. Varje operation anger
-sina medieinmatningar som roller, sina parameternamn och eventuella beroenden
-mellan roller.
+`operations` är grupperat efter operationsnamn. Varje post anger modellens medieinmatningar som roller, parameternamn och eventuella beroenden mellan roller.
 
 ```json
 {
@@ -94,20 +98,20 @@ mellan roller.
 }
 ```
 
-Överträdelse av `role_dependencies` returnerar
+Om `role_dependencies` inte uppfylls returneras
 `error.code: "run.input_role_dependency"`. Här kräver `last_frame`
 `first_frame`. En kombination som modellen inte accepterar returnerar
 `error.code: "run.input_role_conflict"` och anger berörda fält.
 
-En modell med flera operationer kräver `operation` i varje begäran.
-Om den utelämnas returneras `error.code: "run.operation_required"` med giltiga
-namn.
+En modell med flera operationer kräver `operation` i varje förfrågan.
+Om fältet utelämnas returneras `error.code: "run.operation_required"`
+tillsammans med giltiga namn.
 
-### Begärandescheman {#request-schemas}
+### Förfrågningsscheman {#request-schemas}
 
-`request_schemas` innehåller JSON Schema för varje operation, med typer,
-enums, standardvärden och gränser. `additionalProperties` är `false`, så
-ett okänt fält avvisas i stället för att ignoreras.
+`request_schemas` innehåller JSON Schema för varje operation och anger
+typer, enum-värden, standardvärden och gränser. `additionalProperties` är
+`false`, så okända fält avvisas i stället för att ignoreras.
 
 ```json
 {
@@ -127,34 +131,36 @@ ett okänt fält avvisas i stället för att ignoreras.
 }
 ```
 
-Gränser och enums anges per modell. Ett värde utanför dessa returnerar
+Gränser och enum-värden anges per modell. Ett värde utanför dessa returnerar
 `error.code: "run.parameter_invalid"` och anger fältet.
 
-## Mätning {#metering}
+## Debitering {#metering}
 
-`pricing` beskriver hur en modell mäts, inte vad den kostar. `meter` är
+`pricing` beskriver hur modellen debiteras, inte vad det kostar. `meter` är
 `output_seconds`, som debiteras utifrån utdatafilens längd, eller
 `request`, som har en fast kostnad per anrop.
 
-Vissa modeller som mäts efter längd har också `rounding` och en
-`duration_basis` som anger om mätaren räknar den begärda eller den levererade
-längden. Modeller som mäts per begäran har `minimum_credits`.
+Vissa modeller som debiteras efter längd har även `rounding` och en
+`duration_basis`, som anger om mätaren räknar den begärda eller levererade
+längden. Modeller som debiteras per förfrågan har `minimum_credits`.
 
-[Credits and limits](/sv/reference/quotas) beskriver vad en körning faktiskt
-debiteras.
+[Credits och begränsningar](/sv/reference/quotas) beskriver den faktiska
+kostnaden för en körning.
 
 ## Maskinläsbara prisflöden {#pricing-feeds}
 
 Hämta normaliserade prislistor i USD för alla offentligt listade modeller utan
 API-nyckel ($0.01 per kredit, 0 % plattformsavgift, betala efter användning utan
-krav på prenumeration):
+krav på abonnemang):
 
 - **JSON:** `GET https://api.protoface.com/v1/pricing.json`
 - **CSV (RFC-4180):** `GET https://api.protoface.com/v1/pricing.csv`
 
-Båda flödena godtar valfria frågefilter för `modality` (`video`, `image`, `audio`,
-`model.3d`), `owner` och `model_id`, och stöder `gzip`-komprimering samt villkorliga
-`ETag`-förfrågningar (`304 Not Modified`).
+Båda flödena accepterar valfria frågefilter för `modality` (`text`, `video`, `image`, `audio`,
+`model.3d`), `owner` och `model_id`, samt stöder `gzip`
+-komprimering och villkorliga `ETag`-förfrågningar (`304 Not Modified`).
+Prisrader för text använder `unit: "million_tokens"` för prissättning av indata,
+cachad indata och utdata. Se [LLM-prissättning](/sv/guides/llm-inference#choose-a-model).
 
 ```bash
 # Full rate card in JSON or CSV (no API key required)
@@ -168,7 +174,7 @@ curl "https://api.protoface.com/v1/pricing.csv?model_id=bytedance/seedance-2.5"
 
 ## Modeller som stöds
 
-Tabellen nedan listar inferensmodeller som stöds, grupperade efter typ. Besök
+Tabellen nedan listar inferensmodeller som stöds, indelade efter typ. Besök
 [protoface.com/models](https://protoface.com/models?utm_source=docs&utm_medium=referral&utm_campaign=models&utm_content=guides-models) för de senaste modellerna.
 
 <SupportedModels />

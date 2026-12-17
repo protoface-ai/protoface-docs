@@ -1,18 +1,20 @@
 ---
-title: "模型"
-description: "了解每個模型的欄位、操作、請求結構描述與計費方式。"
+title: "媒體模型"
+description: "探索影片、圖像、音訊與 3D 生成的媒體模型、定價、操作和請求結構描述。"
 ---
 
 import SupportedModels from '/snippets/zh-tw/supported-models.mdx';
 
-`GET /v1/models` 是所有模型的即時規格，包含操作、請求結構描述、接受與傳回的媒體、定價和可用狀態。
-模型新增或退役時，規格也會更新，因此請在執行時讀取，不要固定使用靜態清單。模型的 `id` 格式為 `publisher/model`，同時也是 `POST /v1/run/{model_id}` 的路徑。
+`GET https://api.protoface.com/v1/models` 是媒體與文字生成模型的公開目錄。媒體項目會說明操作、請求結構描述、可接受與回傳的媒體、定價及可用性。
+模型新增或退役時，目錄也會隨之變更，因此請在執行期間讀取，而不要固定使用某份清單。模型的 `id` 格式為 `publisher/model`。在 `POST /v1/run/{model_id}` 中使用媒體模型 ID。
 
-`GET /v1/models`、`GET /v1/models/{model_id}`、`GET /v1/pricing.json` 和
-`GET /v1/pricing.csv` 都是公開端點，不需要 API 金鑰。
-這四個端點都支援 `gzip` 壓縮（`--compressed`）和 `ETag`
-條件式請求（`304 Not Modified`）。如有提供
-`Authorization: Bearer $PROTOFACE_API_KEY` 標頭，`/v1/models` 會驗證該金鑰；此標頭為選用。
+`GET /v1/models`、`GET /v1/models/{model_id}`、`GET /v1/pricing.json` 和 `GET /v1/pricing.csv` 都是公開端點，不需要 API 金鑰。
+四個端點皆支援 `gzip` 壓縮（`--compressed`）和 `ETag` 條件式請求（`304 Not Modified`）。向 `/v1/models` 傳送 `Authorization: Bearer $PROTOFACE_API_KEY` 標頭是選用的；若有提供，系統會驗證金鑰。
+
+文字生成項目會設定 `serving_api: "llm_gateway"`，並提供 `endpoints`、`context_length`、`max_output_tokens`、`capabilities`、`zdr` 和 `us_only` 欄位。請使用其 LLM 端點，而非媒體執行端點。
+若只要取得這些項目，請呼叫 `https://api.protoface.com/v1/models?serving_api=llm_gateway`。
+LLM 主機也會在 `https://llm.protoface.com/v1/models` 提供即時目錄。
+[LLM 快速入門](/zh-tw/guides/llm-inference#choose-a-model) 說明其模型 ID、Token 限制和功能。
 
 ## 列出模型
 
@@ -20,39 +22,38 @@ import SupportedModels from '/snippets/zh-tw/supported-models.mdx';
 curl --compressed https://api.protoface.com/v1/models
 ```
 
-`data` 中的每個物件都是一個模型的規格。
+`data` 中的每個物件都代表一個模型的契約。媒體項目包含：
 
 | 欄位 | 說明 |
 | --- | --- |
 | `id` | `POST /v1/run/{model_id}` 使用的值 |
-| `owner` | 發佈者，也是 ID 的前半部 |
-| `display_name` / `description` | 易讀的名稱和摘要 |
-| `family` | 將同一模型的不同版本歸為一組 |
-| `aliases` | 會解析至此模型的其他 ID |
+| `owner` | 發行者，也是 ID 的前半部 |
+| `display_name` / `description` | 易讀的名稱與摘要 |
+| `family` | 將同一模型的不同修訂版分組 |
+| `aliases` | 其他可解析至此模型的 ID |
 | `tags` | 自由格式標籤，例如 `video`、`generation`、`self-hosted` |
-| `operations` | 各項操作及其輸入角色和參數名稱 |
-| `request_schemas` | 模型有提供時，各項操作所用的 JSON Schema |
-| `input_modalities` / `output_modalities` | 接受及傳回的媒體類型 |
+| `operations` | 各操作及其輸入角色和參數名稱 |
+| `request_schemas` | 各操作的 JSON Schema（模型有提供時） |
+| `input_modalities` / `output_modalities` | 可接受與回傳的媒體類型 |
 | `execution_modes` | 模型的執行方式 |
-| `execution_targets` | `shared`，或可預約容量時使用的 `dedicated` |
-| `pricing` | 模型的計費方式，詳見[計費方式](#metering) |
+| `execution_targets` | `shared`，或可預留容量時的 `dedicated` |
+| `pricing` | 模型的計費方式，詳見[計費](#metering) |
 | `available` | 模型是否接受執行請求 |
-| `revision` / `contract_revision` | 模型版本和規格版本 |
-| `output_quality_descriptions` | 模型有提供時，各品質級別的說明 |
+| `revision` / `contract_revision` | 模型版本與契約版本 |
+| `output_quality_descriptions` | 模型有提供時，列出品質等級的說明 |
 
-若模型的 `available` 設為 `false`，系統會在保留任何點數之前拒絕執行請求，並傳回 `error.code: "model.not_available"`。
+若模型的 `available` 設為 `false`，執行請求會在預留任何點數前遭到拒絕，並回傳 `error.code: "model.not_available"`。
 
-## 依模型輸出內容篩選
+## 依模型產出的內容篩選
 
-依據 `output_modalities` 篩選，其值包括 `video`、`image`、
-`audio` 和 `model.3d`。
+使用 `output_modalities` 篩選，其值包含 `text`、`video`、`image`、`audio` 和 `model.3d`。
 
 ```bash
 curl -s --compressed https://api.protoface.com/v1/models \
   | jq -r '.data[] | select(.output_modalities | contains(["video"])) | .id'
 ```
 
-如果模型會傳回多種檔案類型，就會符合多個篩選條件。
+可回傳多種檔案的模型會符合其中多個篩選條件。
 
 ## 取得單一模型
 
@@ -60,12 +61,12 @@ curl -s --compressed https://api.protoface.com/v1/models \
 curl --compressed https://api.protoface.com/v1/models/minimax/minimax-h3
 ```
 
-取得單一模型時，會傳回與模型清單項目相同的欄位。
-`operations` 和 `request_schemas` 定義了請求內容。
+取得單一模型時，回傳的欄位與其清單項目相同。
+`operations` 和 `request_schemas` 定義了請求格式。
 
 ### 操作 {#operations}
 
-`operations` 以操作名稱為索引。每項操作都會宣告媒體輸入角色、參數名稱，以及角色之間的任何相依關係。
+`operations` 以操作名稱為鍵。每個操作都會宣告媒體輸入角色、參數名稱，以及角色間的任何相依關係。
 
 ```json
 {
@@ -86,15 +87,13 @@ curl --compressed https://api.protoface.com/v1/models/minimax/minimax-h3
 }
 ```
 
-違反 `role_dependencies` 時，會傳回
-`error.code: "run.input_role_dependency"`。在此範例中，`last_frame` 必須搭配 `first_frame`。若模型不接受某種組合，則會傳回 `error.code: "run.input_role_conflict"`，並列出相關欄位。
+違反 `role_dependencies` 會回傳 `error.code: "run.input_role_dependency"`。此例中，`last_frame` 需要 `first_frame`。若模型不接受某項組合，則會回傳 `error.code: "run.input_role_conflict"`，並指出相關欄位。
 
-有多項操作的模型要求每個請求都提供 `operation`。
-若未提供，會傳回 `error.code: "run.operation_required"`，並列出有效的操作名稱。
+有多個操作的模型會要求每個請求都包含 `operation`。若省略此欄位，會回傳 `error.code: "run.operation_required"` 及有效的操作名稱。
 
 ### 請求結構描述 {#request-schemas}
 
-`request_schemas` 包含各項操作的 JSON Schema，涵蓋型別、列舉值、預設值和範圍。`additionalProperties` 設為 `false`，因此不明欄位會遭拒，而非忽略。
+`request_schemas` 包含各操作的 JSON Schema，涵蓋型別、列舉值、預設值和範圍。`additionalProperties` 設為 `false`，因此系統會拒絕未識別的欄位，而非忽略它們。
 
 ```json
 {
@@ -114,26 +113,25 @@ curl --compressed https://api.protoface.com/v1/models/minimax/minimax-h3
 }
 ```
 
-各模型會個別設定範圍和列舉值。若值超出範圍，會傳回 `error.code: "run.parameter_invalid"`，並指出欄位名稱。
+範圍和列舉值由各模型分別設定；若值超出範圍，會回傳 `error.code: "run.parameter_invalid"` 並指出欄位名稱。
 
-## 計費方式 {#metering}
+## 計費 {#metering}
 
-`pricing` 說明模型如何計費，而非收費金額。`meter` 可以是 `output_seconds`，依輸出時長計費；也可以是 `request`，每次呼叫收取固定費用。
+`pricing` 說明模型如何計費，而非實際收費金額。`meter` 為 `output_seconds` 時，依輸出內容的時長計費；為 `request` 時，則按每次呼叫收取固定費用。
 
-部分依時長計費的模型也會提供 `rounding` 和 `duration_basis`，說明計費依據是要求的時長還是實際交付的時長。依請求計費的模型則會提供 `minimum_credits`。
+部分按時長計費的模型也會提供 `rounding` 和 `duration_basis`，說明計費依據是請求的時長還是實際交付的時長。按請求計費的模型則會提供 `minimum_credits`。
 
-[點數與限制](/zh-tw/reference/quotas)說明執行請求實際收取的費用。
+[點數與限制](/zh-tw/reference/quotas) 說明實際執行請求會如何計費。
 
 ## 機器可讀的定價資料來源 {#pricing-feeds}
 
-無需 API 金鑰，即可取得所有公開列出模型的標準化美元費率表（每點數 $0.01、平台費 0%，採按量付費且不需訂閱）：
+無須 API 金鑰即可取得所有公開列出模型的標準化 USD 費率表（每點數 $0.01、平台費 0%，採用隨用隨付，無需訂閱）：
 
 - **JSON：** `GET https://api.protoface.com/v1/pricing.json`
-- **CSV（RFC-4180）：** `GET https://api.protoface.com/v1/pricing.csv`
+- **CSV (RFC-4180)：** `GET https://api.protoface.com/v1/pricing.csv`
 
-兩種資料來源都接受選用的 `modality`（`video`、`image`、`audio`、
-`model.3d`）、`owner` 和 `model_id` 查詢篩選條件，並支援 `gzip`
-壓縮和 `ETag` 條件式請求（`304 Not Modified`）。
+兩種資料來源都接受選用的 `modality`（`text`、`video`、`image`、`audio`、`model.3d`）、`owner` 和 `model_id` 查詢篩選條件，並支援 `gzip` 壓縮及 `ETag` 條件式請求（`304 Not Modified`）。
+文字費率資料列的輸入、快取輸入和輸出定價會使用 `unit: "million_tokens"`。詳見 [LLM 定價](/zh-tw/guides/llm-inference#choose-a-model)。
 
 ```bash
 # Full rate card in JSON or CSV (no API key required)
@@ -147,6 +145,6 @@ curl "https://api.protoface.com/v1/pricing.csv?model_id=bytedance/seedance-2.5"
 
 ## 支援的模型
 
-下表依類型列出支援的推論模型。如需查看最新模型，請前往[protoface.com/models](https://protoface.com/models?utm_source=docs&utm_medium=referral&utm_campaign=models&utm_content=guides-models)。
+下表依類型列出支援的推論模型。如需最新模型，請造訪 [protoface.com/models](https://protoface.com/models?utm_source=docs&utm_medium=referral&utm_campaign=models&utm_content=guides-models)。
 
 <SupportedModels />

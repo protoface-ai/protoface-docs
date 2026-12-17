@@ -40,20 +40,20 @@ export const Shot = ({ src, alt, verdict, good }) => {
   );
 };
 
-Um avatar é criado a partir de uma única imagem estática: uma pessoa real, um personagem animado ou gerado, um mascote ou algo sintético. O que determina se a criação será bem-sucedida não é o realismo, mas se a detecção facial consegue encontrar um conjunto completo de traços.
+Um avatar é criado a partir de uma única imagem estática: uma pessoa real, um personagem animado ou gerado, um mascote ou algo sintético. O que determina o sucesso da criação não é o realismo, mas se a detecção facial consegue encontrar um conjunto completo de características.
 
 ## Requisitos
 
 Envie uma imagem PNG ou JPEG que atenda a todos os requisitos a seguir.
 
-- Um rosto no enquadramento, sem nada mais chamando a atenção.
+- Um rosto no enquadramento, sem outros elementos que disputem a atenção.
 - Um rosto ou uma estrutura semelhante a um rosto voltado diretamente para a câmera, com os dois olhos visíveis.
-- Nariz ou dorso nasal bem definido, além de boca, queixo, bochechas e testa visíveis.
-- Um rosto grande o suficiente para ser examinado, com espaço ao redor da cabeça para que nada fique cortado.
+- Um nariz ou uma ponte nasal bem definidos, além de boca, queixo, bochechas e testa visíveis.
+- Um rosto grande o bastante para ser analisado, com espaço ao redor da cabeça para que nada fique cortado.
 - Iluminação uniforme no rosto.
 - Uma imagem limpa, sem interface, adesivos, texto ou marca-d'água sobre ela.
 
-Personagens estilizados, mascotes e figuras sintéticas atendem aos mesmos critérios: dois olhos, uma área do nariz, uma boca, queixo ou mandíbula e uma cabeça próxima ao centro do enquadramento.
+Personagens estilizados, mascotes e figuras sintéticas atendem aos mesmos critérios: dois olhos, uma região do nariz, uma boca, um queixo ou mandíbula e uma cabeça próxima ao centro do enquadramento.
 
 ## O que funciona
 
@@ -76,12 +76,12 @@ Personagens estilizados, mascotes e figuras sintéticas atendem aos mesmos crit�
     />
   </Frame>
 
-  <Frame caption="Traços faciais nítidos">
+  <Frame caption="Características faciais nítidas">
     <Shot
       good={true}
       verdict="Bom"
       src="/images/avatar-source-guide/good-animal.png"
-      alt="Mascote centralizado e de frente, com uma estrutura facial bem definida"
+      alt="Mascote centralizado e de frente, com uma estrutura facial nítida"
     />
   </Frame>
 
@@ -114,7 +114,7 @@ Cada um destes exemplos oculta o rosto de uma maneira diferente, e qualquer um d
       good={false}
       verdict="Evite"
       src="/images/avatar-source-guide/bad-side-profile.jpg"
-      alt="Retrato de perfil com o rosto virado para o lado"
+      alt="Retrato de perfil com o rosto voltado para o lado"
     />
   </Frame>
 
@@ -127,21 +127,21 @@ Cada um destes exemplos oculta o rosto de uma maneira diferente, e qualquer um d
     />
   </Frame>
 
-  <Frame caption="Rosto pequeno demais para distinguir os traços">
+  <Frame caption="Rosto pequeno demais para ser reconhecido">
     <Shot
       good={false}
       verdict="Evite"
       src="/images/avatar-source-guide/bad-animal-full-body.png"
-      alt="Animal de corpo inteiro visto de lado, sem um rosto nítido voltado para a câmera"
+      alt="Animal de corpo inteiro visto de lado, sem um rosto nítido voltado para a frente"
     />
   </Frame>
 
-  <Frame caption="Sem traços faciais comuns">
+  <Frame caption="Sem características faciais comuns">
     <Shot
       good={false}
       verdict="Evite"
       src="/images/avatar-source-guide/bad-screen-face.png"
-      alt="Personagem sintético com rosto em uma tela, sem nariz, boca, queixo ou testa bem definidos"
+      alt="Personagem sintético com rosto em uma tela e sem nariz, boca, queixo ou testa bem definidos"
     />
   </Frame>
 
@@ -150,7 +150,7 @@ Cada um destes exemplos oculta o rosto de uma maneira diferente, e qualquer um d
       good={false}
       verdict="Evite"
       src="/images/avatar-source-guide/bad-animated-multiple.png"
-      alt="Imagem animada com vários rostos, rostos cortados e traços faciais cobertos"
+      alt="Imagem animada com vários rostos, rostos cortados e características faciais cobertas"
     />
   </Frame>
 </Columns>
@@ -161,24 +161,24 @@ Cada tipo de personagem atende a esses requisitos de uma maneira diferente.
 
 ### Pessoas reais
 
-Use um retrato do busto, com a pessoa centralizada e olhando para a frente. Os olhos, o nariz, a boca, o queixo e a testa devem estar visíveis. Uma expressão neutra ou um leve sorriso funciona melhor. Evite óculos escuros, máscaras, mãos no rosto, cabelo cobrindo os olhos, contraluz intenso, desfoque de movimento e enquadramentos muito fechados.
+Use um retrato da cabeça e dos ombros, com a pessoa centralizada e olhando para a frente. Os olhos, o nariz, a boca, o queixo e a testa devem estar visíveis. Uma expressão neutra ou com um leve sorriso funciona melhor. Evite óculos escuros, máscaras, mãos no rosto, cabelo cobrindo os olhos, contraluz intenso, desfoque de movimento e enquadramentos muito fechados.
 
 ### Personagens animados ou gerados
 
-Personagens animados e gerados por IA funcionam bem quando são compostos como em uma foto de retrato. Use um único personagem, de frente e centralizado, com olhos, nariz, boca, queixo e testa nítidos, além de um formato de cabeça simétrico. Evite cenas de ação, imagens com multidões, rostos parciais, ângulos de câmera dramáticos e objetos cobrindo o rosto.
+Personagens animados e gerados por IA funcionam bem quando são enquadrados como em uma foto de retrato. Use um único personagem, centralizado e de frente, com olhos, nariz, boca, queixo e testa nítidos, além de um formato de cabeça simétrico. Evite cenas de ação, imagens com multidões, rostos parciais, ângulos de câmera dramáticos e objetos cobrindo o rosto.
 
-### Personagens animais ou mascotes
+### Animais ou mascotes
 
-Avatares de animais e mascotes funcionam melhor como retratos de mascotes com aparência humana do que como fotos comuns de animais de estimação. Use um personagem de frente, com olhos grandes e visíveis, focinho ou nariz centralizado, boca nítida, bochechas, formato de queixo ou mandíbula e enquadramento do busto. Evite animais de corpo inteiro, vistas de lado, rostos minúsculos, fundos externos carregados e animais de estimação segurando brinquedos na boca.
+Avatares de animais e mascotes funcionam melhor como retratos de mascotes com traços humanos do que como fotos comuns de animais de estimação. Use um personagem de frente, com olhos grandes e visíveis, focinho ou nariz centralizado, boca nítida, bochechas, formato de queixo ou mandíbula e enquadramento da cabeça e dos ombros. Evite animais de corpo inteiro, vistas de perfil, rostos minúsculos, fundos externos carregados e animais segurando brinquedos na boca.
 
 ### Personagens sintéticos
 
-Personagens sintéticos funcionam melhor com uma disposição facial semelhante à humana ou à de um mascote. Use um personagem com dois olhos visíveis, dorso nasal ou formato semelhante a um nariz, boca, queixo, testa e cabeça simétrica. Evite rostos apenas em telas, viseiras pretas, capacetes sem estrutura facial visível, máscaras refletivas e cabeças abstratas.
+Personagens sintéticos funcionam melhor com uma disposição facial semelhante à de um rosto humano ou de um mascote. Use um personagem com dois olhos visíveis, uma ponte nasal ou forma semelhante a um nariz, boca, queixo, testa e cabeça simétrica. Evite rostos exibidos apenas em telas, viseiras pretas, capacetes sem estrutura facial visível, máscaras refletivas e cabeças abstratas.
 
 ## Se a criação falhar
 
-Um avatar com `status: "failed"` informa o motivo em `failure_reason`. Quando nenhum rosto é detectado, normalmente a solução é usar uma imagem de origem mais nítida e de frente, com uma estrutura facial mais definida, e não trocar de personagem.
+Um avatar com `status: "failed"` informa o motivo em `failure_reason`. Quando nenhum rosto é detectado, a solução costuma ser usar uma imagem de origem mais nítida e de frente, com uma estrutura facial mais definida, em vez de trocar de personagem.
 
-Para personagens estilizados, mascotes e figuras sintéticas, deixe cada tentativa mais parecida com um retrato: olhos visíveis, uma área do nariz, uma boca, um queixo e uma testa, sem nada ocultando o rosto ou competindo com ele.
+Para personagens estilizados, mascotes e personagens sintéticos, torne cada tentativa mais parecida com um retrato: olhos visíveis, região do nariz, boca, queixo e testa, sem nada ocultando ou disputando a atenção com o rosto.
 
-Quando a imagem atender aos requisitos, envie-a usando [Criar um avatar](/pt/guides/avatars#create-an-avatar).
+Quando uma imagem atender aos requisitos, envie-a usando [Criar um avatar](/pt/guides/avatars#create-an-avatar).

@@ -1,28 +1,31 @@
 ---
 title: "Conformité"
-description: "Contrôlez la conservation et la suppression des données dans les comptes Enterprise."
+description: "Découvrez la conservation des données LLM, les contrôles de suppression des médias en entreprise et la confidentialité audio de Realtime."
 ---
 
-<Info>
-  Tout ce qui figure sur cette page s’applique uniquement aux comptes Enterprise.
-</Info>
+## API Media
 
-## Conservation personnalisée des données
+Les contrôles de conservation et de suppression des médias sont disponibles pour les comptes entreprise.
 
-Dans le tableau de bord, ouvrez **Settings → Enterprise** et définissez la **durée de conservation des données (jours)**. Ce paramètre détermine le nombre de jours pendant lesquels les données des appels de modèle sont conservées pour les nouvelles exécutions de l’API. Effacez la valeur pour désactiver la suppression automatique.
+### Conservation personnalisée des données
 
-### Realtime
+Dans le tableau de bord, ouvrez **Settings → Enterprise** et définissez la **durée de conservation des données (jours)**. Ce paramètre contrôle le nombre de jours pendant lesquels les données des appels de modèle sont conservées pour les nouvelles exécutions de médias. Effacez la valeur pour désactiver la suppression automatique.
 
-Ces paramètres de conservation des appels de modèle ne s’appliquent pas à l’API Realtime.
-
-## Conservation zéro des données
+### Suppression du contenu d’une exécution
 
 L’[API de suppression](/api-reference/runs/delete-a-runs-content)
-vous permet de supprimer les prompts, le contenu des requêtes et les ressources générées d’une exécution.
-Récupérez les résultats dont vous avez besoin, puis demandez leur suppression dès que la génération est terminée afin de réduire au minimum la conservation du contenu des appels de modèle. Vérifiez le reçu de suppression pour confirmer que l’opération est terminée. Les ressources d’entrée stockées ou partagées séparément peuvent nécessiter une suppression distincte.
+vous permet de supprimer les prompts, le contenu des requêtes et les ressources générées d’une exécution. Récupérez les résultats dont vous avez besoin, puis demandez leur suppression dès que la génération est terminée afin de réduire au minimum la durée de conservation du contenu des appels de modèle. Consultez le reçu de suppression pour confirmer que l’opération est terminée. Les ressources d’entrée stockées ou partagées séparément peuvent nécessiter une suppression distincte.
 
-Les données de facturation et les journaux d’audit des suppressions sont conservés après la suppression du contenu de l’exécution.
+Les enregistrements de facturation et d’audit des suppressions sont conservés après la suppression du contenu de l’exécution.
 
-### Realtime
+## API LLM
 
-Les conversations intégrées à notre API Realtime ne conservent pas l’audio des clients et n’utilisent pas cet audio à des fins d’entraînement.
+Les prompts et les réponses LLM ne sont pas conservés. Cela s’applique à tous les comptes, ainsi qu’à Chat Completions, Responses et Messages. Conservez l’historique des conversations dans votre client. Les réponses sont sans état : envoyez l’entrée complète à chaque tour et utilisez `store: false`.
+
+Les nombres de jetons, les coûts, les identifiants de requête et les durées sont conservés à des fins de facturation et de suivi de l’utilisation. Le [guide de démarrage rapide LLM](/fr/guides/llm-inference) présente les requêtes, et la page [Utilisation](/fr/guides/usage#llm-usage) décrit les métadonnées enregistrées.
+
+## Realtime
+
+Les contrôles de conservation des appels de modèles multimédias ne s’appliquent pas à l’API Realtime.
+
+Les conversations intégrées à notre API Realtime ne conservent pas l’audio des clients et n’utilisent pas cet audio pour l’entraînement.

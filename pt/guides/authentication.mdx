@@ -3,9 +3,9 @@ title: "Autenticação"
 description: "Chaves de API, escopos e onde armazená-las."
 ---
 
-A maioria das solicitações precisa de uma chave de API enviada como token Bearer. Uma chave criada no [painel](https://app.protoface.com) é uma chave de produção para `https://api.protoface.com`, pronta para uso sem etapa de ativação ou troca de ambiente. Uma única chave cobre tanto a geração de mídia quanto as sessões em tempo real.
+A maioria das solicitações precisa de uma chave de API enviada como token Bearer. Uma chave criada no [painel](https://app.protoface.com) é uma chave de produção para `https://api.protoface.com` e `https://llm.protoface.com`. Uma única chave cobre geração de mídia, inferência de LLM e sessões Realtime.
 
-O segredo completo é exibido uma única vez, quando você cria a chave. Salve-o nesse momento. Mais tarde, a lista de chaves mostra apenas `sk_live_` seguido dos quatro últimos caracteres, como `sk_live_ABCD`. Esse identificador curto não pode autenticar. `sk_live_` é o único prefixo de chave de API de cliente; ele não indica que uma solicitação foi autenticada com sucesso.
+O segredo completo é exibido apenas uma vez, quando você cria a chave. Salve-o nesse momento. Depois, a lista de chaves mostra apenas `sk_live_` seguido dos quatro últimos caracteres, como `sk_live_ABCD`. Esse identificador curto não pode autenticar. `sk_live_` é o único prefixo de chave de API de cliente; ele não indica que uma solicitação foi autenticada com sucesso.
 
 ```http
 Authorization: Bearer sk_live_...
@@ -18,26 +18,34 @@ A maioria das outras chamadas `/v1` usa o cabeçalho Bearer acima; [Agora](#agor
 export PROTOFACE_API_KEY="sk_live_..."
 ```
 
-## Teste sua chave
+## Autenticação de LLM
 
-`GET /v1/billing/quota` exige uma chave válida e retorna `200` com seu saldo de créditos e limites atuais, inclusive no plano Free. Chamadas faturáveis sem créditos suficientes retornam `402`, não um erro de autenticação.
+As solicitações de LLM usam `Authorization: Bearer $PROTOFACE_API_KEY` em `https://llm.protoface.com`. Os SDKs da Anthropic podem enviar a mesma chave em `x-api-key`. Use `https://llm.protoface.com/v1` como URL base do SDK da OpenAI e `https://llm.protoface.com` como URL base do SDK da Anthropic.
+
+A descoberta de modelos de LLM (`GET /v1/models`, `GET /v1/models/{model_id}` e `GET /codex/models`) é pública. Fornecer uma chave a valida e aplica seus escopos. A inferência sempre exige uma chave válida e saldo de créditos. Faça uma recarga de créditos ou pague um plano para desbloquear o acesso à API de LLM. Um `402` é um erro de cobrança; falhas de autenticação de LLM retornam `401` com `error.code: "invalid_api_key"`.
+
+[Início rápido de LLM](/pt/guides/llm-inference) inclui solicitações para cada formato de API.
+
+## Testar sua chave
+
+`GET /v1/billing/quota` exige uma chave válida e retorna `200` com seu saldo atual de créditos e limites, inclusive no plano Free. Chamadas faturáveis sem créditos suficientes retornam `402`, não um erro de autenticação.
 
 ```bash
 curl https://api.protoface.com/v1/billing/quota \
   -H "Authorization: Bearer $PROTOFACE_API_KEY"
 ```
 
-Um `GET https://api.protoface.com/v1/billing/quota` sem cabeçalho retorna `401` com `error.code: "missing_authorization"`. Passar um cabeçalho `Authorization` para `GET /v1/models` também valida a chave e retorna `401` se o cabeçalho estiver malformado ou for desconhecido, enquanto um `GET /v1/models` sem cabeçalho retorna o catálogo público.
+Um `GET https://api.protoface.com/v1/billing/quota` sem o cabeçalho retorna `401` com `error.code: "missing_authorization"`. Enviar um cabeçalho `Authorization` para `GET /v1/models` também valida a chave e retorna `401` se o cabeçalho estiver malformado ou for desconhecido, enquanto um `GET /v1/models` sem o cabeçalho retorna o catálogo público.
 
 ## Agora {#agora}
 
-Os endpoints do Agora Generic Avatar `POST /v1/agora/session/start` e `DELETE /v1/agora/session/stop` usam a mesma chave de API completa em um cabeçalho diferente:
+Os endpoints do Agora Generic Avatar `POST /v1/agora/session/start` e `DELETE /v1/agora/session/stop` usam a mesma chave de API completa em outro cabeçalho:
 
 ```http
 X-API-Key: sk_live_...
 ```
 
-Envie o segredo diretamente como valor do cabeçalho, sem o esquema `Bearer`. Um `X-API-Key` ausente ou vazio retorna `401` com `error.code: "missing_api_key"`, mesmo que um cabeçalho Authorization esteja presente.
+Envie o segredo diretamente como valor do cabeçalho, sem o esquema `Bearer`. Um `X-API-Key` ausente ou vazio retorna `401` com `error.code: "missing_api_key"`, mesmo que haja um cabeçalho Authorization.
 
 ## Solucionar problemas de autenticação {#troubleshoot-authentication}
 
@@ -45,8 +53,8 @@ Use o `error.code` estável para escolher a próxima etapa:
 
 | `error.code` | HTTP | O que verificar |
 | --- | --- | --- |
-| `missing_authorization` | 401 | Um cabeçalho Bearer está ausente ou malformado. Verifique se a solicitação realmente envia `Authorization: Bearer` seguido do segredo completo, e não o identificador curto do painel ou um marcador de posição. A chave ainda não foi consultada. |
-| `missing_api_key` | 401 | Uma chamada do Agora não tem um valor `X-API-Key`. Envie o segredo completo nesse cabeçalho. |
+| `missing_authorization` | 401 | O cabeçalho Bearer está ausente ou malformado. Verifique se a solicitação realmente envia `Authorization: Bearer` seguido do segredo completo, e não o identificador curto do painel ou um valor de exemplo. A chave ainda não foi consultada. |
+| `missing_api_key` | 401 | Uma chamada do Agora não tem valor para `X-API-Key`. Envie o segredo completo nesse cabeçalho. |
 | `api_key.unknown` | 401 | A chave de API fornecida não corresponde a nenhuma chave. Verifique o segredo completo salvo e o cabeçalho exigido por este endpoint. |
 | `api_key.revoked` | 401 | A chave foi revogada. Use uma chave ativa. |
 | `api_key.expired` | 401 | A chave expirou. Use uma chave não expirada. |
@@ -54,22 +62,22 @@ Use o `error.code` estável para escolher a próxima etapa:
 | `org.suspended` | 403 | A conta está suspensa. |
 | `api_key.scope_required` | 403 | A chave é válida, mas não tem o escopo exigido por esta chamada. Consulte [Escopos](#scopes). |
 
-Rotacionar as chaves não corrige `missing_authorization` se a solicitação continuar enviando um cabeçalho ausente ou malformado. Verifique a solicitação de saída no processo que faz a chamada, inclusive se um proxy ou redirecionamento remove o cabeçalho. Inspecione-a localmente com o segredo oculto; não compartilhe o segredo nem uma solicitação sem ocultá-lo com o suporte. Inclua o `request_id` se precisar de ajuda.
+Rotacionar as chaves não corrige `missing_authorization` se a solicitação ainda enviar um cabeçalho ausente ou malformado. Verifique a solicitação de saída no processo que faz a chamada, inclusive se um proxy ou redirecionamento remove o cabeçalho. Inspecione-a localmente com o segredo ocultado; não compartilhe o segredo nem uma solicitação sem ocultá-lo com o suporte. Inclua o `request_id` se precisar de ajuda.
 
 [Códigos de autenticação](/pt/reference/errors#authentication-codes) lista as condições exatas de análise. `error.message` fornece contexto legível, mas sua redação pode mudar.
 
 ## Escopos {#scopes}
 
-Uma chave pode ser irrestrita, com acesso a toda a API, ou limitada a escopos nomeados. A geração de mídia exige ambos os escopos abaixo, pois criar uma execução e ler o resultado são permissões separadas.
+Uma chave é irrestrita, com acesso a toda a API, ou limitada a escopos nomeados. A geração de mídia usa os dois escopos abaixo. A inferência de LLM usa `runs:write`; a descoberta autenticada de modelos de LLM, a contagem de tokens e o uso de LLM usam `runs:read`.
 
 | Escopo | Acesso |
 | --- | --- |
-| `runs:write` | Criar e cancelar execuções |
-| `runs:read` | Listar execuções, consultar o status e recuperar resultados |
+| `runs:write` | Criar e cancelar execuções de mídia; gerar respostas de LLM |
+| `runs:read` | Listar execuções de mídia, consultar status e recuperar resultados; ler modelos e uso de LLM, contar tokens |
 
-Uma chave válida sem o escopo exigido retorna `403` com `error.code: "api_key.scope_required"`.
+Uma chave válida sem o escopo necessário retorna `403` com `error.code: "api_key.scope_required"` na API de mídia ou `error.code: "permission_denied"` na API de LLM.
 
 ## Navegadores e incorporações
 
-Mantenha as chaves de API no servidor. Tudo o que é enviado a um navegador pode ser lido.
-[Incorporações](/pt/guides/embeds) permitem que um visitante acesse um avatar diretamente, usando um ID de incorporação público (`emb_...`) que não concede acesso à conta.
+Mantenha as chaves de API no servidor. Qualquer conteúdo enviado a um navegador pode ser lido.
+[Incorporações](/pt/guides/embeds) permitem que um visitante acesse um avatar diretamente usando um ID público de incorporação (`emb_...`), que não concede acesso à conta.

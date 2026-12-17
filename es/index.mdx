@@ -1,6 +1,6 @@
 ---
 title: "Protoface API"
-description: "Los modelos de IA generativa más económicos y avatares en tiempo real, disponibles a través de una sola API."
+description: "Modelos de frontera, medios generativos y avatares en tiempo real a precios económicos."
 ---
 
 <div
@@ -14,16 +14,21 @@ description: "Los modelos de IA generativa más económicos y avatares en tiempo
 >
   <img
     src="/images/home/studio-video-still.webp"
-    alt="Fotograma de un video generado con Protoface"
+    alt="Imagen fija de un video generado con Protoface"
     style={{ display: "block", height: "auto", margin: 0, width: "100%" }}
   />
 </div>
 
-Protoface es una plataforma rentable de inferencia de medios generativos que ejecuta modelos de vanguardia para video, imágenes, voz, música, recursos 3D y avatares en tiempo real con una sola clave de API. Ahora, con la API de [Seedance 2.5 más económica](/es/guides/generate-video).
+**IA de primera clase. Precios económicos.**
 
-## Inferencia
+Protoface ofrece API de bajo costo para modelos de lenguaje grandes de frontera, medios generativos y avatares en tiempo real. Potencia un agente de programación, genera videos, imágenes, audio y recursos 3D, o añade un avatar en vivo a tu agente de voz: todo con una sola clave de API.
+Paga según el uso, sin suscripción obligatoria.
 
-Para generar un video, basta con una llamada para iniciar el proceso y otra para obtener el resultado. En el ejemplo siguiente, Seedance 2.5 genera un video de ocho segundos en 720p con audio sincronizado.
+## Inferencia de medios
+
+Generar un video requiere una llamada para iniciarlo y otra para obtener el
+resultado. En el ejemplo siguiente, Seedance 2.5 genera ocho segundos de
+video 720p con audio sincronizado.
 
 ```bash
 curl -X POST https://api.protoface.com/v1/run/bytedance/seedance-2.5 \
@@ -39,7 +44,8 @@ curl -X POST https://api.protoface.com/v1/run/bytedance/seedance-2.5 \
   }'
 ```
 
-La solicitud devuelve inmediatamente un ID de ejecución, y `GET /v1/runs/{id}` proporciona el archivo cuando termina la ejecución.
+La solicitud devuelve de inmediato un ID de ejecución, y `GET /v1/runs/{id}` incluye
+el archivo cuando termina la ejecución.
 
 ```json
 {
@@ -53,31 +59,59 @@ La solicitud devuelve inmediatamente un ID de ejecución, y `GET /v1/runs/{id}` 
 }
 ```
 
-Todos los modelos siguen este patrón. Solo cambia el cuerpo de la solicitud, que puedes crear a partir de la [entrada del catálogo](/es/guides/models) del modelo. La [guía de inicio rápido de inferencia de MiniMax H3](/es/guides/model-inference) recorre toda la secuencia e incluye un [ejemplo independiente de imagen a video](/es/guides/image-to-video).
+Todos los modelos de medios siguen este patrón. Solo cambia el cuerpo, que se construye
+a partir de la [entrada del catálogo](/es/guides/models) del modelo. La
+[guía de inicio rápido de medios](/es/guides/model-inference) ejecuta la secuencia completa, con un ejemplo independiente de [imagen a video](/es/guides/image-to-video).
+
+## Inferencia de LLM
+
+Genera texto con DeepSeek V4.1 Flash 1214, Kimi K3.1 Pro, GLM 5.3 y
+GLM 5.3 Flash. Usa SDK compatibles con OpenAI, Anthropic Messages o OpenAI
+Responses desde tu aplicación o agente de programación.
+
+```bash
+curl https://llm.protoface.com/v1/chat/completions \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "deepseek/deepseek-v4.1-flash-1214",
+    "messages": [{"role": "user", "content": "Explain a database index in two sentences."}],
+    "max_tokens": 256,
+    "reasoning_effort": "none"
+  }'
+```
+
+La respuesta incluye el texto generado y el uso de tokens. Configura `stream: true` para
+recibir el texto a medida que se genera. La [guía de inicio rápido de LLM](/es/guides/llm-inference)
+incluye ejemplos de SDK, streaming y configuración de agentes de programación.
 
 ## Tiempo real
 
-Protoface Realtime añade un rostro en tiempo real a tu agente de voz, animado con el audio que ya genera. Funciona en distintos idiomas y con cualquier canalización, tanto de voz a voz como con STT, LLM y TTS por separado. Usa el complemento de LiveKit o Pipecat, otra plataforma compatible o la API REST. La [guía de inicio rápido de tiempo real](/es/quickstart) añade un avatar en directo a un agente de LiveKit.
+Protoface Realtime añade un rostro en tiempo real a tu agente de voz, impulsado por
+el audio que ya produce. Funciona en distintos idiomas y con cualquier
+pipeline, tanto de voz a voz como con STT, LLM y TTS por separado. Usa el complemento de
+LiveKit o Pipecat, otra plataforma compatible o la API REST.
+La [guía de inicio rápido de Realtime](/es/quickstart) añade un avatar en vivo a un agente de LiveKit.
 
 ## Siguientes pasos
 
 <Columns cols={2}>
-  <Card title="Guía de inicio rápido de inferencia" href="/es/guides/model-inference" icon="rocket">
+  <Card title="Inicio rápido de medios" href="/es/guides/model-inference" icon="rocket">
     Genera un video con MiniMax H3 usando curl, Python o JavaScript.
   </Card>
-  <Card title="Catálogo de modelos" href="/es/guides/models" icon="layers">
-    Explora todos los modelos y consulta los requisitos de entrada de cada uno.
+  <Card title="Modelos de medios" href="/es/guides/models" icon="layers">
+    Explora los modelos de medios y consulta sus contratos de entrada.
   </Card>
-  <Card title="Guía de inicio rápido de tiempo real" href="/es/quickstart" icon="radio">
-    Ejecuta un agente de LiveKit con un avatar en directo.
+  <Card title="Inicio rápido de Realtime" href="/es/quickstart" icon="radio">
+    Ejecuta un agente de LiveKit con un avatar en vivo.
   </Card>
   <Card title="Otras integraciones" href="/es/guides/more-integrations" icon="blocks">
-    Plantillas de inicio para Pipecat, Agora, Vapi y más.
+    Proyectos iniciales para Pipecat, Agora, Vapi y más.
   </Card>
-  <Card title="Avatares" href="/es/guides/avatars" icon="user-round">
-    Crea y administra avatares para sesiones en tiempo real.
+  <Card title="Inicio rápido de LLM" href="/es/guides/llm-inference" icon="message-square">
+    Genera texto, transmite respuestas y conecta un agente de programación.
   </Card>
   <Card title="Errores" href="/es/reference/errors" icon="triangle-alert">
-    Códigos de error estables, límites de solicitudes y reintentos.
+    Códigos de error estables, límites de velocidad y reintentos.
   </Card>
 </Columns>

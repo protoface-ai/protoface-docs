@@ -1,31 +1,34 @@
 ---
-title: "Kredit dan batas"
-description: "Pelajari reservasi kredit, batas konkurensi, dan batas sesi untuk penggunaan API dan Protoface Realtime."
+title: "Kredit dan Batas"
+description: "Pelajari penagihan token, reservasi kredit, konkurensi, dan batas laju untuk Media API, LLM API, dan Realtime."
 ---
 
-Penggunaan API ditagih dalam kredit senilai $0.01 per kredit. Tarif tiap model tersedia di
+Penggunaan API ditagih dalam kredit senilai $0.01 per kredit. Tarif setiap model tersedia di
 [protoface.com/pricing](https://www.protoface.com/pricing).
 
-`GET /v1/billing/plans` menampilkan batas paket yang dipublikasikan, sedangkan
-`GET /v1/billing/quota` menampilkan posisi akun Anda terhadap batas tersebut.
-`balance_credits` adalah total kredit yang dapat Anda gunakan, dan `can_start_session`
-memperhitungkan saldo serta konkurensi Anda.
+Halaman ini membahas Media API, LLM API, dan Realtime. Masing-masing memiliki
+batas konkurensi dan laju tersendiri.
 
-## Inferensi model
+Di `api.protoface.com`, `GET /v1/billing/plans` menampilkan batas paket Realtime
+yang dipublikasikan. `GET /v1/billing/quota` menampilkan saldo kredit dan kuota sesi
+Anda. `balance_credits` adalah total kredit yang dapat Anda gunakan, sedangkan `can_start_session`
+memperhitungkan saldo tersebut dan konkurensi Realtime Anda.
 
-Setiap generasi mencadangkan `credit_estimate.maximum_reserved_credits` dari
-saldo Anda di awal. Proses yang selesai akan ditagih sebesar jumlah tersebut, sedangkan
-proses yang gagal akan melepaskan cadangannya.
+## Media API
 
-Pembatalan sebelum proses dimulai akan melepaskan cadangan. Pembatalan setelah
-proses dimulai akan menagihkan seluruh jumlah yang dicadangkan. Permintaan yang
-ditolak langsung oleh Protoface tidak mencadangkan kredit.
+Sebuah generasi akan mereservasi `credit_estimate.maximum_reserved_credits` dari
+saldo Anda di awal. Run yang selesai dikenai biaya sebesar jumlah tersebut, sedangkan
+run yang gagal akan melepaskannya.
+
+Membatalkan sebelum run dimulai akan melepaskan reservasi. Membatalkan setelah
+run dimulai akan dikenai biaya sebesar seluruh jumlah yang direservasi. Permintaan yang
+ditolak Protoface secara langsung tidak mereservasi kredit.
 
 ### Konkurensi
 
 Konkurensi adalah jumlah maksimum pekerjaan yang dapat berjalan
-secara bersamaan. Jumlah Monthly Top Up aktif Anda menentukan konkurensi.
-Pekerjaan tambahan akan mengantre hingga pekerjaan yang sedang berjalan selesai.
+secara bersamaan. Jumlah Monthly Top Up aktif Anda menentukan batas konkurensi.
+Pekerjaan tambahan akan mengantre sampai pekerjaan yang sedang berjalan selesai.
 
 | Jumlah Monthly Top Up | Konkurensi |
 | --- | --- |
@@ -37,63 +40,96 @@ Pekerjaan tambahan akan mengantre hingga pekerjaan yang sedang berjalan selesai.
 | \$2,000–\$2,999.99 | 40 |
 | \$3,000 | 50 |
 
-Tanpa Monthly Top Up aktif, pembayaran yang memenuhi syarat adalah pembelian
-kredit yang belum dikembalikan dan faktur berbayar dalam 30 hari terakhir, atau faktur berbayar
-yang mencakup periode penagihan saat ini.
+Jika Monthly Top Up tidak aktif, pembayaran yang memenuhi syarat adalah
+pembelian kredit yang tidak dikembalikan dan faktur berbayar dalam 30 hari terakhir,
+atau faktur berbayar yang mencakup periode penagihan saat ini.
 
-Pengguna non-enterprise dapat memiliki maksimum **5,000 permintaan dalam proses**
-(gabungan permintaan yang mengantre dan berjalan). Batas enterprise disepakati secara terpisah.
-Jika batas permintaan dalam proses tercapai, responsnya adalah `429` dengan
+Pengguna non-enterprise dapat memiliki maksimum **5,000 permintaan yang sedang diproses**
+(total permintaan yang mengantre dan berjalan). Batas enterprise disepakati secara terpisah.
+Jika batas permintaan yang sedang diproses tercapai, responsnya adalah `429` dengan
 `error.code: "run.concurrency_exceeded"`.
 
-Pengiriman proses dibatasi secara terpisah hingga 60 per menit per kunci.
+Pengiriman run juga dibatasi secara terpisah hingga 60 per menit per key.
 Jika batas ini terlampaui, responsnya adalah `429` dengan `error.code: "run.rate_limited"`.
 
 Perlu batas yang lebih tinggi? [Hubungi kami](https://protoface.com/enterprise?utm_source=docs&utm_medium=referral&utm_campaign=enterprise&utm_content=reference-quotas).
 
+## LLM API {#llm-inference}
+
+Penggunaan LLM ditagih berdasarkan token input, input yang di-cache, dan output. Tarif
+terbaru tersedia di katalog model LLM pada `https://llm.protoface.com/v1/models`
+dan di [Harga Model](https://protoface.com/pricing). Token penalaran
+dihitung sebagai token output. Penggunaan dicatat dalam pecahan satu sen dan
+diperhitungkan terhadap saldo kredit yang sama; sisa kurang dari satu sen dibawa ke periode berikutnya.
+
+Selesaikan satu kali pengisian kredit atau pembayaran paket berbayar untuk membuka akses ke LLM API.
+Permintaan mereservasi saldo yang cukup untuk perkiraan input dan batas output yang diminta.
+Atur `max_tokens` atau `max_output_tokens` untuk membatasi setiap giliran.
+Respons yang terputus tetap dapat dikenai biaya token.
+
+Batas akun LLM terpisah dari batas run media. Semua API key dalam
+satu akun berbagi batas berikut:
+
+| Monthly Top Up | Permintaan Bersamaan | Permintaan/menit | Permintaan Burst/detik |
+| --- | --- | --- | --- |
+| Di bawah \$500 atau nonaktif | 60 | 3,600 | 100 |
+| \$500–\$1,999.99 | 80 | 4,800 | 140 |
+| \$2,000 atau lebih | 160 | 9,600 | 280 |
+
+Batas enterprise disepakati secara terpisah. Jika batas tercapai, responsnya adalah `429` dengan
+`org_concurrency_exceeded` atau `org_rate_limit_exceeded`.
+
+`context_length` dan `max_output_tokens` setiap model menjelaskan batas tokennya.
+Permintaan yang melampaui batas tersebut akan ditolak. Lihat
+[Mulai Cepat LLM](/id/guides/llm-inference) dan
+[Kode Error LLM](/id/reference/errors#llm-error-codes).
+
 ## Sesi Realtime
 
-Paket Anda menentukan durasi setiap sesi dan — kecuali pada Scale —
-jumlah sesi yang dapat Anda jalankan sekaligus. Setiap respons sesi memuat
+Paket Anda menentukan durasi setiap sesi dan — kecuali pada Scale — jumlah
+sesi yang dapat berjalan secara bersamaan. Setiap respons sesi menyertakan
 batas efektif untuk sesi tersebut.
 
-| Paket | Sesi bersamaan | Durasi sesi maksimum |
+| Paket | Sesi Bersamaan | Durasi Maksimum Sesi |
 | --- | --- | --- |
 | Free | 1 | 2 menit |
 | Starter | 2 | 10 menit |
 | Launch | 10 | 20 menit |
 | Scale | Tanpa batas* | 60 menit |
 
-*Tanpa batas berarti tidak ada batas buatan untuk jumlah sesi yang berjalan bersamaan. Batas laju peningkatan dan batas teknis sistem tetap berlaku, dan tanpa batas tidak berarti konkurensi dijamin.
+*Tanpa batas berarti tidak ada batas buatan untuk sesi yang berjalan bersamaan. Batas peningkatan dan
+batas teknis sistem tetap berlaku; tanpa batas bukan berarti konkurensi dijamin.
 
 Pada paket dengan batas, jika konkurensi terlampaui, responsnya adalah `429` dengan
 `error.type: "quota_exceeded"` dan `error.code: "concurrent_sessions"`.
 
-Semua paket membatasi laju permulaan sesi selama peningkatan kapasitas untuk mencegah penyalahgunaan (lihat batas laju pembuatan di bawah); hal ini hanya memengaruhi kecepatan peningkatan, bukan total kapasitas konkurensi Anda. Jika penggunaan produksi sering mencapai batas laju peningkatan,
+Permulaan sesi dibatasi laju peningkatannya pada semua paket untuk mencegah penyalahgunaan
+(lihat batas laju pembuatan di bawah); ini hanya memengaruhi kecepatan peningkatan,
+bukan total kuota konkurensi Anda. Jika penggunaan produksi sering mencapai batas laju peningkatan,
 [hubungi kami](https://protoface.com/enterprise?utm_source=docs&utm_medium=referral&utm_campaign=enterprise&utm_content=reference-quotas) untuk membahas batas laju peningkatan yang lebih tinggi.
 
 | Batas | Default |
 | --- | --- |
 | Batas waktu idle | 30 detik tanpa audio masuk, dapat diatur dari 1 hingga 600 |
 | Ukuran metadata | 8 KB |
-| Batas laju pembuatan | 4 permintaan per menit per organisasi |
+| Batas laju pembuatan | 4 permintaan per menit per org |
 | Jendela idempotensi | 24 jam |
 
 Jika Anda mengirim `max_duration_seconds`, Protoface menerapkan nilai yang lebih rendah antara
 permintaan Anda dan batas paket.
 
-Untuk perencanaan kapasitas awal, bagi jumlah pengguna aktif harian dengan 250 untuk memperkirakan
+Untuk perencanaan kapasitas awal, bagi pengguna aktif harian dengan 250 untuk memperkirakan
 jumlah sesi bersamaan.
 
 ## Kredit Realtime
 
-Durasi sesi dibulatkan ke atas ke menit terdekat, dengan tarif satu kredit per menit.
+Durasi sesi dibulatkan ke menit terdekat ke atas, dengan tarif satu kredit per menit.
 Jika saldo Anda kosong, pembuatan sesi akan mengembalikan `402` dengan
 `error.code: "insufficient_credit_balance"`. Kredit bulanan gratis tidak
-dibawa ke periode berikutnya. Kredit yang dibeli akan dibawa ke periode berikutnya dan tidak kedaluwarsa.
+dibawa ke periode berikutnya. Kredit yang dibeli dibawa ke periode berikutnya tanpa kedaluwarsa.
 
-## Kunci metadata
+## Kunci Metadata
 
-`metadata` adalah JSON milik pelanggan dengan dua ruang khusus. Kunci sesi
-yang diawali `_avatar.` dikelola oleh Protoface dan dikhususkan untuk penggunaan yang diarahkan oleh dukungan.
-Kunci proses model yang diawali `protoface_` akan ditolak.
+`metadata` adalah JSON milik pelanggan dengan dua reservasi. Kunci sesi
+yang diawali `_avatar.` dikelola oleh Protoface dan dicadangkan untuk penggunaan yang diarahkan oleh
+dukungan. Kunci run model yang diawali `protoface_` akan ditolak.

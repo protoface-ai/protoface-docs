@@ -1,11 +1,13 @@
 ---
-title: "Avvio rapido dell’inferenza"
-sidebarTitle: "Avvio rapido"
+title: "Avvio rapido dei contenuti multimediali"
+sidebarTitle: "Avvio rapido dei contenuti multimediali"
 description: "Genera il tuo primo video con curl, Python o JavaScript."
 ---
 
-Crea una chiave nella [dashboard](https://app.protoface.com). Una chiave con ambito limitato richiede `runs:write` per inviare richieste e `runs:read` per recuperare i risultati.
-[Autenticazione](/it/guides/authentication) spiega come revocare le chiavi e dove conservarle.
+Crea una chiave nella [dashboard](https://app.protoface.com). Una chiave con ambito limitato
+richiede `runs:write` per inviare richieste e `runs:read` per recuperare i risultati.
+La pagina [Autenticazione](/it/guides/authentication) spiega come revocare le chiavi e dove
+conservarle.
 
 ```bash
 export PROTOFACE_API_KEY="sk_live_..."
@@ -13,7 +15,9 @@ export PROTOFACE_API_KEY="sk_live_..."
 
 ## Generare un video
 
-Invia un prompt e i parametri del modello a `/v1/run/{model_id}`. L’esempio seguente usa MiniMax H3, che richiede una durata in secondi, un livello di qualità e un rapporto d’aspetto. Restituisce un video con audio.
+Invia un prompt e i parametri del modello a `/v1/run/{model_id}`. L'esempio
+seguente usa MiniMax H3, che accetta la durata in secondi, un livello di qualità
+e un rapporto d'aspetto. Restituisce un video con audio.
 
 <CodeGroup>
 
@@ -77,7 +81,8 @@ const { id: runId } = await created.json();
 
 </CodeGroup>
 
-La risposta è `202` e include un ID di esecuzione. La generazione continua in background.
+La risposta è `202` e include un ID di esecuzione. La generazione continua in
+background.
 
 ```json
 {
@@ -96,13 +101,18 @@ La risposta è `202` e include un ID di esecuzione. La generazione continua in b
 }
 ```
 
-`credit_estimate` è un importo trattenuto dal saldo; se un’esecuzione non produce output, l’importo viene riaccreditato. Le tariffe cambiano, quindi leggi la stima dalla risposta invece di codificare in modo rigido il valore riportato sopra.
+`credit_estimate` è un importo trattenuto dal saldo; se un'esecuzione non produce
+output, l'importo viene restituito. Le tariffe cambiano, quindi leggi la stima dalla risposta
+invece di codificare il valore riportato sopra.
 
-`Idempotency-Key` può essere una stringa a tua scelta: se la invii due volte, ricevi la stessa risposta `202` senza avviare una seconda generazione.
+`Idempotency-Key` può essere una stringa a tua scelta. Se la invii due volte,
+la seconda richiesta restituisce lo stesso `202` senza avviare una nuova generazione.
 
 ## Attendere il file
 
-Interroga `status_url` circa una volta al secondo finché `status` non diventa `completed`, `failed` o `canceled`. Indica lo stato, ma non include il file.
+Interroga `status_url` circa una volta al secondo finché `status` non diventa
+`completed`, `failed` o `canceled`. La risposta riporta lo stato, ma non include
+il file.
 
 ```bash
 curl https://api.protoface.com/v1/runs/run_.../status \
@@ -120,7 +130,10 @@ curl https://api.protoface.com/v1/runs/run_.../status \
 }
 ```
 
-La durata di un’esecuzione dipende dal modello, dalla durata richiesta e dal carico corrente. Durante l’attesa, `queue_position` indica quante esecuzioni la precedono. Una volta avviata, `progress` ne indica l’avanzamento fino al completamento. Recupera l’esecuzione quando è completata:
+La durata di un'esecuzione dipende dal modello, dalla durata richiesta e dal
+carico attuale. Durante l'attesa, `queue_position` indica quante esecuzioni la precedono.
+Una volta avviata, `progress` ne indica l'avanzamento fino al completamento. Recupera
+l'esecuzione quando è completa:
 
 ```bash
 curl https://api.protoface.com/v1/runs/run_... \
@@ -151,9 +164,10 @@ curl https://api.protoface.com/v1/runs/run_... \
 }
 ```
 
-## La sequenza completa
+## L'intera sequenza
 
-La versione con curl usa [jq](https://jqlang.github.io/jq/) per leggere i campi di ogni risposta.
+La versione con curl usa [jq](https://jqlang.github.io/jq/) per leggere i campi
+contenuti in ciascuna risposta.
 
 <CodeGroup>
 
@@ -271,9 +285,13 @@ console.log(body.video.url);
 
 </CodeGroup>
 
-Tra i modelli cambia solo il corpo della richiesta. I nomi dei campi, i valori predefiniti e i limiti sono riportati nella [voce del catalogo](/it/guides/models) del modello.
-La documentazione di [Runs](/it/guides/runs) descrive il resto dell’API delle esecuzioni.
+Tra i modelli cambia solo il corpo della richiesta. I nomi dei campi, i valori predefiniti e i limiti
+sono indicati nella [voce del catalogo](/it/guides/models) del modello.
+La pagina [Esecuzioni](/it/guides/runs) documenta il resto dell'API per le esecuzioni.
 
 ## Errori
 
-Una generazione non riuscita include `error` sia nel payload dello stato sia nell’esecuzione. Gestisci i casi in base a `error.code`. Se superi la concorrenza consentita, viene restituito `429` con `run.concurrency_exceeded`. Se il saldo è esaurito, viene restituito `402` con `insufficient_credit_balance`. [Errori](/it/reference/errors) elenca gli altri casi.
+Se la generazione non riesce, `error` è presente sia nel payload dello stato sia nell'esecuzione.
+Gestisci l'errore in base a `error.code`. Se superi la concorrenza consentita, la risposta è `429` con
+`run.concurrency_exceeded`. Se il saldo è esaurito, la risposta è `402` con
+`insufficient_credit_balance`. La pagina [Errori](/it/reference/errors) elenca gli altri casi.

@@ -1,29 +1,32 @@
 ---
-title: "合規性"
-description: "了解企業資料保留與刪除控制項，以及 Realtime API 的資料處理方式。"
+title: "合規"
+description: "了解 LLM 資料保留、企業媒體刪除控制項，以及 Realtime 音訊隱私。"
 ---
 
-<Info>
-  本頁所有內容僅適用於企業帳戶。
-</Info>
+## Media API
 
-## 自訂資料保留期限
+企業帳戶可使用媒體保留與刪除控制項。
 
-在控制台中，開啟 **設定 → 企業**，並設定 **資料保留期限
-（天）**。此設定會控制新 API 執行中模型呼叫資料的保留天數。清除欄位即可停用自動刪除。
+### 自訂資料保留期限
 
-### Realtime
+在控制面板中，開啟 **Settings → Enterprise**，並設定 **Data retention
+period (days)**。此設定會控制新媒體執行的模型呼叫資料保留天數。清除此欄位即可關閉自動刪除。
 
-這些模型呼叫資料保留控制項不適用於 Realtime API。
+### 執行內容刪除
 
-## 零資料保留
+[Deletion API](/api-reference/runs/delete-a-runs-content)
+可讓您刪除執行的提示、請求內容和生成資產。取得所需輸出後，請在生成完成時立即提出刪除請求，以盡量縮短模型呼叫內容的保留時間。請檢查刪除收據，確認刪除已完成。另行儲存或分享的輸入資產可能需要個別刪除。
 
-[刪除 API](/api-reference/runs/delete-a-runs-content)
-可讓您刪除執行項目的提示、請求內容與生成的資產。
-取得所需的輸出後，請在生成完成時立即要求刪除，以盡量縮短模型呼叫內容的保留時間。請檢查刪除回執，確認刪除已完成。另行儲存或分享的輸入資產可能需要個別刪除。
+刪除執行內容後，計費與刪除稽核記錄仍會保留。
 
-刪除執行內容後，帳務與刪除稽核記錄仍會保留。
+## LLM API
 
-### Realtime
+我們不會保留 LLM 提示或回應。此規則適用於所有帳戶，以及 Chat Completions、Responses 和 Messages。請在用戶端保留對話記錄。Responses 為無狀態；每一輪都要傳送完整輸入，並使用 `store: false`。
 
-與我們的 Realtime API 整合的對話不會保留客戶音訊，也不會將客戶音訊用於訓練。
+Token 數量、費用、請求 ID 和時間資料會保留，用於計費與用量報告。[LLM Quickstart](/zh-tw/guides/llm-inference) 說明請求方式，[Usage](/zh-tw/guides/usage#llm-usage) 則介紹記錄的中繼資料。
+
+## Realtime
+
+媒體模型呼叫的保留控制項不適用於 Realtime API。
+
+透過我們的 Realtime API 整合的對話不會保留客戶音訊，也不會將客戶音訊用於訓練。

@@ -1,13 +1,9 @@
 ---
 title: "Mức sử dụng"
-description: "Xem chi tiêu cấp tài khoản theo ngày, thao tác và bề mặt tính phí."
+description: "Theo dõi chi phí media và Realtime, cùng số token đầu vào, token được lưu vào bộ nhớ đệm, token đầu ra và chi phí LLM chính xác."
 ---
 
-`GET /v1/usage` trả về tổng mức sử dụng cấp tài khoản trong một tháng hoặc
-khoảng thời gian tùy chỉnh, chỉ tính các tác vụ đã được quyết toán. Dữ liệu
-không bao gồm các phiên đang hoạt động ngay lập tức, vì vậy đừng dùng API
-này để điều khiển phiên trực tiếp. Với một phiên đang chạy, hãy đọc `usage`
-trên đối tượng phiên.
+`GET /v1/usage` trả về tổng tín dụng đã quyết toán ở cấp tài khoản cho một tháng hoặc một khoảng thời gian tùy chỉnh, chỉ tính các hoạt động đã quyết toán. Dữ liệu có độ trễ so với các phiên đang hoạt động, vì vậy không dùng dữ liệu này để điều khiển phiên trực tiếp. Với một phiên đang chạy, hãy đọc `usage` trên đối tượng phiên.
 
 ## Tháng hiện tại
 
@@ -16,24 +12,22 @@ curl "https://api.protoface.com/v1/usage?period=current_month" \
   -H "Authorization: Bearer $PROTOFACE_API_KEY"
 ```
 
-`period` chấp nhận `current_month` hoặc `previous_month` và không thể kết
-hợp với `period_start` và `period_end`.
+`period` chấp nhận `current_month` hoặc `previous_month` và không thể dùng cùng với `period_start` và `period_end`.
 
 | Trường | Ý nghĩa |
 | --- | --- |
 | `period_start` / `period_end` | Khoảng thời gian được tính tổng |
-| `credits_charged` | Số credit đã quyết toán trong khoảng thời gian |
-| `by_operation` | Số credit cho mỗi thao tác tính phí, chẳng hạn `video.general` |
-| `by_billing_surface` | Số credit được phân tách theo bề mặt, chẳng hạn `api` và `studio` |
-| `daily_credits_by_billing_surface` | Phân tách tương tự, theo từng ngày dương lịch |
-| `by_quality` | Số credit cho mỗi cấp chất lượng |
-| `recent_charges` | Các khoản tính phí riêng lẻ cấu thành tổng số |
+| `credits_charged` | Tín dụng đã quyết toán trong khoảng thời gian |
+| `by_operation` | Tín dụng theo từng thao tác tính phí, chẳng hạn `video.general` |
+| `by_billing_surface` | Tín dụng được phân chia theo bề mặt tính phí, chẳng hạn `api` và `studio` |
+| `daily_credits_by_billing_surface` | Cùng cách phân chia đó, theo từng ngày dương lịch |
+| `by_quality` | Tín dụng theo từng cấp chất lượng |
+| `recent_charges` | Các khoản tính phí riêng lẻ tạo nên tổng số |
 | `billable_seconds` / `sessions` | Thời lượng và số lượng phiên Realtime |
-| `by_speech_billing_mode` | Credit Realtime được phân tách theo chế độ tính phí giọng nói |
-| `by_embed` | Credit Realtime cho mỗi embed |
+| `by_speech_billing_mode` | Tín dụng Realtime được phân chia theo chế độ tính phí giọng nói |
+| `by_embed` | Tín dụng Realtime theo từng embed |
 
-Các mốc thời gian hằng ngày sử dụng UTC, trừ khi bạn truyền `time_zone` dưới
-dạng tên IANA, chẳng hạn `America/Los_Angeles`.
+Các nhóm dữ liệu theo ngày dùng UTC, trừ khi bạn truyền `time_zone` dưới dạng tên IANA, chẳng hạn `America/Los_Angeles`.
 
 ## Khoảng thời gian tùy chỉnh
 
@@ -42,5 +36,26 @@ curl "https://api.protoface.com/v1/usage?period_start=2026-06-01T00:00:00Z&perio
   -H "Authorization: Bearer $PROTOFACE_API_KEY"
 ```
 
-Cả hai giới hạn đều theo ISO-8601 UTC; `period_start` được tính gồm và
-`period_end` được tính không gồm.
+Cả hai mốc đều dùng định dạng ISO-8601 UTC; `period_start` được tính vào khoảng thời gian, còn `period_end` thì không.
+
+## Mức sử dụng LLM {#llm-usage}
+
+Đọc số liệu sử dụng token và chi phí LLM từ `GET /v1/usage/llm` trên API tài khoản tại `api.protoface.com`. Khóa có phạm vi cần quyền `runs:read`.
+[Trang tổng quan Mức sử dụng](https://app.protoface.com/usage) hiển thị cùng các số liệu phân tích token, model và chi tiêu.
+
+```bash
+curl "https://api.protoface.com/v1/usage/llm?period=current_month" \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+| Trường | Ý nghĩa |
+| --- | --- |
+| `summary` | Số lượng yêu cầu, token đầu vào, đầu vào được lưu vào bộ nhớ đệm, đầu ra, tổng số token và chi phí |
+| `daily` / `models` / `daily_models` | Tổng theo ngày, model và kết hợp cả hai |
+| `unsettled` | Mức sử dụng hiện tại chưa được ghi vào sổ tín dụng, không phụ thuộc vào khoảng thời gian đã chọn |
+| `recent_calls` | ID yêu cầu, ID model, số lượng token, chi phí, trạng thái và thời điểm |
+| `next_cursor` | Con trỏ đến trang tiếp theo của các lệnh gọi gần đây |
+
+`prompt_tokens` bao gồm token đầu vào được lưu vào bộ nhớ đệm. `output_tokens` bao gồm token suy luận. `cost_micros` là chi phí được ghi nhận theo đơn vị một phần triệu đô la Mỹ: chia cho 1,000,000 để đổi sang USD. `cache_savings_micros` dùng mức giá bán lẻ lịch sử; `cache_savings_missing_requests` đếm số lệnh gọi không ghi nhận mức giá. Nội dung prompt và phần hoàn tất không được bao gồm.
+
+Khoảng thời gian dựa trên `recorded_at`, còn `request_started_at` báo thời điểm bắt đầu thực tế nếu có. Để cố định một khoảng thời gian, hãy cung cấp cả `period_start` và `period_end` thay cho `period`. Cố định hai mốc này từ phản hồi đầu tiên trước khi dùng `recent_cursor` để lấy dữ liệu qua `next_cursor`, đồng thời giữ nguyên bộ lọc `model_id`. `recent_limit` chấp nhận giá trị từ 1–100. Khoảng thời gian chỉ định có thể kéo dài tối đa 366 ngày; `time_zone` điều khiển các nhóm dữ liệu theo ngày.

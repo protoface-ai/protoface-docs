@@ -1,103 +1,82 @@
 ---
 title: "驗證"
-description: "了解 API 金鑰、範圍，以及安全保存金鑰的位置。"
+description: "了解 API 金鑰、權限範圍，以及安全存放金鑰的方式。"
 ---
 
-大多數請求都需要以 Bearer token 傳送 API 金鑰。在
-[dashboard](https://app.protoface.com) 建立的金鑰是適用於
-`https://api.protoface.com` 的正式環境金鑰，無須啟用或切換環境即可
-使用。同一把金鑰可用於媒體生成和即時工作階段。
+大多數請求都需要以 Bearer token 傳送 API 金鑰。在[控制台](https://app.protoface.com)建立的金鑰是正式環境金鑰，可用於 `https://api.protoface.com` 和 `https://llm.protoface.com`。同一把金鑰適用於媒體生成、LLM 推論和 Realtime 工作階段。
 
-建立金鑰時只會顯示一次完整密鑰，請立即保存。之後金鑰清單只會顯示
-`sk_live_` 加上末四個字元，例如 `sk_live_ABCD`。這個短識別碼無法用於
-驗證。`sk_live_` 是客戶 API 金鑰唯一使用的前綴；它不代表請求已成功
-通過驗證。
+建立金鑰時會顯示完整密鑰一次，請當下妥善保存。之後金鑰清單只會顯示 `sk_live_` 加上末四個字元，例如 `sk_live_ABCD`。這個短識別碼無法用於驗證。`sk_live_` 是客戶 API 金鑰唯一的前綴；它不代表請求已成功通過驗證。
 
 ```http
 Authorization: Bearer sk_live_...
 ```
 
-公開中繼資料端點（`GET /v1/status`、`GET /v1/billing/plans`、
-`GET /v1/models`、`GET /v1/models/{model_id}`、`GET /v1/pricing.json`、
-`GET /v1/pricing.csv`、`POST /v1/verify`，以及 `POST /mcp` 上的唯讀工具）
-不需要金鑰。
-其他大多數 `/v1` 呼叫都使用上方的 Bearer 標頭；[Agora](#agora) 則使用
-`X-API-Key`。請將完整密鑰保存在環境變數中。範例中的 `sk_live_...` 請
-替換為完整密鑰。
+公開中繼資料端點（`GET /v1/status`、`GET /v1/billing/plans`、`GET /v1/models`、`GET /v1/models/{model_id}`、`GET /v1/pricing.json`、`GET /v1/pricing.csv`、`POST /v1/verify`，以及 `POST /mcp` 上的唯讀工具）不需要金鑰。
+大多數其他 `/v1` 呼叫使用上述 Bearer 標頭；[Agora](#agora) 使用 `X-API-Key`。請將完整密鑰保存在環境中。範例中的 `sk_live_...` 請替換為完整密鑰。
 
 ```bash
 export PROTOFACE_API_KEY="sk_live_..."
 ```
 
+## LLM 驗證
+
+LLM 請求在 `https://llm.protoface.com` 使用 `Authorization: Bearer $PROTOFACE_API_KEY`。Anthropic SDK 也可以在 `x-api-key` 中傳送相同的金鑰。OpenAI SDK 的基底 URL 使用 `https://llm.protoface.com/v1`，Anthropic SDK 的基底 URL 使用 `https://llm.protoface.com`。
+
+LLM 模型探索（`GET /v1/models`、`GET /v1/models/{model_id}` 和 `GET /codex/models`）是公開的。提供金鑰時，系統會驗證金鑰並套用其權限範圍。推論一律需要有效金鑰和足夠的點數。完成一次點數儲值或付費方案付款，即可啟用 LLM API 存取權。`402` 是計費錯誤；LLM 驗證失敗時會回傳 `401`，並包含 `error.code: "invalid_api_key"`。
+
+[LLM 快速入門](/zh-tw/guides/llm-inference)提供各種 API 格式的請求範例。
+
 ## 測試金鑰
 
-`GET /v1/billing/quota` 需要有效金鑰，並會以 `200` 回應目前的點數餘額
-和額度限制；Free 方案也適用。可計費呼叫的點數不足時會回傳 `402`，而非
-驗證錯誤。
+`GET /v1/billing/quota` 需要有效金鑰，並會以 `200` 回傳目前的點數餘額和限額；Free 方案也適用。計費呼叫的點數不足時會回傳 `402`，而非驗證錯誤。
 
 ```bash
 curl https://api.protoface.com/v1/billing/quota \
   -H "Authorization: Bearer $PROTOFACE_API_KEY"
 ```
 
-如果直接呼叫 `GET https://api.protoface.com/v1/billing/quota` 而未帶標頭，
-會收到 `401`，且 `error.code: "missing_authorization"`。對
-`GET /v1/models` 傳送 `Authorization` 標頭也會驗證金鑰；如果標頭格式
-錯誤或金鑰無效，會回傳 `401`。若未帶標頭直接呼叫
-`GET /v1/models`，則會回傳公開目錄。
+若直接呼叫 `GET https://api.protoface.com/v1/billing/quota` 且未提供標頭，會回傳 `401`，並包含 `error.code: "missing_authorization"`。對 `GET /v1/models` 傳送 `Authorization` 標頭也會驗證金鑰；若標頭格式錯誤或金鑰無效，會回傳 `401`。若呼叫 `GET /v1/models` 時未提供標頭，則會回傳公開目錄。
 
 ## Agora {#agora}
 
-Agora Generic Avatar 端點 `POST /v1/agora/session/start` 和
-`DELETE /v1/agora/session/stop` 使用相同的完整 API 金鑰，但放在不同的
-標頭中：
+Agora Generic Avatar 端點 `POST /v1/agora/session/start` 和 `DELETE /v1/agora/session/stop` 使用相同的完整 API 金鑰，但需放在不同標頭中：
 
 ```http
 X-API-Key: sk_live_...
 ```
 
-請直接將密鑰作為標頭值傳送，不要加上 `Bearer` 方案。即使有
-Authorization 標頭，若 `X-API-Key` 缺少或為空，仍會回傳 `401`，且
-`error.code: "missing_api_key"`。
+請直接將密鑰作為標頭值傳送，不要加上 `Bearer` 驗證方式。若缺少 `X-API-Key` 或其值為空，會回傳 `401`，並包含 `error.code: "missing_api_key"`，即使已提供 Authorization 標頭亦然。
 
-## 排解驗證問題 {#troubleshoot-authentication}
+## 疑難排解驗證問題 {#troubleshoot-authentication}
 
-請依據穩定的 `error.code` 判斷下一步：
+請根據穩定的 `error.code` 判斷下一步：
 
 | `error.code` | HTTP | 檢查項目 |
 | --- | --- | --- |
-| `missing_authorization` | 401 | Bearer 標頭缺少或格式錯誤。確認請求確實有傳送 `Authorization: Bearer`，後面接完整密鑰，而非 dashboard 顯示的短識別碼或佔位符。系統尚未查詢此金鑰。 |
-| `missing_api_key` | 401 | Agora 呼叫缺少 `X-API-Key` 值。請在該標頭中傳送完整密鑰。 |
-| `api_key.unknown` | 401 | 提供的 API 金鑰與任何現有金鑰都不相符。請檢查保存的完整密鑰，以及此端點要求的標頭。 |
-| `api_key.revoked` | 401 | 此金鑰已撤銷。請使用有效的金鑰。 |
-| `api_key.expired` | 401 | 此金鑰已過期。請使用尚未過期的金鑰。 |
-| `api_key.environment` | 401 | 此金鑰所屬環境與主機環境不同。請將來自 `app.protoface.com` 的金鑰用於 `api.protoface.com`。 |
-| `org.suspended` | 403 | 帳戶已停用。 |
-| `api_key.scope_required` | 403 | 金鑰有效，但缺少此呼叫所需的範圍。請參閱[範圍](#scopes)。 |
+| `missing_authorization` | 401 | Bearer 標頭缺少或格式錯誤。確認請求確實傳送 `Authorization: Bearer`，後接完整密鑰，而不是控制台中的短識別碼或佔位符。系統尚未查詢金鑰。 |
+| `missing_api_key` | 401 | Agora 呼叫未提供 `X-API-Key` 值。請在該標頭中傳送完整密鑰。 |
+| `api_key.unknown` | 401 | 提供的 API 金鑰與任何已知金鑰都不相符。請檢查保存的完整密鑰，以及此端點要求的標頭。 |
+| `api_key.revoked` | 401 | 金鑰已撤銷。請使用有效的金鑰。 |
+| `api_key.expired` | 401 | 金鑰已過期。請使用尚未過期的金鑰。 |
+| `api_key.environment` | 401 | 金鑰所屬環境與主機不符。請使用來自 `app.protoface.com` 的金鑰搭配 `api.protoface.com`。 |
+| `org.suspended` | 403 | 帳戶已停權。 |
+| `api_key.scope_required` | 403 | 金鑰有效，但缺少此呼叫所需的權限範圍。請參閱[權限範圍](#scopes)。 |
 
-如果請求仍傳送缺少或格式錯誤的標頭，輪替金鑰無法解決
-`missing_authorization`。請檢查發出呼叫的程序所送出的請求，包括代理伺服器
-或重新導向是否移除了標頭。請在本機檢查，並遮蔽密鑰；切勿將密鑰或未遮蔽
-的請求分享給支援團隊。如需協助，請附上 `request_id`。
+如果請求仍傳送缺少或格式錯誤的標頭，輪替金鑰無法解決 `missing_authorization`。請檢查發出呼叫的程序所送出的請求，包括 Proxy 或重新導向是否移除了標頭。請在本機檢查請求，並遮蔽密鑰；不要將密鑰或未遮蔽的請求提供給支援人員。如需協助，請附上 `request_id`。
 
-[驗證錯誤碼](/zh-tw/reference/errors#authentication-codes)列出確切的解析條件。
-`error.message` 提供易讀的說明，但文字內容可能變更。
+[驗證錯誤碼](/zh-tw/reference/errors#authentication-codes)列出確切的剖析條件。`error.message` 提供易讀的背景資訊，但措辭可能變更。
 
-## 範圍 {#scopes}
+## 權限範圍 {#scopes}
 
-金鑰可不受限制，存取整個 API；也可限制為指定範圍。生成媒體需要以下兩個
-範圍，因為建立 run 和讀取結果是不同的權限。
+金鑰分為兩種：不受限金鑰可存取整個 API，受限金鑰則只能存取指定的權限範圍。媒體生成會使用以下兩種權限範圍。LLM 推論使用 `runs:write`；需要驗證的 LLM 模型探索、token 計數和 LLM 用量查詢則使用 `runs:read`。
 
-| 範圍 | 存取權限 |
+| 權限範圍 | 存取權限 |
 | --- | --- |
-| `runs:write` | 建立和取消 run |
-| `runs:read` | 列出 run、輪詢狀態、取得結果 |
+| `runs:write` | 建立及取消媒體執行；生成 LLM 回應 |
+| `runs:read` | 列出媒體執行、輪詢狀態、擷取結果；讀取 LLM 模型和用量、計算 token 數量 |
 
-有效金鑰若缺少所需範圍，會回傳 `403`，且
-`error.code: "api_key.scope_required"`。
+有效金鑰若缺少所需權限範圍，媒體 API 會回傳 `403`，並包含 `error.code: "api_key.scope_required"`；LLM API 則會回傳 `403`，並包含 `error.code: "permission_denied"`。
 
-## 瀏覽器與嵌入
+## 瀏覽器與嵌入內容
 
-請將 API 金鑰保存在伺服器端。任何傳送到瀏覽器的內容都可被讀取。
-[嵌入](/zh-tw/guides/embeds)可讓訪客直接連線至 avatar，使用不具備帳戶存取權的
-公開嵌入 ID（`emb_...`）。
+請將 API 金鑰保存在伺服器端。任何傳送到瀏覽器的內容都可被讀取。[嵌入內容](/zh-tw/guides/embeds)讓訪客可直接使用頭像，並使用不具帳戶存取權的公開嵌入 ID（`emb_...`）。

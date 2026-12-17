@@ -1,11 +1,11 @@
 ---
 title: "Een afbeelding genereren"
-description: "Genereer een stilstaande afbeelding en gebruik deze opnieuw als invoer voor een ander model."
+description: "Genereer een stilstaand beeld en gebruik het als invoer voor een ander model."
 ---
 
-Tekst naar afbeelding is één verzoek aan een afbeeldingsmodel. De meeste afbeeldingsmodellen bieden meerdere bewerkingen, meestal genereren en bewerken, dus het verzoek moet er één specificeren. Als u `operation` weglaat, wordt `error.code: "run.operation_required"` geretourneerd, met de geldige namen in het bericht.
+Tekst-naar-afbeelding is één aanvraag aan een afbeeldingsmodel. De meeste afbeeldingsmodellen bieden verschillende bewerkingen, meestal genereren en bewerken, dus de aanvraag moet er één opgeven. Als u `operation` weglaat, retourneert dit `error.code: "run.operation_required"` met de geldige namen in het bericht.
 
-In het onderstaande voorbeeld wordt GPT Image 2 gebruikt. Dit model vereist naast de bewerkingsnaam ook een kwaliteitsniveau en een resolutie.
+In het onderstaande voorbeeld wordt GPT Image 2 gebruikt, dat naast de bewerkingsnaam ook een kwaliteitsniveau en een resolutie vereist.
 
 ```bash
 curl -X POST https://api.protoface.com/v1/run/openai/gpt-image-2 \
@@ -19,7 +19,7 @@ curl -X POST https://api.protoface.com/v1/run/openai/gpt-image-2 \
   }'
 ```
 
-Wanneer de uitvoering is voltooid, staat het bestand op `image.url`. De `asset_id` in `outputs` kan direct worden doorgegeven aan een volgende uitvoering, zoals bij [Een afbeelding animeren](/nl/guides/image-to-video).
+Wanneer de uitvoering is voltooid, staat het bestand op `image.url`. De `asset_id` in `outputs` kan rechtstreeks als invoer voor een volgende uitvoering worden gebruikt, zoals in [Een afbeelding animeren](/nl/guides/image-to-video).
 
 ```bash
 curl https://api.protoface.com/v1/runs/run_... \

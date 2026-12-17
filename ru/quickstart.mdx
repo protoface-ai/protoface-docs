@@ -1,7 +1,7 @@
 ---
 title: "Быстрый старт с Realtime"
-sidebarTitle: "Быстрый старт"
-description: "Добавьте живой аватар в агента LiveKit."
+sidebarTitle: "Быстрый старт с Realtime"
+description: "Добавьте живой аватар к агенту LiveKit с помощью Protoface Realtime."
 ---
 
 <div
@@ -20,20 +20,15 @@ description: "Добавьте живой аватар в агента LiveKit."
   />
 </div>
 
-Protoface Realtime преобразует аудио агента в видео с живым аватаром. В этом
-примере используется Gemini Live, но такой же сценарий работы с аватаром подходит
-и для агентов, собранных из отдельных компонентов STT, LLM и TTS. Другие примеры,
-которые можно клонировать и запустить, доступны в
+Protoface Realtime преобразует аудио агента в видео с живым аватаром. В этом примере используется Gemini Live, но тот же сценарий с аватаром подходит и для агентов, собранных из отдельных компонентов STT, LLM и TTS. Другие примеры, которые можно клонировать и запустить, доступны в
 [репозитории быстрого старта](https://github.com/protoface-ai/protoface-quickstart).
 
 ## Предварительные требования
 
-- Ключ API Protoface с сайта [app.protoface.com](https://app.protoface.com),
-  подробнее — в разделе [Аутентификация](/ru/guides/authentication).
+- Ключ API Protoface с сайта [app.protoface.com](https://app.protoface.com); см. раздел [Аутентификация](/ru/guides/authentication).
 - Проект LiveKit с переменными `LIVEKIT_URL`, `LIVEKIT_API_KEY` и
   `LIVEKIT_API_SECRET`.
-- Ключ API Google Gemini для используемой в примере realtime-модели. Задайте его
-  в переменной `GOOGLE_API_KEY`.
+- Ключ API Google Gemini для используемой в примере realtime-модели. Укажите его в `GOOGLE_API_KEY`.
 
 ## 1. Установка
 
@@ -43,7 +38,7 @@ source .venv/bin/activate
 pip install livekit-plugins-protoface livekit-plugins-google python-dotenv
 ```
 
-## 2. Настройка переменных среды
+## 2. Настройка переменных окружения
 
 Создайте файл `.env`:
 
@@ -121,28 +116,23 @@ if __name__ == "__main__":
 python agent.py start
 ```
 
-Откройте [Agents Playground](https://agents-playground.livekit.io), подключитесь
-к проекту LiveKit, войдите в комнату и поговорите с агентом.
+Откройте [Agents Playground](https://agents-playground.livekit.io), подключитесь к проекту LiveKit, войдите в комнату и поговорите с агентом.
 
 ## Ожидаемый результат
 
-- Участник `protoface-avatar-agent` подключается к той же комнате LiveKit.
-- Аватар передает аудио и видео.
-- В `avatar.session_id` содержится идентификатор `sess_...`. Перед появлением
-  первого кадра сессия проходит состояния `queued`, `starting` и `running`.
-- Сессия завершается, когда останавливается агент, либо при вызове
-  `await avatar.aclose()`.
+- В ту же комнату LiveKit подключается участник `protoface-avatar-agent`.
+- Аватар передаёт аудио и видео.
+- `avatar.session_id` содержит ID `sess_...`; перед появлением первого кадра сессия проходит состояния `queued`, `starting` и `running`.
+- Сессия завершается, когда останавливается агент, либо при вызове `await avatar.aclose()`.
 
 ## Устранение неполадок
 
 | Симптом | Что проверить |
 | --- | --- |
-| `Protoface API key is required` | Задайте `PROTOFACE_API_KEY` или передайте `api_key` в `AvatarSession`. |
-| `livekit_url, livekit_api_key, and livekit_api_secret must be set` | Задайте три переменные `LIVEKIT_*` или передайте их в `avatar.start(...)`. |
+| `Protoface API key is required` | Укажите `PROTOFACE_API_KEY` или передайте `api_key` в `AvatarSession`. |
+| `livekit_url, livekit_api_key, and livekit_api_secret must be set` | Укажите три переменные `LIVEKIT_*` или передайте их в `avatar.start(...)`. |
 | Участник-аватар не появляется | Убедитесь, что агент подключился к той же комнате LiveKit, что и Playground. |
-| Аватар подключился, но молчит | Убедитесь, что агент может генерировать речь и участник-аватар подключился к той же комнате. |
+| Аватар подключается, но молчит | Убедитесь, что агент может генерировать речь и участник-аватар подключился к той же комнате. |
 
-В разделе [LiveKit Agents](/ru/guides/livekit-agents) описаны параметры плагина,
-жизненный цикл сессии и используемые REST-эндпоинты.
-В разделе [Аватары](/ru/guides/avatars) показано, как заменить стандартный аватар
-на собственный.
+В разделе [LiveKit Agents](/ru/guides/livekit-agents) описаны параметры плагина, жизненный цикл сессии и лежащие в его основе REST endpoints.
+В разделе [Аватары](/ru/guides/avatars) показано, как заменить стандартный аватар собственным.

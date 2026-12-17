@@ -4,70 +4,73 @@
     "ar": {
       "pages": {
         "guides/assets.mdx": {
-          "sourceHash": "1f5e0fad358d20b5726f77da87ed0a56cb3ba27cf5d0b7859f0bb3d1be745322"
+          "sourceHash": "c036c7eac51d9f4603901bccd0e4c302fbe96ea5ce143031f73398ee68ff0022"
         },
         "guides/authentication.mdx": {
-          "sourceHash": "334699e15799709c6e895e27261f35c35614ce894d6b3d5399beff8b6d8ae1a6"
+          "sourceHash": "c644c4ea68ddd300037d32d7c4f2043d3e16d31714ccead9180b7b6128df0973"
         },
         "guides/avatar-source-images.mdx": {
-          "sourceHash": "ded784324cbf3da30e7e4d5b6ff910e47fa7da5f15727e79deb76ab5bbd4176a"
+          "sourceHash": "3507cc4dcb8d2146fcf73d80d0101ea46c206a9b578bb5156f08e6b2720023c4"
         },
         "guides/avatars.mdx": {
-          "sourceHash": "8a6d66e693144eaa80da9273465b84e29a2d1241dc051d47af3d4b5597fb9a25"
+          "sourceHash": "431d557ba219ea79fda253e0e4024e161dfbe0ba307731363a3fb7f490632ad4"
         },
         "guides/compliance.mdx": {
-          "sourceHash": "8140ad36e281ad8e36b81a16662ebe19f55563ad0650a45e92e37cc1f3b2aaed"
+          "sourceHash": "b19cc108093bb8f502f9e97ec2720b1c21dbd58cec5e19d680313da44b22c258"
         },
         "guides/embeds.mdx": {
-          "sourceHash": "6fd2606404e9f76315c1bd67fce466d5fed0196b1a4d7ff8a5fe0fd0bd0db07d"
+          "sourceHash": "262b3b42a1e04d98d0088c1f7c83febd474780300a2246fae36da29fa934c8a2"
         },
         "guides/generate-image.mdx": {
-          "sourceHash": "0a4f3e4469f5617100b955a6dc897ea04c79f41eb0da8e27cd664acc49e6b3eb"
+          "sourceHash": "5d5abe86ca82f9a6a10c94ac7f244e79b89ede37ec975318e08660bb93d4659c"
         },
         "guides/generate-video.mdx": {
-          "sourceHash": "0c85a878e8d9584261baf8f345c28854217e40fa518f6deb2cff47791eacd03b"
+          "sourceHash": "6c4e058fbd8f289a5db06935565bf86daebe0ab5caff2c7fee36256fc8ee16fc"
         },
         "guides/image-to-video.mdx": {
-          "sourceHash": "34305bb64a26f190de7d922499da82965be98e7b859e7483d56154e4392c3d7b"
+          "sourceHash": "4f1e6fd9b60e829bfa8c2726925cd64dde0ae8f1c59d4aae5903cff7ce8e4a86"
         },
         "guides/livekit-agents.mdx": {
-          "sourceHash": "40e8de1bb127ef7b203981f289c1b834669ffd61f114630e800e35d8523574a6"
+          "sourceHash": "11098cb5d49d89bb4b963a4ed26a34aa7a5920273f5d95ac15c3a79a456e01fc"
+        },
+        "guides/llm-inference.mdx": {
+          "sourceHash": "b4a1fe4f319b8cf6ce51db19f3e0e04a80329d11f78adbc368606e36c71ff63b"
         },
         "guides/model-inference.mdx": {
-          "sourceHash": "f81bc59f38e913841af195d1433c77435ad45cec3b3c6f0123cc623018009ddd"
+          "sourceHash": "caf272698f43b6a10a6c2f29837f96613723903c46c1f2fecf994fd5338f08ef"
         },
         "guides/models.mdx": {
-          "sourceHash": "887ef8ce1bf7c9210abb288751ac735562c626c84f702e3a6c88bf9bd60fe0c6"
+          "sourceHash": "e99f6e99a71087236aa5cf2009dd5fe5d355b9ad765bd3d7fa9b145adf338564"
         },
         "guides/more-integrations.mdx": {
-          "sourceHash": "755d9145feb31dd8f51cbdac2a000c0abfe5aeb5606210738169335e53c3e61b"
+          "sourceHash": "6e5f38b50f649361fa1b368b47f781c1b30a0972c3c2628605af6a0982d5c26c"
         },
         "guides/pipecat.mdx": {
-          "sourceHash": "1600944c236551cced105d8512c39c1597eabe5108c176548be7f1543d1a4679"
+          "sourceHash": "55cda78d71556f1357afbaf50e91d9e9d056cfd22228786784f3dd3fe87bab2a"
         },
         "guides/runs.mdx": {
-          "sourceHash": "88f538adb7ce4790ef216bd7c4c8df51f95dfb6b7c0adc740e5818d6d41771d5"
+          "sourceHash": "60f9df9f9e35b97545bdceab9c0fe64051e45bb255d4b658f2186fdf744b958c"
         },
         "guides/usage.mdx": {
-          "sourceHash": "c532b3750a1b2ec3b9f25dfc25e4558f17899ca62ce744eb18503726bff4b64c"
+          "sourceHash": "627d67a76fd78c8008b23de7a1cbc571f0f4a7c8cbd6eeda572b116e71fc24d6"
         },
         "index.mdx": {
-          "sourceHash": "46d66796f1a55c36206838c8dbb75998356180319683c5368a647649532957cd"
+          "sourceHash": "1081205aa9ff322974297625a5efff608a377ef1b7481004ebfbf52e05509316"
         },
         "quickstart.mdx": {
-          "sourceHash": "34f7dbfe295e05cb75dc11dc1961d47b6a89b8f5ad49e0554b07317c55d4852d"
+          "sourceHash": "f258db2892f94518d2b2de72f682d63f30d2e3e7639854477e57f224962a62cc"
         },
         "reference/comfyui.mdx": {
-          "sourceHash": "bc2f96f8ecbd1f05961413628c16a9cf0c6f2aae364222ec798b9fdba9596415"
+          "sourceHash": "fd9c26ae3fb376fe4eb10ccd341d98dd112b8d1a3b59859c35cfb7c8e4c95049"
         },
         "reference/errors.mdx": {
-          "sourceHash": "f8bca0954098b64f93b677367b461c1138add59e00289c434fa702390fdbe26c"
+          "sourceHash": "35081ae89525255fd05c2a5a6962f940f7cfc7b1938e2b59a0583ed716d10891"
         },
         "reference/mcp.mdx": {
-          "sourceHash": "4e14a79429d4132e094d52a2ab2b18754d3eb9a66f69c0d918e39d69c853dced"
+          "sourceHash": "e6e6816768a2d929c6632a7198826c29d38b44b925f77d8d0df3eb122c7f45b8"
         },
         "reference/quotas.mdx": {
-          "sourceHash": "997a6370dd49c228740b6dada94906c6b5dcca842d3817c901860bdcd1993711"
+          "sourceHash": "fc1302a52a04762ea38454a14c75adea6e8e44befbf06c222281a6f2f57e3b9c"
         }
       },
       "ui": {
@@ -103,13 +106,17 @@
           "hash": "e68ee04dff59551b7d1ae07a2f8a00dc61d841628948da3d2781630706a05e92",
           "value": "أمثلة"
         },
-        "nav.group.Inference": {
-          "hash": "ae5b8a4c6ac9aa79b9fa5676a05734984afeba28277a24d2f3baffa9354ccc7f",
-          "value": "الاستدلال"
-        },
         "nav.group.Integrations": {
           "hash": "090512d93fcc3c0d307d0c5760823992c4670ced80eb4464aa6c97c71b456891",
           "value": "التكاملات"
+        },
+        "nav.group.LLM Inference": {
+          "hash": "98707b627f84c73fa6fc0066dd8de1e6c1ae88df6463015dafbe5a2461978b1b",
+          "value": "استدلال نماذج اللغة الكبيرة"
+        },
+        "nav.group.Media Inference": {
+          "hash": "be95e661b42bd368e42130f3abb8d5043ed3d1639affc753fdb9437ea7b1873d",
+          "value": "استدلال الوسائط"
         },
         "nav.group.Realtime": {
           "hash": "c8cdbd2d94cf9a22ce917b7df573babc0adbb529bd49c1fb95b99f791eb9d00d",
@@ -172,70 +179,73 @@
     "de": {
       "pages": {
         "guides/assets.mdx": {
-          "sourceHash": "1f5e0fad358d20b5726f77da87ed0a56cb3ba27cf5d0b7859f0bb3d1be745322"
+          "sourceHash": "c036c7eac51d9f4603901bccd0e4c302fbe96ea5ce143031f73398ee68ff0022"
         },
         "guides/authentication.mdx": {
-          "sourceHash": "334699e15799709c6e895e27261f35c35614ce894d6b3d5399beff8b6d8ae1a6"
+          "sourceHash": "c644c4ea68ddd300037d32d7c4f2043d3e16d31714ccead9180b7b6128df0973"
         },
         "guides/avatar-source-images.mdx": {
-          "sourceHash": "ded784324cbf3da30e7e4d5b6ff910e47fa7da5f15727e79deb76ab5bbd4176a"
+          "sourceHash": "3507cc4dcb8d2146fcf73d80d0101ea46c206a9b578bb5156f08e6b2720023c4"
         },
         "guides/avatars.mdx": {
-          "sourceHash": "8a6d66e693144eaa80da9273465b84e29a2d1241dc051d47af3d4b5597fb9a25"
+          "sourceHash": "431d557ba219ea79fda253e0e4024e161dfbe0ba307731363a3fb7f490632ad4"
         },
         "guides/compliance.mdx": {
-          "sourceHash": "8140ad36e281ad8e36b81a16662ebe19f55563ad0650a45e92e37cc1f3b2aaed"
+          "sourceHash": "b19cc108093bb8f502f9e97ec2720b1c21dbd58cec5e19d680313da44b22c258"
         },
         "guides/embeds.mdx": {
-          "sourceHash": "6fd2606404e9f76315c1bd67fce466d5fed0196b1a4d7ff8a5fe0fd0bd0db07d"
+          "sourceHash": "262b3b42a1e04d98d0088c1f7c83febd474780300a2246fae36da29fa934c8a2"
         },
         "guides/generate-image.mdx": {
-          "sourceHash": "0a4f3e4469f5617100b955a6dc897ea04c79f41eb0da8e27cd664acc49e6b3eb"
+          "sourceHash": "5d5abe86ca82f9a6a10c94ac7f244e79b89ede37ec975318e08660bb93d4659c"
         },
         "guides/generate-video.mdx": {
-          "sourceHash": "0c85a878e8d9584261baf8f345c28854217e40fa518f6deb2cff47791eacd03b"
+          "sourceHash": "6c4e058fbd8f289a5db06935565bf86daebe0ab5caff2c7fee36256fc8ee16fc"
         },
         "guides/image-to-video.mdx": {
-          "sourceHash": "34305bb64a26f190de7d922499da82965be98e7b859e7483d56154e4392c3d7b"
+          "sourceHash": "4f1e6fd9b60e829bfa8c2726925cd64dde0ae8f1c59d4aae5903cff7ce8e4a86"
         },
         "guides/livekit-agents.mdx": {
-          "sourceHash": "40e8de1bb127ef7b203981f289c1b834669ffd61f114630e800e35d8523574a6"
+          "sourceHash": "11098cb5d49d89bb4b963a4ed26a34aa7a5920273f5d95ac15c3a79a456e01fc"
+        },
+        "guides/llm-inference.mdx": {
+          "sourceHash": "b4a1fe4f319b8cf6ce51db19f3e0e04a80329d11f78adbc368606e36c71ff63b"
         },
         "guides/model-inference.mdx": {
-          "sourceHash": "f81bc59f38e913841af195d1433c77435ad45cec3b3c6f0123cc623018009ddd"
+          "sourceHash": "caf272698f43b6a10a6c2f29837f96613723903c46c1f2fecf994fd5338f08ef"
         },
         "guides/models.mdx": {
-          "sourceHash": "887ef8ce1bf7c9210abb288751ac735562c626c84f702e3a6c88bf9bd60fe0c6"
+          "sourceHash": "e99f6e99a71087236aa5cf2009dd5fe5d355b9ad765bd3d7fa9b145adf338564"
         },
         "guides/more-integrations.mdx": {
-          "sourceHash": "755d9145feb31dd8f51cbdac2a000c0abfe5aeb5606210738169335e53c3e61b"
+          "sourceHash": "6e5f38b50f649361fa1b368b47f781c1b30a0972c3c2628605af6a0982d5c26c"
         },
         "guides/pipecat.mdx": {
-          "sourceHash": "1600944c236551cced105d8512c39c1597eabe5108c176548be7f1543d1a4679"
+          "sourceHash": "55cda78d71556f1357afbaf50e91d9e9d056cfd22228786784f3dd3fe87bab2a"
         },
         "guides/runs.mdx": {
-          "sourceHash": "88f538adb7ce4790ef216bd7c4c8df51f95dfb6b7c0adc740e5818d6d41771d5"
+          "sourceHash": "60f9df9f9e35b97545bdceab9c0fe64051e45bb255d4b658f2186fdf744b958c"
         },
         "guides/usage.mdx": {
-          "sourceHash": "c532b3750a1b2ec3b9f25dfc25e4558f17899ca62ce744eb18503726bff4b64c"
+          "sourceHash": "627d67a76fd78c8008b23de7a1cbc571f0f4a7c8cbd6eeda572b116e71fc24d6"
         },
         "index.mdx": {
-          "sourceHash": "46d66796f1a55c36206838c8dbb75998356180319683c5368a647649532957cd"
+          "sourceHash": "1081205aa9ff322974297625a5efff608a377ef1b7481004ebfbf52e05509316"
         },
         "quickstart.mdx": {
-          "sourceHash": "34f7dbfe295e05cb75dc11dc1961d47b6a89b8f5ad49e0554b07317c55d4852d"
+          "sourceHash": "f258db2892f94518d2b2de72f682d63f30d2e3e7639854477e57f224962a62cc"
         },
         "reference/comfyui.mdx": {
-          "sourceHash": "bc2f96f8ecbd1f05961413628c16a9cf0c6f2aae364222ec798b9fdba9596415"
+          "sourceHash": "fd9c26ae3fb376fe4eb10ccd341d98dd112b8d1a3b59859c35cfb7c8e4c95049"
         },
         "reference/errors.mdx": {
-          "sourceHash": "f8bca0954098b64f93b677367b461c1138add59e00289c434fa702390fdbe26c"
+          "sourceHash": "35081ae89525255fd05c2a5a6962f940f7cfc7b1938e2b59a0583ed716d10891"
         },
         "reference/mcp.mdx": {
-          "sourceHash": "4e14a79429d4132e094d52a2ab2b18754d3eb9a66f69c0d918e39d69c853dced"
+          "sourceHash": "e6e6816768a2d929c6632a7198826c29d38b44b925f77d8d0df3eb122c7f45b8"
         },
         "reference/quotas.mdx": {
-          "sourceHash": "997a6370dd49c228740b6dada94906c6b5dcca842d3817c901860bdcd1993711"
+          "sourceHash": "fc1302a52a04762ea38454a14c75adea6e8e44befbf06c222281a6f2f57e3b9c"
         }
       },
       "ui": {
@@ -271,13 +281,17 @@
           "hash": "e68ee04dff59551b7d1ae07a2f8a00dc61d841628948da3d2781630706a05e92",
           "value": "Beispiele"
         },
-        "nav.group.Inference": {
-          "hash": "ae5b8a4c6ac9aa79b9fa5676a05734984afeba28277a24d2f3baffa9354ccc7f",
-          "value": "Inferenz"
-        },
         "nav.group.Integrations": {
           "hash": "090512d93fcc3c0d307d0c5760823992c4670ced80eb4464aa6c97c71b456891",
           "value": "Integrationen"
+        },
+        "nav.group.LLM Inference": {
+          "hash": "98707b627f84c73fa6fc0066dd8de1e6c1ae88df6463015dafbe5a2461978b1b",
+          "value": "LLM-Inferenz"
+        },
+        "nav.group.Media Inference": {
+          "hash": "be95e661b42bd368e42130f3abb8d5043ed3d1639affc753fdb9437ea7b1873d",
+          "value": "Medieninferenz"
         },
         "nav.group.Realtime": {
           "hash": "c8cdbd2d94cf9a22ce917b7df573babc0adbb529bd49c1fb95b99f791eb9d00d",
@@ -340,70 +354,73 @@
     "es": {
       "pages": {
         "guides/assets.mdx": {
-          "sourceHash": "1f5e0fad358d20b5726f77da87ed0a56cb3ba27cf5d0b7859f0bb3d1be745322"
+          "sourceHash": "c036c7eac51d9f4603901bccd0e4c302fbe96ea5ce143031f73398ee68ff0022"
         },
         "guides/authentication.mdx": {
-          "sourceHash": "334699e15799709c6e895e27261f35c35614ce894d6b3d5399beff8b6d8ae1a6"
+          "sourceHash": "c644c4ea68ddd300037d32d7c4f2043d3e16d31714ccead9180b7b6128df0973"
         },
         "guides/avatar-source-images.mdx": {
-          "sourceHash": "ded784324cbf3da30e7e4d5b6ff910e47fa7da5f15727e79deb76ab5bbd4176a"
+          "sourceHash": "3507cc4dcb8d2146fcf73d80d0101ea46c206a9b578bb5156f08e6b2720023c4"
         },
         "guides/avatars.mdx": {
-          "sourceHash": "8a6d66e693144eaa80da9273465b84e29a2d1241dc051d47af3d4b5597fb9a25"
+          "sourceHash": "431d557ba219ea79fda253e0e4024e161dfbe0ba307731363a3fb7f490632ad4"
         },
         "guides/compliance.mdx": {
-          "sourceHash": "8140ad36e281ad8e36b81a16662ebe19f55563ad0650a45e92e37cc1f3b2aaed"
+          "sourceHash": "b19cc108093bb8f502f9e97ec2720b1c21dbd58cec5e19d680313da44b22c258"
         },
         "guides/embeds.mdx": {
-          "sourceHash": "6fd2606404e9f76315c1bd67fce466d5fed0196b1a4d7ff8a5fe0fd0bd0db07d"
+          "sourceHash": "262b3b42a1e04d98d0088c1f7c83febd474780300a2246fae36da29fa934c8a2"
         },
         "guides/generate-image.mdx": {
-          "sourceHash": "0a4f3e4469f5617100b955a6dc897ea04c79f41eb0da8e27cd664acc49e6b3eb"
+          "sourceHash": "5d5abe86ca82f9a6a10c94ac7f244e79b89ede37ec975318e08660bb93d4659c"
         },
         "guides/generate-video.mdx": {
-          "sourceHash": "0c85a878e8d9584261baf8f345c28854217e40fa518f6deb2cff47791eacd03b"
+          "sourceHash": "6c4e058fbd8f289a5db06935565bf86daebe0ab5caff2c7fee36256fc8ee16fc"
         },
         "guides/image-to-video.mdx": {
-          "sourceHash": "34305bb64a26f190de7d922499da82965be98e7b859e7483d56154e4392c3d7b"
+          "sourceHash": "4f1e6fd9b60e829bfa8c2726925cd64dde0ae8f1c59d4aae5903cff7ce8e4a86"
         },
         "guides/livekit-agents.mdx": {
-          "sourceHash": "40e8de1bb127ef7b203981f289c1b834669ffd61f114630e800e35d8523574a6"
+          "sourceHash": "11098cb5d49d89bb4b963a4ed26a34aa7a5920273f5d95ac15c3a79a456e01fc"
+        },
+        "guides/llm-inference.mdx": {
+          "sourceHash": "b4a1fe4f319b8cf6ce51db19f3e0e04a80329d11f78adbc368606e36c71ff63b"
         },
         "guides/model-inference.mdx": {
-          "sourceHash": "f81bc59f38e913841af195d1433c77435ad45cec3b3c6f0123cc623018009ddd"
+          "sourceHash": "caf272698f43b6a10a6c2f29837f96613723903c46c1f2fecf994fd5338f08ef"
         },
         "guides/models.mdx": {
-          "sourceHash": "887ef8ce1bf7c9210abb288751ac735562c626c84f702e3a6c88bf9bd60fe0c6"
+          "sourceHash": "e99f6e99a71087236aa5cf2009dd5fe5d355b9ad765bd3d7fa9b145adf338564"
         },
         "guides/more-integrations.mdx": {
-          "sourceHash": "755d9145feb31dd8f51cbdac2a000c0abfe5aeb5606210738169335e53c3e61b"
+          "sourceHash": "6e5f38b50f649361fa1b368b47f781c1b30a0972c3c2628605af6a0982d5c26c"
         },
         "guides/pipecat.mdx": {
-          "sourceHash": "1600944c236551cced105d8512c39c1597eabe5108c176548be7f1543d1a4679"
+          "sourceHash": "55cda78d71556f1357afbaf50e91d9e9d056cfd22228786784f3dd3fe87bab2a"
         },
         "guides/runs.mdx": {
-          "sourceHash": "88f538adb7ce4790ef216bd7c4c8df51f95dfb6b7c0adc740e5818d6d41771d5"
+          "sourceHash": "60f9df9f9e35b97545bdceab9c0fe64051e45bb255d4b658f2186fdf744b958c"
         },
         "guides/usage.mdx": {
-          "sourceHash": "c532b3750a1b2ec3b9f25dfc25e4558f17899ca62ce744eb18503726bff4b64c"
+          "sourceHash": "627d67a76fd78c8008b23de7a1cbc571f0f4a7c8cbd6eeda572b116e71fc24d6"
         },
         "index.mdx": {
-          "sourceHash": "46d66796f1a55c36206838c8dbb75998356180319683c5368a647649532957cd"
+          "sourceHash": "1081205aa9ff322974297625a5efff608a377ef1b7481004ebfbf52e05509316"
         },
         "quickstart.mdx": {
-          "sourceHash": "34f7dbfe295e05cb75dc11dc1961d47b6a89b8f5ad49e0554b07317c55d4852d"
+          "sourceHash": "f258db2892f94518d2b2de72f682d63f30d2e3e7639854477e57f224962a62cc"
         },
         "reference/comfyui.mdx": {
-          "sourceHash": "bc2f96f8ecbd1f05961413628c16a9cf0c6f2aae364222ec798b9fdba9596415"
+          "sourceHash": "fd9c26ae3fb376fe4eb10ccd341d98dd112b8d1a3b59859c35cfb7c8e4c95049"
         },
         "reference/errors.mdx": {
-          "sourceHash": "f8bca0954098b64f93b677367b461c1138add59e00289c434fa702390fdbe26c"
+          "sourceHash": "35081ae89525255fd05c2a5a6962f940f7cfc7b1938e2b59a0583ed716d10891"
         },
         "reference/mcp.mdx": {
-          "sourceHash": "4e14a79429d4132e094d52a2ab2b18754d3eb9a66f69c0d918e39d69c853dced"
+          "sourceHash": "e6e6816768a2d929c6632a7198826c29d38b44b925f77d8d0df3eb122c7f45b8"
         },
         "reference/quotas.mdx": {
-          "sourceHash": "997a6370dd49c228740b6dada94906c6b5dcca842d3817c901860bdcd1993711"
+          "sourceHash": "fc1302a52a04762ea38454a14c75adea6e8e44befbf06c222281a6f2f57e3b9c"
         }
       },
       "ui": {
@@ -439,13 +456,17 @@
           "hash": "e68ee04dff59551b7d1ae07a2f8a00dc61d841628948da3d2781630706a05e92",
           "value": "Ejemplos"
         },
-        "nav.group.Inference": {
-          "hash": "ae5b8a4c6ac9aa79b9fa5676a05734984afeba28277a24d2f3baffa9354ccc7f",
-          "value": "Inferencia"
-        },
         "nav.group.Integrations": {
           "hash": "090512d93fcc3c0d307d0c5760823992c4670ced80eb4464aa6c97c71b456891",
           "value": "Integraciones"
+        },
+        "nav.group.LLM Inference": {
+          "hash": "98707b627f84c73fa6fc0066dd8de1e6c1ae88df6463015dafbe5a2461978b1b",
+          "value": "Inferencia de LLM"
+        },
+        "nav.group.Media Inference": {
+          "hash": "be95e661b42bd368e42130f3abb8d5043ed3d1639affc753fdb9437ea7b1873d",
+          "value": "Inferencia de medios"
         },
         "nav.group.Realtime": {
           "hash": "c8cdbd2d94cf9a22ce917b7df573babc0adbb529bd49c1fb95b99f791eb9d00d",
@@ -508,70 +529,73 @@
     "fr": {
       "pages": {
         "guides/assets.mdx": {
-          "sourceHash": "1f5e0fad358d20b5726f77da87ed0a56cb3ba27cf5d0b7859f0bb3d1be745322"
+          "sourceHash": "c036c7eac51d9f4603901bccd0e4c302fbe96ea5ce143031f73398ee68ff0022"
         },
         "guides/authentication.mdx": {
-          "sourceHash": "334699e15799709c6e895e27261f35c35614ce894d6b3d5399beff8b6d8ae1a6"
+          "sourceHash": "c644c4ea68ddd300037d32d7c4f2043d3e16d31714ccead9180b7b6128df0973"
         },
         "guides/avatar-source-images.mdx": {
-          "sourceHash": "ded784324cbf3da30e7e4d5b6ff910e47fa7da5f15727e79deb76ab5bbd4176a"
+          "sourceHash": "3507cc4dcb8d2146fcf73d80d0101ea46c206a9b578bb5156f08e6b2720023c4"
         },
         "guides/avatars.mdx": {
-          "sourceHash": "8a6d66e693144eaa80da9273465b84e29a2d1241dc051d47af3d4b5597fb9a25"
+          "sourceHash": "431d557ba219ea79fda253e0e4024e161dfbe0ba307731363a3fb7f490632ad4"
         },
         "guides/compliance.mdx": {
-          "sourceHash": "8140ad36e281ad8e36b81a16662ebe19f55563ad0650a45e92e37cc1f3b2aaed"
+          "sourceHash": "b19cc108093bb8f502f9e97ec2720b1c21dbd58cec5e19d680313da44b22c258"
         },
         "guides/embeds.mdx": {
-          "sourceHash": "6fd2606404e9f76315c1bd67fce466d5fed0196b1a4d7ff8a5fe0fd0bd0db07d"
+          "sourceHash": "262b3b42a1e04d98d0088c1f7c83febd474780300a2246fae36da29fa934c8a2"
         },
         "guides/generate-image.mdx": {
-          "sourceHash": "0a4f3e4469f5617100b955a6dc897ea04c79f41eb0da8e27cd664acc49e6b3eb"
+          "sourceHash": "5d5abe86ca82f9a6a10c94ac7f244e79b89ede37ec975318e08660bb93d4659c"
         },
         "guides/generate-video.mdx": {
-          "sourceHash": "0c85a878e8d9584261baf8f345c28854217e40fa518f6deb2cff47791eacd03b"
+          "sourceHash": "6c4e058fbd8f289a5db06935565bf86daebe0ab5caff2c7fee36256fc8ee16fc"
         },
         "guides/image-to-video.mdx": {
-          "sourceHash": "34305bb64a26f190de7d922499da82965be98e7b859e7483d56154e4392c3d7b"
+          "sourceHash": "4f1e6fd9b60e829bfa8c2726925cd64dde0ae8f1c59d4aae5903cff7ce8e4a86"
         },
         "guides/livekit-agents.mdx": {
-          "sourceHash": "40e8de1bb127ef7b203981f289c1b834669ffd61f114630e800e35d8523574a6"
+          "sourceHash": "11098cb5d49d89bb4b963a4ed26a34aa7a5920273f5d95ac15c3a79a456e01fc"
+        },
+        "guides/llm-inference.mdx": {
+          "sourceHash": "b4a1fe4f319b8cf6ce51db19f3e0e04a80329d11f78adbc368606e36c71ff63b"
         },
         "guides/model-inference.mdx": {
-          "sourceHash": "f81bc59f38e913841af195d1433c77435ad45cec3b3c6f0123cc623018009ddd"
+          "sourceHash": "caf272698f43b6a10a6c2f29837f96613723903c46c1f2fecf994fd5338f08ef"
         },
         "guides/models.mdx": {
-          "sourceHash": "887ef8ce1bf7c9210abb288751ac735562c626c84f702e3a6c88bf9bd60fe0c6"
+          "sourceHash": "e99f6e99a71087236aa5cf2009dd5fe5d355b9ad765bd3d7fa9b145adf338564"
         },
         "guides/more-integrations.mdx": {
-          "sourceHash": "755d9145feb31dd8f51cbdac2a000c0abfe5aeb5606210738169335e53c3e61b"
+          "sourceHash": "6e5f38b50f649361fa1b368b47f781c1b30a0972c3c2628605af6a0982d5c26c"
         },
         "guides/pipecat.mdx": {
-          "sourceHash": "1600944c236551cced105d8512c39c1597eabe5108c176548be7f1543d1a4679"
+          "sourceHash": "55cda78d71556f1357afbaf50e91d9e9d056cfd22228786784f3dd3fe87bab2a"
         },
         "guides/runs.mdx": {
-          "sourceHash": "88f538adb7ce4790ef216bd7c4c8df51f95dfb6b7c0adc740e5818d6d41771d5"
+          "sourceHash": "60f9df9f9e35b97545bdceab9c0fe64051e45bb255d4b658f2186fdf744b958c"
         },
         "guides/usage.mdx": {
-          "sourceHash": "c532b3750a1b2ec3b9f25dfc25e4558f17899ca62ce744eb18503726bff4b64c"
+          "sourceHash": "627d67a76fd78c8008b23de7a1cbc571f0f4a7c8cbd6eeda572b116e71fc24d6"
         },
         "index.mdx": {
-          "sourceHash": "46d66796f1a55c36206838c8dbb75998356180319683c5368a647649532957cd"
+          "sourceHash": "1081205aa9ff322974297625a5efff608a377ef1b7481004ebfbf52e05509316"
         },
         "quickstart.mdx": {
-          "sourceHash": "34f7dbfe295e05cb75dc11dc1961d47b6a89b8f5ad49e0554b07317c55d4852d"
+          "sourceHash": "f258db2892f94518d2b2de72f682d63f30d2e3e7639854477e57f224962a62cc"
         },
         "reference/comfyui.mdx": {
-          "sourceHash": "bc2f96f8ecbd1f05961413628c16a9cf0c6f2aae364222ec798b9fdba9596415"
+          "sourceHash": "fd9c26ae3fb376fe4eb10ccd341d98dd112b8d1a3b59859c35cfb7c8e4c95049"
         },
         "reference/errors.mdx": {
-          "sourceHash": "f8bca0954098b64f93b677367b461c1138add59e00289c434fa702390fdbe26c"
+          "sourceHash": "35081ae89525255fd05c2a5a6962f940f7cfc7b1938e2b59a0583ed716d10891"
         },
         "reference/mcp.mdx": {
-          "sourceHash": "4e14a79429d4132e094d52a2ab2b18754d3eb9a66f69c0d918e39d69c853dced"
+          "sourceHash": "e6e6816768a2d929c6632a7198826c29d38b44b925f77d8d0df3eb122c7f45b8"
         },
         "reference/quotas.mdx": {
-          "sourceHash": "997a6370dd49c228740b6dada94906c6b5dcca842d3817c901860bdcd1993711"
+          "sourceHash": "fc1302a52a04762ea38454a14c75adea6e8e44befbf06c222281a6f2f57e3b9c"
         }
       },
       "ui": {
@@ -607,13 +631,17 @@
           "hash": "e68ee04dff59551b7d1ae07a2f8a00dc61d841628948da3d2781630706a05e92",
           "value": "Exemples"
         },
-        "nav.group.Inference": {
-          "hash": "ae5b8a4c6ac9aa79b9fa5676a05734984afeba28277a24d2f3baffa9354ccc7f",
-          "value": "Inférence"
-        },
         "nav.group.Integrations": {
           "hash": "090512d93fcc3c0d307d0c5760823992c4670ced80eb4464aa6c97c71b456891",
           "value": "Intégrations"
+        },
+        "nav.group.LLM Inference": {
+          "hash": "98707b627f84c73fa6fc0066dd8de1e6c1ae88df6463015dafbe5a2461978b1b",
+          "value": "Inférence LLM"
+        },
+        "nav.group.Media Inference": {
+          "hash": "be95e661b42bd368e42130f3abb8d5043ed3d1639affc753fdb9437ea7b1873d",
+          "value": "Inférence multimédia"
         },
         "nav.group.Realtime": {
           "hash": "c8cdbd2d94cf9a22ce917b7df573babc0adbb529bd49c1fb95b99f791eb9d00d",
@@ -676,70 +704,73 @@
     "id": {
       "pages": {
         "guides/assets.mdx": {
-          "sourceHash": "1f5e0fad358d20b5726f77da87ed0a56cb3ba27cf5d0b7859f0bb3d1be745322"
+          "sourceHash": "c036c7eac51d9f4603901bccd0e4c302fbe96ea5ce143031f73398ee68ff0022"
         },
         "guides/authentication.mdx": {
-          "sourceHash": "334699e15799709c6e895e27261f35c35614ce894d6b3d5399beff8b6d8ae1a6"
+          "sourceHash": "c644c4ea68ddd300037d32d7c4f2043d3e16d31714ccead9180b7b6128df0973"
         },
         "guides/avatar-source-images.mdx": {
-          "sourceHash": "ded784324cbf3da30e7e4d5b6ff910e47fa7da5f15727e79deb76ab5bbd4176a"
+          "sourceHash": "3507cc4dcb8d2146fcf73d80d0101ea46c206a9b578bb5156f08e6b2720023c4"
         },
         "guides/avatars.mdx": {
-          "sourceHash": "8a6d66e693144eaa80da9273465b84e29a2d1241dc051d47af3d4b5597fb9a25"
+          "sourceHash": "431d557ba219ea79fda253e0e4024e161dfbe0ba307731363a3fb7f490632ad4"
         },
         "guides/compliance.mdx": {
-          "sourceHash": "8140ad36e281ad8e36b81a16662ebe19f55563ad0650a45e92e37cc1f3b2aaed"
+          "sourceHash": "b19cc108093bb8f502f9e97ec2720b1c21dbd58cec5e19d680313da44b22c258"
         },
         "guides/embeds.mdx": {
-          "sourceHash": "6fd2606404e9f76315c1bd67fce466d5fed0196b1a4d7ff8a5fe0fd0bd0db07d"
+          "sourceHash": "262b3b42a1e04d98d0088c1f7c83febd474780300a2246fae36da29fa934c8a2"
         },
         "guides/generate-image.mdx": {
-          "sourceHash": "0a4f3e4469f5617100b955a6dc897ea04c79f41eb0da8e27cd664acc49e6b3eb"
+          "sourceHash": "5d5abe86ca82f9a6a10c94ac7f244e79b89ede37ec975318e08660bb93d4659c"
         },
         "guides/generate-video.mdx": {
-          "sourceHash": "0c85a878e8d9584261baf8f345c28854217e40fa518f6deb2cff47791eacd03b"
+          "sourceHash": "6c4e058fbd8f289a5db06935565bf86daebe0ab5caff2c7fee36256fc8ee16fc"
         },
         "guides/image-to-video.mdx": {
-          "sourceHash": "34305bb64a26f190de7d922499da82965be98e7b859e7483d56154e4392c3d7b"
+          "sourceHash": "4f1e6fd9b60e829bfa8c2726925cd64dde0ae8f1c59d4aae5903cff7ce8e4a86"
         },
         "guides/livekit-agents.mdx": {
-          "sourceHash": "40e8de1bb127ef7b203981f289c1b834669ffd61f114630e800e35d8523574a6"
+          "sourceHash": "11098cb5d49d89bb4b963a4ed26a34aa7a5920273f5d95ac15c3a79a456e01fc"
+        },
+        "guides/llm-inference.mdx": {
+          "sourceHash": "b4a1fe4f319b8cf6ce51db19f3e0e04a80329d11f78adbc368606e36c71ff63b"
         },
         "guides/model-inference.mdx": {
-          "sourceHash": "f81bc59f38e913841af195d1433c77435ad45cec3b3c6f0123cc623018009ddd"
+          "sourceHash": "caf272698f43b6a10a6c2f29837f96613723903c46c1f2fecf994fd5338f08ef"
         },
         "guides/models.mdx": {
-          "sourceHash": "887ef8ce1bf7c9210abb288751ac735562c626c84f702e3a6c88bf9bd60fe0c6"
+          "sourceHash": "e99f6e99a71087236aa5cf2009dd5fe5d355b9ad765bd3d7fa9b145adf338564"
         },
         "guides/more-integrations.mdx": {
-          "sourceHash": "755d9145feb31dd8f51cbdac2a000c0abfe5aeb5606210738169335e53c3e61b"
+          "sourceHash": "6e5f38b50f649361fa1b368b47f781c1b30a0972c3c2628605af6a0982d5c26c"
         },
         "guides/pipecat.mdx": {
-          "sourceHash": "1600944c236551cced105d8512c39c1597eabe5108c176548be7f1543d1a4679"
+          "sourceHash": "55cda78d71556f1357afbaf50e91d9e9d056cfd22228786784f3dd3fe87bab2a"
         },
         "guides/runs.mdx": {
-          "sourceHash": "88f538adb7ce4790ef216bd7c4c8df51f95dfb6b7c0adc740e5818d6d41771d5"
+          "sourceHash": "60f9df9f9e35b97545bdceab9c0fe64051e45bb255d4b658f2186fdf744b958c"
         },
         "guides/usage.mdx": {
-          "sourceHash": "c532b3750a1b2ec3b9f25dfc25e4558f17899ca62ce744eb18503726bff4b64c"
+          "sourceHash": "627d67a76fd78c8008b23de7a1cbc571f0f4a7c8cbd6eeda572b116e71fc24d6"
         },
         "index.mdx": {
-          "sourceHash": "46d66796f1a55c36206838c8dbb75998356180319683c5368a647649532957cd"
+          "sourceHash": "1081205aa9ff322974297625a5efff608a377ef1b7481004ebfbf52e05509316"
         },
         "quickstart.mdx": {
-          "sourceHash": "34f7dbfe295e05cb75dc11dc1961d47b6a89b8f5ad49e0554b07317c55d4852d"
+          "sourceHash": "f258db2892f94518d2b2de72f682d63f30d2e3e7639854477e57f224962a62cc"
         },
         "reference/comfyui.mdx": {
-          "sourceHash": "bc2f96f8ecbd1f05961413628c16a9cf0c6f2aae364222ec798b9fdba9596415"
+          "sourceHash": "fd9c26ae3fb376fe4eb10ccd341d98dd112b8d1a3b59859c35cfb7c8e4c95049"
         },
         "reference/errors.mdx": {
-          "sourceHash": "f8bca0954098b64f93b677367b461c1138add59e00289c434fa702390fdbe26c"
+          "sourceHash": "35081ae89525255fd05c2a5a6962f940f7cfc7b1938e2b59a0583ed716d10891"
         },
         "reference/mcp.mdx": {
-          "sourceHash": "4e14a79429d4132e094d52a2ab2b18754d3eb9a66f69c0d918e39d69c853dced"
+          "sourceHash": "e6e6816768a2d929c6632a7198826c29d38b44b925f77d8d0df3eb122c7f45b8"
         },
         "reference/quotas.mdx": {
-          "sourceHash": "997a6370dd49c228740b6dada94906c6b5dcca842d3817c901860bdcd1993711"
+          "sourceHash": "fc1302a52a04762ea38454a14c75adea6e8e44befbf06c222281a6f2f57e3b9c"
         }
       },
       "ui": {
@@ -775,13 +806,17 @@
           "hash": "e68ee04dff59551b7d1ae07a2f8a00dc61d841628948da3d2781630706a05e92",
           "value": "Contoh"
         },
-        "nav.group.Inference": {
-          "hash": "ae5b8a4c6ac9aa79b9fa5676a05734984afeba28277a24d2f3baffa9354ccc7f",
-          "value": "Inferensi"
-        },
         "nav.group.Integrations": {
           "hash": "090512d93fcc3c0d307d0c5760823992c4670ced80eb4464aa6c97c71b456891",
           "value": "Integrasi"
+        },
+        "nav.group.LLM Inference": {
+          "hash": "98707b627f84c73fa6fc0066dd8de1e6c1ae88df6463015dafbe5a2461978b1b",
+          "value": "Inferensi LLM"
+        },
+        "nav.group.Media Inference": {
+          "hash": "be95e661b42bd368e42130f3abb8d5043ed3d1639affc753fdb9437ea7b1873d",
+          "value": "Inferensi Media"
         },
         "nav.group.Realtime": {
           "hash": "c8cdbd2d94cf9a22ce917b7df573babc0adbb529bd49c1fb95b99f791eb9d00d",
@@ -844,70 +879,73 @@
     "it": {
       "pages": {
         "guides/assets.mdx": {
-          "sourceHash": "1f5e0fad358d20b5726f77da87ed0a56cb3ba27cf5d0b7859f0bb3d1be745322"
+          "sourceHash": "c036c7eac51d9f4603901bccd0e4c302fbe96ea5ce143031f73398ee68ff0022"
         },
         "guides/authentication.mdx": {
-          "sourceHash": "334699e15799709c6e895e27261f35c35614ce894d6b3d5399beff8b6d8ae1a6"
+          "sourceHash": "c644c4ea68ddd300037d32d7c4f2043d3e16d31714ccead9180b7b6128df0973"
         },
         "guides/avatar-source-images.mdx": {
-          "sourceHash": "ded784324cbf3da30e7e4d5b6ff910e47fa7da5f15727e79deb76ab5bbd4176a"
+          "sourceHash": "3507cc4dcb8d2146fcf73d80d0101ea46c206a9b578bb5156f08e6b2720023c4"
         },
         "guides/avatars.mdx": {
-          "sourceHash": "8a6d66e693144eaa80da9273465b84e29a2d1241dc051d47af3d4b5597fb9a25"
+          "sourceHash": "431d557ba219ea79fda253e0e4024e161dfbe0ba307731363a3fb7f490632ad4"
         },
         "guides/compliance.mdx": {
-          "sourceHash": "8140ad36e281ad8e36b81a16662ebe19f55563ad0650a45e92e37cc1f3b2aaed"
+          "sourceHash": "b19cc108093bb8f502f9e97ec2720b1c21dbd58cec5e19d680313da44b22c258"
         },
         "guides/embeds.mdx": {
-          "sourceHash": "6fd2606404e9f76315c1bd67fce466d5fed0196b1a4d7ff8a5fe0fd0bd0db07d"
+          "sourceHash": "262b3b42a1e04d98d0088c1f7c83febd474780300a2246fae36da29fa934c8a2"
         },
         "guides/generate-image.mdx": {
-          "sourceHash": "0a4f3e4469f5617100b955a6dc897ea04c79f41eb0da8e27cd664acc49e6b3eb"
+          "sourceHash": "5d5abe86ca82f9a6a10c94ac7f244e79b89ede37ec975318e08660bb93d4659c"
         },
         "guides/generate-video.mdx": {
-          "sourceHash": "0c85a878e8d9584261baf8f345c28854217e40fa518f6deb2cff47791eacd03b"
+          "sourceHash": "6c4e058fbd8f289a5db06935565bf86daebe0ab5caff2c7fee36256fc8ee16fc"
         },
         "guides/image-to-video.mdx": {
-          "sourceHash": "34305bb64a26f190de7d922499da82965be98e7b859e7483d56154e4392c3d7b"
+          "sourceHash": "4f1e6fd9b60e829bfa8c2726925cd64dde0ae8f1c59d4aae5903cff7ce8e4a86"
         },
         "guides/livekit-agents.mdx": {
-          "sourceHash": "40e8de1bb127ef7b203981f289c1b834669ffd61f114630e800e35d8523574a6"
+          "sourceHash": "11098cb5d49d89bb4b963a4ed26a34aa7a5920273f5d95ac15c3a79a456e01fc"
+        },
+        "guides/llm-inference.mdx": {
+          "sourceHash": "b4a1fe4f319b8cf6ce51db19f3e0e04a80329d11f78adbc368606e36c71ff63b"
         },
         "guides/model-inference.mdx": {
-          "sourceHash": "f81bc59f38e913841af195d1433c77435ad45cec3b3c6f0123cc623018009ddd"
+          "sourceHash": "caf272698f43b6a10a6c2f29837f96613723903c46c1f2fecf994fd5338f08ef"
         },
         "guides/models.mdx": {
-          "sourceHash": "887ef8ce1bf7c9210abb288751ac735562c626c84f702e3a6c88bf9bd60fe0c6"
+          "sourceHash": "e99f6e99a71087236aa5cf2009dd5fe5d355b9ad765bd3d7fa9b145adf338564"
         },
         "guides/more-integrations.mdx": {
-          "sourceHash": "755d9145feb31dd8f51cbdac2a000c0abfe5aeb5606210738169335e53c3e61b"
+          "sourceHash": "6e5f38b50f649361fa1b368b47f781c1b30a0972c3c2628605af6a0982d5c26c"
         },
         "guides/pipecat.mdx": {
-          "sourceHash": "1600944c236551cced105d8512c39c1597eabe5108c176548be7f1543d1a4679"
+          "sourceHash": "55cda78d71556f1357afbaf50e91d9e9d056cfd22228786784f3dd3fe87bab2a"
         },
         "guides/runs.mdx": {
-          "sourceHash": "88f538adb7ce4790ef216bd7c4c8df51f95dfb6b7c0adc740e5818d6d41771d5"
+          "sourceHash": "60f9df9f9e35b97545bdceab9c0fe64051e45bb255d4b658f2186fdf744b958c"
         },
         "guides/usage.mdx": {
-          "sourceHash": "c532b3750a1b2ec3b9f25dfc25e4558f17899ca62ce744eb18503726bff4b64c"
+          "sourceHash": "627d67a76fd78c8008b23de7a1cbc571f0f4a7c8cbd6eeda572b116e71fc24d6"
         },
         "index.mdx": {
-          "sourceHash": "46d66796f1a55c36206838c8dbb75998356180319683c5368a647649532957cd"
+          "sourceHash": "1081205aa9ff322974297625a5efff608a377ef1b7481004ebfbf52e05509316"
         },
         "quickstart.mdx": {
-          "sourceHash": "34f7dbfe295e05cb75dc11dc1961d47b6a89b8f5ad49e0554b07317c55d4852d"
+          "sourceHash": "f258db2892f94518d2b2de72f682d63f30d2e3e7639854477e57f224962a62cc"
         },
         "reference/comfyui.mdx": {
-          "sourceHash": "bc2f96f8ecbd1f05961413628c16a9cf0c6f2aae364222ec798b9fdba9596415"
+          "sourceHash": "fd9c26ae3fb376fe4eb10ccd341d98dd112b8d1a3b59859c35cfb7c8e4c95049"
         },
         "reference/errors.mdx": {
-          "sourceHash": "f8bca0954098b64f93b677367b461c1138add59e00289c434fa702390fdbe26c"
+          "sourceHash": "35081ae89525255fd05c2a5a6962f940f7cfc7b1938e2b59a0583ed716d10891"
         },
         "reference/mcp.mdx": {
-          "sourceHash": "4e14a79429d4132e094d52a2ab2b18754d3eb9a66f69c0d918e39d69c853dced"
+          "sourceHash": "e6e6816768a2d929c6632a7198826c29d38b44b925f77d8d0df3eb122c7f45b8"
         },
         "reference/quotas.mdx": {
-          "sourceHash": "997a6370dd49c228740b6dada94906c6b5dcca842d3817c901860bdcd1993711"
+          "sourceHash": "fc1302a52a04762ea38454a14c75adea6e8e44befbf06c222281a6f2f57e3b9c"
         }
       },
       "ui": {
@@ -943,13 +981,17 @@
           "hash": "e68ee04dff59551b7d1ae07a2f8a00dc61d841628948da3d2781630706a05e92",
           "value": "Esempi"
         },
-        "nav.group.Inference": {
-          "hash": "ae5b8a4c6ac9aa79b9fa5676a05734984afeba28277a24d2f3baffa9354ccc7f",
-          "value": "Inferenza"
-        },
         "nav.group.Integrations": {
           "hash": "090512d93fcc3c0d307d0c5760823992c4670ced80eb4464aa6c97c71b456891",
           "value": "Integrazioni"
+        },
+        "nav.group.LLM Inference": {
+          "hash": "98707b627f84c73fa6fc0066dd8de1e6c1ae88df6463015dafbe5a2461978b1b",
+          "value": "Inferenza LLM"
+        },
+        "nav.group.Media Inference": {
+          "hash": "be95e661b42bd368e42130f3abb8d5043ed3d1639affc753fdb9437ea7b1873d",
+          "value": "Inferenza multimediale"
         },
         "nav.group.Realtime": {
           "hash": "c8cdbd2d94cf9a22ce917b7df573babc0adbb529bd49c1fb95b99f791eb9d00d",
@@ -1012,70 +1054,73 @@
     "ja": {
       "pages": {
         "guides/assets.mdx": {
-          "sourceHash": "1f5e0fad358d20b5726f77da87ed0a56cb3ba27cf5d0b7859f0bb3d1be745322"
+          "sourceHash": "c036c7eac51d9f4603901bccd0e4c302fbe96ea5ce143031f73398ee68ff0022"
         },
         "guides/authentication.mdx": {
-          "sourceHash": "334699e15799709c6e895e27261f35c35614ce894d6b3d5399beff8b6d8ae1a6"
+          "sourceHash": "c644c4ea68ddd300037d32d7c4f2043d3e16d31714ccead9180b7b6128df0973"
         },
         "guides/avatar-source-images.mdx": {
-          "sourceHash": "ded784324cbf3da30e7e4d5b6ff910e47fa7da5f15727e79deb76ab5bbd4176a"
+          "sourceHash": "3507cc4dcb8d2146fcf73d80d0101ea46c206a9b578bb5156f08e6b2720023c4"
         },
         "guides/avatars.mdx": {
-          "sourceHash": "8a6d66e693144eaa80da9273465b84e29a2d1241dc051d47af3d4b5597fb9a25"
+          "sourceHash": "431d557ba219ea79fda253e0e4024e161dfbe0ba307731363a3fb7f490632ad4"
         },
         "guides/compliance.mdx": {
-          "sourceHash": "8140ad36e281ad8e36b81a16662ebe19f55563ad0650a45e92e37cc1f3b2aaed"
+          "sourceHash": "b19cc108093bb8f502f9e97ec2720b1c21dbd58cec5e19d680313da44b22c258"
         },
         "guides/embeds.mdx": {
-          "sourceHash": "6fd2606404e9f76315c1bd67fce466d5fed0196b1a4d7ff8a5fe0fd0bd0db07d"
+          "sourceHash": "262b3b42a1e04d98d0088c1f7c83febd474780300a2246fae36da29fa934c8a2"
         },
         "guides/generate-image.mdx": {
-          "sourceHash": "0a4f3e4469f5617100b955a6dc897ea04c79f41eb0da8e27cd664acc49e6b3eb"
+          "sourceHash": "5d5abe86ca82f9a6a10c94ac7f244e79b89ede37ec975318e08660bb93d4659c"
         },
         "guides/generate-video.mdx": {
-          "sourceHash": "0c85a878e8d9584261baf8f345c28854217e40fa518f6deb2cff47791eacd03b"
+          "sourceHash": "6c4e058fbd8f289a5db06935565bf86daebe0ab5caff2c7fee36256fc8ee16fc"
         },
         "guides/image-to-video.mdx": {
-          "sourceHash": "34305bb64a26f190de7d922499da82965be98e7b859e7483d56154e4392c3d7b"
+          "sourceHash": "4f1e6fd9b60e829bfa8c2726925cd64dde0ae8f1c59d4aae5903cff7ce8e4a86"
         },
         "guides/livekit-agents.mdx": {
-          "sourceHash": "40e8de1bb127ef7b203981f289c1b834669ffd61f114630e800e35d8523574a6"
+          "sourceHash": "11098cb5d49d89bb4b963a4ed26a34aa7a5920273f5d95ac15c3a79a456e01fc"
+        },
+        "guides/llm-inference.mdx": {
+          "sourceHash": "b4a1fe4f319b8cf6ce51db19f3e0e04a80329d11f78adbc368606e36c71ff63b"
         },
         "guides/model-inference.mdx": {
-          "sourceHash": "f81bc59f38e913841af195d1433c77435ad45cec3b3c6f0123cc623018009ddd"
+          "sourceHash": "caf272698f43b6a10a6c2f29837f96613723903c46c1f2fecf994fd5338f08ef"
         },
         "guides/models.mdx": {
-          "sourceHash": "887ef8ce1bf7c9210abb288751ac735562c626c84f702e3a6c88bf9bd60fe0c6"
+          "sourceHash": "e99f6e99a71087236aa5cf2009dd5fe5d355b9ad765bd3d7fa9b145adf338564"
         },
         "guides/more-integrations.mdx": {
-          "sourceHash": "755d9145feb31dd8f51cbdac2a000c0abfe5aeb5606210738169335e53c3e61b"
+          "sourceHash": "6e5f38b50f649361fa1b368b47f781c1b30a0972c3c2628605af6a0982d5c26c"
         },
         "guides/pipecat.mdx": {
-          "sourceHash": "1600944c236551cced105d8512c39c1597eabe5108c176548be7f1543d1a4679"
+          "sourceHash": "55cda78d71556f1357afbaf50e91d9e9d056cfd22228786784f3dd3fe87bab2a"
         },
         "guides/runs.mdx": {
-          "sourceHash": "88f538adb7ce4790ef216bd7c4c8df51f95dfb6b7c0adc740e5818d6d41771d5"
+          "sourceHash": "60f9df9f9e35b97545bdceab9c0fe64051e45bb255d4b658f2186fdf744b958c"
         },
         "guides/usage.mdx": {
-          "sourceHash": "c532b3750a1b2ec3b9f25dfc25e4558f17899ca62ce744eb18503726bff4b64c"
+          "sourceHash": "627d67a76fd78c8008b23de7a1cbc571f0f4a7c8cbd6eeda572b116e71fc24d6"
         },
         "index.mdx": {
-          "sourceHash": "46d66796f1a55c36206838c8dbb75998356180319683c5368a647649532957cd"
+          "sourceHash": "1081205aa9ff322974297625a5efff608a377ef1b7481004ebfbf52e05509316"
         },
         "quickstart.mdx": {
-          "sourceHash": "34f7dbfe295e05cb75dc11dc1961d47b6a89b8f5ad49e0554b07317c55d4852d"
+          "sourceHash": "f258db2892f94518d2b2de72f682d63f30d2e3e7639854477e57f224962a62cc"
         },
         "reference/comfyui.mdx": {
-          "sourceHash": "bc2f96f8ecbd1f05961413628c16a9cf0c6f2aae364222ec798b9fdba9596415"
+          "sourceHash": "fd9c26ae3fb376fe4eb10ccd341d98dd112b8d1a3b59859c35cfb7c8e4c95049"
         },
         "reference/errors.mdx": {
-          "sourceHash": "f8bca0954098b64f93b677367b461c1138add59e00289c434fa702390fdbe26c"
+          "sourceHash": "35081ae89525255fd05c2a5a6962f940f7cfc7b1938e2b59a0583ed716d10891"
         },
         "reference/mcp.mdx": {
-          "sourceHash": "4e14a79429d4132e094d52a2ab2b18754d3eb9a66f69c0d918e39d69c853dced"
+          "sourceHash": "e6e6816768a2d929c6632a7198826c29d38b44b925f77d8d0df3eb122c7f45b8"
         },
         "reference/quotas.mdx": {
-          "sourceHash": "997a6370dd49c228740b6dada94906c6b5dcca842d3817c901860bdcd1993711"
+          "sourceHash": "fc1302a52a04762ea38454a14c75adea6e8e44befbf06c222281a6f2f57e3b9c"
         }
       },
       "ui": {
@@ -1111,13 +1156,17 @@
           "hash": "e68ee04dff59551b7d1ae07a2f8a00dc61d841628948da3d2781630706a05e92",
           "value": "サンプル"
         },
-        "nav.group.Inference": {
-          "hash": "ae5b8a4c6ac9aa79b9fa5676a05734984afeba28277a24d2f3baffa9354ccc7f",
-          "value": "推論"
-        },
         "nav.group.Integrations": {
           "hash": "090512d93fcc3c0d307d0c5760823992c4670ced80eb4464aa6c97c71b456891",
           "value": "インテグレーション"
+        },
+        "nav.group.LLM Inference": {
+          "hash": "98707b627f84c73fa6fc0066dd8de1e6c1ae88df6463015dafbe5a2461978b1b",
+          "value": "LLM推論"
+        },
+        "nav.group.Media Inference": {
+          "hash": "be95e661b42bd368e42130f3abb8d5043ed3d1639affc753fdb9437ea7b1873d",
+          "value": "メディア推論"
         },
         "nav.group.Realtime": {
           "hash": "c8cdbd2d94cf9a22ce917b7df573babc0adbb529bd49c1fb95b99f791eb9d00d",
@@ -1180,70 +1229,73 @@
     "ko": {
       "pages": {
         "guides/assets.mdx": {
-          "sourceHash": "1f5e0fad358d20b5726f77da87ed0a56cb3ba27cf5d0b7859f0bb3d1be745322"
+          "sourceHash": "c036c7eac51d9f4603901bccd0e4c302fbe96ea5ce143031f73398ee68ff0022"
         },
         "guides/authentication.mdx": {
-          "sourceHash": "334699e15799709c6e895e27261f35c35614ce894d6b3d5399beff8b6d8ae1a6"
+          "sourceHash": "c644c4ea68ddd300037d32d7c4f2043d3e16d31714ccead9180b7b6128df0973"
         },
         "guides/avatar-source-images.mdx": {
-          "sourceHash": "ded784324cbf3da30e7e4d5b6ff910e47fa7da5f15727e79deb76ab5bbd4176a"
+          "sourceHash": "3507cc4dcb8d2146fcf73d80d0101ea46c206a9b578bb5156f08e6b2720023c4"
         },
         "guides/avatars.mdx": {
-          "sourceHash": "8a6d66e693144eaa80da9273465b84e29a2d1241dc051d47af3d4b5597fb9a25"
+          "sourceHash": "431d557ba219ea79fda253e0e4024e161dfbe0ba307731363a3fb7f490632ad4"
         },
         "guides/compliance.mdx": {
-          "sourceHash": "8140ad36e281ad8e36b81a16662ebe19f55563ad0650a45e92e37cc1f3b2aaed"
+          "sourceHash": "b19cc108093bb8f502f9e97ec2720b1c21dbd58cec5e19d680313da44b22c258"
         },
         "guides/embeds.mdx": {
-          "sourceHash": "6fd2606404e9f76315c1bd67fce466d5fed0196b1a4d7ff8a5fe0fd0bd0db07d"
+          "sourceHash": "262b3b42a1e04d98d0088c1f7c83febd474780300a2246fae36da29fa934c8a2"
         },
         "guides/generate-image.mdx": {
-          "sourceHash": "0a4f3e4469f5617100b955a6dc897ea04c79f41eb0da8e27cd664acc49e6b3eb"
+          "sourceHash": "5d5abe86ca82f9a6a10c94ac7f244e79b89ede37ec975318e08660bb93d4659c"
         },
         "guides/generate-video.mdx": {
-          "sourceHash": "0c85a878e8d9584261baf8f345c28854217e40fa518f6deb2cff47791eacd03b"
+          "sourceHash": "6c4e058fbd8f289a5db06935565bf86daebe0ab5caff2c7fee36256fc8ee16fc"
         },
         "guides/image-to-video.mdx": {
-          "sourceHash": "34305bb64a26f190de7d922499da82965be98e7b859e7483d56154e4392c3d7b"
+          "sourceHash": "4f1e6fd9b60e829bfa8c2726925cd64dde0ae8f1c59d4aae5903cff7ce8e4a86"
         },
         "guides/livekit-agents.mdx": {
-          "sourceHash": "40e8de1bb127ef7b203981f289c1b834669ffd61f114630e800e35d8523574a6"
+          "sourceHash": "11098cb5d49d89bb4b963a4ed26a34aa7a5920273f5d95ac15c3a79a456e01fc"
+        },
+        "guides/llm-inference.mdx": {
+          "sourceHash": "b4a1fe4f319b8cf6ce51db19f3e0e04a80329d11f78adbc368606e36c71ff63b"
         },
         "guides/model-inference.mdx": {
-          "sourceHash": "f81bc59f38e913841af195d1433c77435ad45cec3b3c6f0123cc623018009ddd"
+          "sourceHash": "caf272698f43b6a10a6c2f29837f96613723903c46c1f2fecf994fd5338f08ef"
         },
         "guides/models.mdx": {
-          "sourceHash": "887ef8ce1bf7c9210abb288751ac735562c626c84f702e3a6c88bf9bd60fe0c6"
+          "sourceHash": "e99f6e99a71087236aa5cf2009dd5fe5d355b9ad765bd3d7fa9b145adf338564"
         },
         "guides/more-integrations.mdx": {
-          "sourceHash": "755d9145feb31dd8f51cbdac2a000c0abfe5aeb5606210738169335e53c3e61b"
+          "sourceHash": "6e5f38b50f649361fa1b368b47f781c1b30a0972c3c2628605af6a0982d5c26c"
         },
         "guides/pipecat.mdx": {
-          "sourceHash": "1600944c236551cced105d8512c39c1597eabe5108c176548be7f1543d1a4679"
+          "sourceHash": "55cda78d71556f1357afbaf50e91d9e9d056cfd22228786784f3dd3fe87bab2a"
         },
         "guides/runs.mdx": {
-          "sourceHash": "88f538adb7ce4790ef216bd7c4c8df51f95dfb6b7c0adc740e5818d6d41771d5"
+          "sourceHash": "60f9df9f9e35b97545bdceab9c0fe64051e45bb255d4b658f2186fdf744b958c"
         },
         "guides/usage.mdx": {
-          "sourceHash": "c532b3750a1b2ec3b9f25dfc25e4558f17899ca62ce744eb18503726bff4b64c"
+          "sourceHash": "627d67a76fd78c8008b23de7a1cbc571f0f4a7c8cbd6eeda572b116e71fc24d6"
         },
         "index.mdx": {
-          "sourceHash": "46d66796f1a55c36206838c8dbb75998356180319683c5368a647649532957cd"
+          "sourceHash": "1081205aa9ff322974297625a5efff608a377ef1b7481004ebfbf52e05509316"
         },
         "quickstart.mdx": {
-          "sourceHash": "34f7dbfe295e05cb75dc11dc1961d47b6a89b8f5ad49e0554b07317c55d4852d"
+          "sourceHash": "f258db2892f94518d2b2de72f682d63f30d2e3e7639854477e57f224962a62cc"
         },
         "reference/comfyui.mdx": {
-          "sourceHash": "bc2f96f8ecbd1f05961413628c16a9cf0c6f2aae364222ec798b9fdba9596415"
+          "sourceHash": "fd9c26ae3fb376fe4eb10ccd341d98dd112b8d1a3b59859c35cfb7c8e4c95049"
         },
         "reference/errors.mdx": {
-          "sourceHash": "f8bca0954098b64f93b677367b461c1138add59e00289c434fa702390fdbe26c"
+          "sourceHash": "35081ae89525255fd05c2a5a6962f940f7cfc7b1938e2b59a0583ed716d10891"
         },
         "reference/mcp.mdx": {
-          "sourceHash": "4e14a79429d4132e094d52a2ab2b18754d3eb9a66f69c0d918e39d69c853dced"
+          "sourceHash": "e6e6816768a2d929c6632a7198826c29d38b44b925f77d8d0df3eb122c7f45b8"
         },
         "reference/quotas.mdx": {
-          "sourceHash": "997a6370dd49c228740b6dada94906c6b5dcca842d3817c901860bdcd1993711"
+          "sourceHash": "fc1302a52a04762ea38454a14c75adea6e8e44befbf06c222281a6f2f57e3b9c"
         }
       },
       "ui": {
@@ -1279,13 +1331,17 @@
           "hash": "e68ee04dff59551b7d1ae07a2f8a00dc61d841628948da3d2781630706a05e92",
           "value": "예제"
         },
-        "nav.group.Inference": {
-          "hash": "ae5b8a4c6ac9aa79b9fa5676a05734984afeba28277a24d2f3baffa9354ccc7f",
-          "value": "추론"
-        },
         "nav.group.Integrations": {
           "hash": "090512d93fcc3c0d307d0c5760823992c4670ced80eb4464aa6c97c71b456891",
           "value": "통합"
+        },
+        "nav.group.LLM Inference": {
+          "hash": "98707b627f84c73fa6fc0066dd8de1e6c1ae88df6463015dafbe5a2461978b1b",
+          "value": "LLM 추론"
+        },
+        "nav.group.Media Inference": {
+          "hash": "be95e661b42bd368e42130f3abb8d5043ed3d1639affc753fdb9437ea7b1873d",
+          "value": "미디어 추론"
         },
         "nav.group.Realtime": {
           "hash": "c8cdbd2d94cf9a22ce917b7df573babc0adbb529bd49c1fb95b99f791eb9d00d",
@@ -1348,70 +1404,73 @@
     "nl": {
       "pages": {
         "guides/assets.mdx": {
-          "sourceHash": "1f5e0fad358d20b5726f77da87ed0a56cb3ba27cf5d0b7859f0bb3d1be745322"
+          "sourceHash": "c036c7eac51d9f4603901bccd0e4c302fbe96ea5ce143031f73398ee68ff0022"
         },
         "guides/authentication.mdx": {
-          "sourceHash": "334699e15799709c6e895e27261f35c35614ce894d6b3d5399beff8b6d8ae1a6"
+          "sourceHash": "c644c4ea68ddd300037d32d7c4f2043d3e16d31714ccead9180b7b6128df0973"
         },
         "guides/avatar-source-images.mdx": {
-          "sourceHash": "ded784324cbf3da30e7e4d5b6ff910e47fa7da5f15727e79deb76ab5bbd4176a"
+          "sourceHash": "3507cc4dcb8d2146fcf73d80d0101ea46c206a9b578bb5156f08e6b2720023c4"
         },
         "guides/avatars.mdx": {
-          "sourceHash": "8a6d66e693144eaa80da9273465b84e29a2d1241dc051d47af3d4b5597fb9a25"
+          "sourceHash": "431d557ba219ea79fda253e0e4024e161dfbe0ba307731363a3fb7f490632ad4"
         },
         "guides/compliance.mdx": {
-          "sourceHash": "8140ad36e281ad8e36b81a16662ebe19f55563ad0650a45e92e37cc1f3b2aaed"
+          "sourceHash": "b19cc108093bb8f502f9e97ec2720b1c21dbd58cec5e19d680313da44b22c258"
         },
         "guides/embeds.mdx": {
-          "sourceHash": "6fd2606404e9f76315c1bd67fce466d5fed0196b1a4d7ff8a5fe0fd0bd0db07d"
+          "sourceHash": "262b3b42a1e04d98d0088c1f7c83febd474780300a2246fae36da29fa934c8a2"
         },
         "guides/generate-image.mdx": {
-          "sourceHash": "0a4f3e4469f5617100b955a6dc897ea04c79f41eb0da8e27cd664acc49e6b3eb"
+          "sourceHash": "5d5abe86ca82f9a6a10c94ac7f244e79b89ede37ec975318e08660bb93d4659c"
         },
         "guides/generate-video.mdx": {
-          "sourceHash": "0c85a878e8d9584261baf8f345c28854217e40fa518f6deb2cff47791eacd03b"
+          "sourceHash": "6c4e058fbd8f289a5db06935565bf86daebe0ab5caff2c7fee36256fc8ee16fc"
         },
         "guides/image-to-video.mdx": {
-          "sourceHash": "34305bb64a26f190de7d922499da82965be98e7b859e7483d56154e4392c3d7b"
+          "sourceHash": "4f1e6fd9b60e829bfa8c2726925cd64dde0ae8f1c59d4aae5903cff7ce8e4a86"
         },
         "guides/livekit-agents.mdx": {
-          "sourceHash": "40e8de1bb127ef7b203981f289c1b834669ffd61f114630e800e35d8523574a6"
+          "sourceHash": "11098cb5d49d89bb4b963a4ed26a34aa7a5920273f5d95ac15c3a79a456e01fc"
+        },
+        "guides/llm-inference.mdx": {
+          "sourceHash": "b4a1fe4f319b8cf6ce51db19f3e0e04a80329d11f78adbc368606e36c71ff63b"
         },
         "guides/model-inference.mdx": {
-          "sourceHash": "f81bc59f38e913841af195d1433c77435ad45cec3b3c6f0123cc623018009ddd"
+          "sourceHash": "caf272698f43b6a10a6c2f29837f96613723903c46c1f2fecf994fd5338f08ef"
         },
         "guides/models.mdx": {
-          "sourceHash": "887ef8ce1bf7c9210abb288751ac735562c626c84f702e3a6c88bf9bd60fe0c6"
+          "sourceHash": "e99f6e99a71087236aa5cf2009dd5fe5d355b9ad765bd3d7fa9b145adf338564"
         },
         "guides/more-integrations.mdx": {
-          "sourceHash": "755d9145feb31dd8f51cbdac2a000c0abfe5aeb5606210738169335e53c3e61b"
+          "sourceHash": "6e5f38b50f649361fa1b368b47f781c1b30a0972c3c2628605af6a0982d5c26c"
         },
         "guides/pipecat.mdx": {
-          "sourceHash": "1600944c236551cced105d8512c39c1597eabe5108c176548be7f1543d1a4679"
+          "sourceHash": "55cda78d71556f1357afbaf50e91d9e9d056cfd22228786784f3dd3fe87bab2a"
         },
         "guides/runs.mdx": {
-          "sourceHash": "88f538adb7ce4790ef216bd7c4c8df51f95dfb6b7c0adc740e5818d6d41771d5"
+          "sourceHash": "60f9df9f9e35b97545bdceab9c0fe64051e45bb255d4b658f2186fdf744b958c"
         },
         "guides/usage.mdx": {
-          "sourceHash": "c532b3750a1b2ec3b9f25dfc25e4558f17899ca62ce744eb18503726bff4b64c"
+          "sourceHash": "627d67a76fd78c8008b23de7a1cbc571f0f4a7c8cbd6eeda572b116e71fc24d6"
         },
         "index.mdx": {
-          "sourceHash": "46d66796f1a55c36206838c8dbb75998356180319683c5368a647649532957cd"
+          "sourceHash": "1081205aa9ff322974297625a5efff608a377ef1b7481004ebfbf52e05509316"
         },
         "quickstart.mdx": {
-          "sourceHash": "34f7dbfe295e05cb75dc11dc1961d47b6a89b8f5ad49e0554b07317c55d4852d"
+          "sourceHash": "f258db2892f94518d2b2de72f682d63f30d2e3e7639854477e57f224962a62cc"
         },
         "reference/comfyui.mdx": {
-          "sourceHash": "bc2f96f8ecbd1f05961413628c16a9cf0c6f2aae364222ec798b9fdba9596415"
+          "sourceHash": "fd9c26ae3fb376fe4eb10ccd341d98dd112b8d1a3b59859c35cfb7c8e4c95049"
         },
         "reference/errors.mdx": {
-          "sourceHash": "f8bca0954098b64f93b677367b461c1138add59e00289c434fa702390fdbe26c"
+          "sourceHash": "35081ae89525255fd05c2a5a6962f940f7cfc7b1938e2b59a0583ed716d10891"
         },
         "reference/mcp.mdx": {
-          "sourceHash": "4e14a79429d4132e094d52a2ab2b18754d3eb9a66f69c0d918e39d69c853dced"
+          "sourceHash": "e6e6816768a2d929c6632a7198826c29d38b44b925f77d8d0df3eb122c7f45b8"
         },
         "reference/quotas.mdx": {
-          "sourceHash": "997a6370dd49c228740b6dada94906c6b5dcca842d3817c901860bdcd1993711"
+          "sourceHash": "fc1302a52a04762ea38454a14c75adea6e8e44befbf06c222281a6f2f57e3b9c"
         }
       },
       "ui": {
@@ -1447,13 +1506,17 @@
           "hash": "e68ee04dff59551b7d1ae07a2f8a00dc61d841628948da3d2781630706a05e92",
           "value": "Voorbeelden"
         },
-        "nav.group.Inference": {
-          "hash": "ae5b8a4c6ac9aa79b9fa5676a05734984afeba28277a24d2f3baffa9354ccc7f",
-          "value": "Inferentie"
-        },
         "nav.group.Integrations": {
           "hash": "090512d93fcc3c0d307d0c5760823992c4670ced80eb4464aa6c97c71b456891",
           "value": "Integraties"
+        },
+        "nav.group.LLM Inference": {
+          "hash": "98707b627f84c73fa6fc0066dd8de1e6c1ae88df6463015dafbe5a2461978b1b",
+          "value": "LLM-inferentie"
+        },
+        "nav.group.Media Inference": {
+          "hash": "be95e661b42bd368e42130f3abb8d5043ed3d1639affc753fdb9437ea7b1873d",
+          "value": "Mediainferentie"
         },
         "nav.group.Realtime": {
           "hash": "c8cdbd2d94cf9a22ce917b7df573babc0adbb529bd49c1fb95b99f791eb9d00d",
@@ -1516,70 +1579,73 @@
     "pl": {
       "pages": {
         "guides/assets.mdx": {
-          "sourceHash": "1f5e0fad358d20b5726f77da87ed0a56cb3ba27cf5d0b7859f0bb3d1be745322"
+          "sourceHash": "c036c7eac51d9f4603901bccd0e4c302fbe96ea5ce143031f73398ee68ff0022"
         },
         "guides/authentication.mdx": {
-          "sourceHash": "334699e15799709c6e895e27261f35c35614ce894d6b3d5399beff8b6d8ae1a6"
+          "sourceHash": "c644c4ea68ddd300037d32d7c4f2043d3e16d31714ccead9180b7b6128df0973"
         },
         "guides/avatar-source-images.mdx": {
-          "sourceHash": "ded784324cbf3da30e7e4d5b6ff910e47fa7da5f15727e79deb76ab5bbd4176a"
+          "sourceHash": "3507cc4dcb8d2146fcf73d80d0101ea46c206a9b578bb5156f08e6b2720023c4"
         },
         "guides/avatars.mdx": {
-          "sourceHash": "8a6d66e693144eaa80da9273465b84e29a2d1241dc051d47af3d4b5597fb9a25"
+          "sourceHash": "431d557ba219ea79fda253e0e4024e161dfbe0ba307731363a3fb7f490632ad4"
         },
         "guides/compliance.mdx": {
-          "sourceHash": "8140ad36e281ad8e36b81a16662ebe19f55563ad0650a45e92e37cc1f3b2aaed"
+          "sourceHash": "b19cc108093bb8f502f9e97ec2720b1c21dbd58cec5e19d680313da44b22c258"
         },
         "guides/embeds.mdx": {
-          "sourceHash": "6fd2606404e9f76315c1bd67fce466d5fed0196b1a4d7ff8a5fe0fd0bd0db07d"
+          "sourceHash": "262b3b42a1e04d98d0088c1f7c83febd474780300a2246fae36da29fa934c8a2"
         },
         "guides/generate-image.mdx": {
-          "sourceHash": "0a4f3e4469f5617100b955a6dc897ea04c79f41eb0da8e27cd664acc49e6b3eb"
+          "sourceHash": "5d5abe86ca82f9a6a10c94ac7f244e79b89ede37ec975318e08660bb93d4659c"
         },
         "guides/generate-video.mdx": {
-          "sourceHash": "0c85a878e8d9584261baf8f345c28854217e40fa518f6deb2cff47791eacd03b"
+          "sourceHash": "6c4e058fbd8f289a5db06935565bf86daebe0ab5caff2c7fee36256fc8ee16fc"
         },
         "guides/image-to-video.mdx": {
-          "sourceHash": "34305bb64a26f190de7d922499da82965be98e7b859e7483d56154e4392c3d7b"
+          "sourceHash": "4f1e6fd9b60e829bfa8c2726925cd64dde0ae8f1c59d4aae5903cff7ce8e4a86"
         },
         "guides/livekit-agents.mdx": {
-          "sourceHash": "40e8de1bb127ef7b203981f289c1b834669ffd61f114630e800e35d8523574a6"
+          "sourceHash": "11098cb5d49d89bb4b963a4ed26a34aa7a5920273f5d95ac15c3a79a456e01fc"
+        },
+        "guides/llm-inference.mdx": {
+          "sourceHash": "b4a1fe4f319b8cf6ce51db19f3e0e04a80329d11f78adbc368606e36c71ff63b"
         },
         "guides/model-inference.mdx": {
-          "sourceHash": "f81bc59f38e913841af195d1433c77435ad45cec3b3c6f0123cc623018009ddd"
+          "sourceHash": "caf272698f43b6a10a6c2f29837f96613723903c46c1f2fecf994fd5338f08ef"
         },
         "guides/models.mdx": {
-          "sourceHash": "887ef8ce1bf7c9210abb288751ac735562c626c84f702e3a6c88bf9bd60fe0c6"
+          "sourceHash": "e99f6e99a71087236aa5cf2009dd5fe5d355b9ad765bd3d7fa9b145adf338564"
         },
         "guides/more-integrations.mdx": {
-          "sourceHash": "755d9145feb31dd8f51cbdac2a000c0abfe5aeb5606210738169335e53c3e61b"
+          "sourceHash": "6e5f38b50f649361fa1b368b47f781c1b30a0972c3c2628605af6a0982d5c26c"
         },
         "guides/pipecat.mdx": {
-          "sourceHash": "1600944c236551cced105d8512c39c1597eabe5108c176548be7f1543d1a4679"
+          "sourceHash": "55cda78d71556f1357afbaf50e91d9e9d056cfd22228786784f3dd3fe87bab2a"
         },
         "guides/runs.mdx": {
-          "sourceHash": "88f538adb7ce4790ef216bd7c4c8df51f95dfb6b7c0adc740e5818d6d41771d5"
+          "sourceHash": "60f9df9f9e35b97545bdceab9c0fe64051e45bb255d4b658f2186fdf744b958c"
         },
         "guides/usage.mdx": {
-          "sourceHash": "c532b3750a1b2ec3b9f25dfc25e4558f17899ca62ce744eb18503726bff4b64c"
+          "sourceHash": "627d67a76fd78c8008b23de7a1cbc571f0f4a7c8cbd6eeda572b116e71fc24d6"
         },
         "index.mdx": {
-          "sourceHash": "46d66796f1a55c36206838c8dbb75998356180319683c5368a647649532957cd"
+          "sourceHash": "1081205aa9ff322974297625a5efff608a377ef1b7481004ebfbf52e05509316"
         },
         "quickstart.mdx": {
-          "sourceHash": "34f7dbfe295e05cb75dc11dc1961d47b6a89b8f5ad49e0554b07317c55d4852d"
+          "sourceHash": "f258db2892f94518d2b2de72f682d63f30d2e3e7639854477e57f224962a62cc"
         },
         "reference/comfyui.mdx": {
-          "sourceHash": "bc2f96f8ecbd1f05961413628c16a9cf0c6f2aae364222ec798b9fdba9596415"
+          "sourceHash": "fd9c26ae3fb376fe4eb10ccd341d98dd112b8d1a3b59859c35cfb7c8e4c95049"
         },
         "reference/errors.mdx": {
-          "sourceHash": "f8bca0954098b64f93b677367b461c1138add59e00289c434fa702390fdbe26c"
+          "sourceHash": "35081ae89525255fd05c2a5a6962f940f7cfc7b1938e2b59a0583ed716d10891"
         },
         "reference/mcp.mdx": {
-          "sourceHash": "4e14a79429d4132e094d52a2ab2b18754d3eb9a66f69c0d918e39d69c853dced"
+          "sourceHash": "e6e6816768a2d929c6632a7198826c29d38b44b925f77d8d0df3eb122c7f45b8"
         },
         "reference/quotas.mdx": {
-          "sourceHash": "997a6370dd49c228740b6dada94906c6b5dcca842d3817c901860bdcd1993711"
+          "sourceHash": "fc1302a52a04762ea38454a14c75adea6e8e44befbf06c222281a6f2f57e3b9c"
         }
       },
       "ui": {
@@ -1615,13 +1681,17 @@
           "hash": "e68ee04dff59551b7d1ae07a2f8a00dc61d841628948da3d2781630706a05e92",
           "value": "Przykłady"
         },
-        "nav.group.Inference": {
-          "hash": "ae5b8a4c6ac9aa79b9fa5676a05734984afeba28277a24d2f3baffa9354ccc7f",
-          "value": "Inferencja"
-        },
         "nav.group.Integrations": {
           "hash": "090512d93fcc3c0d307d0c5760823992c4670ced80eb4464aa6c97c71b456891",
           "value": "Integracje"
+        },
+        "nav.group.LLM Inference": {
+          "hash": "98707b627f84c73fa6fc0066dd8de1e6c1ae88df6463015dafbe5a2461978b1b",
+          "value": "Wnioskowanie LLM"
+        },
+        "nav.group.Media Inference": {
+          "hash": "be95e661b42bd368e42130f3abb8d5043ed3d1639affc753fdb9437ea7b1873d",
+          "value": "Wnioskowanie multimedialne"
         },
         "nav.group.Realtime": {
           "hash": "c8cdbd2d94cf9a22ce917b7df573babc0adbb529bd49c1fb95b99f791eb9d00d",
@@ -1684,70 +1754,73 @@
     "pt": {
       "pages": {
         "guides/assets.mdx": {
-          "sourceHash": "1f5e0fad358d20b5726f77da87ed0a56cb3ba27cf5d0b7859f0bb3d1be745322"
+          "sourceHash": "c036c7eac51d9f4603901bccd0e4c302fbe96ea5ce143031f73398ee68ff0022"
         },
         "guides/authentication.mdx": {
-          "sourceHash": "334699e15799709c6e895e27261f35c35614ce894d6b3d5399beff8b6d8ae1a6"
+          "sourceHash": "c644c4ea68ddd300037d32d7c4f2043d3e16d31714ccead9180b7b6128df0973"
         },
         "guides/avatar-source-images.mdx": {
-          "sourceHash": "ded784324cbf3da30e7e4d5b6ff910e47fa7da5f15727e79deb76ab5bbd4176a"
+          "sourceHash": "3507cc4dcb8d2146fcf73d80d0101ea46c206a9b578bb5156f08e6b2720023c4"
         },
         "guides/avatars.mdx": {
-          "sourceHash": "8a6d66e693144eaa80da9273465b84e29a2d1241dc051d47af3d4b5597fb9a25"
+          "sourceHash": "431d557ba219ea79fda253e0e4024e161dfbe0ba307731363a3fb7f490632ad4"
         },
         "guides/compliance.mdx": {
-          "sourceHash": "8140ad36e281ad8e36b81a16662ebe19f55563ad0650a45e92e37cc1f3b2aaed"
+          "sourceHash": "b19cc108093bb8f502f9e97ec2720b1c21dbd58cec5e19d680313da44b22c258"
         },
         "guides/embeds.mdx": {
-          "sourceHash": "6fd2606404e9f76315c1bd67fce466d5fed0196b1a4d7ff8a5fe0fd0bd0db07d"
+          "sourceHash": "262b3b42a1e04d98d0088c1f7c83febd474780300a2246fae36da29fa934c8a2"
         },
         "guides/generate-image.mdx": {
-          "sourceHash": "0a4f3e4469f5617100b955a6dc897ea04c79f41eb0da8e27cd664acc49e6b3eb"
+          "sourceHash": "5d5abe86ca82f9a6a10c94ac7f244e79b89ede37ec975318e08660bb93d4659c"
         },
         "guides/generate-video.mdx": {
-          "sourceHash": "0c85a878e8d9584261baf8f345c28854217e40fa518f6deb2cff47791eacd03b"
+          "sourceHash": "6c4e058fbd8f289a5db06935565bf86daebe0ab5caff2c7fee36256fc8ee16fc"
         },
         "guides/image-to-video.mdx": {
-          "sourceHash": "34305bb64a26f190de7d922499da82965be98e7b859e7483d56154e4392c3d7b"
+          "sourceHash": "4f1e6fd9b60e829bfa8c2726925cd64dde0ae8f1c59d4aae5903cff7ce8e4a86"
         },
         "guides/livekit-agents.mdx": {
-          "sourceHash": "40e8de1bb127ef7b203981f289c1b834669ffd61f114630e800e35d8523574a6"
+          "sourceHash": "11098cb5d49d89bb4b963a4ed26a34aa7a5920273f5d95ac15c3a79a456e01fc"
+        },
+        "guides/llm-inference.mdx": {
+          "sourceHash": "b4a1fe4f319b8cf6ce51db19f3e0e04a80329d11f78adbc368606e36c71ff63b"
         },
         "guides/model-inference.mdx": {
-          "sourceHash": "f81bc59f38e913841af195d1433c77435ad45cec3b3c6f0123cc623018009ddd"
+          "sourceHash": "caf272698f43b6a10a6c2f29837f96613723903c46c1f2fecf994fd5338f08ef"
         },
         "guides/models.mdx": {
-          "sourceHash": "887ef8ce1bf7c9210abb288751ac735562c626c84f702e3a6c88bf9bd60fe0c6"
+          "sourceHash": "e99f6e99a71087236aa5cf2009dd5fe5d355b9ad765bd3d7fa9b145adf338564"
         },
         "guides/more-integrations.mdx": {
-          "sourceHash": "755d9145feb31dd8f51cbdac2a000c0abfe5aeb5606210738169335e53c3e61b"
+          "sourceHash": "6e5f38b50f649361fa1b368b47f781c1b30a0972c3c2628605af6a0982d5c26c"
         },
         "guides/pipecat.mdx": {
-          "sourceHash": "1600944c236551cced105d8512c39c1597eabe5108c176548be7f1543d1a4679"
+          "sourceHash": "55cda78d71556f1357afbaf50e91d9e9d056cfd22228786784f3dd3fe87bab2a"
         },
         "guides/runs.mdx": {
-          "sourceHash": "88f538adb7ce4790ef216bd7c4c8df51f95dfb6b7c0adc740e5818d6d41771d5"
+          "sourceHash": "60f9df9f9e35b97545bdceab9c0fe64051e45bb255d4b658f2186fdf744b958c"
         },
         "guides/usage.mdx": {
-          "sourceHash": "c532b3750a1b2ec3b9f25dfc25e4558f17899ca62ce744eb18503726bff4b64c"
+          "sourceHash": "627d67a76fd78c8008b23de7a1cbc571f0f4a7c8cbd6eeda572b116e71fc24d6"
         },
         "index.mdx": {
-          "sourceHash": "46d66796f1a55c36206838c8dbb75998356180319683c5368a647649532957cd"
+          "sourceHash": "1081205aa9ff322974297625a5efff608a377ef1b7481004ebfbf52e05509316"
         },
         "quickstart.mdx": {
-          "sourceHash": "34f7dbfe295e05cb75dc11dc1961d47b6a89b8f5ad49e0554b07317c55d4852d"
+          "sourceHash": "f258db2892f94518d2b2de72f682d63f30d2e3e7639854477e57f224962a62cc"
         },
         "reference/comfyui.mdx": {
-          "sourceHash": "bc2f96f8ecbd1f05961413628c16a9cf0c6f2aae364222ec798b9fdba9596415"
+          "sourceHash": "fd9c26ae3fb376fe4eb10ccd341d98dd112b8d1a3b59859c35cfb7c8e4c95049"
         },
         "reference/errors.mdx": {
-          "sourceHash": "f8bca0954098b64f93b677367b461c1138add59e00289c434fa702390fdbe26c"
+          "sourceHash": "35081ae89525255fd05c2a5a6962f940f7cfc7b1938e2b59a0583ed716d10891"
         },
         "reference/mcp.mdx": {
-          "sourceHash": "4e14a79429d4132e094d52a2ab2b18754d3eb9a66f69c0d918e39d69c853dced"
+          "sourceHash": "e6e6816768a2d929c6632a7198826c29d38b44b925f77d8d0df3eb122c7f45b8"
         },
         "reference/quotas.mdx": {
-          "sourceHash": "997a6370dd49c228740b6dada94906c6b5dcca842d3817c901860bdcd1993711"
+          "sourceHash": "fc1302a52a04762ea38454a14c75adea6e8e44befbf06c222281a6f2f57e3b9c"
         }
       },
       "ui": {
@@ -1783,13 +1856,17 @@
           "hash": "e68ee04dff59551b7d1ae07a2f8a00dc61d841628948da3d2781630706a05e92",
           "value": "Exemplos"
         },
-        "nav.group.Inference": {
-          "hash": "ae5b8a4c6ac9aa79b9fa5676a05734984afeba28277a24d2f3baffa9354ccc7f",
-          "value": "Inferência"
-        },
         "nav.group.Integrations": {
           "hash": "090512d93fcc3c0d307d0c5760823992c4670ced80eb4464aa6c97c71b456891",
           "value": "Integrações"
+        },
+        "nav.group.LLM Inference": {
+          "hash": "98707b627f84c73fa6fc0066dd8de1e6c1ae88df6463015dafbe5a2461978b1b",
+          "value": "Inferência de LLM"
+        },
+        "nav.group.Media Inference": {
+          "hash": "be95e661b42bd368e42130f3abb8d5043ed3d1639affc753fdb9437ea7b1873d",
+          "value": "Inferência de mídia"
         },
         "nav.group.Realtime": {
           "hash": "c8cdbd2d94cf9a22ce917b7df573babc0adbb529bd49c1fb95b99f791eb9d00d",
@@ -1852,70 +1929,73 @@
     "ru": {
       "pages": {
         "guides/assets.mdx": {
-          "sourceHash": "1f5e0fad358d20b5726f77da87ed0a56cb3ba27cf5d0b7859f0bb3d1be745322"
+          "sourceHash": "c036c7eac51d9f4603901bccd0e4c302fbe96ea5ce143031f73398ee68ff0022"
         },
         "guides/authentication.mdx": {
-          "sourceHash": "334699e15799709c6e895e27261f35c35614ce894d6b3d5399beff8b6d8ae1a6"
+          "sourceHash": "c644c4ea68ddd300037d32d7c4f2043d3e16d31714ccead9180b7b6128df0973"
         },
         "guides/avatar-source-images.mdx": {
-          "sourceHash": "ded784324cbf3da30e7e4d5b6ff910e47fa7da5f15727e79deb76ab5bbd4176a"
+          "sourceHash": "3507cc4dcb8d2146fcf73d80d0101ea46c206a9b578bb5156f08e6b2720023c4"
         },
         "guides/avatars.mdx": {
-          "sourceHash": "8a6d66e693144eaa80da9273465b84e29a2d1241dc051d47af3d4b5597fb9a25"
+          "sourceHash": "431d557ba219ea79fda253e0e4024e161dfbe0ba307731363a3fb7f490632ad4"
         },
         "guides/compliance.mdx": {
-          "sourceHash": "8140ad36e281ad8e36b81a16662ebe19f55563ad0650a45e92e37cc1f3b2aaed"
+          "sourceHash": "b19cc108093bb8f502f9e97ec2720b1c21dbd58cec5e19d680313da44b22c258"
         },
         "guides/embeds.mdx": {
-          "sourceHash": "6fd2606404e9f76315c1bd67fce466d5fed0196b1a4d7ff8a5fe0fd0bd0db07d"
+          "sourceHash": "262b3b42a1e04d98d0088c1f7c83febd474780300a2246fae36da29fa934c8a2"
         },
         "guides/generate-image.mdx": {
-          "sourceHash": "0a4f3e4469f5617100b955a6dc897ea04c79f41eb0da8e27cd664acc49e6b3eb"
+          "sourceHash": "5d5abe86ca82f9a6a10c94ac7f244e79b89ede37ec975318e08660bb93d4659c"
         },
         "guides/generate-video.mdx": {
-          "sourceHash": "0c85a878e8d9584261baf8f345c28854217e40fa518f6deb2cff47791eacd03b"
+          "sourceHash": "6c4e058fbd8f289a5db06935565bf86daebe0ab5caff2c7fee36256fc8ee16fc"
         },
         "guides/image-to-video.mdx": {
-          "sourceHash": "34305bb64a26f190de7d922499da82965be98e7b859e7483d56154e4392c3d7b"
+          "sourceHash": "4f1e6fd9b60e829bfa8c2726925cd64dde0ae8f1c59d4aae5903cff7ce8e4a86"
         },
         "guides/livekit-agents.mdx": {
-          "sourceHash": "40e8de1bb127ef7b203981f289c1b834669ffd61f114630e800e35d8523574a6"
+          "sourceHash": "11098cb5d49d89bb4b963a4ed26a34aa7a5920273f5d95ac15c3a79a456e01fc"
+        },
+        "guides/llm-inference.mdx": {
+          "sourceHash": "b4a1fe4f319b8cf6ce51db19f3e0e04a80329d11f78adbc368606e36c71ff63b"
         },
         "guides/model-inference.mdx": {
-          "sourceHash": "f81bc59f38e913841af195d1433c77435ad45cec3b3c6f0123cc623018009ddd"
+          "sourceHash": "caf272698f43b6a10a6c2f29837f96613723903c46c1f2fecf994fd5338f08ef"
         },
         "guides/models.mdx": {
-          "sourceHash": "887ef8ce1bf7c9210abb288751ac735562c626c84f702e3a6c88bf9bd60fe0c6"
+          "sourceHash": "e99f6e99a71087236aa5cf2009dd5fe5d355b9ad765bd3d7fa9b145adf338564"
         },
         "guides/more-integrations.mdx": {
-          "sourceHash": "755d9145feb31dd8f51cbdac2a000c0abfe5aeb5606210738169335e53c3e61b"
+          "sourceHash": "6e5f38b50f649361fa1b368b47f781c1b30a0972c3c2628605af6a0982d5c26c"
         },
         "guides/pipecat.mdx": {
-          "sourceHash": "1600944c236551cced105d8512c39c1597eabe5108c176548be7f1543d1a4679"
+          "sourceHash": "55cda78d71556f1357afbaf50e91d9e9d056cfd22228786784f3dd3fe87bab2a"
         },
         "guides/runs.mdx": {
-          "sourceHash": "88f538adb7ce4790ef216bd7c4c8df51f95dfb6b7c0adc740e5818d6d41771d5"
+          "sourceHash": "60f9df9f9e35b97545bdceab9c0fe64051e45bb255d4b658f2186fdf744b958c"
         },
         "guides/usage.mdx": {
-          "sourceHash": "c532b3750a1b2ec3b9f25dfc25e4558f17899ca62ce744eb18503726bff4b64c"
+          "sourceHash": "627d67a76fd78c8008b23de7a1cbc571f0f4a7c8cbd6eeda572b116e71fc24d6"
         },
         "index.mdx": {
-          "sourceHash": "46d66796f1a55c36206838c8dbb75998356180319683c5368a647649532957cd"
+          "sourceHash": "1081205aa9ff322974297625a5efff608a377ef1b7481004ebfbf52e05509316"
         },
         "quickstart.mdx": {
-          "sourceHash": "34f7dbfe295e05cb75dc11dc1961d47b6a89b8f5ad49e0554b07317c55d4852d"
+          "sourceHash": "f258db2892f94518d2b2de72f682d63f30d2e3e7639854477e57f224962a62cc"
         },
         "reference/comfyui.mdx": {
-          "sourceHash": "bc2f96f8ecbd1f05961413628c16a9cf0c6f2aae364222ec798b9fdba9596415"
+          "sourceHash": "fd9c26ae3fb376fe4eb10ccd341d98dd112b8d1a3b59859c35cfb7c8e4c95049"
         },
         "reference/errors.mdx": {
-          "sourceHash": "f8bca0954098b64f93b677367b461c1138add59e00289c434fa702390fdbe26c"
+          "sourceHash": "35081ae89525255fd05c2a5a6962f940f7cfc7b1938e2b59a0583ed716d10891"
         },
         "reference/mcp.mdx": {
-          "sourceHash": "4e14a79429d4132e094d52a2ab2b18754d3eb9a66f69c0d918e39d69c853dced"
+          "sourceHash": "e6e6816768a2d929c6632a7198826c29d38b44b925f77d8d0df3eb122c7f45b8"
         },
         "reference/quotas.mdx": {
-          "sourceHash": "997a6370dd49c228740b6dada94906c6b5dcca842d3817c901860bdcd1993711"
+          "sourceHash": "fc1302a52a04762ea38454a14c75adea6e8e44befbf06c222281a6f2f57e3b9c"
         }
       },
       "ui": {
@@ -1951,13 +2031,17 @@
           "hash": "e68ee04dff59551b7d1ae07a2f8a00dc61d841628948da3d2781630706a05e92",
           "value": "Примеры"
         },
-        "nav.group.Inference": {
-          "hash": "ae5b8a4c6ac9aa79b9fa5676a05734984afeba28277a24d2f3baffa9354ccc7f",
-          "value": "Инференс"
-        },
         "nav.group.Integrations": {
           "hash": "090512d93fcc3c0d307d0c5760823992c4670ced80eb4464aa6c97c71b456891",
           "value": "Интеграции"
+        },
+        "nav.group.LLM Inference": {
+          "hash": "98707b627f84c73fa6fc0066dd8de1e6c1ae88df6463015dafbe5a2461978b1b",
+          "value": "Обработка LLM"
+        },
+        "nav.group.Media Inference": {
+          "hash": "be95e661b42bd368e42130f3abb8d5043ed3d1639affc753fdb9437ea7b1873d",
+          "value": "Обработка медиа"
         },
         "nav.group.Realtime": {
           "hash": "c8cdbd2d94cf9a22ce917b7df573babc0adbb529bd49c1fb95b99f791eb9d00d",
@@ -2020,70 +2104,73 @@
     "sv": {
       "pages": {
         "guides/assets.mdx": {
-          "sourceHash": "1f5e0fad358d20b5726f77da87ed0a56cb3ba27cf5d0b7859f0bb3d1be745322"
+          "sourceHash": "c036c7eac51d9f4603901bccd0e4c302fbe96ea5ce143031f73398ee68ff0022"
         },
         "guides/authentication.mdx": {
-          "sourceHash": "334699e15799709c6e895e27261f35c35614ce894d6b3d5399beff8b6d8ae1a6"
+          "sourceHash": "c644c4ea68ddd300037d32d7c4f2043d3e16d31714ccead9180b7b6128df0973"
         },
         "guides/avatar-source-images.mdx": {
-          "sourceHash": "ded784324cbf3da30e7e4d5b6ff910e47fa7da5f15727e79deb76ab5bbd4176a"
+          "sourceHash": "3507cc4dcb8d2146fcf73d80d0101ea46c206a9b578bb5156f08e6b2720023c4"
         },
         "guides/avatars.mdx": {
-          "sourceHash": "8a6d66e693144eaa80da9273465b84e29a2d1241dc051d47af3d4b5597fb9a25"
+          "sourceHash": "431d557ba219ea79fda253e0e4024e161dfbe0ba307731363a3fb7f490632ad4"
         },
         "guides/compliance.mdx": {
-          "sourceHash": "8140ad36e281ad8e36b81a16662ebe19f55563ad0650a45e92e37cc1f3b2aaed"
+          "sourceHash": "b19cc108093bb8f502f9e97ec2720b1c21dbd58cec5e19d680313da44b22c258"
         },
         "guides/embeds.mdx": {
-          "sourceHash": "6fd2606404e9f76315c1bd67fce466d5fed0196b1a4d7ff8a5fe0fd0bd0db07d"
+          "sourceHash": "262b3b42a1e04d98d0088c1f7c83febd474780300a2246fae36da29fa934c8a2"
         },
         "guides/generate-image.mdx": {
-          "sourceHash": "0a4f3e4469f5617100b955a6dc897ea04c79f41eb0da8e27cd664acc49e6b3eb"
+          "sourceHash": "5d5abe86ca82f9a6a10c94ac7f244e79b89ede37ec975318e08660bb93d4659c"
         },
         "guides/generate-video.mdx": {
-          "sourceHash": "0c85a878e8d9584261baf8f345c28854217e40fa518f6deb2cff47791eacd03b"
+          "sourceHash": "6c4e058fbd8f289a5db06935565bf86daebe0ab5caff2c7fee36256fc8ee16fc"
         },
         "guides/image-to-video.mdx": {
-          "sourceHash": "34305bb64a26f190de7d922499da82965be98e7b859e7483d56154e4392c3d7b"
+          "sourceHash": "4f1e6fd9b60e829bfa8c2726925cd64dde0ae8f1c59d4aae5903cff7ce8e4a86"
         },
         "guides/livekit-agents.mdx": {
-          "sourceHash": "40e8de1bb127ef7b203981f289c1b834669ffd61f114630e800e35d8523574a6"
+          "sourceHash": "11098cb5d49d89bb4b963a4ed26a34aa7a5920273f5d95ac15c3a79a456e01fc"
+        },
+        "guides/llm-inference.mdx": {
+          "sourceHash": "b4a1fe4f319b8cf6ce51db19f3e0e04a80329d11f78adbc368606e36c71ff63b"
         },
         "guides/model-inference.mdx": {
-          "sourceHash": "f81bc59f38e913841af195d1433c77435ad45cec3b3c6f0123cc623018009ddd"
+          "sourceHash": "caf272698f43b6a10a6c2f29837f96613723903c46c1f2fecf994fd5338f08ef"
         },
         "guides/models.mdx": {
-          "sourceHash": "887ef8ce1bf7c9210abb288751ac735562c626c84f702e3a6c88bf9bd60fe0c6"
+          "sourceHash": "e99f6e99a71087236aa5cf2009dd5fe5d355b9ad765bd3d7fa9b145adf338564"
         },
         "guides/more-integrations.mdx": {
-          "sourceHash": "755d9145feb31dd8f51cbdac2a000c0abfe5aeb5606210738169335e53c3e61b"
+          "sourceHash": "6e5f38b50f649361fa1b368b47f781c1b30a0972c3c2628605af6a0982d5c26c"
         },
         "guides/pipecat.mdx": {
-          "sourceHash": "1600944c236551cced105d8512c39c1597eabe5108c176548be7f1543d1a4679"
+          "sourceHash": "55cda78d71556f1357afbaf50e91d9e9d056cfd22228786784f3dd3fe87bab2a"
         },
         "guides/runs.mdx": {
-          "sourceHash": "88f538adb7ce4790ef216bd7c4c8df51f95dfb6b7c0adc740e5818d6d41771d5"
+          "sourceHash": "60f9df9f9e35b97545bdceab9c0fe64051e45bb255d4b658f2186fdf744b958c"
         },
         "guides/usage.mdx": {
-          "sourceHash": "c532b3750a1b2ec3b9f25dfc25e4558f17899ca62ce744eb18503726bff4b64c"
+          "sourceHash": "627d67a76fd78c8008b23de7a1cbc571f0f4a7c8cbd6eeda572b116e71fc24d6"
         },
         "index.mdx": {
-          "sourceHash": "46d66796f1a55c36206838c8dbb75998356180319683c5368a647649532957cd"
+          "sourceHash": "1081205aa9ff322974297625a5efff608a377ef1b7481004ebfbf52e05509316"
         },
         "quickstart.mdx": {
-          "sourceHash": "34f7dbfe295e05cb75dc11dc1961d47b6a89b8f5ad49e0554b07317c55d4852d"
+          "sourceHash": "f258db2892f94518d2b2de72f682d63f30d2e3e7639854477e57f224962a62cc"
         },
         "reference/comfyui.mdx": {
-          "sourceHash": "bc2f96f8ecbd1f05961413628c16a9cf0c6f2aae364222ec798b9fdba9596415"
+          "sourceHash": "fd9c26ae3fb376fe4eb10ccd341d98dd112b8d1a3b59859c35cfb7c8e4c95049"
         },
         "reference/errors.mdx": {
-          "sourceHash": "f8bca0954098b64f93b677367b461c1138add59e00289c434fa702390fdbe26c"
+          "sourceHash": "35081ae89525255fd05c2a5a6962f940f7cfc7b1938e2b59a0583ed716d10891"
         },
         "reference/mcp.mdx": {
-          "sourceHash": "4e14a79429d4132e094d52a2ab2b18754d3eb9a66f69c0d918e39d69c853dced"
+          "sourceHash": "e6e6816768a2d929c6632a7198826c29d38b44b925f77d8d0df3eb122c7f45b8"
         },
         "reference/quotas.mdx": {
-          "sourceHash": "997a6370dd49c228740b6dada94906c6b5dcca842d3817c901860bdcd1993711"
+          "sourceHash": "fc1302a52a04762ea38454a14c75adea6e8e44befbf06c222281a6f2f57e3b9c"
         }
       },
       "ui": {
@@ -2119,13 +2206,17 @@
           "hash": "e68ee04dff59551b7d1ae07a2f8a00dc61d841628948da3d2781630706a05e92",
           "value": "Exempel"
         },
-        "nav.group.Inference": {
-          "hash": "ae5b8a4c6ac9aa79b9fa5676a05734984afeba28277a24d2f3baffa9354ccc7f",
-          "value": "Inferens"
-        },
         "nav.group.Integrations": {
           "hash": "090512d93fcc3c0d307d0c5760823992c4670ced80eb4464aa6c97c71b456891",
           "value": "Integrationer"
+        },
+        "nav.group.LLM Inference": {
+          "hash": "98707b627f84c73fa6fc0066dd8de1e6c1ae88df6463015dafbe5a2461978b1b",
+          "value": "LLM-inferens"
+        },
+        "nav.group.Media Inference": {
+          "hash": "be95e661b42bd368e42130f3abb8d5043ed3d1639affc753fdb9437ea7b1873d",
+          "value": "Mediainferens"
         },
         "nav.group.Realtime": {
           "hash": "c8cdbd2d94cf9a22ce917b7df573babc0adbb529bd49c1fb95b99f791eb9d00d",
@@ -2188,70 +2279,73 @@
     "th": {
       "pages": {
         "guides/assets.mdx": {
-          "sourceHash": "1f5e0fad358d20b5726f77da87ed0a56cb3ba27cf5d0b7859f0bb3d1be745322"
+          "sourceHash": "c036c7eac51d9f4603901bccd0e4c302fbe96ea5ce143031f73398ee68ff0022"
         },
         "guides/authentication.mdx": {
-          "sourceHash": "334699e15799709c6e895e27261f35c35614ce894d6b3d5399beff8b6d8ae1a6"
+          "sourceHash": "c644c4ea68ddd300037d32d7c4f2043d3e16d31714ccead9180b7b6128df0973"
         },
         "guides/avatar-source-images.mdx": {
-          "sourceHash": "ded784324cbf3da30e7e4d5b6ff910e47fa7da5f15727e79deb76ab5bbd4176a"
+          "sourceHash": "3507cc4dcb8d2146fcf73d80d0101ea46c206a9b578bb5156f08e6b2720023c4"
         },
         "guides/avatars.mdx": {
-          "sourceHash": "8a6d66e693144eaa80da9273465b84e29a2d1241dc051d47af3d4b5597fb9a25"
+          "sourceHash": "431d557ba219ea79fda253e0e4024e161dfbe0ba307731363a3fb7f490632ad4"
         },
         "guides/compliance.mdx": {
-          "sourceHash": "8140ad36e281ad8e36b81a16662ebe19f55563ad0650a45e92e37cc1f3b2aaed"
+          "sourceHash": "b19cc108093bb8f502f9e97ec2720b1c21dbd58cec5e19d680313da44b22c258"
         },
         "guides/embeds.mdx": {
-          "sourceHash": "6fd2606404e9f76315c1bd67fce466d5fed0196b1a4d7ff8a5fe0fd0bd0db07d"
+          "sourceHash": "262b3b42a1e04d98d0088c1f7c83febd474780300a2246fae36da29fa934c8a2"
         },
         "guides/generate-image.mdx": {
-          "sourceHash": "0a4f3e4469f5617100b955a6dc897ea04c79f41eb0da8e27cd664acc49e6b3eb"
+          "sourceHash": "5d5abe86ca82f9a6a10c94ac7f244e79b89ede37ec975318e08660bb93d4659c"
         },
         "guides/generate-video.mdx": {
-          "sourceHash": "0c85a878e8d9584261baf8f345c28854217e40fa518f6deb2cff47791eacd03b"
+          "sourceHash": "6c4e058fbd8f289a5db06935565bf86daebe0ab5caff2c7fee36256fc8ee16fc"
         },
         "guides/image-to-video.mdx": {
-          "sourceHash": "34305bb64a26f190de7d922499da82965be98e7b859e7483d56154e4392c3d7b"
+          "sourceHash": "4f1e6fd9b60e829bfa8c2726925cd64dde0ae8f1c59d4aae5903cff7ce8e4a86"
         },
         "guides/livekit-agents.mdx": {
-          "sourceHash": "40e8de1bb127ef7b203981f289c1b834669ffd61f114630e800e35d8523574a6"
+          "sourceHash": "11098cb5d49d89bb4b963a4ed26a34aa7a5920273f5d95ac15c3a79a456e01fc"
+        },
+        "guides/llm-inference.mdx": {
+          "sourceHash": "b4a1fe4f319b8cf6ce51db19f3e0e04a80329d11f78adbc368606e36c71ff63b"
         },
         "guides/model-inference.mdx": {
-          "sourceHash": "f81bc59f38e913841af195d1433c77435ad45cec3b3c6f0123cc623018009ddd"
+          "sourceHash": "caf272698f43b6a10a6c2f29837f96613723903c46c1f2fecf994fd5338f08ef"
         },
         "guides/models.mdx": {
-          "sourceHash": "887ef8ce1bf7c9210abb288751ac735562c626c84f702e3a6c88bf9bd60fe0c6"
+          "sourceHash": "e99f6e99a71087236aa5cf2009dd5fe5d355b9ad765bd3d7fa9b145adf338564"
         },
         "guides/more-integrations.mdx": {
-          "sourceHash": "755d9145feb31dd8f51cbdac2a000c0abfe5aeb5606210738169335e53c3e61b"
+          "sourceHash": "6e5f38b50f649361fa1b368b47f781c1b30a0972c3c2628605af6a0982d5c26c"
         },
         "guides/pipecat.mdx": {
-          "sourceHash": "1600944c236551cced105d8512c39c1597eabe5108c176548be7f1543d1a4679"
+          "sourceHash": "55cda78d71556f1357afbaf50e91d9e9d056cfd22228786784f3dd3fe87bab2a"
         },
         "guides/runs.mdx": {
-          "sourceHash": "88f538adb7ce4790ef216bd7c4c8df51f95dfb6b7c0adc740e5818d6d41771d5"
+          "sourceHash": "60f9df9f9e35b97545bdceab9c0fe64051e45bb255d4b658f2186fdf744b958c"
         },
         "guides/usage.mdx": {
-          "sourceHash": "c532b3750a1b2ec3b9f25dfc25e4558f17899ca62ce744eb18503726bff4b64c"
+          "sourceHash": "627d67a76fd78c8008b23de7a1cbc571f0f4a7c8cbd6eeda572b116e71fc24d6"
         },
         "index.mdx": {
-          "sourceHash": "46d66796f1a55c36206838c8dbb75998356180319683c5368a647649532957cd"
+          "sourceHash": "1081205aa9ff322974297625a5efff608a377ef1b7481004ebfbf52e05509316"
         },
         "quickstart.mdx": {
-          "sourceHash": "34f7dbfe295e05cb75dc11dc1961d47b6a89b8f5ad49e0554b07317c55d4852d"
+          "sourceHash": "f258db2892f94518d2b2de72f682d63f30d2e3e7639854477e57f224962a62cc"
         },
         "reference/comfyui.mdx": {
-          "sourceHash": "bc2f96f8ecbd1f05961413628c16a9cf0c6f2aae364222ec798b9fdba9596415"
+          "sourceHash": "fd9c26ae3fb376fe4eb10ccd341d98dd112b8d1a3b59859c35cfb7c8e4c95049"
         },
         "reference/errors.mdx": {
-          "sourceHash": "f8bca0954098b64f93b677367b461c1138add59e00289c434fa702390fdbe26c"
+          "sourceHash": "35081ae89525255fd05c2a5a6962f940f7cfc7b1938e2b59a0583ed716d10891"
         },
         "reference/mcp.mdx": {
-          "sourceHash": "4e14a79429d4132e094d52a2ab2b18754d3eb9a66f69c0d918e39d69c853dced"
+          "sourceHash": "e6e6816768a2d929c6632a7198826c29d38b44b925f77d8d0df3eb122c7f45b8"
         },
         "reference/quotas.mdx": {
-          "sourceHash": "997a6370dd49c228740b6dada94906c6b5dcca842d3817c901860bdcd1993711"
+          "sourceHash": "fc1302a52a04762ea38454a14c75adea6e8e44befbf06c222281a6f2f57e3b9c"
         }
       },
       "ui": {
@@ -2287,13 +2381,17 @@
           "hash": "e68ee04dff59551b7d1ae07a2f8a00dc61d841628948da3d2781630706a05e92",
           "value": "ตัวอย่าง"
         },
-        "nav.group.Inference": {
-          "hash": "ae5b8a4c6ac9aa79b9fa5676a05734984afeba28277a24d2f3baffa9354ccc7f",
-          "value": "การอนุมาน"
-        },
         "nav.group.Integrations": {
           "hash": "090512d93fcc3c0d307d0c5760823992c4670ced80eb4464aa6c97c71b456891",
           "value": "การผสานรวม"
+        },
+        "nav.group.LLM Inference": {
+          "hash": "98707b627f84c73fa6fc0066dd8de1e6c1ae88df6463015dafbe5a2461978b1b",
+          "value": "การอนุมาน LLM"
+        },
+        "nav.group.Media Inference": {
+          "hash": "be95e661b42bd368e42130f3abb8d5043ed3d1639affc753fdb9437ea7b1873d",
+          "value": "การอนุมานสื่อ"
         },
         "nav.group.Realtime": {
           "hash": "c8cdbd2d94cf9a22ce917b7df573babc0adbb529bd49c1fb95b99f791eb9d00d",
@@ -2356,70 +2454,73 @@
     "tr": {
       "pages": {
         "guides/assets.mdx": {
-          "sourceHash": "1f5e0fad358d20b5726f77da87ed0a56cb3ba27cf5d0b7859f0bb3d1be745322"
+          "sourceHash": "c036c7eac51d9f4603901bccd0e4c302fbe96ea5ce143031f73398ee68ff0022"
         },
         "guides/authentication.mdx": {
-          "sourceHash": "334699e15799709c6e895e27261f35c35614ce894d6b3d5399beff8b6d8ae1a6"
+          "sourceHash": "c644c4ea68ddd300037d32d7c4f2043d3e16d31714ccead9180b7b6128df0973"
         },
         "guides/avatar-source-images.mdx": {
-          "sourceHash": "ded784324cbf3da30e7e4d5b6ff910e47fa7da5f15727e79deb76ab5bbd4176a"
+          "sourceHash": "3507cc4dcb8d2146fcf73d80d0101ea46c206a9b578bb5156f08e6b2720023c4"
         },
         "guides/avatars.mdx": {
-          "sourceHash": "8a6d66e693144eaa80da9273465b84e29a2d1241dc051d47af3d4b5597fb9a25"
+          "sourceHash": "431d557ba219ea79fda253e0e4024e161dfbe0ba307731363a3fb7f490632ad4"
         },
         "guides/compliance.mdx": {
-          "sourceHash": "8140ad36e281ad8e36b81a16662ebe19f55563ad0650a45e92e37cc1f3b2aaed"
+          "sourceHash": "b19cc108093bb8f502f9e97ec2720b1c21dbd58cec5e19d680313da44b22c258"
         },
         "guides/embeds.mdx": {
-          "sourceHash": "6fd2606404e9f76315c1bd67fce466d5fed0196b1a4d7ff8a5fe0fd0bd0db07d"
+          "sourceHash": "262b3b42a1e04d98d0088c1f7c83febd474780300a2246fae36da29fa934c8a2"
         },
         "guides/generate-image.mdx": {
-          "sourceHash": "0a4f3e4469f5617100b955a6dc897ea04c79f41eb0da8e27cd664acc49e6b3eb"
+          "sourceHash": "5d5abe86ca82f9a6a10c94ac7f244e79b89ede37ec975318e08660bb93d4659c"
         },
         "guides/generate-video.mdx": {
-          "sourceHash": "0c85a878e8d9584261baf8f345c28854217e40fa518f6deb2cff47791eacd03b"
+          "sourceHash": "6c4e058fbd8f289a5db06935565bf86daebe0ab5caff2c7fee36256fc8ee16fc"
         },
         "guides/image-to-video.mdx": {
-          "sourceHash": "34305bb64a26f190de7d922499da82965be98e7b859e7483d56154e4392c3d7b"
+          "sourceHash": "4f1e6fd9b60e829bfa8c2726925cd64dde0ae8f1c59d4aae5903cff7ce8e4a86"
         },
         "guides/livekit-agents.mdx": {
-          "sourceHash": "40e8de1bb127ef7b203981f289c1b834669ffd61f114630e800e35d8523574a6"
+          "sourceHash": "11098cb5d49d89bb4b963a4ed26a34aa7a5920273f5d95ac15c3a79a456e01fc"
+        },
+        "guides/llm-inference.mdx": {
+          "sourceHash": "b4a1fe4f319b8cf6ce51db19f3e0e04a80329d11f78adbc368606e36c71ff63b"
         },
         "guides/model-inference.mdx": {
-          "sourceHash": "f81bc59f38e913841af195d1433c77435ad45cec3b3c6f0123cc623018009ddd"
+          "sourceHash": "caf272698f43b6a10a6c2f29837f96613723903c46c1f2fecf994fd5338f08ef"
         },
         "guides/models.mdx": {
-          "sourceHash": "887ef8ce1bf7c9210abb288751ac735562c626c84f702e3a6c88bf9bd60fe0c6"
+          "sourceHash": "e99f6e99a71087236aa5cf2009dd5fe5d355b9ad765bd3d7fa9b145adf338564"
         },
         "guides/more-integrations.mdx": {
-          "sourceHash": "755d9145feb31dd8f51cbdac2a000c0abfe5aeb5606210738169335e53c3e61b"
+          "sourceHash": "6e5f38b50f649361fa1b368b47f781c1b30a0972c3c2628605af6a0982d5c26c"
         },
         "guides/pipecat.mdx": {
-          "sourceHash": "1600944c236551cced105d8512c39c1597eabe5108c176548be7f1543d1a4679"
+          "sourceHash": "55cda78d71556f1357afbaf50e91d9e9d056cfd22228786784f3dd3fe87bab2a"
         },
         "guides/runs.mdx": {
-          "sourceHash": "88f538adb7ce4790ef216bd7c4c8df51f95dfb6b7c0adc740e5818d6d41771d5"
+          "sourceHash": "60f9df9f9e35b97545bdceab9c0fe64051e45bb255d4b658f2186fdf744b958c"
         },
         "guides/usage.mdx": {
-          "sourceHash": "c532b3750a1b2ec3b9f25dfc25e4558f17899ca62ce744eb18503726bff4b64c"
+          "sourceHash": "627d67a76fd78c8008b23de7a1cbc571f0f4a7c8cbd6eeda572b116e71fc24d6"
         },
         "index.mdx": {
-          "sourceHash": "46d66796f1a55c36206838c8dbb75998356180319683c5368a647649532957cd"
+          "sourceHash": "1081205aa9ff322974297625a5efff608a377ef1b7481004ebfbf52e05509316"
         },
         "quickstart.mdx": {
-          "sourceHash": "34f7dbfe295e05cb75dc11dc1961d47b6a89b8f5ad49e0554b07317c55d4852d"
+          "sourceHash": "f258db2892f94518d2b2de72f682d63f30d2e3e7639854477e57f224962a62cc"
         },
         "reference/comfyui.mdx": {
-          "sourceHash": "bc2f96f8ecbd1f05961413628c16a9cf0c6f2aae364222ec798b9fdba9596415"
+          "sourceHash": "fd9c26ae3fb376fe4eb10ccd341d98dd112b8d1a3b59859c35cfb7c8e4c95049"
         },
         "reference/errors.mdx": {
-          "sourceHash": "f8bca0954098b64f93b677367b461c1138add59e00289c434fa702390fdbe26c"
+          "sourceHash": "35081ae89525255fd05c2a5a6962f940f7cfc7b1938e2b59a0583ed716d10891"
         },
         "reference/mcp.mdx": {
-          "sourceHash": "4e14a79429d4132e094d52a2ab2b18754d3eb9a66f69c0d918e39d69c853dced"
+          "sourceHash": "e6e6816768a2d929c6632a7198826c29d38b44b925f77d8d0df3eb122c7f45b8"
         },
         "reference/quotas.mdx": {
-          "sourceHash": "997a6370dd49c228740b6dada94906c6b5dcca842d3817c901860bdcd1993711"
+          "sourceHash": "fc1302a52a04762ea38454a14c75adea6e8e44befbf06c222281a6f2f57e3b9c"
         }
       },
       "ui": {
@@ -2455,13 +2556,17 @@
           "hash": "e68ee04dff59551b7d1ae07a2f8a00dc61d841628948da3d2781630706a05e92",
           "value": "Örnekler"
         },
-        "nav.group.Inference": {
-          "hash": "ae5b8a4c6ac9aa79b9fa5676a05734984afeba28277a24d2f3baffa9354ccc7f",
-          "value": "Çıkarım"
-        },
         "nav.group.Integrations": {
           "hash": "090512d93fcc3c0d307d0c5760823992c4670ced80eb4464aa6c97c71b456891",
           "value": "Entegrasyonlar"
+        },
+        "nav.group.LLM Inference": {
+          "hash": "98707b627f84c73fa6fc0066dd8de1e6c1ae88df6463015dafbe5a2461978b1b",
+          "value": "LLM Çıkarımı"
+        },
+        "nav.group.Media Inference": {
+          "hash": "be95e661b42bd368e42130f3abb8d5043ed3d1639affc753fdb9437ea7b1873d",
+          "value": "Medya Çıkarımı"
         },
         "nav.group.Realtime": {
           "hash": "c8cdbd2d94cf9a22ce917b7df573babc0adbb529bd49c1fb95b99f791eb9d00d",
@@ -2524,70 +2629,73 @@
     "vi": {
       "pages": {
         "guides/assets.mdx": {
-          "sourceHash": "1f5e0fad358d20b5726f77da87ed0a56cb3ba27cf5d0b7859f0bb3d1be745322"
+          "sourceHash": "c036c7eac51d9f4603901bccd0e4c302fbe96ea5ce143031f73398ee68ff0022"
         },
         "guides/authentication.mdx": {
-          "sourceHash": "334699e15799709c6e895e27261f35c35614ce894d6b3d5399beff8b6d8ae1a6"
+          "sourceHash": "c644c4ea68ddd300037d32d7c4f2043d3e16d31714ccead9180b7b6128df0973"
         },
         "guides/avatar-source-images.mdx": {
-          "sourceHash": "ded784324cbf3da30e7e4d5b6ff910e47fa7da5f15727e79deb76ab5bbd4176a"
+          "sourceHash": "3507cc4dcb8d2146fcf73d80d0101ea46c206a9b578bb5156f08e6b2720023c4"
         },
         "guides/avatars.mdx": {
-          "sourceHash": "8a6d66e693144eaa80da9273465b84e29a2d1241dc051d47af3d4b5597fb9a25"
+          "sourceHash": "431d557ba219ea79fda253e0e4024e161dfbe0ba307731363a3fb7f490632ad4"
         },
         "guides/compliance.mdx": {
-          "sourceHash": "8140ad36e281ad8e36b81a16662ebe19f55563ad0650a45e92e37cc1f3b2aaed"
+          "sourceHash": "b19cc108093bb8f502f9e97ec2720b1c21dbd58cec5e19d680313da44b22c258"
         },
         "guides/embeds.mdx": {
-          "sourceHash": "6fd2606404e9f76315c1bd67fce466d5fed0196b1a4d7ff8a5fe0fd0bd0db07d"
+          "sourceHash": "262b3b42a1e04d98d0088c1f7c83febd474780300a2246fae36da29fa934c8a2"
         },
         "guides/generate-image.mdx": {
-          "sourceHash": "0a4f3e4469f5617100b955a6dc897ea04c79f41eb0da8e27cd664acc49e6b3eb"
+          "sourceHash": "5d5abe86ca82f9a6a10c94ac7f244e79b89ede37ec975318e08660bb93d4659c"
         },
         "guides/generate-video.mdx": {
-          "sourceHash": "0c85a878e8d9584261baf8f345c28854217e40fa518f6deb2cff47791eacd03b"
+          "sourceHash": "6c4e058fbd8f289a5db06935565bf86daebe0ab5caff2c7fee36256fc8ee16fc"
         },
         "guides/image-to-video.mdx": {
-          "sourceHash": "34305bb64a26f190de7d922499da82965be98e7b859e7483d56154e4392c3d7b"
+          "sourceHash": "4f1e6fd9b60e829bfa8c2726925cd64dde0ae8f1c59d4aae5903cff7ce8e4a86"
         },
         "guides/livekit-agents.mdx": {
-          "sourceHash": "40e8de1bb127ef7b203981f289c1b834669ffd61f114630e800e35d8523574a6"
+          "sourceHash": "11098cb5d49d89bb4b963a4ed26a34aa7a5920273f5d95ac15c3a79a456e01fc"
+        },
+        "guides/llm-inference.mdx": {
+          "sourceHash": "b4a1fe4f319b8cf6ce51db19f3e0e04a80329d11f78adbc368606e36c71ff63b"
         },
         "guides/model-inference.mdx": {
-          "sourceHash": "f81bc59f38e913841af195d1433c77435ad45cec3b3c6f0123cc623018009ddd"
+          "sourceHash": "caf272698f43b6a10a6c2f29837f96613723903c46c1f2fecf994fd5338f08ef"
         },
         "guides/models.mdx": {
-          "sourceHash": "887ef8ce1bf7c9210abb288751ac735562c626c84f702e3a6c88bf9bd60fe0c6"
+          "sourceHash": "e99f6e99a71087236aa5cf2009dd5fe5d355b9ad765bd3d7fa9b145adf338564"
         },
         "guides/more-integrations.mdx": {
-          "sourceHash": "755d9145feb31dd8f51cbdac2a000c0abfe5aeb5606210738169335e53c3e61b"
+          "sourceHash": "6e5f38b50f649361fa1b368b47f781c1b30a0972c3c2628605af6a0982d5c26c"
         },
         "guides/pipecat.mdx": {
-          "sourceHash": "1600944c236551cced105d8512c39c1597eabe5108c176548be7f1543d1a4679"
+          "sourceHash": "55cda78d71556f1357afbaf50e91d9e9d056cfd22228786784f3dd3fe87bab2a"
         },
         "guides/runs.mdx": {
-          "sourceHash": "88f538adb7ce4790ef216bd7c4c8df51f95dfb6b7c0adc740e5818d6d41771d5"
+          "sourceHash": "60f9df9f9e35b97545bdceab9c0fe64051e45bb255d4b658f2186fdf744b958c"
         },
         "guides/usage.mdx": {
-          "sourceHash": "c532b3750a1b2ec3b9f25dfc25e4558f17899ca62ce744eb18503726bff4b64c"
+          "sourceHash": "627d67a76fd78c8008b23de7a1cbc571f0f4a7c8cbd6eeda572b116e71fc24d6"
         },
         "index.mdx": {
-          "sourceHash": "46d66796f1a55c36206838c8dbb75998356180319683c5368a647649532957cd"
+          "sourceHash": "1081205aa9ff322974297625a5efff608a377ef1b7481004ebfbf52e05509316"
         },
         "quickstart.mdx": {
-          "sourceHash": "34f7dbfe295e05cb75dc11dc1961d47b6a89b8f5ad49e0554b07317c55d4852d"
+          "sourceHash": "f258db2892f94518d2b2de72f682d63f30d2e3e7639854477e57f224962a62cc"
         },
         "reference/comfyui.mdx": {
-          "sourceHash": "bc2f96f8ecbd1f05961413628c16a9cf0c6f2aae364222ec798b9fdba9596415"
+          "sourceHash": "fd9c26ae3fb376fe4eb10ccd341d98dd112b8d1a3b59859c35cfb7c8e4c95049"
         },
         "reference/errors.mdx": {
-          "sourceHash": "f8bca0954098b64f93b677367b461c1138add59e00289c434fa702390fdbe26c"
+          "sourceHash": "35081ae89525255fd05c2a5a6962f940f7cfc7b1938e2b59a0583ed716d10891"
         },
         "reference/mcp.mdx": {
-          "sourceHash": "4e14a79429d4132e094d52a2ab2b18754d3eb9a66f69c0d918e39d69c853dced"
+          "sourceHash": "e6e6816768a2d929c6632a7198826c29d38b44b925f77d8d0df3eb122c7f45b8"
         },
         "reference/quotas.mdx": {
-          "sourceHash": "997a6370dd49c228740b6dada94906c6b5dcca842d3817c901860bdcd1993711"
+          "sourceHash": "fc1302a52a04762ea38454a14c75adea6e8e44befbf06c222281a6f2f57e3b9c"
         }
       },
       "ui": {
@@ -2623,13 +2731,17 @@
           "hash": "e68ee04dff59551b7d1ae07a2f8a00dc61d841628948da3d2781630706a05e92",
           "value": "Ví dụ"
         },
-        "nav.group.Inference": {
-          "hash": "ae5b8a4c6ac9aa79b9fa5676a05734984afeba28277a24d2f3baffa9354ccc7f",
-          "value": "Suy luận"
-        },
         "nav.group.Integrations": {
           "hash": "090512d93fcc3c0d307d0c5760823992c4670ced80eb4464aa6c97c71b456891",
           "value": "Tích hợp"
+        },
+        "nav.group.LLM Inference": {
+          "hash": "98707b627f84c73fa6fc0066dd8de1e6c1ae88df6463015dafbe5a2461978b1b",
+          "value": "Suy luận LLM"
+        },
+        "nav.group.Media Inference": {
+          "hash": "be95e661b42bd368e42130f3abb8d5043ed3d1639affc753fdb9437ea7b1873d",
+          "value": "Suy luận đa phương tiện"
         },
         "nav.group.Realtime": {
           "hash": "c8cdbd2d94cf9a22ce917b7df573babc0adbb529bd49c1fb95b99f791eb9d00d",
@@ -2692,70 +2804,73 @@
     "zh": {
       "pages": {
         "guides/assets.mdx": {
-          "sourceHash": "1f5e0fad358d20b5726f77da87ed0a56cb3ba27cf5d0b7859f0bb3d1be745322"
+          "sourceHash": "c036c7eac51d9f4603901bccd0e4c302fbe96ea5ce143031f73398ee68ff0022"
         },
         "guides/authentication.mdx": {
-          "sourceHash": "334699e15799709c6e895e27261f35c35614ce894d6b3d5399beff8b6d8ae1a6"
+          "sourceHash": "c644c4ea68ddd300037d32d7c4f2043d3e16d31714ccead9180b7b6128df0973"
         },
         "guides/avatar-source-images.mdx": {
-          "sourceHash": "ded784324cbf3da30e7e4d5b6ff910e47fa7da5f15727e79deb76ab5bbd4176a"
+          "sourceHash": "3507cc4dcb8d2146fcf73d80d0101ea46c206a9b578bb5156f08e6b2720023c4"
         },
         "guides/avatars.mdx": {
-          "sourceHash": "8a6d66e693144eaa80da9273465b84e29a2d1241dc051d47af3d4b5597fb9a25"
+          "sourceHash": "431d557ba219ea79fda253e0e4024e161dfbe0ba307731363a3fb7f490632ad4"
         },
         "guides/compliance.mdx": {
-          "sourceHash": "8140ad36e281ad8e36b81a16662ebe19f55563ad0650a45e92e37cc1f3b2aaed"
+          "sourceHash": "b19cc108093bb8f502f9e97ec2720b1c21dbd58cec5e19d680313da44b22c258"
         },
         "guides/embeds.mdx": {
-          "sourceHash": "6fd2606404e9f76315c1bd67fce466d5fed0196b1a4d7ff8a5fe0fd0bd0db07d"
+          "sourceHash": "262b3b42a1e04d98d0088c1f7c83febd474780300a2246fae36da29fa934c8a2"
         },
         "guides/generate-image.mdx": {
-          "sourceHash": "0a4f3e4469f5617100b955a6dc897ea04c79f41eb0da8e27cd664acc49e6b3eb"
+          "sourceHash": "5d5abe86ca82f9a6a10c94ac7f244e79b89ede37ec975318e08660bb93d4659c"
         },
         "guides/generate-video.mdx": {
-          "sourceHash": "0c85a878e8d9584261baf8f345c28854217e40fa518f6deb2cff47791eacd03b"
+          "sourceHash": "6c4e058fbd8f289a5db06935565bf86daebe0ab5caff2c7fee36256fc8ee16fc"
         },
         "guides/image-to-video.mdx": {
-          "sourceHash": "34305bb64a26f190de7d922499da82965be98e7b859e7483d56154e4392c3d7b"
+          "sourceHash": "4f1e6fd9b60e829bfa8c2726925cd64dde0ae8f1c59d4aae5903cff7ce8e4a86"
         },
         "guides/livekit-agents.mdx": {
-          "sourceHash": "40e8de1bb127ef7b203981f289c1b834669ffd61f114630e800e35d8523574a6"
+          "sourceHash": "11098cb5d49d89bb4b963a4ed26a34aa7a5920273f5d95ac15c3a79a456e01fc"
+        },
+        "guides/llm-inference.mdx": {
+          "sourceHash": "b4a1fe4f319b8cf6ce51db19f3e0e04a80329d11f78adbc368606e36c71ff63b"
         },
         "guides/model-inference.mdx": {
-          "sourceHash": "f81bc59f38e913841af195d1433c77435ad45cec3b3c6f0123cc623018009ddd"
+          "sourceHash": "caf272698f43b6a10a6c2f29837f96613723903c46c1f2fecf994fd5338f08ef"
         },
         "guides/models.mdx": {
-          "sourceHash": "887ef8ce1bf7c9210abb288751ac735562c626c84f702e3a6c88bf9bd60fe0c6"
+          "sourceHash": "e99f6e99a71087236aa5cf2009dd5fe5d355b9ad765bd3d7fa9b145adf338564"
         },
         "guides/more-integrations.mdx": {
-          "sourceHash": "755d9145feb31dd8f51cbdac2a000c0abfe5aeb5606210738169335e53c3e61b"
+          "sourceHash": "6e5f38b50f649361fa1b368b47f781c1b30a0972c3c2628605af6a0982d5c26c"
         },
         "guides/pipecat.mdx": {
-          "sourceHash": "1600944c236551cced105d8512c39c1597eabe5108c176548be7f1543d1a4679"
+          "sourceHash": "55cda78d71556f1357afbaf50e91d9e9d056cfd22228786784f3dd3fe87bab2a"
         },
         "guides/runs.mdx": {
-          "sourceHash": "88f538adb7ce4790ef216bd7c4c8df51f95dfb6b7c0adc740e5818d6d41771d5"
+          "sourceHash": "60f9df9f9e35b97545bdceab9c0fe64051e45bb255d4b658f2186fdf744b958c"
         },
         "guides/usage.mdx": {
-          "sourceHash": "c532b3750a1b2ec3b9f25dfc25e4558f17899ca62ce744eb18503726bff4b64c"
+          "sourceHash": "627d67a76fd78c8008b23de7a1cbc571f0f4a7c8cbd6eeda572b116e71fc24d6"
         },
         "index.mdx": {
-          "sourceHash": "46d66796f1a55c36206838c8dbb75998356180319683c5368a647649532957cd"
+          "sourceHash": "1081205aa9ff322974297625a5efff608a377ef1b7481004ebfbf52e05509316"
         },
         "quickstart.mdx": {
-          "sourceHash": "34f7dbfe295e05cb75dc11dc1961d47b6a89b8f5ad49e0554b07317c55d4852d"
+          "sourceHash": "f258db2892f94518d2b2de72f682d63f30d2e3e7639854477e57f224962a62cc"
         },
         "reference/comfyui.mdx": {
-          "sourceHash": "bc2f96f8ecbd1f05961413628c16a9cf0c6f2aae364222ec798b9fdba9596415"
+          "sourceHash": "fd9c26ae3fb376fe4eb10ccd341d98dd112b8d1a3b59859c35cfb7c8e4c95049"
         },
         "reference/errors.mdx": {
-          "sourceHash": "f8bca0954098b64f93b677367b461c1138add59e00289c434fa702390fdbe26c"
+          "sourceHash": "35081ae89525255fd05c2a5a6962f940f7cfc7b1938e2b59a0583ed716d10891"
         },
         "reference/mcp.mdx": {
-          "sourceHash": "4e14a79429d4132e094d52a2ab2b18754d3eb9a66f69c0d918e39d69c853dced"
+          "sourceHash": "e6e6816768a2d929c6632a7198826c29d38b44b925f77d8d0df3eb122c7f45b8"
         },
         "reference/quotas.mdx": {
-          "sourceHash": "997a6370dd49c228740b6dada94906c6b5dcca842d3817c901860bdcd1993711"
+          "sourceHash": "fc1302a52a04762ea38454a14c75adea6e8e44befbf06c222281a6f2f57e3b9c"
         }
       },
       "ui": {
@@ -2791,13 +2906,17 @@
           "hash": "e68ee04dff59551b7d1ae07a2f8a00dc61d841628948da3d2781630706a05e92",
           "value": "示例"
         },
-        "nav.group.Inference": {
-          "hash": "ae5b8a4c6ac9aa79b9fa5676a05734984afeba28277a24d2f3baffa9354ccc7f",
-          "value": "推理"
-        },
         "nav.group.Integrations": {
           "hash": "090512d93fcc3c0d307d0c5760823992c4670ced80eb4464aa6c97c71b456891",
           "value": "集成"
+        },
+        "nav.group.LLM Inference": {
+          "hash": "98707b627f84c73fa6fc0066dd8de1e6c1ae88df6463015dafbe5a2461978b1b",
+          "value": "LLM 推理"
+        },
+        "nav.group.Media Inference": {
+          "hash": "be95e661b42bd368e42130f3abb8d5043ed3d1639affc753fdb9437ea7b1873d",
+          "value": "媒体推理"
         },
         "nav.group.Realtime": {
           "hash": "c8cdbd2d94cf9a22ce917b7df573babc0adbb529bd49c1fb95b99f791eb9d00d",
@@ -2860,70 +2979,73 @@
     "zh-TW": {
       "pages": {
         "guides/assets.mdx": {
-          "sourceHash": "1f5e0fad358d20b5726f77da87ed0a56cb3ba27cf5d0b7859f0bb3d1be745322"
+          "sourceHash": "c036c7eac51d9f4603901bccd0e4c302fbe96ea5ce143031f73398ee68ff0022"
         },
         "guides/authentication.mdx": {
-          "sourceHash": "334699e15799709c6e895e27261f35c35614ce894d6b3d5399beff8b6d8ae1a6"
+          "sourceHash": "c644c4ea68ddd300037d32d7c4f2043d3e16d31714ccead9180b7b6128df0973"
         },
         "guides/avatar-source-images.mdx": {
-          "sourceHash": "ded784324cbf3da30e7e4d5b6ff910e47fa7da5f15727e79deb76ab5bbd4176a"
+          "sourceHash": "3507cc4dcb8d2146fcf73d80d0101ea46c206a9b578bb5156f08e6b2720023c4"
         },
         "guides/avatars.mdx": {
-          "sourceHash": "8a6d66e693144eaa80da9273465b84e29a2d1241dc051d47af3d4b5597fb9a25"
+          "sourceHash": "431d557ba219ea79fda253e0e4024e161dfbe0ba307731363a3fb7f490632ad4"
         },
         "guides/compliance.mdx": {
-          "sourceHash": "8140ad36e281ad8e36b81a16662ebe19f55563ad0650a45e92e37cc1f3b2aaed"
+          "sourceHash": "b19cc108093bb8f502f9e97ec2720b1c21dbd58cec5e19d680313da44b22c258"
         },
         "guides/embeds.mdx": {
-          "sourceHash": "6fd2606404e9f76315c1bd67fce466d5fed0196b1a4d7ff8a5fe0fd0bd0db07d"
+          "sourceHash": "262b3b42a1e04d98d0088c1f7c83febd474780300a2246fae36da29fa934c8a2"
         },
         "guides/generate-image.mdx": {
-          "sourceHash": "0a4f3e4469f5617100b955a6dc897ea04c79f41eb0da8e27cd664acc49e6b3eb"
+          "sourceHash": "5d5abe86ca82f9a6a10c94ac7f244e79b89ede37ec975318e08660bb93d4659c"
         },
         "guides/generate-video.mdx": {
-          "sourceHash": "0c85a878e8d9584261baf8f345c28854217e40fa518f6deb2cff47791eacd03b"
+          "sourceHash": "6c4e058fbd8f289a5db06935565bf86daebe0ab5caff2c7fee36256fc8ee16fc"
         },
         "guides/image-to-video.mdx": {
-          "sourceHash": "34305bb64a26f190de7d922499da82965be98e7b859e7483d56154e4392c3d7b"
+          "sourceHash": "4f1e6fd9b60e829bfa8c2726925cd64dde0ae8f1c59d4aae5903cff7ce8e4a86"
         },
         "guides/livekit-agents.mdx": {
-          "sourceHash": "40e8de1bb127ef7b203981f289c1b834669ffd61f114630e800e35d8523574a6"
+          "sourceHash": "11098cb5d49d89bb4b963a4ed26a34aa7a5920273f5d95ac15c3a79a456e01fc"
+        },
+        "guides/llm-inference.mdx": {
+          "sourceHash": "b4a1fe4f319b8cf6ce51db19f3e0e04a80329d11f78adbc368606e36c71ff63b"
         },
         "guides/model-inference.mdx": {
-          "sourceHash": "f81bc59f38e913841af195d1433c77435ad45cec3b3c6f0123cc623018009ddd"
+          "sourceHash": "caf272698f43b6a10a6c2f29837f96613723903c46c1f2fecf994fd5338f08ef"
         },
         "guides/models.mdx": {
-          "sourceHash": "887ef8ce1bf7c9210abb288751ac735562c626c84f702e3a6c88bf9bd60fe0c6"
+          "sourceHash": "e99f6e99a71087236aa5cf2009dd5fe5d355b9ad765bd3d7fa9b145adf338564"
         },
         "guides/more-integrations.mdx": {
-          "sourceHash": "755d9145feb31dd8f51cbdac2a000c0abfe5aeb5606210738169335e53c3e61b"
+          "sourceHash": "6e5f38b50f649361fa1b368b47f781c1b30a0972c3c2628605af6a0982d5c26c"
         },
         "guides/pipecat.mdx": {
-          "sourceHash": "1600944c236551cced105d8512c39c1597eabe5108c176548be7f1543d1a4679"
+          "sourceHash": "55cda78d71556f1357afbaf50e91d9e9d056cfd22228786784f3dd3fe87bab2a"
         },
         "guides/runs.mdx": {
-          "sourceHash": "88f538adb7ce4790ef216bd7c4c8df51f95dfb6b7c0adc740e5818d6d41771d5"
+          "sourceHash": "60f9df9f9e35b97545bdceab9c0fe64051e45bb255d4b658f2186fdf744b958c"
         },
         "guides/usage.mdx": {
-          "sourceHash": "c532b3750a1b2ec3b9f25dfc25e4558f17899ca62ce744eb18503726bff4b64c"
+          "sourceHash": "627d67a76fd78c8008b23de7a1cbc571f0f4a7c8cbd6eeda572b116e71fc24d6"
         },
         "index.mdx": {
-          "sourceHash": "46d66796f1a55c36206838c8dbb75998356180319683c5368a647649532957cd"
+          "sourceHash": "1081205aa9ff322974297625a5efff608a377ef1b7481004ebfbf52e05509316"
         },
         "quickstart.mdx": {
-          "sourceHash": "34f7dbfe295e05cb75dc11dc1961d47b6a89b8f5ad49e0554b07317c55d4852d"
+          "sourceHash": "f258db2892f94518d2b2de72f682d63f30d2e3e7639854477e57f224962a62cc"
         },
         "reference/comfyui.mdx": {
-          "sourceHash": "bc2f96f8ecbd1f05961413628c16a9cf0c6f2aae364222ec798b9fdba9596415"
+          "sourceHash": "fd9c26ae3fb376fe4eb10ccd341d98dd112b8d1a3b59859c35cfb7c8e4c95049"
         },
         "reference/errors.mdx": {
-          "sourceHash": "f8bca0954098b64f93b677367b461c1138add59e00289c434fa702390fdbe26c"
+          "sourceHash": "35081ae89525255fd05c2a5a6962f940f7cfc7b1938e2b59a0583ed716d10891"
         },
         "reference/mcp.mdx": {
-          "sourceHash": "4e14a79429d4132e094d52a2ab2b18754d3eb9a66f69c0d918e39d69c853dced"
+          "sourceHash": "e6e6816768a2d929c6632a7198826c29d38b44b925f77d8d0df3eb122c7f45b8"
         },
         "reference/quotas.mdx": {
-          "sourceHash": "997a6370dd49c228740b6dada94906c6b5dcca842d3817c901860bdcd1993711"
+          "sourceHash": "fc1302a52a04762ea38454a14c75adea6e8e44befbf06c222281a6f2f57e3b9c"
         }
       },
       "ui": {
@@ -2959,13 +3081,17 @@
           "hash": "e68ee04dff59551b7d1ae07a2f8a00dc61d841628948da3d2781630706a05e92",
           "value": "範例"
         },
-        "nav.group.Inference": {
-          "hash": "ae5b8a4c6ac9aa79b9fa5676a05734984afeba28277a24d2f3baffa9354ccc7f",
-          "value": "推論"
-        },
         "nav.group.Integrations": {
           "hash": "090512d93fcc3c0d307d0c5760823992c4670ced80eb4464aa6c97c71b456891",
           "value": "整合"
+        },
+        "nav.group.LLM Inference": {
+          "hash": "98707b627f84c73fa6fc0066dd8de1e6c1ae88df6463015dafbe5a2461978b1b",
+          "value": "LLM 推論"
+        },
+        "nav.group.Media Inference": {
+          "hash": "be95e661b42bd368e42130f3abb8d5043ed3d1639affc753fdb9437ea7b1873d",
+          "value": "媒體推論"
         },
         "nav.group.Realtime": {
           "hash": "c8cdbd2d94cf9a22ce917b7df573babc0adbb529bd49c1fb95b99f791eb9d00d",

@@ -1,6 +1,6 @@
 ---
 title: "Protoface API"
-description: "De billigaste generativa AI-modellerna och avatarerna i realtid, samlade bakom ett enda API."
+description: "Frontier-LLM:er, generativ media och avatarer i realtid till förmånliga priser."
 ---
 
 <div
@@ -19,12 +19,18 @@ description: "De billigaste generativa AI-modellerna och avatarerna i realtid, s
   />
 </div>
 
-Protoface är en kostnadseffektiv plattform för inferens av generativ media med ledande modeller för video, bilder, tal, musik, 3D-tillgångar och avatarer i realtid – allt bakom en enda API-nyckel. Nu med det billigaste
-[Seedance 2.5 API](/sv/guides/generate-video).
+**AI i toppklass. Förmånliga priser.**
 
-## Inferens
+Protoface erbjuder prisvärda API:er för frontier-LLM:er, generativ media och
+avatarer i realtid. Driv en kodningsagent, generera video, bilder, ljud och
+3D-tillgångar eller lägg till en liveavatar i din röstagent – allt med en API-nyckel.
+Betala efter användning, utan krav på prenumeration.
 
-Att generera en video kräver ett anrop för att starta den och ett för att hämta resultatet. I exemplet nedan genererar Seedance 2.5 en åtta sekunder lång video i 720p med synkroniserat ljud.
+## Medieinferens
+
+Att generera en video kräver ett anrop för att starta processen och ett för att hämta
+resultatet. I exemplet nedan genererar Seedance 2.5 åtta sekunders
+720p-video med synkroniserat ljud.
 
 ```bash
 curl -X POST https://api.protoface.com/v1/run/bytedance/seedance-2.5 \
@@ -40,7 +46,8 @@ curl -X POST https://api.protoface.com/v1/run/bytedance/seedance-2.5 \
   }'
 ```
 
-Begäran returnerar ett körnings-ID direkt, och `GET /v1/runs/{id}` levererar filen när körningen är klar.
+Begäran returnerar ett körnings-ID direkt, och `GET /v1/runs/{id}` hämtar
+filen när körningen är klar.
 
 ```json
 {
@@ -54,31 +61,59 @@ Begäran returnerar ett körnings-ID direkt, och `GET /v1/runs/{id}` levererar f
 }
 ```
 
-Alla modeller följer samma mönster. Endast body skiljer sig, och du skapar den utifrån modellens [katalogpost](/sv/guides/models). I [snabbstarten för inferens med MiniMax H3](/sv/guides/model-inference) körs hela sekvensen, med ett separat [exempel på bild-till-video](/sv/guides/image-to-video).
+Alla mediemodeller följer det här mönstret. Endast brödtexten ändras, och du bygger den
+utifrån modellens [katalogpost](/sv/guides/models). [Snabbstart för media](/sv/guides/model-inference)
+går igenom hela sekvensen, med ett separat [exempel på bild-till-video](/sv/guides/image-to-video).
+
+## LLM-inferens
+
+Generera text med DeepSeek V4.1 Flash 1214, Kimi K3.1 Pro, GLM 5.3 och
+GLM 5.3 Flash. Använd OpenAI-kompatibla SDK:er, Anthropic Messages eller OpenAI
+Responses från din app eller kodningsagent.
+
+```bash
+curl https://llm.protoface.com/v1/chat/completions \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "deepseek/deepseek-v4.1-flash-1214",
+    "messages": [{"role": "user", "content": "Explain a database index in two sentences."}],
+    "max_tokens": 256,
+    "reasoning_effort": "none"
+  }'
+```
+
+Svaret innehåller svarstext och tokenanvändning. Ange `stream: true` för att
+ta emot text medan den genereras. [Snabbstart för LLM](/sv/guides/llm-inference)
+går igenom SDK-exempel, strömning och konfiguration av kodningsagenter.
 
 ## Realtid
 
-Protoface Realtime lägger till ett ansikte i realtid till din röstagent, styrt av ljudet som agenten redan producerar. Det fungerar på olika språk och med alla pipeline-typer, oavsett om du använder tal-till-tal eller separat STT, LLM och TTS. Använd plugin-programmet för LiveKit eller Pipecat, en annan plattform som stöds eller REST API:t. I [snabbstarten för realtid](/sv/quickstart) läggs en avatar i realtid till i en LiveKit-agent.
+Protoface Realtime ger din röstagent ett ansikte i realtid, styrt av
+ljudet som den redan producerar. Det fungerar på olika språk och med alla
+pipelines, oavsett om de använder tal-till-tal eller separata STT-, LLM- och TTS-komponenter. Använd
+LiveKit- eller Pipecat-pluginet, en annan plattform som stöds eller REST API:t.
+[Snabbstart för realtid](/sv/quickstart) lägger till en liveavatar i en LiveKit-agent.
 
 ## Nästa steg
 
 <Columns cols={2}>
-  <Card title="Snabbstart för inferens" href="/sv/guides/model-inference" icon="rocket">
+  <Card title="Snabbstart för media" href="/sv/guides/model-inference" icon="rocket">
     Generera en MiniMax H3-video med curl, Python eller JavaScript.
   </Card>
-  <Card title="Modellkatalog" href="/sv/guides/models" icon="layers">
-    Bläddra bland alla modeller och läs om indataformatet för var och en.
+  <Card title="Mediamodeller" href="/sv/guides/models" icon="layers">
+    Bläddra bland mediamodeller och läs om deras indatakontrakt.
   </Card>
   <Card title="Snabbstart för realtid" href="/sv/quickstart" icon="radio">
-    Kör en LiveKit-agent med en avatar i realtid.
+    Kör en LiveKit-agent med en liveavatar.
   </Card>
   <Card title="Andra integrationer" href="/sv/guides/more-integrations" icon="blocks">
     Kom igång med Pipecat, Agora, Vapi med flera.
   </Card>
-  <Card title="Avatarer" href="/sv/guides/avatars" icon="user-round">
-    Skapa och hantera avatarer för sessioner i realtid.
+  <Card title="Snabbstart för LLM" href="/sv/guides/llm-inference" icon="message-square">
+    Generera text, strömma svar och anslut en kodningsagent.
   </Card>
   <Card title="Fel" href="/sv/reference/errors" icon="triangle-alert">
-    Stabil felkodslista, hastighetsgränser och återförsök.
+    Stabila felkoder, hastighetsbegränsningar och återförsök.
   </Card>
 </Columns>

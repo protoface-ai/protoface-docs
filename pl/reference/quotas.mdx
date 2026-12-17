@@ -1,31 +1,34 @@
 ---
 title: "Kredyty i limity"
-description: "Zasady rezerwacji kredytów, limity współbieżności i ograniczenia czasu trwania sesji."
+description: "Zasady rozliczania tokenów, rezerwowania kredytów, współbieżności i limity szybkości dla Media API, LLM API oraz Realtime."
 ---
 
-Korzystanie z API jest rozliczane w kredytach o wartości $0.01 każdy. Stawki dla poszczególnych modeli znajdziesz na stronie
-[cennika](https://www.protoface.com/pricing).
+Użycie API jest rozliczane w kredytach, z których każdy jest wart $0.01. Stawki dla poszczególnych modeli znajdziesz na stronie
+[protoface.com/pricing](https://www.protoface.com/pricing).
 
-`GET /v1/billing/plans` zwraca opublikowane limity planów, a
-`GET /v1/billing/quota` pokazuje, jak Twoje konto wypada na ich tle.
-`balance_credits` to dostępne saldo, a `can_start_session`
-uwzględnia saldo i współbieżność.
+Ta strona omawia Media API, LLM API i Realtime. Każda z tych usług ma własne
+limity współbieżności i szybkości.
 
-## Wnioskowanie modelu
+W `api.protoface.com` endpoint `GET /v1/billing/plans` zwraca opublikowane limity planów Realtime.
+`GET /v1/billing/quota` zwraca saldo kredytów i limit sesji.
+`balance_credits` to dostępna do wydania suma, a `can_start_session`
+uwzględnia ją oraz limit współbieżności Realtime.
 
-Generowanie z góry rezerwuje `credit_estimate.maximum_reserved_credits`
-z Twojego salda. Za ukończone uruchomienie pobierana jest ta kwota, a
-w przypadku niepowodzenia rezerwacja jest zwalniana.
+## Media API
 
-Anulowanie przed rozpoczęciem uruchomienia zwalnia rezerwację. Anulowanie po
-jego rozpoczęciu powoduje pobranie pełnej zarezerwowanej kwoty. Żądanie
-odrzucone bezpośrednio przez Protoface nie powoduje rezerwacji.
+Przy generowaniu z góry rezerwowana jest z salda wartość
+`credit_estimate.maximum_reserved_credits`. Po ukończeniu zadania pobierana
+jest ta kwota, a w przypadku niepowodzenia rezerwacja zostaje zwolniona.
+
+Anulowanie przed rozpoczęciem zadania zwalnia rezerwację. Anulowanie po
+jego rozpoczęciu powoduje pobranie całej zarezerwowanej kwoty. Żądanie,
+które Protoface odrzuci bez przetwarzania, nie powoduje rezerwacji.
 
 ### Współbieżność
 
 Współbieżność to maksymalna liczba zadań, które mogą być uruchomione
 jednocześnie. Jej limit zależy od aktywnej kwoty Monthly Top Up.
-Dodatkowe zadania są umieszczane w kolejce do zakończenia jednego z uruchomionych zadań.
+Dodatkowe zadania trafiają do kolejki do czasu zakończenia uruchomionego zadania.
 
 | Kwota Monthly Top Up | Współbieżność |
 | --- | --- |
@@ -37,62 +40,104 @@ Dodatkowe zadania są umieszczane w kolejce do zakończenia jednego z uruchomion
 | \$2,000–\$2,999.99 | 40 |
 | \$3,000 | 50 |
 
-Gdy Monthly Top Up jest nieaktywne, kwalifikującą się płatnością jest
-niezwrócony zakup kredytów lub opłacona faktura z ostatnich 30 dni albo opłacona faktura
-obejmująca bieżący okres rozliczeniowy.
+Jeśli Monthly Top Up nie jest aktywne, kwalifikującą się płatnością jest
+niezwrócony zakup kredytów lub opłacona faktura z ostatnich 30 dni albo
+opłacona faktura obejmująca bieżący okres rozliczeniowy.
 
 Użytkownicy spoza planu Enterprise mogą mieć maksymalnie **5,000 żądań w toku**
-(łącznie oczekujących i uruchomionych). Limity dla Enterprise są ustalane osobno.
+(łącznie w kolejce i uruchomionych). Limity Enterprise ustalane są osobno.
 Osiągnięcie limitu żądań w toku zwraca `429` z
 `error.code: "run.concurrency_exceeded"`.
 
-Liczba zgłoszeń uruchomień jest dodatkowo ograniczona do 60 na minutę na klucz,
-a przekroczenie limitu zwraca `429` z `error.code: "run.rate_limited"`.
+Liczba wysyłanych zadań jest dodatkowo ograniczona do 60 na minutę na klucz.
+Przekroczenie limitu zwraca `429` z `error.code: "run.rate_limited"`.
 
 Potrzebujesz wyższych limitów? [Skontaktuj się z nami](https://protoface.com/enterprise?utm_source=docs&utm_medium=referral&utm_campaign=enterprise&utm_content=reference-quotas).
 
+## LLM API {#llm-inference}
+
+Korzystanie z LLM jest rozliczane na podstawie tokenów wejściowych, tokenów
+z pamięci podręcznej i tokenów wyjściowych. Aktualne stawki znajdziesz w
+katalogu modeli LLM pod adresem `https://llm.protoface.com/v1/models`
+oraz na stronie [Cennik modeli](https://protoface.com/pricing). Tokeny
+rozumowania są liczone jako tokeny wyjściowe. Zużycie jest śledzone z
+dokładnością do ułamka centa i rozliczane z tego samego salda kredytów;
+kwoty poniżej centa przechodzą na kolejne rozliczenie.
+
+Aby uzyskać dostęp do LLM API, dokonaj jednego doładowania kredytów lub
+opłać plan. Żądania rezerwują z salda kwotę wystarczającą na szacowaną
+liczbę tokenów wejściowych i żądany limit tokenów wyjściowych. Ustaw
+`max_tokens` lub `max_output_tokens`, aby ograniczyć długość każdej tury.
+Przerwane odpowiedzi również mogą podlegać opłacie za tokeny.
+
+Limity konta LLM są niezależne od limitów zadań Media API. Wszystkie klucze
+API na koncie korzystają z tych samych limitów:
+
+| Monthly Top Up | Równoczesne żądania | Żądania/min | Żądania w szczycie/s |
+| --- | --- | --- | --- |
+| Poniżej \$500 lub wyłączone | 60 | 3,600 | 100 |
+| \$500–\$1,999.99 | 80 | 4,800 | 140 |
+| \$2,000 lub więcej | 160 | 9,600 | 280 |
+
+Limity Enterprise ustalane są osobno. Osiągnięcie limitu zwraca `429` z
+`org_concurrency_exceeded` lub `org_rate_limit_exceeded`.
+
+Wartości `context_length` i `max_output_tokens` danego modelu określają
+limity tokenów. Żądanie, które je przekracza, zostaje odrzucone. Zobacz
+[Przewodnik LLM Quickstart](/pl/guides/llm-inference) oraz
+[Kody błędów LLM](/pl/reference/errors#llm-error-codes).
+
 ## Sesje Realtime
 
-Plan określa czas trwania każdej sesji oraz — z wyjątkiem planu Scale —
-liczbę sesji, które można uruchomić jednocześnie. Odpowiedź każdej sesji zawiera
-obowiązujące dla niej limity.
+Plan określa maksymalny czas trwania każdej sesji oraz — z wyjątkiem planu
+Scale — liczbę sesji, które można uruchomić jednocześnie. Każda odpowiedź
+sesji zawiera obowiązujące dla niej limity.
 
-| Plan | Sesje jednoczesne | Maksymalny czas trwania sesji |
+| Plan | Równoczesne sesje | Maksymalny czas trwania sesji |
 | --- | --- | --- |
 | Free | 1 | 2 minuty |
 | Starter | 2 | 10 minut |
 | Launch | 10 | 20 minut |
 | Scale | Bez limitu* | 60 minut |
 
-*Brak limitu oznacza, że nie ma sztucznego ograniczenia liczby jednoczesnych sesji. Nadal obowiązują ograniczenia związane z rozruchem i możliwościami technicznymi systemu; brak limitu nie oznacza gwarantowanej współbieżności.
+*„Bez limitu” oznacza brak sztucznego ograniczenia liczby jednoczesnych
+sesji. Nadal obowiązują ograniczenia dotyczące tempa zwiększania obciążenia
+i możliwości technicznych systemu; brak limitu nie gwarantuje określonej
+współbieżności.
 
-W planach z limitem przekroczenie liczby sesji zwraca `429` z
+W planach z limitem przekroczenie współbieżności zwraca `429` z
 `error.type: "quota_exceeded"` i `error.code: "concurrent_sessions"`.
 
-Rozpoczynanie sesji podlega ograniczeniu tempa rozruchu we wszystkich planach, aby zapobiegać nadużyciom (zob. limit tempa tworzenia poniżej); wpływa to wyłącznie na szybkość zwiększania obciążenia, a nie na łączny limit współbieżności. Jeśli w środowisku produkcyjnym często napotykasz limity rozruchu,
-[skontaktuj się z nami](https://protoface.com/enterprise?utm_source=docs&utm_medium=referral&utm_campaign=enterprise&utm_content=reference-quotas), aby omówić ich podwyższenie.
+Rozpoczynanie sesji we wszystkich planach podlega ograniczeniu tempa
+zwiększania obciążenia, aby zapobiegać nadużyciom (zob. poniższy limit
+utworzeń). Wpływa to wyłącznie na tempo zwiększania obciążenia, a nie na
+łączny limit współbieżności. Jeśli środowisko produkcyjne często osiąga
+limity tempa, [skontaktuj się z nami](https://protoface.com/enterprise?utm_source=docs&utm_medium=referral&utm_campaign=enterprise&utm_content=reference-quotas), aby omówić ich podniesienie.
 
 | Limit | Wartość domyślna |
 | --- | --- |
-| Limit czasu bezczynności | 30 sekund bez przychodzącego dźwięku, można ustawić od 1 do 600 |
+| Limit czasu bezczynności | 30 sekund bez przychodzącego dźwięku, można ustawić wartość od 1 do 600 |
 | Rozmiar metadanych | 8 KB |
-| Limit tempa tworzenia | 4 żądania na minutę na organizację |
+| Limit szybkości tworzenia | 4 żądania na minutę na organizację |
 | Okno idempotencji | 24 godziny |
 
-Jeśli prześlesz `max_duration_seconds`, Protoface zastosuje niższą z wartości: podaną w żądaniu lub limit planu.
+Jeśli przekażesz `max_duration_seconds`, Protoface zastosuje niższą z
+wartości: limit żądania lub limit planu.
 
-Do wstępnego planowania pojemności podziel liczbę dziennych aktywnych użytkowników przez 250, aby oszacować liczbę jednoczesnych sesji.
+Na potrzeby wstępnego planowania pojemności podziel dzienną liczbę
+aktywnych użytkowników przez 250, aby oszacować liczbę równoczesnych sesji.
 
 ## Kredyty Realtime
 
-Czas sesji jest zaokrąglany w górę do najbliższej minuty; koszt wynosi jeden kredyt za minutę.
-Jeśli saldo jest puste, utworzenie sesji zwraca `402` z
-`error.code: "insufficient_credit_balance"`. Bezpłatne kredyty miesięczne nie
-przechodzą na kolejny okres. Zakupione kredyty przechodzą na kolejny okres i nie wygasają.
+Czas sesji jest zaokrąglany w górę do pełnej minuty; każda minuta kosztuje
+jeden kredyt. Jeśli saldo jest puste, utworzenie sesji zwraca `402` z
+`error.code: "insufficient_credit_balance"`. Bezpłatne kredyty miesięczne
+nie przechodzą na kolejny miesiąc. Zakupione kredyty nie tracą ważności i
+przechodzą na kolejne okresy.
 
 ## Klucze metadanych
 
-`metadata` to należący do klienta obiekt JSON z dwoma zarezerwowanymi zakresami. Klucze sesji
-zaczynające się od `_avatar.` są zarządzane przez Protoface i zarezerwowane do
-użytku wskazanego przez zespół pomocy technicznej. Klucze uruchomień modeli zaczynające się od `protoface_` są
-odrzucane.
+`metadata` to należący do klienta obiekt JSON z dwoma zarezerwowanymi
+przestrzeniami nazw. Klucze sesji zaczynające się od `_avatar.` są
+zarządzane przez Protoface i zarezerwowane na potrzeby obsługi klienta.
+Klucze zadań modeli zaczynające się od `protoface_` są odrzucane.

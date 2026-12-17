@@ -1,30 +1,34 @@
 ---
 title: "额度与限制"
-description: "了解额度预留、并发上限和会话限制。"
+description: "了解 Media API、LLM API 和 Realtime 的令牌计费、额度预留、并发限制与速率限制。"
 ---
 
-API 使用量按额度计费，每个额度价值 $0.01。各模型的费率请参阅
+API 使用量以额度计费，每个额度价值 $0.01。各模型的费率请见
 [protoface.com/pricing](https://www.protoface.com/pricing)。
 
-`GET /v1/billing/plans` 返回已公布的套餐限制，
-`GET /v1/billing/quota` 返回你的账户当前使用情况。
-`balance_credits` 是可用于消费的总额度，`can_start_session`
-则综合考虑该额度和你的并发数。
+本页介绍 Media API、LLM API 和 Realtime。每项服务都有各自的
+并发与速率限制。
 
-## 模型推理
+在 `api.protoface.com` 上，`GET /v1/billing/plans` 会返回已公布的 Realtime
+套餐限制。`GET /v1/billing/quota` 会返回您的额度余额和会话配额。
+`balance_credits` 是可用于消费的总额度；`can_start_session` 则会同时考虑该余额
+和您的 Realtime 并发限制。
 
-生成任务启动时，会从你的余额中预留
+## Media API
+
+生成任务开始前，会从您的余额中预留
 `credit_estimate.maximum_reserved_credits`。任务完成后按该金额扣费，
-任务失败则释放预留额度。
+任务失败时则释放预留额度。
 
-如果在任务启动前取消，会释放预留额度。如果在任务启动后取消，则按预留总额扣费。Protoface 直接拒绝的请求不会预留额度。
+任务开始前取消会释放预留额度。任务开始后取消则会扣除全部预留额度。对于被
+Protoface 直接拒绝的请求，不会预留额度。
 
 ### 并发
 
-并发数是指可同时运行的任务数量。你的有效每月自动充值金额决定并发数。
-其他任务会排队，直到有运行中的任务完成。
+并发是指可同时运行的任务数上限。当前生效的 Monthly Top Up 金额决定您的并发上限。
+有更多任务时，它们会排队，直到有正在运行的任务完成。
 
-| 每月自动充值金额 | 并发数 |
+| Monthly Top Up 金额 | 并发数 |
 | --- | --- |
 | 关闭，且没有符合条件的付款 | 1 |
 | 关闭，但有符合条件的付款 | 3 |
@@ -34,51 +38,83 @@ API 使用量按额度计费，每个额度价值 $0.01。各模型的费率请�
 | \$2,000–\$2,999.99 | 40 |
 | \$3,000 | 50 |
 
-如果没有有效的每月自动充值，符合条件的付款是指最近 30 天内未退款的额度购买或已付款发票，或涵盖当前计费周期的已付款发票。
+如果没有生效的 Monthly Top Up，符合条件的付款是指过去 30 天内未退款的额度购买或已付款的发票，
+或者涵盖当前计费周期的已付款发票。
 
-非企业用户最多可有 **5,000 个进行中的请求**（排队和运行中的请求合计）。企业用户的限制另行商定。
-达到进行中请求上限时，系统会返回 `429`，并附带
+非企业用户最多可有 **5,000 个进行中的请求**（排队和运行中的请求总数）。
+企业限制另行协商。达到进行中请求上限时，会返回 `429`，并附带
 `error.code: "run.concurrency_exceeded"`。
 
-每个密钥的任务提交速率另限为每分钟 60 次。超过限制时，系统会返回 `429`，并附带 `error.code: "run.rate_limited"`。
+每个密钥的任务提交速率另有限制：每分钟 60 次。超出限制时会返回 `429`，并附带
+`error.code: "run.rate_limited"`。
 
 需要更高的限制？[联系我们](https://protoface.com/enterprise?utm_source=docs&utm_medium=referral&utm_campaign=enterprise&utm_content=reference-quotas)。
 
-## 实时会话
+## LLM API {#llm-inference}
 
-套餐会设置每个会话的持续时长，以及（Scale 套餐除外）可同时运行的会话数。每个会话响应都会包含该会话适用的限制。
+LLM 使用量按输入、缓存输入和输出令牌计费。当前费率可在 LLM 模型目录
+`https://llm.protoface.com/v1/models` 和[模型定价](https://protoface.com/pricing)页面查看。推理令牌
+按输出令牌计费。使用量按不到一美分的精度跟踪，并从同一额度余额中结算；不足一美分的余额会结转。
 
-| 套餐 | 并发会话数 | 会话最长时长 |
+完成一次额度充值或付费套餐付款，即可解锁 LLM API 访问权限。请求会根据预估输入量和指定的
+输出上限预留足够额度。设置 `max_tokens` 或 `max_output_tokens` 可限制每轮生成的令牌数。
+即使响应被中断，也仍可能产生令牌费用。
+
+LLM 账户限制与媒体任务限制分开计算。账户中的所有 API 密钥共享以下限制：
+
+| Monthly Top Up | 并发请求数 | 每分钟请求数 | 每秒突发请求数 |
+| --- | --- | --- | --- |
+| 低于 \$500 或已关闭 | 60 | 3,600 | 100 |
+| \$500–\$1,999.99 | 80 | 4,800 | 140 |
+| \$2,000 或以上 | 160 | 9,600 | 280 |
+
+企业限制另行协商。达到上限时会返回 `429`，并附带
+`org_concurrency_exceeded` 或 `org_rate_limit_exceeded`。
+
+每个模型的 `context_length` 和 `max_output_tokens` 描述其令牌限制。超出限制的请求会被拒绝。请参阅
+[LLM 快速入门](/zh/guides/llm-inference)和
+[LLM 错误代码](/zh/reference/errors#llm-error-codes)。
+
+## Realtime 会话
+
+您的套餐决定每个会话的时长，以及（Scale 套餐除外）可同时运行的会话数。每个会话响应都会附带
+该会话生效的限制。
+
+| 套餐 | 并发会话数 | 会话时长上限 |
 | --- | --- | --- |
-| Free | 1 | 2 minutes |
-| Starter | 2 | 10 minutes |
-| Launch | 10 | 20 minutes |
-| Scale | 不限* | 60 minutes |
+| Free | 1 | 2 分钟 |
+| Starter | 2 | 10 分钟 |
+| Launch | 10 | 20 分钟 |
+| Scale | 不设上限* | 60 分钟 |
 
-*“不限”表示同时运行的会话数没有人为上限。扩容过程和系统技术限制仍然适用，且不限并不意味着保证并发能力。
+*不设上限表示不会人为限制同时运行的会话数。扩容过程和系统技术限制仍然适用；不设上限并不意味着
+保证能够达到特定并发数。
 
-在设有上限的套餐中，超过并发限制时，系统会返回 `429`，并附带
+在设有并发上限的套餐中，超出并发限制会返回 `429`，并附带
 `error.type: "quota_exceeded"` 和 `error.code: "concurrent_sessions"`。
 
-所有套餐都会对会话启动速率进行限制，以防止滥用（请参阅下方的创建速率限制）；这只影响扩容速度，不影响并发总额度。如果生产环境频繁触及启动速率限制，请
-[联系我们](https://protoface.com/enterprise?utm_source=docs&utm_medium=referral&utm_campaign=enterprise&utm_content=reference-quotas)，讨论提高启动速率限制。
+所有套餐的会话启动速率都受扩容速率限制，以防止滥用（见下方的创建速率限制）；这只影响扩容速度，
+不会改变您的总并发额度。如果生产环境经常触及扩容限制，请
+[联系我们](https://protoface.com/enterprise?utm_source=docs&utm_medium=referral&utm_campaign=enterprise&utm_content=reference-quotas)讨论提高扩容速率
+限制。
 
-| 限制项 | 默认值 |
+| 限制 | 默认值 |
 | --- | --- |
-| 空闲超时 | 30 秒内未收到入站音频，可设置为 1 到 600 |
+| 空闲超时 | 未收到入站音频 30 秒后超时，可设置为 1 至 600 秒 |
 | 元数据大小 | 8 KB |
-| 创建速率限制 | 每个组织每分钟 4 次请求 |
+| 创建速率限制 | 每个组织每分钟 4 个请求 |
 | 幂等窗口 | 24 小时 |
 
-如果你发送 `max_duration_seconds`，Protoface 会采用请求值和套餐限制中较低的一项。
+如果您发送 `max_duration_seconds`，Protoface 会采用请求值和套餐限制中较低的值。
 
-进行初步容量规划时，可将每日活跃用户数除以 250，以估算并发会话数。
+在早期容量规划中，可将每日活跃用户数除以 250，以估算并发会话数。
 
-## 实时额度
+## Realtime 额度
 
-会话时长按分钟向上取整，每分钟消耗一个额度。如果余额为零，创建会话时会返回 `402`，并附带
-`error.code: "insufficient_credit_balance"`。每月免费额度不会结转。购买的额度会结转，且不会过期。
+会话时长按分钟向上取整，每分钟消耗一个额度。如果余额为零，创建会话会返回 `402`，并附带
+`error.code: "insufficient_credit_balance"`。每月免费额度不会结转。购买的额度不会过期，可结转使用。
 
 ## 元数据键
 
-`metadata` 是由客户管理的 JSON，其中有两类保留键。以 `_avatar.` 开头的会话键由 Protoface 管理，保留供支持团队指定用途。以 `protoface_` 开头的模型运行键会被拒绝。
+`metadata` 是由客户管理的 JSON，其中有两个保留规则。以 `_avatar.` 开头的会话键由 Protoface 管理，
+保留供支持团队指定用途。以 `protoface_` 开头的模型运行键会被拒绝。

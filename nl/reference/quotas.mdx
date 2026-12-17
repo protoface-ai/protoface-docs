@@ -1,48 +1,91 @@
 ---
 title: "Credits en limieten"
-description: "Lees hoe kredietreserveringen, gelijktijdigheidslimieten en sessielimieten werken."
+description: "Lees hoe credits worden berekend en gereserveerd, en welke gelijktijdigheids- en snelheidslimieten gelden voor de Media API, LLM API en Realtime."
 ---
 
-API-gebruik wordt afgerekend in credits, waarbij elke credit $0.01 waard is. Tarieven per model vind je op
+API-gebruik wordt afgerekend in credits ter waarde van $0.01 per credit. De tarieven per model vind je op
 [protoface.com/pricing](https://www.protoface.com/pricing).
 
-`GET /v1/billing/plans` retourneert de gepubliceerde planlimieten en
-`GET /v1/billing/quota` laat zien hoe je account zich daartoe verhoudt.
-`balance_credits` is het bedrag dat je kunt besteden, en
-`can_start_session` houdt rekening met dat bedrag en je gelijktijdigheid.
+Deze pagina behandelt de Media API, LLM API en Realtime. Voor elk gelden eigen
+limieten voor gelijktijdigheid en verzoekfrequentie.
 
-## Modelinferentie
+Op `api.protoface.com` retourneert `GET /v1/billing/plans` de gepubliceerde
+limieten van Realtime-abonnementen. `GET /v1/billing/quota` retourneert je creditsaldo en sessiequota.
+`balance_credits` is je beschikbare saldo; `can_start_session` houdt rekening met dat saldo en je Realtime-limiet voor gelijktijdige sessies.
 
-Bij een generatie wordt `credit_estimate.maximum_reserved_credits` vooraf op je saldo gereserveerd. Een voltooide run wordt voor dat bedrag afgerekend; bij een mislukte run wordt de reservering vrijgegeven.
+## Media API
 
-Als je annuleert voordat de run start, wordt de reservering vrijgegeven. Annuleer je nadat de run is gestart, dan wordt het volledige gereserveerde bedrag in rekening gebracht. Een verzoek dat Protoface direct afwijst, reserveert niets.
+Bij het starten van een generatie wordt `credit_estimate.maximum_reserved_credits` vooraf van je
+saldo gereserveerd. Een voltooide run wordt voor dat bedrag afgerekend; bij een
+mislukte run wordt de reservering vrijgegeven.
+
+Als je annuleert voordat de run start, wordt de reservering vrijgegeven. Annuleren nadat
+de run is gestart, kost het volledige gereserveerde bedrag. Een verzoek dat Protoface
+volledig afwijst, reserveert niets.
 
 ### Gelijktijdigheid
 
-Gelijktijdigheid is het maximale aantal taken dat tegelijkertijd kan draaien. Je actieve bedrag voor Monthly Top Up bepaalt je gelijktijdigheid. Extra taken komen in de wachtrij totdat een draaiende taak is afgerond.
+Gelijktijdigheid is het maximumaantal taken dat tegelijk kan worden uitgevoerd. Je actieve bedrag voor Monthly Top Up bepaalt je limiet.
+Extra taken worden in de wachtrij geplaatst totdat een actieve taak is voltooid.
 
 | Bedrag voor Monthly Top Up | Gelijktijdigheid |
 | --- | --- |
-| Uit, zonder kwalificerende betaling | 1 |
-| Uit, met een kwalificerende betaling | 3 |
+| Uit, zonder in aanmerking komende betaling | 1 |
+| Uit, met in aanmerking komende betaling | 3 |
 | \$100–\$499.99 | 10 |
 | \$500–\$999.99 | 20 |
 | \$1,000–\$1,999.99 | 30 |
 | \$2,000–\$2,999.99 | 40 |
 | \$3,000 | 50 |
 
-Zonder actieve Monthly Top Up geldt als kwalificerende betaling: een niet-terugbetaalde credit-aankoop of betaalde factuur van de afgelopen 30 dagen, of een betaalde factuur voor de huidige factureringsperiode.
+Zonder een actieve Monthly Top Up geldt als in aanmerking komende betaling een niet-terugbetaalde
+aankoop van credits of betaalde factuur uit de afgelopen 30 dagen, of een betaalde factuur
+die betrekking heeft op de huidige factureringsperiode.
 
-Niet-zakelijke gebruikers kunnen maximaal **5,000 verzoeken tegelijk in behandeling hebben** (in de wachtrij en actief samen). Voor Enterprise worden limieten afzonderlijk afgesproken. Het bereiken van de limiet voor verzoeken in behandeling retourneert `429` met
+Gebruikers zonder enterprise-abonnement kunnen maximaal **5,000 verzoeken tegelijk in behandeling hebben**
+(gecombineerd in de wachtrij en actief). Enterprise-limieten worden afzonderlijk overeengekomen.
+Bij het bereiken van de limiet voor verzoeken in behandeling volgt `429` met
 `error.code: "run.concurrency_exceeded"`.
 
-Verzendingen van runs zijn afzonderlijk beperkt tot 60 per minuut per sleutel. Overschrijding retourneert `429` met `error.code: "run.rate_limited"`.
+Het aantal run-verzoeken is afzonderlijk beperkt tot 60 per minuut per sleutel. Bij overschrijding volgt
+`429` met `error.code: "run.rate_limited"`.
 
 Hogere limieten nodig? [Neem contact met ons op](https://protoface.com/enterprise?utm_source=docs&utm_medium=referral&utm_campaign=enterprise&utm_content=reference-quotas).
 
+## LLM API {#llm-inference}
+
+LLM-gebruik wordt afgerekend op basis van invoertokens, tokens voor gecachte invoer en uitvoertokens. De actuele
+tarieven staan in de LLM-modelcatalogus op `https://llm.protoface.com/v1/models`
+en op [Modelprijzen](https://protoface.com/pricing). Redeneertokens tellen als uitvoertokens.
+Het gebruik wordt bijgehouden in fracties van een cent en verrekend met hetzelfde creditsaldo; restbedragen onder een cent worden meegenomen.
+
+Voltooi een opwaardering van credits of betaal een abonnement om toegang tot de LLM API te activeren.
+Verzoeken reserveren voldoende saldo voor de geschatte invoer en de opgegeven uitvoerlimiet.
+Stel `max_tokens` of `max_output_tokens` in om elke beurt te begrenzen.
+Ook onderbroken antwoorden kunnen kosten voor tokens met zich meebrengen.
+
+De accountlimieten voor LLM staan los van de limieten voor media-runs. Alle API-sleutels binnen
+een account delen deze limieten:
+
+| Monthly Top Up | Gelijktijdige verzoeken | Verzoeken/min | Piekverzoeken/s |
+| --- | --- | --- | --- |
+| Minder dan \$500 of uit | 60 | 3,600 | 100 |
+| \$500–\$1,999.99 | 80 | 4,800 | 140 |
+| \$2,000 of meer | 160 | 9,600 | 280 |
+
+Enterprise-limieten worden afzonderlijk overeengekomen. Bij het bereiken van een limiet volgt `429` met
+`org_concurrency_exceeded` of `org_rate_limit_exceeded`.
+
+De waarden `context_length` en `max_output_tokens` van elk model geven de tokenlimieten aan.
+Een verzoek dat deze limieten overschrijdt, wordt afgewezen. Zie
+[LLM-snelstart](/nl/guides/llm-inference) en
+[LLM-foutcodes](/nl/reference/errors#llm-error-codes).
+
 ## Realtime-sessies
 
-Je abonnement bepaalt hoelang elke sessie duurt en — behalve bij Scale — hoeveel sessies je tegelijk kunt uitvoeren. Elke sessierespons bevat de effectieve limieten voor die sessie.
+Je abonnement bepaalt hoelang elke sessie duurt en — behalve bij Scale —
+hoeveel sessies je tegelijk kunt uitvoeren. Elke sessierespons bevat de
+limieten die voor die sessie gelden.
 
 | Abonnement | Gelijktijdige sessies | Maximale sessieduur |
 | --- | --- | --- |
@@ -51,28 +94,40 @@ Je abonnement bepaalt hoelang elke sessie duurt en — behalve bij Scale — hoe
 | Launch | 10 | 20 minuten |
 | Scale | Onbeperkt* | 60 minuten |
 
-*Onbeperkt betekent dat er geen kunstmatige limiet geldt voor gelijktijdige sessies. Technische limieten voor opschaling en het systeem blijven van toepassing; onbeperkt betekent niet dat gelijktijdigheid gegarandeerd is.
+*Onbeperkt betekent dat er geen kunstmatige limiet geldt voor het aantal gelijktijdige sessies. Ramp- en
+technische systeemlimieten zijn nog steeds van toepassing; onbeperkt betekent niet dat een bepaalde
+mate van gelijktijdigheid gegarandeerd is.
 
-Bij abonnementen met een limiet retourneert overschrijding van de gelijktijdigheidslimiet `429` met `error.type: "quota_exceeded"` en `error.code: "concurrent_sessions"`.
+Bij abonnementen met een limiet leidt overschrijding van de gelijktijdigheidslimiet tot `429` met
+`error.type: "quota_exceeded"` en `error.code: "concurrent_sessions"`.
 
-Het starten van sessies wordt bij alle abonnementen aan een opschalingslimiet onderworpen om misbruik te voorkomen (zie de aanmaaklimiet hieronder); dit beïnvloedt alleen de snelheid van opschaling, niet je totale budget voor gelijktijdigheid. Als de productieomgeving regelmatig opschalingslimieten bereikt,
-[neem dan contact met ons op](https://protoface.com/enterprise?utm_source=docs&utm_medium=referral&utm_campaign=enterprise&utm_content=reference-quotas) om hogere opschalingslimieten te bespreken.
+Het starten van sessies is bij alle abonnementen beperkt met een ramp-limiet om misbruik te voorkomen (zie
+hieronder de snelheidslimiet voor aanmaken). Dit beïnvloedt alleen hoe snel de limiet wordt bereikt, niet
+het totale budget voor gelijktijdigheid. Als productiegebruik de ramp-limieten regelmatig bereikt,
+[neem dan contact met ons op](https://protoface.com/enterprise?utm_source=docs&utm_medium=referral&utm_campaign=enterprise&utm_content=reference-quotas) om hogere ramp-limieten te bespreken.
 
 | Limiet | Standaardwaarde |
 | --- | --- |
-| Time-out bij inactiviteit | 30 seconden zonder inkomende audio, instelbaar van 1 tot 600 |
+| Inactiviteitstime-out | 30 seconden zonder binnenkomende audio, instelbaar van 1 tot 600 |
 | Metadatagrootte | 8 KB |
-| Aanmaaklimiet | 4 verzoeken per minuut per organisatie |
-| Idempotentievenster | 24 uur |
+| Snelheidslimiet voor aanmaken | 4 verzoeken per minuut per organisatie |
+| Idempotentieperiode | 24 uur |
 
-Als je `max_duration_seconds` opgeeft, past Protoface de laagste waarde toe van je verzoek en je planlimiet.
+Als je `max_duration_seconds` opgeeft, past Protoface de laagste waarde toe van je
+verzoek en de limiet van je abonnement.
 
-Voor een eerste capaciteitsinschatting deel je het aantal dagelijks actieve gebruikers door 250 om het aantal gelijktijdige sessies te schatten.
+Voor een eerste capaciteitsinschatting deel je het aantal dagelijkse actieve gebruikers door 250 om
+het aantal gelijktijdige sessies te schatten.
 
 ## Realtime-credits
 
-De sessieduur wordt naar boven afgerond op de dichtstbijzijnde minuut, tegen één credit per minuut. Als je saldo op is, retourneert het aanmaken van een sessie `402` met `error.code: "insufficient_credit_balance"`. Gratis maandelijkse credits worden niet meegenomen naar de volgende maand. Aangekochte credits blijven onbeperkt geldig.
+Sessietijd wordt naar boven afgerond op de dichtstbijzijnde minuut, tegen één credit per minuut.
+Als je saldo leeg is, retourneert het aanmaken van een sessie `402` met
+`error.code: "insufficient_credit_balance"`. Ongebruikte maandelijkse gratis credits worden niet
+meegenomen. Aangekochte credits blijven geldig en verlopen niet.
 
 ## Metadatasleutels
 
-`metadata` is JSON die door de klant wordt beheerd, met twee gereserveerde naamruimten. Sessiesleutels die beginnen met `_avatar.` worden beheerd door Protoface en zijn gereserveerd voor gebruik op aanwijzing van support. Modelrunsleutels die beginnen met `protoface_` worden geweigerd.
+`metadata` is JSON dat door de klant wordt beheerd en twee gereserveerde naamruimten bevat. Sessiesleutels
+met `_avatar.` als begin worden beheerd door Protoface en zijn gereserveerd voor gebruik op aanwijzing van support. Sleutels van model-runs die met `protoface_` beginnen,
+worden afgewezen.

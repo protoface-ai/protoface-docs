@@ -1,9 +1,9 @@
 ---
 title: "이미지 생성"
-description: "정지 이미지를 생성하고 다른 모델의 입력으로 재사용합니다."
+description: "스틸 이미지를 생성하고 다른 모델의 입력으로 재사용합니다."
 ---
 
-텍스트-이미지 변환은 이미지 모델에 보내는 단일 요청입니다. 대부분의 이미지 모델은 일반적으로 생성과 편집 등 여러 작업을 제공하므로, 요청에 작업을 지정해야 합니다. `operation`을 생략하면 유효한 작업 이름이 메시지에 포함된 `error.code: "run.operation_required"` 오류가 반환됩니다.
+텍스트-이미지 생성은 이미지 모델에 단일 요청을 보내는 작업입니다. 대부분의 이미지 모델은 보통 생성과 편집 등 여러 작업을 지원하므로, 요청에 사용할 작업을 지정해야 합니다. `operation`을 생략하면 메시지에 유효한 이름이 포함된 `error.code: "run.operation_required"`가 반환됩니다.
 
 아래 예제에서는 작업 이름과 함께 품질 등급 및 해상도를 지정하는 GPT Image 2를 사용합니다.
 
@@ -19,7 +19,7 @@ curl -X POST https://api.protoface.com/v1/run/openai/gpt-image-2 \
   }'
 ```
 
-실행이 완료되면 파일은 `image.url`에 저장됩니다. `outputs`의 `asset_id`는 [이미지 애니메이션 만들기](/ko/guides/image-to-video)에서처럼 다른 실행의 입력으로 바로 사용할 수 있습니다.
+실행이 완료되면 파일은 `image.url`에 저장됩니다. `outputs`의 `asset_id`를 다른 실행에 바로 전달할 수 있습니다. 예를 들면 [이미지 애니메이션 만들기](/ko/guides/image-to-video)를 참고하세요.
 
 ```bash
 curl https://api.protoface.com/v1/runs/run_... \

@@ -1,9 +1,9 @@
 ---
 title: "Tạo video"
-description: "Tạo video bằng Seedance 2.5, bao gồm âm thanh được đồng bộ."
+description: "Tạo video bằng Seedance 2.5, kèm âm thanh được đồng bộ."
 ---
 
-Tạo video từ văn bản bằng một yêu cầu duy nhất. Trong ví dụ bên dưới, Seedance 2.5 tạo video dài tám giây, độ phân giải 720p, có âm thanh được đồng bộ từ lời nhắc văn bản.
+Tạo video từ văn bản chỉ cần một yêu cầu. Trong ví dụ bên dưới, Seedance 2.5 tạo video 720p dài tám giây, kèm âm thanh được đồng bộ, từ lời nhắc văn bản.
 
 ```bash
 curl -X POST https://api.protoface.com/v1/run/bytedance/seedance-2.5 \
@@ -19,7 +19,7 @@ curl -X POST https://api.protoface.com/v1/run/bytedance/seedance-2.5 \
   }'
 ```
 
-Yêu cầu trả về ID lượt chạy ngay lập tức. Đoạn video xuất hiện tại `video.url` khi `status` đạt `completed`.
+Yêu cầu trả về ngay một ID lần chạy. Clip sẽ có tại `video.url` khi `status` đạt `completed`.
 
 ```bash
 curl https://api.protoface.com/v1/runs/run_... \
@@ -38,6 +38,6 @@ curl https://api.protoface.com/v1/runs/run_... \
 }
 ```
 
-Để tạo bản nháp với chi phí thấp hơn, hãy dùng `duration` ngắn hơn hoặc đặt `resolution` thành `480p`. Xem [giá hiện tại của mô hình](https://protoface.com/pricing) để biết giá theo thời lượng và độ phân giải.
+Để tạo bản nháp với chi phí thấp hơn, hãy dùng `duration` ngắn hơn hoặc đặt `resolution` thành `480p`. Xem [mức giá hiện tại của model](https://protoface.com/pricing) để biết giá theo thời lượng và độ phân giải.
 
-Phần nội dung yêu cầu không thể dùng chung giữa các mô hình video. Seedance 2.5 sử dụng `duration` và `resolution`, đồng thời yêu cầu `operation` để chọn `video.generate`. MiniMax H3 sử dụng `duration_seconds` và `quality`; [hướng dẫn bắt đầu nhanh về suy luận](/vi/guides/model-inference) bao gồm đầy đủ trình tự tạo video. Tạo từng phần nội dung yêu cầu dựa trên [lược đồ yêu cầu](/vi/guides/models#request-schemas).
+Nội dung request không thể dùng chung giữa các model video. Seedance 2.5 dùng `duration` và `resolution`, đồng thời yêu cầu `operation` để chọn `video.generate`. MiniMax H3 dùng `duration_seconds` và `quality`; [Hướng dẫn bắt đầu nhanh về Media](/vi/guides/model-inference) có đầy đủ trình tự tạo video. Tạo nội dung cho từng request dựa trên [schema request](/vi/guides/models#request-schemas).

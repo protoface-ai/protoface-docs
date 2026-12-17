@@ -1,9 +1,10 @@
 ---
 title: "生成影片"
-description: "使用 Seedance 2.5 生成影片，並加入同步音訊。"
+description: "使用 Seedance 2.5 生成影片，並同步產生音訊。"
 ---
 
-文字轉影片只需單一請求。在下方範例中，Seedance 2.5 會根據文字提示生成八秒、720p 且附有同步音訊的影片。
+文字轉影片只需一個請求。在以下範例中，Seedance 2.5
+會根據文字提示生成一段八秒、720p 且含同步音訊的影片。
 
 ```bash
 curl -X POST https://api.protoface.com/v1/run/bytedance/seedance-2.5 \
@@ -19,7 +20,7 @@ curl -X POST https://api.protoface.com/v1/run/bytedance/seedance-2.5 \
   }'
 ```
 
-請求會立即傳回執行 ID。當 `status` 變為 `completed` 時，影片會出現在 `video.url`。
+請求會立即回傳執行 ID。當 `status` 達到 `completed` 時，片段會出現在 `video.url`。
 
 ```bash
 curl https://api.protoface.com/v1/runs/run_... \
@@ -38,6 +39,11 @@ curl https://api.protoface.com/v1/runs/run_... \
 }
 ```
 
-若要以較低成本製作草稿，請縮短 `duration`，或將 `resolution` 設為 `480p`。請查看[目前的模型費率](https://protoface.com/pricing)，瞭解不同影片長度與解析度的價格。
+若要以較低成本製作草稿，請使用較短的 `duration`，或將 `resolution` 設為
+`480p`。請查看[目前模型費率](https://protoface.com/pricing)，了解依影片長度和解析度計算的價格。
 
-不同影片模型的請求本文無法通用。Seedance 2.5 使用 `duration` 和 `resolution`，並要求使用 `operation` 選擇 `video.generate`。MiniMax H3 使用 `duration_seconds` 和 `quality`；其[推論快速入門](/zh-tw/guides/model-inference)包含完整的生成流程。請根據各模型的[請求結構描述](/zh-tw/guides/models#request-schemas)建立請求本文。
+不同影片模型的請求主體無法通用。Seedance 2.5 使用
+`duration` 和 `resolution`，並且必須設定 `operation` 以選擇
+`video.generate`。MiniMax H3 使用 `duration_seconds` 和 `quality`；其
+[媒體快速入門](/zh-tw/guides/model-inference)包含完整的生成流程。請根據各模型的
+[請求結構描述](/zh-tw/guides/models#request-schemas)建立請求主體。

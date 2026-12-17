@@ -3,7 +3,7 @@ title: "Video generieren"
 description: "Generieren Sie Videos mit Seedance 2.5, einschließlich synchronisiertem Audio."
 ---
 
-Text-to-Video ist eine einzelne Anfrage. Im folgenden Beispiel generiert Seedance 2.5 aus einer Texteingabe ein acht Sekunden langes 720p-Video mit synchronisiertem Audio.
+Text-zu-Video erfordert nur eine Anfrage. Im folgenden Beispiel generiert Seedance 2.5 aus einer Textanweisung ein acht Sekunden langes Video mit 720p und synchronisiertem Audio.
 
 ```bash
 curl -X POST https://api.protoface.com/v1/run/bytedance/seedance-2.5 \
@@ -19,7 +19,7 @@ curl -X POST https://api.protoface.com/v1/run/bytedance/seedance-2.5 \
   }'
 ```
 
-Die Anfrage gibt sofort eine Run-ID zurück. Der Clip wird unter `video.url` verfügbar, sobald `status` den Wert `completed` erreicht.
+Die Anfrage gibt sofort eine Run-ID zurück. Der Clip ist unter `video.url` verfügbar, sobald `status` den Wert `completed` erreicht.
 
 ```bash
 curl https://api.protoface.com/v1/runs/run_... \
@@ -38,6 +38,6 @@ curl https://api.protoface.com/v1/runs/run_... \
 }
 ```
 
-Verwenden Sie für kostengünstigere Entwürfe einen kürzeren Wert für `duration` oder setzen Sie `resolution` auf `480p`. Die [aktuellen Modellpreise](https://protoface.com/pricing) enthalten die Preise nach Dauer und Auflösung.
+Für kostengünstigere Entwürfe verwenden Sie eine kürzere `duration` oder setzen Sie `resolution` auf `480p`. Die Preise nach Dauer und Auflösung finden Sie unter [aktuelle Modellpreise](https://protoface.com/pricing).
 
-Anfrage-Bodys lassen sich nicht zwischen Videomodellen übertragen. Seedance 2.5 verwendet `duration` und `resolution` und erfordert `operation`, um `video.generate` auszuwählen. MiniMax H3 verwendet `duration_seconds` und `quality`; der [Schnellstart zur Inferenz](/de/guides/model-inference) enthält die vollständige Generierungssequenz. Erstellen Sie jeden Body anhand des jeweiligen [Anfrageschemas](/de/guides/models#request-schemas).
+Anfrage-Bodys lassen sich nicht zwischen Videomodellen übertragen. Seedance 2.5 verwendet `duration` und `resolution` und erfordert `operation`, um `video.generate` auszuwählen. MiniMax H3 verwendet `duration_seconds` und `quality`; der [Media-Schnellstart](/de/guides/model-inference) enthält die vollständige Generierungssequenz. Erstellen Sie jeden Body anhand des jeweiligen [Anfrageschemas](/de/guides/models#request-schemas).

@@ -40,30 +40,30 @@ export const Shot = ({ src, alt, verdict, good }) => {
   );
 };
 
-Avatar được tạo từ một ảnh tĩnh duy nhất: người thật, nhân vật hoạt hình hoặc nhân vật được tạo bằng AI, linh vật hay hình tượng tổng hợp. Việc tạo avatar thành công không phụ thuộc vào mức độ chân thực, mà phụ thuộc vào khả năng phát hiện khuôn mặt có nhận diện được đầy đủ các đặc điểm hay không.
+Avatar được tạo từ một ảnh tĩnh duy nhất: người thật, nhân vật hoạt hình hoặc nhân vật được tạo bằng AI, linh vật hay hình tượng tổng hợp. Yếu tố quyết định việc tạo avatar có thành công hay không không phải là độ chân thực, mà là khả năng phát hiện khuôn mặt có nhận diện được đầy đủ các đặc điểm hay không.
 
 ## Yêu cầu
 
 Tải lên ảnh PNG hoặc JPEG đáp ứng tất cả các yêu cầu sau.
 
-- Chỉ có một khuôn mặt trong khung hình, không có chi tiết nào khác gây xao nhãng.
-- Khuôn mặt hoặc cấu trúc giống khuôn mặt hướng thẳng về phía máy ảnh, nhìn thấy cả hai mắt.
-- Mũi hoặc sống mũi rõ nét; nhìn thấy miệng, cằm, má và trán.
+- Chỉ có một khuôn mặt trong khung hình, không có yếu tố nào khác gây mất tập trung.
+- Khuôn mặt hoặc cấu trúc giống khuôn mặt hướng thẳng về camera, nhìn rõ cả hai mắt.
+- Có mũi hoặc sống mũi rõ nét, đồng thời nhìn thấy miệng, cằm, má và trán.
 - Khuôn mặt đủ lớn để quan sát, có khoảng trống quanh đầu để không bị cắt mất.
-- Ánh sáng phân bố đều trên khuôn mặt.
-- Ảnh rõ ràng, không có giao diện, nhãn dán, chữ hoặc hình mờ đè lên.
+- Ánh sáng trên khuôn mặt đồng đều.
+- Ảnh rõ ràng, không có giao diện người dùng, nhãn dán, chữ hoặc hình mờ đè lên.
 
-Chủ thể cách điệu, linh vật và hình tượng tổng hợp cũng cần đáp ứng các yêu cầu tương tự: hai mắt, vùng mũi, miệng, cằm hoặc quai hàm, và đầu nằm gần giữa khung hình.
+Đối tượng cách điệu, linh vật và tổng hợp cũng cần đáp ứng các yêu cầu tương tự: hai mắt, vùng mũi, miệng, cằm hoặc hàm, và đầu nằm gần giữa khung hình.
 
-## Ảnh phù hợp
+## Ảnh đạt yêu cầu
 
 <Columns cols={2}>
-  <Frame caption="Khuôn mặt rõ nét, ở giữa ảnh">
+  <Frame caption="Khuôn mặt rõ nét, ở giữa khung hình">
     <Shot
       good={true}
       verdict="Tốt"
       src="/images/avatar-source-guide/good.webp"
-      alt="Ảnh chân dung người thật, nhìn thẳng về phía trước, ở giữa ảnh và có ánh sáng đều"
+      alt="Ảnh chân dung người thật, nhìn thẳng, ở giữa khung hình và có ánh sáng đồng đều"
     />
   </Frame>
 
@@ -72,7 +72,7 @@ Chủ thể cách điệu, linh vật và hình tượng tổng hợp cũng cầ
       good={true}
       verdict="Tốt"
       src="/images/avatar-source-guide/good-animated.png"
-      alt="Nhân vật hoạt hình ở giữa ảnh, nhìn thẳng về phía trước, nhìn rõ mắt, mũi, miệng, cằm và trán"
+      alt="Nhân vật hoạt hình ở giữa khung hình, nhìn thẳng, thấy rõ mắt, mũi, miệng, cằm và trán"
     />
   </Frame>
 
@@ -81,7 +81,7 @@ Chủ thể cách điệu, linh vật và hình tượng tổng hợp cũng cầ
       good={true}
       verdict="Tốt"
       src="/images/avatar-source-guide/good-animal.png"
-      alt="Linh vật ở giữa ảnh, nhìn thẳng về phía trước, có cấu trúc giống khuôn mặt rõ ràng"
+      alt="Linh vật ở giữa khung hình, nhìn thẳng, có cấu trúc khuôn mặt rõ ràng"
     />
   </Frame>
 
@@ -90,14 +90,14 @@ Chủ thể cách điệu, linh vật và hình tượng tổng hợp cũng cầ
       good={true}
       verdict="Tốt"
       src="/images/avatar-source-guide/good-synthetic.png"
-      alt="Nhân vật tổng hợp ở giữa ảnh, nhìn thẳng về phía trước, có mắt, mũi, miệng, cằm và trán rõ nét"
+      alt="Nhân vật tổng hợp ở giữa khung hình, nhìn thẳng, có mắt, mũi, miệng, cằm và trán rõ nét"
     />
   </Frame>
 </Columns>
 
-## Ảnh không phù hợp
+## Ảnh không đạt yêu cầu
 
-Mỗi trường hợp dưới đây che khuất khuôn mặt theo một cách khác nhau; chỉ cần gặp một trường hợp là đủ khiến quá trình tạo avatar thất bại.
+Mỗi ảnh dưới đây che khuất khuôn mặt theo một cách khác nhau; chỉ cần gặp một lỗi trong số đó là đủ khiến quá trình tạo avatar thất bại.
 
 <Columns cols={2}>
   <Frame caption="Khuôn mặt bị cắt hoặc che khuất">
@@ -118,12 +118,12 @@ Mỗi trường hợp dưới đây che khuất khuôn mặt theo một cách kh
     />
   </Frame>
 
-  <Frame caption="Khuôn mặt chìm trong bóng tối">
+  <Frame caption="Khuôn mặt trong bóng tối">
     <Shot
       good={false}
       verdict="Tránh"
       src="/images/avatar-source-guide/bad-harsh-lighting.jpg"
-      alt="Ảnh chân dung bị ngược sáng mạnh, khuôn mặt có bóng tối sâu"
+      alt="Ảnh chân dung bị ngược sáng mạnh, tạo bóng tối sâu trên khuôn mặt"
     />
   </Frame>
 
@@ -132,11 +132,11 @@ Mỗi trường hợp dưới đây che khuất khuôn mặt theo một cách kh
       good={false}
       verdict="Tránh"
       src="/images/avatar-source-guide/bad-animal-full-body.png"
-      alt="Ảnh toàn thân động vật nhìn nghiêng, không có khuôn mặt rõ ràng hướng thẳng về phía trước"
+      alt="Ảnh toàn thân con vật nhìn nghiêng, không có khuôn mặt rõ ràng hướng về phía trước"
     />
   </Frame>
 
-  <Frame caption="Thiếu các đặc điểm khuôn mặt thông thường">
+  <Frame caption="Không có các đặc điểm khuôn mặt thông thường">
     <Shot
       good={false}
       verdict="Tránh"
@@ -145,40 +145,40 @@ Mỗi trường hợp dưới đây che khuất khuôn mặt theo một cách kh
     />
   </Frame>
 
-  <Frame caption="Có nhiều khuôn mặt không rõ nét">
+  <Frame caption="Nhiều khuôn mặt không rõ ràng">
     <Shot
       good={false}
       verdict="Tránh"
       src="/images/avatar-source-guide/bad-animated-multiple.png"
-      alt="Ảnh hoạt hình có nhiều khuôn mặt, một số bị cắt và các đặc điểm trên khuôn mặt bị che khuất"
+      alt="Ảnh hoạt hình có nhiều khuôn mặt, khuôn mặt bị cắt và các đặc điểm trên mặt bị che khuất"
     />
   </Frame>
 </Columns>
 
-## Theo loại chủ thể
+## Theo loại đối tượng
 
-Mỗi loại chủ thể đáp ứng các yêu cầu đó theo cách khác nhau.
+Mỗi loại đối tượng đáp ứng các yêu cầu này theo cách khác nhau.
 
 ### Người thật
 
-Dùng ảnh chân dung từ đầu đến vai, người ở giữa ảnh và nhìn thẳng về phía trước. Cần nhìn rõ mắt, mũi, miệng, cằm và trán. Biểu cảm trung tính hoặc hơi mỉm cười thường phù hợp nhất. Tránh kính râm, khẩu trang, tay che mặt, tóc dày che mắt, ngược sáng mạnh, nhòe do chuyển động và ảnh cắt quá sát.
+Dùng ảnh chân dung từ đầu đến vai, người ở giữa khung hình và nhìn thẳng. Cần nhìn rõ mắt, mũi, miệng, cằm và trán; biểu cảm trung tính hoặc hơi mỉm cười là phù hợp nhất. Tránh kính râm, khẩu trang, tay che mặt, tóc phủ nhiều lên mắt, ngược sáng mạnh, nhòe do chuyển động và ảnh cắt quá sát.
 
 ### Nhân vật hoạt hình hoặc được tạo bằng AI
 
-Nhân vật hoạt hình và nhân vật do AI tạo ra thường phù hợp nếu được bố cục như ảnh chân dung. Chỉ dùng một nhân vật, ở giữa ảnh và nhìn thẳng về phía trước; các đặc điểm mắt, mũi, miệng, cằm, trán phải rõ, đầu có hình dáng cân đối. Tránh cảnh hành động, ảnh chụp đám đông, khuôn mặt chỉ xuất hiện một phần, góc máy kịch tính và đạo cụ che mặt.
+Nhân vật hoạt hình và nhân vật do AI tạo phù hợp khi được bố cục như ảnh chân dung. Dùng một nhân vật duy nhất, hướng thẳng về trước và ở giữa khung hình, với mắt, mũi, miệng, cằm, trán rõ ràng và hình dáng đầu cân xứng. Tránh cảnh hành động, ảnh chụp đám đông, khuôn mặt chỉ hiện một phần, góc máy kịch tính và đạo cụ che mặt.
 
 ### Nhân vật động vật hoặc linh vật
 
-Avatar động vật và linh vật phù hợp nhất khi được thể hiện như chân dung linh vật có nét giống người, thay vì ảnh thú cưng thông thường. Dùng nhân vật nhìn thẳng về phía trước, có mắt lớn dễ thấy, mõm hoặc mũi ở giữa, miệng rõ, má, cằm hoặc đường nét quai hàm, cùng khung hình từ đầu đến vai. Tránh ảnh động vật toàn thân, góc nhìn nghiêng, khuôn mặt quá nhỏ, phông nền ngoài trời rối mắt và ảnh thú cưng ngậm đồ chơi.
+Avatar động vật và linh vật phù hợp nhất khi có hình dáng như chân dung linh vật mang nét người, thay vì ảnh thú cưng thông thường. Dùng nhân vật nhìn thẳng, có mắt lớn dễ thấy, mõm hoặc mũi ở giữa, miệng rõ, má, cằm hoặc đường hàm, cùng khung hình từ đầu đến vai. Tránh ảnh động vật toàn thân, ảnh chụp nghiêng, khuôn mặt quá nhỏ, phông nền ngoài trời rối mắt và ảnh thú cưng ngậm đồ chơi.
 
 ### Nhân vật tổng hợp
 
-Nhân vật tổng hợp phù hợp nhất khi có bố cục khuôn mặt giống người hoặc linh vật. Dùng nhân vật có hai mắt nhìn thấy rõ, sống mũi hoặc hình dạng giống mũi, miệng, cằm, trán và đầu cân đối. Tránh khuôn mặt chỉ có trên màn hình, kính che mặt đen, mũ bảo hiểm không để lộ cấu trúc khuôn mặt, mặt nạ phản chiếu và đầu trừu tượng.
+Nhân vật tổng hợp phù hợp nhất khi có bố cục khuôn mặt giống người hoặc linh vật. Dùng nhân vật có hai mắt nhìn rõ, sống mũi hoặc hình dáng giống mũi, miệng, cằm, trán và đầu cân xứng. Tránh khuôn mặt chỉ có màn hình, kính che mặt màu đen, mũ bảo hiểm không để lộ cấu trúc khuôn mặt, mặt nạ phản chiếu và đầu trừu tượng.
 
 ## Nếu tạo avatar thất bại
 
-Avatar có `status: "failed"` sẽ ghi lý do trong `failure_reason`. Nếu không phát hiện được khuôn mặt, cách khắc phục thường là dùng ảnh nguồn rõ hơn, nhìn thẳng về phía trước và có cấu trúc khuôn mặt nổi bật hơn, chứ không phải đổi chủ thể.
+Avatar có `status: "failed"` sẽ có lý do trong `failure_reason`. Nếu không phát hiện được khuôn mặt, cách khắc phục thường là dùng ảnh nguồn rõ hơn, nhìn thẳng và có cấu trúc khuôn mặt nổi bật hơn, chứ không phải đổi sang đối tượng khác.
 
-Với nhân vật cách điệu, linh vật và nhân vật tổng hợp, hãy làm cho mỗi lần thử giống ảnh chân dung hơn: nhìn rõ mắt, vùng mũi, miệng, cằm và trán; không có chi tiết nào che khuất hoặc gây xao nhãng khỏi khuôn mặt.
+Với nhân vật cách điệu, linh vật và nhân vật tổng hợp, hãy điều chỉnh mỗi lần thử để ảnh giống chân dung hơn: nhìn rõ mắt, vùng mũi, miệng, cằm và trán, không có gì che khuất hoặc gây mất tập trung khỏi khuôn mặt.
 
-Khi ảnh đáp ứng yêu cầu, hãy tải ảnh lên bằng cách làm theo hướng dẫn [Tạo avatar](/vi/guides/avatars#create-an-avatar).
+Khi ảnh đáp ứng yêu cầu, hãy tải ảnh lên theo hướng dẫn [Tạo avatar](/vi/guides/avatars#create-an-avatar).

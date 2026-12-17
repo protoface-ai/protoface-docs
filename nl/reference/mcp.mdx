@@ -1,27 +1,30 @@
 ---
 title: "MCP-server"
-description: "Genereer media vanuit Codex, Claude Code of Cursor met gehoste externe MCP of lokale stdio."
+description: "Genereer media vanuit Codex, Claude Code of Cursor met gehoste remote MCP of lokale stdio."
 ---
 
-Protoface biedt een MCP-server voor de media-generation-API op twee manieren:
+Protoface biedt een MCP-server voor de media-generatie-API op twee manieren:
 
-- **Gehoste externe MCP (`https://api.protoface.com/mcp`)** — Streamable HTTP,
-  zonder lokale installatie. Alleen-lezen tools voor ontdekking en prijzen werken zonder API-
-  sleutel; geef `Authorization: Bearer sk_live_…` mee voor generatieruns en accounttools.
-- **Lokale stdio-MCP (`uvx protoface-mcp@latest`)** — draait op je computer
-  (Python 3.10+) en voegt de tools `upload_asset` en `download_asset` toe voor lokale bestanden.
+- **Gehoste remote MCP (`https://api.protoface.com/mcp`)** — Streamable HTTP,
+  zonder lokale installatie. Alleen-lezen ontdekkingstools en prijstools werken zonder API-
+  sleutel; geef `Authorization: Bearer sk_live_…` mee voor generatieruns en account-
+  tools.
+- **Lokale stdio MCP (`uvx protoface-mcp@latest`)** — draait op je computer
+  (Python 3.10+) en voegt tools toe voor lokale bestanden: `upload_asset` en `download_asset`.
 
-Beide bieden toegang tot modellen, runs, prijzen en accountquota. Realtime-sessies en
-avatars zijn afzonderlijke API's en zijn niet inbegrepen.
+Beide bieden toegang tot mediamodellen, runs, prijzen en accountquota. Als je een codeeragent
+op een Protoface-taalmodel wilt uitvoeren, verbind je die met de LLM API via
+[LLM Quickstart](/nl/guides/llm-inference#connect-a-coding-agent).
+Realtime-sessies en avatars gebruiken hun eigen API's.
 
-## Gehoste externe MCP (geen lokale installatie)
+## Gehoste remote MCP (geen lokale installatie)
 
 Gebruik het gehoste Streamable-HTTP-eindpunt op `https://api.protoface.com/mcp`
-(discoverykaart op `https://api.protoface.com/.well-known/mcp/server-card.json`).
+(ontdekkingskaart op `https://api.protoface.com/.well-known/mcp/server-card.json`).
 Alleen-lezen tools (`list_models`, `get_model`, `get_pricing`,
 `list_billing_plans`, `get_status`) werken zonder API-sleutel.
 
-Als je runs wilt indienen of accountquota en -gebruik wilt bekijken, haal je een sleutel op via het
+Voor het indienen van runs of het uitlezen van accountquota en gebruik haal je een sleutel op via het
 [dashboard](https://app.protoface.com) en exporteer je het volledige geheim dat bij het aanmaken wordt getoond (niet de korte identificatie in de sleutellijst):
 
 ```bash
@@ -59,7 +62,7 @@ codex mcp add protoface --url https://api.protoface.com/mcp \
 Laat de optie `--header` / `--bearer-token-env-var` / `headers` weg als je alleen
 zonder authenticatie modellen en prijzen wilt ontdekken.
 
-## Lokale stdio-MCP (`uvx protoface-mcp@latest`)
+## Lokale stdio MCP (`uvx protoface-mcp@latest`)
 
 Gebruik de lokale stdio-server als je agent lokale bestanden moet uploaden
 (`upload_asset`) of gegenereerde media rechtstreeks op schijf moet opslaan (`download_asset`).
@@ -103,9 +106,9 @@ claude mcp add --scope user --env PROTOFACE_API_KEY="$PROTOFACE_API_KEY" protofa
 
 </CodeGroup>
 
-`@latest` controleert bij elke start van de MCP-server of er een nieuwere versie is gepubliceerd.
-Als de server al is ingesteld, wijzig je het opdrachtargument van
-`protoface-mcp` in `protoface-mcp@latest` en start je de MCP-verbinding opnieuw.
+`@latest` controleert bij elke start van de MCP-server op de nieuwste gepubliceerde versie.
+Wijzig in een bestaande configuratie het opdrachtargument van
+`protoface-mcp` in `protoface-mcp@latest` en start de MCP-verbinding opnieuw.
 
 Start de agent opnieuw en vraag vervolgens:
 
@@ -116,8 +119,8 @@ List the Protoface models and my credit balance.
 ## De skill toevoegen
 
 De server biedt tools. De bijbehorende skill (`protoface-media`) vertelt de
-agent in welke exacte volgorde de tools moeten worden aangeroepen in Codex, Claude Code, Cursor en
-andere clients die Agent Skills ondersteunen.
+agent in welke exacte volgorde die ze moet aanroepen, voor Codex, Claude Code, Cursor en
+andere Agent Skills-clients.
 
 Installeer de skill met één opdracht vanuit [`protoface-ai/agent-skills`](https://github.com/protoface-ai/agent-skills):
 
@@ -125,7 +128,7 @@ Installeer de skill met één opdracht vanuit [`protoface-ai/agent-skills`](http
 npx skills add protoface-ai/agent-skills
 ```
 
-Je kunt `SKILL.md` ook handmatig opslaan op het pad voor jouw client:
+Of sla `SKILL.md` handmatig op op het pad voor je client:
 
 | Client | Pad |
 | --- | --- |
@@ -221,24 +224,24 @@ How many credits do I have left, and what did I spend this month?
 | Assets | `upload_asset`, `list_assets`, `get_asset`, `download_asset`, `delete_asset` | Vereist | Alleen lokale stdio |
 | Account | `list_billing_plans`, `get_status` (optionele auth); `get_quota_limits`, `get_usage_summary` (vereist) | Gemengd | Gehost en lokaal |
 
-Elke tool komt overeen met één eindpunt in de [API Reference](/api-reference/index).
-`submit_run` reserveert de geschatte credits zodra de run wordt geaccepteerd. Als een annulering
-pas wordt verwerkt nadat de run is gestart, worden de al verrichte werkzaamheden niet terugbetaald.
+Elke tool correspondeert met één eindpunt in de [API Reference](/api-reference/index).
+`submit_run` reserveert de geschatte credits zodra de run wordt geaccepteerd. Een annulering
+die pas aankomt nadat de run is gestart, leidt niet tot terugbetaling van het uitgevoerde werk.
 Uploads zijn beperkt tot 100 MB per bestand.
 
 ## Problemen oplossen
 
-| Symptoom | Oplossing |
+| Probleem | Oplossing |
 | --- | --- |
-| `PROTOFACE_API_KEY is not set` | Exporteer de sleutel in de shell waarmee je de agent start en start de agent opnieuw. Alleen-lezen ontdekkingstools werken nog steeds zonder sleutel. |
-| `[missing_authorization]` | De client heeft geen parseerbare `Authorization: Bearer sk_live_…`-header verstuurd. Controleer bij gehoste MCP de ingestelde header; exporteer bij lokale stdio de volledige sleutel in de shell waarmee je de agent start (en werk eventuele opgeslagen `--env`-registratie bij) en start de agent opnieuw. Zie [Authenticatie](/nl/guides/authentication#troubleshoot-authentication). |
-| `[api_key.unknown]` | De token is door de headerparser geaccepteerd, maar komt niet overeen met een sleutel. Controleer het opgeslagen volledige geheim en de sleutelwaarde in de MCP-configuratie. |
-| `[api_key.revoked]` | De sleutel is ingetrokken. Stel een actieve sleutel in via het [dashboard](https://app.protoface.com) en start de agent opnieuw. |
-| `[api_key.expired]` | Stel een niet-verlopen sleutel in en start de agent opnieuw. |
-| `[api_key.environment]` | Gebruik een dashboardsleutel met `https://api.protoface.com`. Controleer eventuele `PROTOFACE_BASE_URL`-overschrijving. |
-| `[org.suspended]` | Het account is geschorst. |
-| `[api_key.scope_required]` | De sleutel heeft `runs:read` en `runs:write` nodig. Zie [Authenticatie](/nl/guides/authentication). |
-| `[model.not_found]` | Roep `list_models` aan; ID's moeten exact overeenkomen en de catalogus verandert. |
+| `PROTOFACE_API_KEY is not set` | Exporteer de sleutel in de shell waarmee je de agent start en start de agent opnieuw. Alleen-lezen ontdekkingstools blijven zonder sleutel werken. |
+| `[missing_authorization]` | De client heeft geen parseerbare `Authorization: Bearer sk_live_…`-header verzonden. Controleer bij gehoste MCP de geconfigureerde header; exporteer bij lokale stdio de volledige sleutel in de shell waarmee je de agent start (en werk eventuele opgeslagen `--env`-registratie bij) en start de agent opnieuw. Zie [Authentication](/nl/guides/authentication#troubleshoot-authentication). |
+| `[api_key.unknown]` | De token is door de headerparser gekomen, maar komt niet overeen met een sleutel. Controleer het opgeslagen volledige geheim en de sleutelwaarde in de MCP-configuratie. |
+| `[api_key.revoked]` | De sleutel is ingetrokken. Configureer een actieve sleutel via het [dashboard](https://app.protoface.com) en start de agent opnieuw. |
+| `[api_key.expired]` | Configureer een sleutel die niet is verlopen en start de agent opnieuw. |
+| `[api_key.environment]` | Gebruik een dashboardsleutel met `https://api.protoface.com`. Controleer eventuele `PROTOFACE_BASE_URL`-overschrijvingen. |
+| `[org.suspended]` | Het account is opgeschort. |
+| `[api_key.scope_required]` | De sleutel heeft `runs:read` en `runs:write` nodig. Zie [Authentication](/nl/guides/authentication). |
+| `[model.not_found]` | Roep `list_models` aan; ID's zijn exact en de catalogus verandert. |
 | `[connection_error]` | Netwerkprobleem tussen je computer en de API. Controleer de [status](https://status.protoface.com). |
-| Run blijft `queued` | `queue_position` telt het aantal runs dat ervoor staat. Blijf de status opvragen; dien de run niet opnieuw in. |
-| Andere `[code]` | Raadpleeg [Authenticatiecodes](/nl/reference/errors#authentication-codes) voor authenticatiefouten en [Fouten](/nl/reference/errors) voor andere gedocumenteerde codes. |
+| Run blijft `queued` | `queue_position` telt het aantal runs dat ervoor staat. Blijf pollen; dien de run niet opnieuw in. |
+| Andere `[code]` | Zie [Authentication codes](/nl/reference/errors#authentication-codes) voor authenticatiefouten en [Errors](/nl/reference/errors) voor andere gedocumenteerde codes. |

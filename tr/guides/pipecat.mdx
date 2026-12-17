@@ -3,11 +3,11 @@ title: "Pipecat"
 description: "Pipecat işlem hattınıza canlı bir avatar ekleyin."
 ---
 
-Sesli aracınız Pipecat üzerinde çalışıyorsa `pipecat-protoface`, video hizmeti olarak bir Protoface avatarı ekler. Barındırılan bir oturum başlatır, işlem hattından asistan konuşmasını alır ve çıkış aktarımınıza senkronize ses ve video kareleri gönderir.
+Ses aracınız Pipecat üzerinde çalışıyorsa `pipecat-protoface`, video hizmeti olarak bir Protoface avatarı ekler. Barındırılan bir oturum başlatır, işlem hattındaki asistan konuşmasını alır ve çıktı aktarımınıza eşzamanlı ses ve video kareleri gönderir.
 
-Protoface, resmi Pipecat topluluk eklentisini sürdürür; Pipecat ise hizmeti [docs.pipecat.ai](https://docs.pipecat.ai/api-reference/server/services/video/protoface) adresinde belgelendirir.
+Protoface, resmi Pipecat topluluk eklentisini sürdürür. Pipecat, hizmeti [docs.pipecat.ai](https://docs.pipecat.ai/api-reference/server/services/video/protoface) adresinde belgelendirir.
 
-Pipecat kullanmıyorsanız Protoface çok daha fazla platform ve SDK ile çalışır. [Diğer entegrasyonlara](/tr/guides/more-integrations) bakın.
+Pipecat kullanmıyorsanız Protoface çok daha fazla platform ve SDK ile çalışır. [Diğer entegrasyonlara](/tr/guides/more-integrations) göz atın.
 
 ## Yükleme
 
@@ -15,7 +15,7 @@ Pipecat kullanmıyorsanız Protoface çok daha fazla platform ve SDK ile çalı�
 uv add pipecat-protoface
 ```
 
-Aktarımınız, STT, LLM, TTS veya gerçek zamanlı modeliniz için gereken Pipecat eklerini ayrıca yükleyin.
+Aktarımınız, STT, LLM, TTS veya gerçek zamanlı modeliniz için Pipecat ek paketlerini ayrıca yükleyin.
 
 ## Temel kullanım
 
@@ -32,7 +32,7 @@ protoface = ProtofaceVideoService(
 )
 ```
 
-Ardından TTS'den sonra ve `transport.output()` öncesine yerleştirin:
+Ardından TTS'den sonra ve `transport.output()` öncesinde kullanın:
 
 ```python
 pipeline = Pipeline([
@@ -47,11 +47,11 @@ pipeline = Pipeline([
 ])
 ```
 
-`protoface`, senkronize avatar ses ve video karelerini sonraki bileşenlere gönderir.
+`protoface`, eşzamanlı avatar ses ve video karelerini sonraki aşamalara gönderir.
 
 ## Gerçek zamanlı konuşmadan konuşmaya
 
-`protoface` öğesini gerçek zamanlı modelden sonra ve çıkış aktarımından önce yerleştirin:
+`protoface`'ı gerçek zamanlı modelden sonra ve çıktı aktarımından önce kullanın:
 
 ```python
 pipeline = Pipeline([
@@ -66,26 +66,26 @@ pipeline = Pipeline([
 
 ## Yapılandırma
 
-Her iki değişkeni de Pipecat çalışanının ortamında ayarlayın.
+Her iki değişkeni de Pipecat çalışan ortamında ayarlayın.
 
 - `PROTOFACE_API_KEY`: Protoface çağrılarının kimliğini doğrular.
-- `PROTOFACE_AVATAR_ID`: Oluşturulacak avatar. `av_stock_001` ile başlayın veya `/v1/avatars` adresinden bir kimlik kullanın.
+- `PROTOFACE_AVATAR_ID`: Oluşturulacak avatar. `av_stock_001` ile başlayın veya `/v1/avatars` üzerinden bir kimlik kullanın.
 
 ## ProtofaceVideoService seçenekleri
 
 | Seçenek | Amaç |
 | --- | --- |
 | `api_key` | Protoface API anahtarı. |
-| `avatar_id` | Oluşturulacak avatar. Kontrol panelinden veya `/v1/avatars` adresinden bir kimlik kullanın. |
-| `api_url` | Protoface API temel URL'si. Varsayılanı `https://api.protoface.com` değeridir. |
-| `max_duration_seconds` | Protoface oturumu için isteğe bağlı üst sınır. |
-| `metadata` | Protoface oturumuna eklenen, müşteriye ait JSON. |
+| `avatar_id` | Oluşturulacak avatar. Kontrol panelinden veya `/v1/avatars` üzerinden bir kimlik kullanın. |
+| `api_url` | Protoface API temel URL'si. Varsayılan değer `https://api.protoface.com`. |
+| `max_duration_seconds` | Protoface oturumu için isteğe bağlı üst süre sınırı. |
+| `metadata` | Protoface oturumuna eklenen, müşteri tarafından yönetilen JSON. |
 | `settings` | Gelişmiş arabelleğe alma ve istemci hazır olma ayarları. |
 
 ## Yaşam döngüsü
 
-`ProtofaceVideoService`, işlem hattı başlarken bir oturum açar. Oturum `queued`, `starting` ve `running` aşamalarından geçer. Avatar etkinleşmeden önce üretilen konuşma arabelleğe alınır, ardından akış olarak gönderilir. İşlem hattının durdurulması oturumu sonlandırır. Ücretlendirme dakika bazında yukarı yuvarlanır; sınırlar hakkında bilgi için [Krediler ve limitler](/tr/reference/quotas) sayfasına bakın.
+`ProtofaceVideoService`, işlem hattı başlarken bir oturum açar. Oturum `queued`, `starting` ve `running` aşamalarından geçer. Avatar hazır olmadan üretilen konuşmalar arabelleğe alınır ve ardından akış olarak gönderilir. İşlem hattı durdurulduğunda oturum sona erer. Ücretlendirme dakika başına yukarı yuvarlanır; sınırlar için [Krediler ve limitler](/tr/reference/quotas) sayfasına bakın.
 
 ## Uyumluluk
 
-Pipecat v1.4.0+ ve Python 3.11+ ile test edilmiştir. [Eklenti kaynak kodu](https://github.com/protoface-ai/protoface-plugin-pipecat) güncel örnekleri ve uyumluluk notlarını içerir.
+Pipecat v1.4.0+ ve Python 3.11+ ile test edilmiştir. Güncel örnekler ve uyumluluk notları için [eklenti kaynak koduna](https://github.com/protoface-ai/protoface-plugin-pipecat) bakın.

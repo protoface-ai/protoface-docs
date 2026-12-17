@@ -1,34 +1,42 @@
 ---
 title: "Conformidade"
-description: "Controles empresariais para retenção e exclusão de dados."
+description: "Retenção de dados de LLM, controles empresariais de exclusão de mídia e privacidade de áudio em tempo real."
 ---
 
-<Info>
-  Tudo nesta página se aplica somente a contas empresariais.
-</Info>
+## API de mídia
 
-## Retenção de dados personalizada
+Os controles de retenção e exclusão de mídia estão disponíveis para contas empresariais.
 
-No painel, abra **Configurações → Enterprise** e defina o **Período de retenção de dados
+### Retenção de dados personalizada
+
+No painel, abra **Settings → Enterprise** e defina **Período de retenção de dados
 (dias)**. Isso controla por quantos dias os dados de chamadas de modelos são
-retidos para novas execuções da API. Limpe o campo para desativar a exclusão automática.
+retidos para novas execuções de mídia. Limpe o campo para desativar a exclusão automática.
 
-### Realtime
-
-Esses controles de retenção de chamadas de modelos não se aplicam à API Realtime.
-
-## Retenção zero de dados
+### Exclusão do conteúdo de execuções
 
 A [API de exclusão](/api-reference/runs/delete-a-runs-content)
-permite excluir os prompts, o conteúdo da solicitação e os recursos gerados de uma execução.
+permite excluir os prompts, o conteúdo das solicitações e os recursos gerados de uma execução.
 Recupere as saídas necessárias e solicite a exclusão assim que a geração
-for concluída para minimizar a retenção do conteúdo das chamadas de modelos. Confira o
+for concluída, para minimizar a retenção do conteúdo das chamadas de modelos. Verifique o
 comprovante de exclusão para confirmar a conclusão. Recursos de entrada armazenados
 ou compartilhados separadamente podem exigir exclusão própria.
 
-Os registros de cobrança e de auditoria de exclusão permanecem após a exclusão do conteúdo da execução.
+Os registros de faturamento e auditoria de exclusões permanecem após a exclusão do conteúdo da execução.
 
-### Realtime
+## API de LLM
 
-As conversas integradas à nossa API Realtime não retêm áudio dos clientes
+Os prompts e as respostas de LLM não são retidos. Isso se aplica a todas as contas
+e a Chat Completions, Responses e Messages. Mantenha o histórico da conversa no seu cliente. As respostas são sem estado; envie a entrada completa em
+cada turno e use `store: false`.
+
+Contagens de tokens, custos, IDs de solicitação e tempos são retidos para faturamento e
+relatórios de uso. O [Guia rápido de LLM](/pt/guides/llm-inference) aborda as solicitações,
+e [Uso](/pt/guides/usage#llm-usage) descreve os metadados registrados.
+
+## Realtime
+
+Os controles de retenção de chamadas de modelos de mídia não se aplicam à API Realtime.
+
+As conversas integradas à nossa API Realtime não retêm o áudio dos clientes
 nem usam o áudio dos clientes para treinamento.

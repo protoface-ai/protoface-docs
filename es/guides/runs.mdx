@@ -3,13 +3,13 @@ title: "Ejecuciones"
 description: "Envía, consulta, recupera y cancela una generación."
 ---
 
-Una ejecución es una solicitud de inferencia a un modelo. Al enviarla, se reservan créditos de tu saldo y se devuelve inmediatamente un ID de ejecución. Cuando termina, ese ID permite acceder al archivo generado.
+Una ejecución es una solicitud de inferencia de un modelo. Al enviarla, se reservan créditos de tu saldo y se devuelve un ID de ejecución de inmediato. Cuando termina, ese ID permite acceder al archivo generado.
 
 ## Ciclo de vida
 
 | Estado | Significado |
 | --- | --- |
-| `queued` | Aceptada; a la espera de iniciarse |
+| `queued` | Aceptada; espera para comenzar |
 | `running` | Generación en curso |
 | `completed` | El resultado está listo |
 | `failed` | La generación falló y se liberó la reserva |
@@ -32,7 +32,7 @@ curl -X POST https://api.protoface.com/v1/run/minimax/minimax-h3 \
   }'
 ```
 
-La respuesta `202` incluye el ID de ejecución, las URL para consultarla y recuperar el resultado, y una estimación de créditos.
+La respuesta `202` incluye el ID de ejecución, las URL para consultar el estado y recuperar el resultado, y una estimación de créditos.
 
 ```json
 {
@@ -64,19 +64,19 @@ La respuesta `202` incluye el ID de ejecución, las URL para consultarla y recup
 }
 ```
 
-`maximum_reserved_credits` es el importe retenido de tu saldo, y `lines` lo desglosa por medidor. `queue_position` pasa a ser `null` cuando comienza la ejecución. [Créditos y límites](/es/reference/quotas) explica cómo se liquidan los cargos.
+`maximum_reserved_credits` es el importe retenido de tu saldo, y `lines` lo desglosa por medidor. `queue_position` pasa a ser `null` cuando comienza la ejecución. [Créditos y límites](/es/reference/quotas) explica la liquidación.
 
-`metadata` admite cualquier JSON y `external_id` admite una cadena; ambos sirven para vincular una ejecución con un registro de tu propia base de datos. Las claves que empiezan por `protoface_` están reservadas y devuelven `error.code: "run.metadata_reserved"`.
+`metadata` acepta cualquier JSON y `external_id` acepta una cadena; ambos permiten vincular una ejecución con un registro de tu propia base de datos. Las claves que comienzan por `protoface_` están reservadas y devuelven `error.code: "run.metadata_reserved"`.
 
 ### Operación
 
-Los modelos con una sola operación la usan de forma predeterminada. Si un modelo tiene varias operaciones, la solicitud debe incluir `operation`; si se omite, se devuelve `error.code: "run.operation_required"`. Si se indica una operación que el modelo no ofrece, se devuelve `error.code: "run.operation_unsupported"`.
+Los modelos con una sola operación la usan de forma predeterminada. Si un modelo tiene varias operaciones, la solicitud debe incluir `operation`; si se omite, se devuelve `error.code: "run.operation_required"`. Si se indica una operación que el modelo no admite, se devuelve `error.code: "run.operation_unsupported"`.
 
 ## Idempotencia {#idempotency}
 
-Usa `Idempotency-Key` cuando una solicitud pueda repetirse. Si reutilizas la clave con el mismo cuerpo, se devuelve la ejecución original. Si la reutilizas con un cuerpo distinto, se devuelve `409` y `error.type: "conflict"`.
+Usa un `Idempotency-Key` cuando una solicitud pueda repetirse. Si reutilizas la clave con el mismo cuerpo, se devuelve la ejecución original. Si la reutilizas con un cuerpo distinto, se devuelve `409` y `error.type: "conflict"`.
 
-La clave puede ser cualquier cadena única de hasta 255 caracteres y Protoface la conserva durante 24 horas.
+La clave puede ser cualquier cadena única de hasta 255 caracteres, y Protoface la recuerda durante 24 horas.
 
 ## Entradas multimedia
 
@@ -86,17 +86,17 @@ Los modelos que aceptan imágenes, vídeo o audio pueden recibir:
 - Una URL pública.
 - Un URI de datos.
 
-Usa una URL o un URI de datos para una entrada puntual. Usa un ID de recurso para reutilizar contenido multimedia en varias ejecuciones. [Recursos](/es/guides/assets) explica cómo subirlos y reutilizarlos.
+Usa una URL o un URI de datos para entradas de un solo uso. Usa un ID de recurso para reutilizar contenido multimedia en varias ejecuciones. [Recursos](/es/guides/assets) explica cómo subirlos y reutilizarlos.
 
-Los nombres de campo, los límites de tamaño y el número máximo de archivos varían según el modelo. `GET /v1/models/{model_id}` incluye los tres.
+Los nombres de los campos, los límites de tamaño y el número máximo de archivos varían según el modelo. `GET /v1/models/{model_id}` proporciona los tres datos.
 
-Los modelos también restringen qué entradas se pueden combinar. Si omites un campo que otro requiere, se devuelve `error.code: "run.input_role_dependency"`; el catálogo indica estos requisitos en `role_dependencies`. Si envías una combinación que el modelo no admite, se devuelve `error.code: "run.input_role_conflict"`. Consulta [Modelos](/es/guides/models#operations).
+Los modelos también restringen qué entradas pueden enviarse juntas. Si omites un campo requerido por otro, se devuelve `error.code: "run.input_role_dependency"`; el catálogo especifica esos requisitos en `role_dependencies`. Si envías una combinación que el modelo no admite, se devuelve `error.code: "run.input_role_conflict"`. Consulta [Modelos](/es/guides/models#operations).
 
 ## Estado
 
-Mientras la ejecución esté activa, usa el endpoint de estado ligero. Devuelve `status`, `progress`, `queue_position` y `error`, pero no el archivo.
+Usa el endpoint de estado ligero mientras la ejecución esté activa. Devuelve `status`, `progress`, `queue_position` y `error`, pero no el archivo.
 
-Consulta el estado aproximadamente una vez por segundo y deja de hacerlo cuando `status` sea `completed`, `failed` o `canceled`.
+Consulta el estado aproximadamente una vez por segundo y deja de hacerlo cuando `status` alcance `completed`, `failed` o `canceled`.
 
 ```bash
 curl https://api.protoface.com/v1/runs/run_.../status \
@@ -155,35 +155,35 @@ curl https://api.protoface.com/v1/runs/run_... \
 }
 ```
 
-`outputs` contiene el resultado completo. Cada elemento tiene un `modality` y un `type` con valor `asset`, `text` o `data`; el valor correspondiente está en el campo `file`, `text` o `data`. Los elementos de tipo archivo incluyen un `asset_id` para encadenarlos a la siguiente ejecución.
+`outputs` contiene el resultado completo. Cada elemento incluye un `modality` y un `type` con el valor `asset`, `text` o `data`; el valor correspondiente está en el campo `file`, `text` o `data`. Los elementos de archivo incluyen un `asset_id` que puedes usar en la siguiente ejecución.
 
-Si hay un solo archivo de una modalidad determinada, también se copia en `image`, `video` o `audio` como acceso directo. Los resultados con varias partes, el texto y los datos estructurados solo aparecen en `outputs`.
+Si hay un solo archivo de una modalidad, también se copia en `image`, `video` o `audio` como acceso directo. Los resultados con varias partes, el texto y los datos estructurados solo aparecen en `outputs`.
 
-`credits` registra `reserved` y `charged` según el `pricing_version` establecido al crear la ejecución. El intervalo entre `created_at` y `started_at` corresponde al tiempo en cola; el intervalo entre `started_at` y `completed_at`, a la generación.
+`credits` registra los valores `reserved` y `charged` según el `pricing_version` establecido al crear la ejecución. El intervalo entre `created_at` y `started_at` corresponde al tiempo en cola, y el intervalo entre `started_at` y `completed_at`, a la generación.
 
-Si una ejecución falla, conserva `error.code` y `error.message`. Una ejecución sin cargos informa `charged` como `0` y mantiene `reserved` en el valor de la reserva inicial.
+Una ejecución fallida conserva `error.code` y `error.message`. Si no se cobra, `charged` indica `0` y `reserved` mantiene el importe de la reserva original.
 
 ## Cancelar
 
-Se pueden cancelar las ejecuciones en cola o en curso.
+Se pueden cancelar las ejecuciones en cola y en curso.
 
 ```bash
 curl -X POST https://api.protoface.com/v1/runs/run_.../cancel \
   -H "Authorization: Bearer $PROTOFACE_API_KEY"
 ```
 
-Si cancelas antes de que empiece el trabajo, se libera la reserva y `charged` es `0`. Si cancelas después de que empiece, se cobra el importe reservado. Si la ejecución ya terminó, se devuelve `409` con `error.code: "run.not_cancelable"`.
+Si cancelas antes de que empiece el trabajo, se libera la reserva y `charged` indica `0`. Si cancelas después de que empiece, se cobra el importe reservado. Si la ejecución ya se completó, se devuelve `409` con `error.code: "run.not_cancelable"`.
 
 ## Listar ejecuciones y eventos
 
-Las listas se devuelven de más reciente a más antigua y se paginan con `limit` y `starting_after`, que recibe un ID de ejecución. `has_more` y `next_cursor` indican si hay otra página.
+Las listas muestran primero las ejecuciones más recientes y se paginan con `limit` y `starting_after`, que recibe un ID de ejecución. `has_more` y `next_cursor` indican si hay otra página.
 
 ```bash
 curl "https://api.protoface.com/v1/runs?limit=20" \
   -H "Authorization: Bearer $PROTOFACE_API_KEY"
 ```
 
-`/events` devuelve el historial ordenado de una ejecución, útil para consultar el progreso en detalle y depurar problemas.
+`/events` devuelve el historial ordenado de una ejecución, útil para consultar su progreso detallado y depurar.
 
 ```bash
 curl https://api.protoface.com/v1/runs/run_.../events \

@@ -1,34 +1,33 @@
 ---
 title: "Cumplimiento"
-description: "Controles empresariales de retención y eliminación de datos."
+description: "Retención de datos de LLM, controles empresariales para eliminar contenido multimedia y privacidad del audio en tiempo real."
 ---
 
-<Info>
-  Todo lo que se indica en esta página se aplica únicamente a las cuentas empresariales.
-</Info>
+## API de medios
 
-## Retención de datos personalizada
+Los controles de retención y eliminación de contenido multimedia están disponibles para las cuentas empresariales.
 
-En el panel, abre **Settings → Enterprise** y establece el **Data retention
-period (days)**. Esto controla durante cuántos días se conservan los datos de las llamadas a modelos
-para las nuevas ejecuciones de la API. Borra el valor para desactivar la eliminación automática.
+### Retención de datos personalizada
 
-### Realtime
+En el panel, abre **Settings → Enterprise** y establece **Data retention
+period (days)**. Esto controla cuántos días se conservan los datos de las llamadas a modelos para las nuevas ejecuciones de medios. Borra el valor para desactivar la eliminación automática.
 
-Estos controles de retención de llamadas a modelos no se aplican a la API de Realtime.
-
-## Retención cero de datos
+### Eliminación del contenido de ejecuciones
 
 La [API de eliminación](/api-reference/runs/delete-a-runs-content)
-te permite eliminar los prompts, el contenido de la solicitud y los recursos generados de una ejecución.
-Recupera los resultados que necesites y, cuando termine la generación, solicita su eliminación
-para minimizar la retención del contenido de las llamadas a modelos. Comprueba el
-comprobante de eliminación para confirmar que se completó. Es posible que los recursos de entrada
-almacenados o compartidos por separado deban eliminarse por separado.
+te permite eliminar los prompts, el contenido de las solicitudes y los recursos generados de una ejecución.
+Recupera los resultados que necesites y, luego, solicita la eliminación en cuanto termine la generación para minimizar la retención del contenido de las llamadas a modelos. Comprueba el recibo de eliminación para confirmar que se completó. Es posible que los recursos de entrada almacenados o compartidos por separado requieran su propia eliminación.
 
-Los registros de facturación y auditoría de eliminación se conservan después de eliminar el contenido de la ejecución.
+Los registros de facturación y auditoría de eliminación se conservan después de eliminar el contenido de una ejecución.
 
-### Realtime
+## API de LLM
 
-Las conversaciones integradas con nuestra API de Realtime no conservan el audio de los clientes
-ni lo utilizan para entrenamiento.
+Los prompts y las respuestas de LLM no se conservan. Esto se aplica a todas las cuentas y a Chat Completions, Responses y Messages. Mantén el historial de la conversación en tu cliente. Las respuestas son sin estado: envía la entrada completa en cada turno y usa `store: false`.
+
+Los recuentos de tokens, los costos, los ID de solicitud y los tiempos se conservan para la facturación y los informes de uso. [Guía de inicio rápido de LLM](/es/guides/llm-inference) explica las solicitudes y [Uso](/es/guides/usage#llm-usage) describe los metadatos registrados.
+
+## Tiempo real
+
+Los controles de retención de llamadas a modelos de medios no se aplican a la API Realtime.
+
+Las conversaciones integradas con nuestra API Realtime no conservan el audio de los clientes ni usan ese audio para entrenamiento.

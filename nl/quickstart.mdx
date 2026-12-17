@@ -1,6 +1,6 @@
 ---
 title: "Realtime-snelstart"
-sidebarTitle: "Snelstart"
+sidebarTitle: "Realtime-snelstart"
 description: "Voeg een live avatar toe aan een LiveKit-agent."
 ---
 
@@ -21,19 +21,19 @@ description: "Voeg een live avatar toe aan een LiveKit-agent."
 </div>
 
 Protoface Realtime zet de audio van een agent om in live avatarvideo. Dit
-voorbeeld gebruikt Gemini Live; dezelfde avatarworkflow geldt voor agents
+voorbeeld gebruikt Gemini Live; dezelfde avatarworkflow werkt ook voor agents
 met afzonderlijke STT-, LLM- en TTS-componenten. Bekijk de
-[quickstart-repository](https://github.com/protoface-ai/protoface-quickstart)
+[quickstart-repo](https://github.com/protoface-ai/protoface-quickstart)
 voor meer voorbeelden die je kunt klonen en uitvoeren.
 
 ## Vereisten
 
 - Een Protoface API-sleutel van [app.protoface.com](https://app.protoface.com),
-  zoals beschreven in [Authenticatie](/nl/guides/authentication).
+  toegelicht in [Authenticatie](/nl/guides/authentication).
 - Een LiveKit-project met `LIVEKIT_URL`, `LIVEKIT_API_KEY` en
   `LIVEKIT_API_SECRET`.
-- Een Google Gemini API-sleutel voor het realtime voorbeeldmodel, ingesteld als
-  `GOOGLE_API_KEY`.
+- Een Google Gemini API-sleutel voor het realtime model in het voorbeeld,
+  ingesteld als `GOOGLE_API_KEY`.
 
 ## 1. Installeren
 
@@ -128,20 +128,20 @@ met je LiveKit-project, neem deel aan de ruimte en praat met de agent.
 
 - Een deelnemer met de naam `protoface-avatar-agent` neemt deel aan dezelfde LiveKit-ruimte.
 - De avatar publiceert audio en video.
-- `avatar.session_id` bevat de ID `sess_...`, die de statussen
-  `queued`, `starting` en `running` doorloopt voordat het eerste frame verschijnt.
+- `avatar.session_id` bevat de ID `sess_...`, die vóór het eerste frame de statussen
+  `queued`, `starting` en `running` doorloopt.
 - De sessie eindigt wanneer de agent stopt of wanneer `await avatar.aclose()` wordt aangeroepen.
 
 ## Problemen oplossen
 
-| Symptoom | Controleer |
+| Symptoom | Controleer dit |
 | --- | --- |
 | `Protoface API key is required` | Stel `PROTOFACE_API_KEY` in of geef `api_key` door aan `AvatarSession`. |
 | `livekit_url, livekit_api_key, and livekit_api_secret must be set` | Stel de drie `LIVEKIT_*`-variabelen in of geef ze door aan `avatar.start(...)`. |
-| Er verschijnt geen avatar-deelnemer | Controleer of de agent verbinding heeft gemaakt met dezelfde LiveKit-ruimte als Playground. |
-| De avatar neemt deel, maar blijft stil | Controleer of de agent spraak kan produceren en of de avatar-deelnemer aan dezelfde ruimte heeft deelgenomen. |
+| Er verschijnt geen avatardeelnemer | Controleer of de agent verbinding heeft gemaakt met dezelfde LiveKit-ruimte als Playground. |
+| De avatar neemt deel, maar blijft stil | Controleer of de agent spraak kan produceren en of de avatardeelnemer aan dezelfde ruimte heeft deelgenomen. |
 
 [LiveKit Agents](/nl/guides/livekit-agents) behandelt pluginopties, de
-sessielevenscyclus en de onderliggende REST-eindpunten.
+sessielevenscyclus en de onderliggende REST-endpoints.
 [Avatars](/nl/guides/avatars) laat zien hoe je de standaardavatar vervangt
 door je eigen avatar.

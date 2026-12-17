@@ -1,18 +1,18 @@
 ---
-title: "Szybki start z inferencją"
-sidebarTitle: "Szybki start"
-description: "Wygeneruj pierwszy film za pomocą curl, Pythona lub JavaScriptu."
+title: "Szybki start z multimediami"
+sidebarTitle: "Szybki start z multimediami"
+description: "Wygeneruj swój pierwszy film za pomocą curl, Pythona lub JavaScriptu."
 ---
 
-Utwórz klucz w [panelu](https://app.protoface.com). Klucz z ograniczonym zakresem uprawnień wymaga `runs:write`, aby wysyłać żądania, oraz `runs:read`, aby pobierać wyniki. W sekcji [Uwierzytelnianie](/pl/guides/authentication) opisano unieważnianie kluczy i bezpieczne miejsce ich przechowywania.
+Utwórz klucz w [panelu](https://app.protoface.com). Klucz z ograniczonym zakresem uprawnień musi mieć `runs:write`, aby wysyłać zadania, oraz `runs:read`, aby pobierać ich wyniki. Informacje o unieważnianiu kluczy i bezpiecznym ich przechowywaniu znajdziesz w sekcji [Uwierzytelnianie](/pl/guides/authentication).
 
 ```bash
 export PROTOFACE_API_KEY="sk_live_..."
 ```
 
-## Generowanie filmu
+## Wygeneruj film
 
-Wyślij prompt i parametry modelu do `/v1/run/{model_id}`. Poniższy przykład korzysta z MiniMax H3, który przyjmuje długość w sekundach, poziom jakości i proporcje obrazu. Zwraca film z dźwiękiem.
+Wyślij prompt i parametry modelu do `/v1/run/{model_id}`. Poniższy przykład korzysta z MiniMax H3, który przyjmuje długość w sekundach, poziom jakości i proporcje obrazu. Wynikowy film zawiera dźwięk.
 
 <CodeGroup>
 
@@ -76,7 +76,7 @@ const { id: runId } = await created.json();
 
 </CodeGroup>
 
-Odpowiedź ma kod `202` i zawiera identyfikator uruchomienia. Generowanie trwa w tle.
+Odpowiedź ma status `202` i zawiera identyfikator zadania. Generowanie trwa w tle.
 
 ```json
 {
@@ -95,13 +95,13 @@ Odpowiedź ma kod `202` i zawiera identyfikator uruchomienia. Generowanie trwa w
 }
 ```
 
-`credit_estimate` to blokada środków na Twoim saldzie. Jeśli uruchomienie nie wygeneruje żadnych wyników, środki zostaną zwolnione. Stawki się zmieniają, dlatego odczytuj szacunkową wartość z odpowiedzi zamiast wpisywać na stałe podaną wyżej liczbę.
+`credit_estimate` to blokada środków na Twoim saldzie; jeśli zadanie nie wygeneruje wyniku, środki zostaną zwolnione. Stawki ulegają zmianom, dlatego odczytuj szacunkowy koszt z odpowiedzi zamiast wpisywać na stałe podaną wyżej wartość.
 
-`Idempotency-Key` może mieć dowolną wybraną przez Ciebie wartość. Ponowne wysłanie tego samego klucza zwraca tę samą odpowiedź `202`, zamiast uruchamiać generowanie ponownie.
+`Idempotency-Key` może być dowolnym wybranym przez Ciebie ciągiem znaków. Wysłanie tego samego klucza dwa razy zwróci tę samą odpowiedź `202` zamiast uruchomić generowanie ponownie.
 
-## Oczekiwanie na plik
+## Poczekaj na plik
 
-Odpytuj `status_url` mniej więcej raz na sekundę, aż `status` przyjmie wartość `completed`, `failed` lub `canceled`. Zasób ten raportuje stan, ale nie zawiera pliku.
+Odpytuj `status_url` mniej więcej raz na sekundę, aż `status` osiągnie wartość `completed`, `failed` lub `canceled`. Odpowiedź zawiera informacje o stanie, ale nie sam plik.
 
 ```bash
 curl https://api.protoface.com/v1/runs/run_.../status \
@@ -119,7 +119,7 @@ curl https://api.protoface.com/v1/runs/run_.../status \
 }
 ```
 
-Czas trwania uruchomienia zależy od modelu, żądanej długości i bieżącego obciążenia. Podczas oczekiwania `queue_position` wskazuje liczbę uruchomień przed nim. Po rozpoczęciu `progress` śledzi postęp aż do ukończenia. Po zakończeniu pobierz uruchomienie:
+Czas wykonania zadania zależy od modelu, wybranej długości i bieżącego obciążenia. Podczas oczekiwania `queue_position` pokazuje liczbę zadań przed nim. Po rozpoczęciu `progress` śledzi postęp aż do zakończenia. Po ukończeniu pobierz zadanie:
 
 ```bash
 curl https://api.protoface.com/v1/runs/run_... \
@@ -152,7 +152,7 @@ curl https://api.protoface.com/v1/runs/run_... \
 
 ## Pełny przebieg
 
-Wersja z curl korzysta z [jq](https://jqlang.github.io/jq/), aby odczytywać pola z każdej odpowiedzi.
+Wersja z curl używa [jq](https://jqlang.github.io/jq/), aby odczytywać pola z kolejnych odpowiedzi.
 
 <CodeGroup>
 
@@ -270,8 +270,8 @@ console.log(body.video.url);
 
 </CodeGroup>
 
-Między modelami zmienia się tylko treść żądania. Nazwy pól, wartości domyślne i zakresy znajdziesz w [wpisie katalogowym modelu](/pl/guides/models). W sekcji [Uruchomienia](/pl/guides/runs) opisano pozostałe elementy API uruchomień.
+Między modelami zmienia się tylko treść żądania. Nazwy pól, wartości domyślne i ograniczenia znajdziesz w [wpisie modelu w katalogu](/pl/guides/models). Pozostałe informacje o API zadań zawiera sekcja [Zadania](/pl/guides/runs).
 
 ## Błędy
 
-Nieudane generowanie powoduje dodanie pola `error` zarówno do ładunku ze stanem, jak i do uruchomienia. Obsługuj błędy na podstawie `error.code`. Przekroczenie limitu współbieżności zwraca `429` z kodem `run.concurrency_exceeded`. Puste saldo zwraca `402` z kodem `insufficient_credit_balance`. Pozostałe błędy wymieniono w sekcji [Błędy](/pl/reference/errors).
+Nieudane generowanie umieszcza `error` zarówno w ładunku odpowiedzi ze statusem, jak i w zadaniu. Obsługuj błędy na podstawie `error.code`. Przekroczenie limitu współbieżności zwraca `429` z kodem `run.concurrency_exceeded`. Puste saldo zwraca `402` z kodem `insufficient_credit_balance`. Pozostałe błędy wymieniono w sekcji [Błędy](/pl/reference/errors).

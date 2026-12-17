@@ -1,9 +1,9 @@
 ---
 title: "Generar una imagen"
-description: "Genera una imagen fija y reutilízala como entrada de otro modelo."
+description: "Genera una imagen fija y reutilízala como entrada para otro modelo."
 ---
 
-La generación de texto a imagen consiste en una sola solicitud a un modelo de imagen. La mayoría de los modelos de imagen exponen varias operaciones, normalmente generar y editar, por lo que la solicitud debe especificar una. Si omites `operation`, se devuelve `error.code: "run.operation_required"` con los nombres válidos en el mensaje.
+La generación de texto a imagen es una única solicitud a un modelo de imagen. La mayoría de los modelos de imagen ofrecen varias operaciones, normalmente generar y editar, así que la solicitud debe especificar una. Si se omite `operation`, se devuelve `error.code: "run.operation_required"` con los nombres válidos en el mensaje.
 
 El ejemplo siguiente usa GPT Image 2, que requiere un nivel de calidad y una resolución, además del nombre de la operación.
 
@@ -19,7 +19,7 @@ curl -X POST https://api.protoface.com/v1/run/openai/gpt-image-2 \
   }'
 ```
 
-Cuando se completa la ejecución, el archivo queda disponible en `image.url`, y `asset_id` en `outputs` se puede usar directamente en otra ejecución, como se muestra en [Animar una imagen](/es/guides/image-to-video).
+Cuando se completa la ejecución, el archivo aparece en `image.url`, y `asset_id` en `outputs` se puede usar directamente en otra ejecución, como en [Animar una imagen](/es/guides/image-to-video).
 
 ```bash
 curl https://api.protoface.com/v1/runs/run_... \

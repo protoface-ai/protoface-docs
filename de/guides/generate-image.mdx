@@ -1,16 +1,16 @@
 ---
 title: "Ein Bild generieren"
-description: "Generieren Sie ein Standbild und verwenden Sie es als Eingabe für ein anderes Modell."
+description: "Generieren Sie ein Standbild und verwenden Sie es als Eingabe für ein weiteres Modell."
 ---
 
-Text-to-Image ist eine einzelne Anfrage an ein Bildmodell. Die meisten Bildmodelle
-bieten mehrere Vorgänge an, in der Regel Generieren und Bearbeiten. Daher muss die Anfrage
-einen Vorgang angeben. Wenn `operation` fehlt, wird
-`error.code: "run.operation_required"` mit den gültigen Namen in der
-Meldung zurückgegeben.
+Text-zu-Bild ist eine einzelne Anfrage an ein Bildmodell. Die meisten Bildmodelle
+stellen mehrere Operationen bereit, in der Regel Generieren und Bearbeiten. Daher muss die Anfrage
+eine davon angeben. Wenn `operation` fehlt, wird
+`error.code: "run.operation_required"` zurückgegeben; die gültigen Namen stehen in der
+Meldung.
 
-Das folgende Beispiel verwendet GPT Image 2, für das neben dem Vorgang
-auch eine Qualitätsstufe und eine Auflösung angegeben werden müssen.
+Das folgende Beispiel verwendet GPT Image 2, für das neben dem Namen der
+Operation auch eine Qualitätsstufe und eine Auflösung erforderlich sind.
 
 ```bash
 curl -X POST https://api.protoface.com/v1/run/openai/gpt-image-2 \
@@ -24,9 +24,9 @@ curl -X POST https://api.protoface.com/v1/run/openai/gpt-image-2 \
   }'
 ```
 
-Nach Abschluss des Runs befindet sich die Datei unter `image.url`. Die `asset_id`
+Nach Abschluss des Runs ist die Datei unter `image.url` verfügbar. Die `asset_id`
 in `outputs` kann direkt in einem weiteren Run verwendet werden, wie unter
-[Bild animieren](/de/guides/image-to-video).
+[Ein Bild animieren](/de/guides/image-to-video).
 
 ```bash
 curl https://api.protoface.com/v1/runs/run_... \

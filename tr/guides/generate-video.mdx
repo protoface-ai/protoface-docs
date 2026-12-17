@@ -3,9 +3,7 @@ title: "Video oluşturma"
 description: "Seedance 2.5 ile eşzamanlı ses içeren videolar oluşturun."
 ---
 
-Metinden video oluşturma tek bir istektir. Aşağıdaki örnekte Seedance 2.5,
-metin isteminden eşzamanlı ses içeren sekiz saniyelik 720p bir video
-oluşturur.
+Metinden video oluşturma tek bir istektir. Aşağıdaki örnekte Seedance 2.5, bir metin isteminden eşzamanlı ses içeren sekiz saniyelik 720p video oluşturur.
 
 ```bash
 curl -X POST https://api.protoface.com/v1/run/bytedance/seedance-2.5 \
@@ -21,8 +19,7 @@ curl -X POST https://api.protoface.com/v1/run/bytedance/seedance-2.5 \
   }'
 ```
 
-İstek hemen bir çalıştırma kimliği döndürür. `status`, `completed` değerine
-ulaştığında klip `video.url` alanında kullanılabilir.
+İstek, çalıştırma kimliğini hemen döndürür. `status` değeri `completed` olduğunda klip `video.url` alanına gelir.
 
 ```bash
 curl https://api.protoface.com/v1/runs/run_... \
@@ -41,13 +38,6 @@ curl https://api.protoface.com/v1/runs/run_... \
 }
 ```
 
-Daha düşük maliyetli taslaklar için `duration` değerini kısaltın veya
-`resolution` değerini `480p` olarak ayarlayın. Süre ve çözünürlüğe göre
-fiyatlandırma için [güncel model ücretlerine](https://protoface.com/pricing) bakın.
+Daha düşük maliyetli taslaklar için daha kısa bir `duration` kullanın veya `resolution` değerini `480p` olarak ayarlayın. Süre ve çözünürlüğe göre fiyatlandırma için [güncel model fiyatlarını](https://protoface.com/pricing) inceleyin.
 
-İstek gövdeleri video modelleri arasında taşınabilir değildir. Seedance 2.5,
-`duration` ve `resolution` kullanır; `video.generate` seçmek için
-`operation` alanı gereklidir. MiniMax H3, `duration_seconds` ve `quality`
-kullanır; [çıkarım hızlı başlangıç kılavuzunda](/tr/guides/model-inference)
-tam oluşturma akışı yer alır. Her istek gövdesini kendi
-[istek şemasına](/tr/guides/models#request-schemas) göre oluşturun.
+İstek gövdeleri video modelleri arasında taşınabilir değildir. Seedance 2.5, `duration` ve `resolution` kullanır ve `video.generate` seçimi için `operation` gerektirir. MiniMax H3, `duration_seconds` ve `quality` kullanır; [Medya Hızlı Başlangıç](/tr/guides/model-inference) tam oluşturma akışını içerir. Her isteğin gövdesini kendi [istek şemasına](/tr/guides/models#request-schemas) göre oluşturun.

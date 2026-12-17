@@ -1,22 +1,32 @@
 ---
-title: "النماذج"
-description: "الحقول والعمليات ومخططات الطلبات لكل نموذج."
+title: "نماذج الوسائط"
+description: "تعرّف على نماذج الوسائط وأسعارها وعملياتها ومخططات الطلبات لتوليد الفيديو والصور والصوت والمحتوى ثلاثي الأبعاد."
 ---
 
 import SupportedModels from '/snippets/ar/supported-models.mdx';
 
-يمثل `GET /v1/models` العقد الحالي لكل نموذج: العمليات،
-ومخططات الطلبات، والوسائط المقبولة والمعادة، والأسعار، والتوفر.
-يتغير العقد عند إضافة النماذج أو إيقافها، لذا اقرأه أثناء التشغيل بدلًا
-من تثبيت قائمة ثابتة. تكون قيمة `id` للنموذج على شكل `publisher/model`، وهي
-أيضًا مسار `POST /v1/run/{model_id}`.
+يُعد `GET https://api.protoface.com/v1/models` الفهرس العام لنماذج الوسائط
+وتوليد النصوص. توضّح إدخالات الوسائط العمليات ومخططات الطلبات والوسائط
+المقبولة والمُعادة والأسعار والتوافر.
+يتغير الفهرس مع إضافة النماذج وإيقافها، لذا اقرأه وقت التشغيل بدلاً من
+تثبيت قائمة ثابتة. قيمة `id` للنموذج هي `publisher/model`. استخدم معرّفات
+نماذج الوسائط في `POST /v1/run/{model_id}`.
 
-تُعد `GET /v1/models` و`GET /v1/models/{model_id}` و`GET /v1/pricing.json`،
-و`GET /v1/pricing.csv` نقاط نهاية عامة — ولا تتطلب مفتاح API.
+`GET /v1/models` و`GET /v1/models/{model_id}` و`GET /v1/pricing.json`،
+و`GET /v1/pricing.csv` هي نقاط نهاية عامة — لا يلزم مفتاح API.
 تدعم جميعها ضغط `gzip` (`--compressed`) والطلبات الشرطية باستخدام `ETag`
-(`304 Not Modified`). إرسال ترويسة
-`Authorization: Bearer $PROTOFACE_API_KEY` إلى `/v1/models` اختياري،
-ويتحقق من المفتاح عند تقديمه.
+(`304 Not Modified`). تمرير ترويسة
+`Authorization: Bearer $PROTOFACE_API_KEY` إلى `/v1/models` اختياري، ويُتحقق
+من صلاحية المفتاح عند تقديمه.
+
+تتضمن إدخالات توليد النصوص `serving_api: "llm_gateway"` وتنشر حقولها
+`endpoints` و`context_length` و`max_output_tokens` و`capabilities` و`zdr` و
+`us_only`. استخدم نقاط نهاية LLM الخاصة بها بدلاً من نقطة نهاية تشغيل الوسائط.
+لاسترجاع هذه الإدخالات فقط، أرسل طلباً إلى
+`https://api.protoface.com/v1/models?serving_api=llm_gateway`.
+يقدّم مضيف LLM أيضاً فهرسه المباشر على `https://llm.protoface.com/v1/models`.
+يوضح [دليل البدء السريع لـ LLM](/ar/guides/llm-inference#choose-a-model) معرّفات
+نماذجه وحدود الرموز المميزة وإمكاناته.
 
 ## سرد النماذج
 
@@ -24,55 +34,54 @@ import SupportedModels from '/snippets/ar/supported-models.mdx';
 curl --compressed https://api.protoface.com/v1/models
 ```
 
-يمثل كل كائن في `data` عقد نموذج واحد.
+يمثل كل كائن في `data` عقداً لنموذج واحد. وبالنسبة إلى إدخالات الوسائط:
 
 | الحقل | المعنى |
 | --- | --- |
 | `id` | القيمة المستخدمة مع `POST /v1/run/{model_id}` |
-| `owner` | الناشر، وهو أيضًا النصف الأول من المعرّف |
-| `display_name` / `description` | اسم موجز وملخص موجهان للمستخدم |
-| `family` | يجمع إصدارات النموذج نفسه |
+| `owner` | الناشر، وهو أيضاً النصف الأول من المعرّف |
+| `display_name` / `description` | اسم موجز ووصف موجز مقروءان للبشر |
+| `family` | يجمع مراجعات النموذج نفسه |
 | `aliases` | معرّفات أخرى تشير إلى هذا النموذج |
 | `tags` | تسميات حرة مثل `video` و`generation` و`self-hosted` |
 | `operations` | كل عملية مع أدوار الإدخال وأسماء المعلمات الخاصة بها |
-| `request_schemas` | مخطط JSON Schema لكل عملية، عندما ينشر النموذج مخططًا |
-| `input_modalities` / `output_modalities` | الوسائط المقبولة والمعادة |
-| `execution_modes` | كيفية تشغيل النموذج |
-| `execution_targets` | `shared`، أو `dedicated` عندما يمكن حجز السعة |
-| `pricing` | طريقة احتساب تكلفة النموذج، بالتفصيل في [الاحتساب](#metering) |
+| `request_schemas` | مخطط JSON لكل عملية، إذا نشره النموذج |
+| `input_modalities` / `output_modalities` | الوسائط المقبولة والمُعادة |
+| `execution_modes` | طريقة تشغيل النموذج |
+| `execution_targets` | `shared`، أو `dedicated` عند إمكانية حجز السعة |
+| `pricing` | طريقة احتساب تكلفة النموذج، موضحة في [الاحتساب](#metering) |
 | `available` | ما إذا كان النموذج يقبل عمليات التشغيل |
 | `revision` / `contract_revision` | إصدار النموذج وإصدار العقد |
-| `output_quality_descriptions` | ملاحظات عن مستويات الجودة، عندما يوفرها النموذج |
+| `output_quality_descriptions` | ملاحظات حول مستويات الجودة، إذا وفّرها النموذج |
 
-إذا كانت قيمة `available` هي `false`، يرفض النموذج عمليات التشغيل قبل حجز أي أرصدة،
-ويعيد `error.code: "model.not_available"`.
+النموذج الذي تكون قيمة `available` فيه `false` يرفض عمليات التشغيل قبل حجز
+أي أرصدة، ويُرجع `error.code: "model.not_available"`.
 
-## التصفية حسب ناتج النموذج
+## التصفية حسب مخرجات النموذج
 
-يمكن التصفية باستخدام `output_modalities`، وقيمها هي `video` و`image`،
-و`audio` و`model.3d`.
+صفِّ حسب `output_modalities`، وتشمل قيمه `text` و`video` و`image` و`audio`،
+و`model.3d`.
 
 ```bash
 curl -s --compressed https://api.protoface.com/v1/models \
   | jq -r '.data[] | select(.output_modalities | contains(["video"])) | .id'
 ```
 
-إذا أعاد النموذج أكثر من نوع واحد من الملفات، فسيطابق أكثر من عامل تصفية
-من هذه العوامل.
+النموذج الذي يُرجع أكثر من نوع من الملفات يطابق أكثر من مرشح من هذه المرشحات.
 
-## استرداد نموذج واحد
+## استرجاع نموذج واحد
 
 ```bash
 curl --compressed https://api.protoface.com/v1/models/minimax/minimax-h3
 ```
 
-يعيد استرداد نموذج واحد الحقول نفسها الموجودة في مدخله ضمن القائمة.
-وتحدد `operations` و`request_schemas` بنية الطلب.
+يعيد استرجاع نموذج واحد الحقول نفسها الموجودة في إدخاله ضمن القائمة.
+يحدّد `operations` و`request_schemas` بنية الطلب.
 
 ### العمليات {#operations}
 
-تُفهرس `operations` حسب اسم العملية. وتحدد كل عملية وسائط الإدخال
-بصفتها أدوارًا، وأسماء المعلمات، وأي تبعيات بين الأدوار.
+يُفهرس `operations` حسب اسم العملية. وتحدد كل عملية مدخلات الوسائط
+على هيئة أدوار، وأسماء المعلمات، وأي تبعيات بين الأدوار.
 
 ```json
 {
@@ -95,18 +104,18 @@ curl --compressed https://api.protoface.com/v1/models/minimax/minimax-h3
 
 تؤدي مخالفة `role_dependencies` إلى إرجاع
 `error.code: "run.input_role_dependency"`. في هذا المثال، يتطلب `last_frame`
-وجود `first_frame`. أما التركيبة التي لا يقبلها النموذج فتعيد
-`error.code: "run.input_role_conflict"` مع تسمية الحقول المعنية.
+وجود `first_frame`. أما التركيبة التي لا يقبلها النموذج فتُرجع
+`error.code: "run.input_role_conflict"` مع تحديد الحقول المعنية.
 
-إذا كان للنموذج عدة عمليات، فيجب تضمين `operation` في كل طلب.
-يؤدي حذفها إلى إرجاع `error.code: "run.operation_required"` مع الأسماء
-الصحيحة.
+يتطلب النموذج الذي يضم عدة عمليات تمرير `operation` في كل طلب.
+يؤدي عدم تمريره إلى إرجاع `error.code: "run.operation_required"` مع
+أسماء العمليات الصالحة.
 
 ### مخططات الطلبات {#request-schemas}
 
-تحتوي `request_schemas` على JSON Schema لكل عملية، وتشمل الأنواع، والقيم
-المسموح بها، والقيم الافتراضية، والحدود. تكون قيمة `additionalProperties`
-هي `false`، لذلك يُرفض أي حقل غير معروف بدلًا من تجاهله.
+يحتوي `request_schemas` على مخطط JSON لكل عملية، بما يشمل الأنواع والقيم
+المسموح بها والقيم الافتراضية والحدود. تكون قيمة `additionalProperties`
+هي `false`، لذا يُرفض الحقل غير المعروف بدلاً من تجاهله.
 
 ```json
 {
@@ -126,33 +135,37 @@ curl --compressed https://api.protoface.com/v1/models/minimax/minimax-h3
 }
 ```
 
-تُحدَّد الحدود والقيم المسموح بها لكل نموذج، وتؤدي القيمة التي تقع خارجها إلى إرجاع
-`error.code: "run.parameter_invalid"` مع تسمية الحقل.
+تُحدَّد الحدود والقيم المسموح بها لكل نموذج، وتؤدي القيمة التي تتجاوزها إلى
+إرجاع `error.code: "run.parameter_invalid"` مع تحديد الحقل.
 
 ## الاحتساب {#metering}
 
-تصف `pricing` طريقة احتساب تكلفة النموذج، لا المبلغ الذي يتقاضاه. تكون قيمة
-`meter` إما `output_seconds`، التي تحتسب التكلفة حسب مدة الناتج، أو
-`request`، التي تمثل تكلفة ثابتة لكل استدعاء.
+يصف `pricing` كيفية احتساب تكلفة النموذج، لا مقدار ما يفرضه. تكون قيمة
+`meter` إما `output_seconds`، التي تحتسب التكلفة حسب مدة المخرجات، أو
+`request`، التي تعني تكلفة ثابتة لكل استدعاء.
 
-تتضمن بعض النماذج التي تحتسب التكلفة حسب المدة أيضًا `rounding` و`duration_basis`،
-وهما يحددان ما إذا كان الاحتساب يستند إلى المدة المطلوبة أم المدة المقدمة.
-أما النماذج التي تحتسب التكلفة حسب الطلب، فتتضمن `minimum_credits`.
+تتضمن بعض النماذج التي تحتسب التكلفة حسب المدة أيضاً `rounding` و
+`duration_basis`، اللذين يحددان ما إذا كان الاحتساب يعتمد على المدة المطلوبة
+أم المدة المُسلَّمة. أما النماذج التي تحتسب التكلفة لكل طلب فتتضمن
+`minimum_credits`.
 
-توضح صفحة [الأرصدة والحدود](/ar/reference/quotas) التكلفة الفعلية لعملية التشغيل.
+يوضح [الأرصدة والحدود](/ar/reference/quotas) ما تُحتسب تكلفته فعلياً عند تشغيل
+النموذج.
 
-## موجزات الأسعار القابلة للقراءة آليًا {#pricing-feeds}
+## موجزات الأسعار القابلة للقراءة آلياً {#pricing-feeds}
 
-اجلب بطاقات الأسعار الموحدة بالدولار الأمريكي لجميع النماذج المدرجة للعامة دون
-مفتاح API (‏$0.01 لكل رصيد، ورسوم منصة بنسبة 0%، والدفع حسب الاستخدام دون
-اشتراط اشتراك):
+استرجع بطاقات أسعار موحّدة بالدولار الأمريكي لجميع النماذج المدرجة علناً من
+دون مفتاح API (‏$0.01 لكل رصيد، ورسوم منصة بنسبة 0%، والدفع حسب الاستخدام
+من دون اشتراك مطلوب):
 
 - **JSON:** `GET https://api.protoface.com/v1/pricing.json`
 - **CSV (RFC-4180):** `GET https://api.protoface.com/v1/pricing.csv`
 
-تقبل الموجزات اختياريًا عوامل التصفية `modality` (`video` و`image` و`audio`،
-و`model.3d`) و`owner` و`model_id`، كما تدعم ضغط `gzip`
-والطلبات الشرطية باستخدام `ETag` (`304 Not Modified`).
+تقبل الموجزات كليهما مرشحات اختيارية للاستعلام هي `modality` (`text` و`video` و`image` و`audio`،
+و`model.3d`) و`owner` و`model_id`، كما تدعمان ضغط `gzip`
+والطلبات الشرطية باستخدام `ETag` (`304 Not Modified`). تستخدم صفوف أسعار
+النصوص `unit: "million_tokens"` لتسعير الإدخال والإدخال المخزّن مؤقتاً
+والمخرجات. راجع [أسعار LLM](/ar/guides/llm-inference#choose-a-model).
 
 ```bash
 # Full rate card in JSON or CSV (no API key required)
@@ -167,6 +180,6 @@ curl "https://api.protoface.com/v1/pricing.csv?model_id=bytedance/seedance-2.5"
 ## النماذج المدعومة
 
 يسرد الجدول أدناه نماذج الاستدلال المدعومة حسب النوع. للاطلاع على أحدث
-النماذج، تفضل بزيارة [protoface.com/models](https://protoface.com/models?utm_source=docs&utm_medium=referral&utm_campaign=models&utm_content=guides-models).
+النماذج، تفضّل بزيارة [protoface.com/models](https://protoface.com/models?utm_source=docs&utm_medium=referral&utm_campaign=models&utm_content=guides-models).
 
 <SupportedModels />

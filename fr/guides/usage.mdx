@@ -1,13 +1,9 @@
 ---
 title: "Utilisation"
-description: "Consultez les dépenses du compte par jour, opération et surface de facturation."
+description: "Suivez les dépenses liées aux médias et à Realtime, ainsi que les jetons d’entrée LLM, les jetons mis en cache, les jetons de sortie et les coûts exacts."
 ---
 
-`GET /v1/usage` renvoie les totaux du compte pour un mois ou une période
-personnalisée, en ne comptabilisant que les opérations réglées. Les données
-ne reflètent pas les sessions actives en temps réel : ne les utilisez donc
-pas pour gérer une session en cours. Pour une session en cours, consultez
-plutôt `usage` dans l’objet de session.
+`GET /v1/usage` renvoie les totaux de crédits comptabilisés sur le compte pour un mois ou une période personnalisée, en ne comptant que les opérations comptabilisées. Les données ne sont pas à jour pour les sessions actives : ne les utilisez donc pas pour contrôler une session en direct. Pour une session en cours, consultez plutôt `usage` dans l’objet de session.
 
 ## Mois en cours
 
@@ -16,24 +12,22 @@ curl "https://api.protoface.com/v1/usage?period=current_month" \
   -H "Authorization: Bearer $PROTOFACE_API_KEY"
 ```
 
-`period` accepte `current_month` ou `previous_month` et ne peut pas être
-utilisé avec `period_start` et `period_end`.
+`period` accepte `current_month` ou `previous_month` et ne peut pas être combiné avec `period_start` et `period_end`.
 
 | Champ | Signification |
 | --- | --- |
 | `period_start` / `period_end` | Période couverte par les totaux |
-| `credits_charged` | Crédits réglés pendant la période |
-| `by_operation` | Crédits par opération facturable, par exemple `video.general` |
+| `credits_charged` | Crédits comptabilisés pendant la période |
+| `by_operation` | Crédits par opération facturable, telle que `video.general` |
 | `by_billing_surface` | Répartition des crédits par surface, par exemple `api` et `studio` |
 | `daily_credits_by_billing_surface` | Même répartition, par jour calendaire |
 | `by_quality` | Crédits par niveau de qualité |
-| `recent_charges` | Détail des frais composant les totaux |
+| `recent_charges` | Détail des frais à l’origine des totaux |
 | `billable_seconds` / `sessions` | Durée et nombre de sessions Realtime |
 | `by_speech_billing_mode` | Répartition des crédits Realtime par mode de facturation vocale |
 | `by_embed` | Crédits Realtime par intégration |
 
-Les regroupements journaliers utilisent UTC, sauf si vous indiquez `time_zone`
-avec un nom IANA tel que `America/Los_Angeles`.
+Les regroupements journaliers sont en UTC, sauf si vous transmettez `time_zone` avec un nom IANA, comme `America/Los_Angeles`.
 
 ## Période personnalisée
 
@@ -42,5 +36,26 @@ curl "https://api.protoface.com/v1/usage?period_start=2026-06-01T00:00:00Z&perio
   -H "Authorization: Bearer $PROTOFACE_API_KEY"
 ```
 
-Les deux bornes doivent être au format ISO-8601 UTC. `period_start` est
-inclusif et `period_end` est exclusif.
+Les deux limites doivent être au format ISO-8601 UTC. `period_start` est inclus et `period_end` est exclu.
+
+## Utilisation LLM {#llm-usage}
+
+Consultez l’utilisation des jetons LLM et les coûts avec `GET /v1/usage/llm` sur l’API de compte à `api.protoface.com`. Une clé à portée limitée doit disposer de `runs:read`.
+Le [tableau de bord Usage](https://app.protoface.com/usage) affiche les mêmes ventilations par jeton, modèle et dépenses.
+
+```bash
+curl "https://api.protoface.com/v1/usage/llm?period=current_month" \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+| Champ | Signification |
+| --- | --- |
+| `summary` | Nombre de requêtes, jetons d’entrée, d’entrée mis en cache, de sortie et totaux, ainsi que les coûts |
+| `daily` / `models` / `daily_models` | Totaux par jour, par modèle et par combinaison des deux |
+| `unsettled` | Utilisation actuelle qui n’a pas encore été inscrite au registre des crédits, indépendamment de la période sélectionnée |
+| `recent_calls` | Identifiants des requêtes, identifiants des modèles, nombres de jetons, coûts, état et durée |
+| `next_cursor` | Curseur de la page suivante des appels récents |
+
+`prompt_tokens` inclut les jetons d’entrée mis en cache. `output_tokens` inclut les jetons de raisonnement. `cost_micros` correspond au coût enregistré en millionièmes de dollar américain : divisez-le par 1,000,000 pour obtenir le montant en USD. `cache_savings_micros` utilise les tarifs de détail historiques ; `cache_savings_missing_requests` compte les appels pour lesquels les tarifs n’ont pas été enregistrés. Les prompts et les réponses ne sont pas inclus.
+
+Les périodes utilisent `recorded_at`, tandis que `request_started_at` indique l’heure réelle de début lorsqu’elle est disponible. Pour définir une période fixe, indiquez `period_start` et `period_end` au lieu de `period`. Fixez ces limites à partir de la première réponse avant de suivre `next_cursor` avec `recent_cursor`, et conservez le même filtre `model_id`. `recent_limit` accepte les valeurs de 1 à 100. Les périodes explicites peuvent couvrir jusqu’à 366 jours ; `time_zone` détermine les regroupements journaliers.

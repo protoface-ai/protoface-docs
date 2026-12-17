@@ -3,7 +3,7 @@ title: "Uruchomienia"
 description: "Wysyłaj żądania generowania, sprawdzaj ich status, pobieraj wyniki i anuluj uruchomienia."
 ---
 
-Uruchomienie to pojedyncze żądanie inferencji modelu. Jego wysłanie rezerwuje środki z salda i natychmiast zwraca identyfikator uruchomienia. Po zakończeniu uruchomienia ten identyfikator wskazuje gotowy plik.
+Uruchomienie to pojedyncze żądanie inferencji modelu. Jego wysłanie rezerwuje środki z Twojego salda i natychmiast zwraca identyfikator uruchomienia. Po zakończeniu uruchomienia ten identyfikator wskazuje gotowy plik.
 
 ## Cykl życia
 
@@ -17,7 +17,7 @@ Uruchomienie to pojedyncze żądanie inferencji modelu. Jego wysłanie rezerwuje
 
 ## Generowanie
 
-Wyślij płaskie ciało JSON do `POST /v1/run/{model_id}`. [Wpis modelu w katalogu](/pl/guides/models) określa, jakie pola może zawierać ciało.
+Wyślij płaskie ciało JSON do `POST /v1/run/{model_id}`. [Wpis modelu w katalogu](/pl/guides/models) określa, jakie pola może zawierać ciało żądania.
 
 ```bash
 curl -X POST https://api.protoface.com/v1/run/minimax/minimax-h3 \
@@ -64,39 +64,39 @@ Odpowiedź `202` zawiera identyfikator uruchomienia, adresy URL do sprawdzania s
 }
 ```
 
-`maximum_reserved_credits` to kwota zablokowana na saldzie, a `lines` przedstawia jej podział według miernika. `queue_position` przyjmuje wartość `null` po rozpoczęciu uruchomienia. Informacje o rozliczeniu znajdziesz w sekcji [Kredyty i limity](/pl/reference/quotas).
+`maximum_reserved_credits` to kwota zablokowana na Twoim saldzie, a `lines` wyszczególnia ją według rodzaju opłaty. `queue_position` przyjmuje wartość `null` po rozpoczęciu uruchomienia. Informacje o rozliczeniu znajdziesz w sekcji [Kredyty i limity](/pl/reference/quotas).
 
-`metadata` przyjmuje dowolny JSON, a `external_id` — ciąg znaków. Oba pola pozwalają powiązać uruchomienie z rekordem we własnej bazie danych. Klucze zaczynające się od `protoface_` są zarezerwowane i zwracają `error.code: "run.metadata_reserved"`.
+`metadata` przyjmuje dowolny JSON, a `external_id` — ciąg znaków. Oba pola pozwalają powiązać uruchomienie z rekordem w Twojej bazie danych. Klucze zaczynające się od `protoface_` są zarezerwowane i zwracają `error.code: "run.metadata_reserved"`.
 
 ### Operacja
 
-Model z jedną operacją używa jej domyślnie. Model z kilkoma operacjami wymaga pola `operation` w żądaniu; jego pominięcie zwraca `error.code: "run.operation_required"`. Podanie nazwy operacji, której model nie obsługuje, zwraca `error.code: "run.operation_unsupported"`.
+Model z jedną operacją używa jej domyślnie. Jeśli model ma kilka operacji, żądanie musi zawierać pole `operation`. Jego pominięcie zwraca `error.code: "run.operation_required"`. Podanie nazwy operacji, której model nie obsługuje, zwraca `error.code: "run.operation_unsupported"`.
 
 ## Idempotencja {#idempotency}
 
-Użyj `Idempotency-Key`, gdy żądanie może zostać ponowione. Ponowne użycie klucza z tym samym ciałem zwraca pierwotne uruchomienie. Ponowne użycie go z innym ciałem zwraca `409` i `error.type: "conflict"`.
+Użyj nagłówka `Idempotency-Key`, gdy żądanie może zostać ponowione. Ponowne użycie klucza z tym samym ciałem zwraca pierwotne uruchomienie. Ponowne użycie go z innym ciałem zwraca `409` i `error.type: "conflict"`.
 
-Klucz może być dowolnym unikalnym ciągiem o długości do 255 znaków. Protoface przechowuje go przez 24 godziny.
+Klucz może być dowolnym unikatowym ciągiem o długości do 255 znaków. Protoface przechowuje go przez 24 godziny.
 
-## Dane wejściowe mediów
+## Dane wejściowe multimediów
 
-Modele przyjmujące obrazy, wideo lub audio obsługują:
+Modele obsługujące obrazy, wideo lub audio mogą przyjmować:
 
-- Identyfikator `asset_...` zwrócony przez `POST /v1/assets` lub wcześniejsze uruchomienie.
+- Identyfikator `asset_...` zwrócony przez `POST /v1/assets` lub poprzednie uruchomienie.
 - Publiczny adres URL.
 - URI danych.
 
-W przypadku jednorazowych danych wejściowych użyj adresu URL lub URI danych. Aby używać tych samych mediów w wielu uruchomieniach, podaj identyfikator zasobu. Informacje o przesyłaniu i ponownym używaniu zasobów znajdziesz w sekcji [Zasoby](/pl/guides/assets).
+Do jednorazowego wejścia użyj adresu URL lub URI danych. Identyfikator zasobu pozwala ponownie używać multimediów w kolejnych uruchomieniach. Informacje o przesyłaniu i ponownym używaniu zasobów znajdziesz w sekcji [Zasoby](/pl/guides/assets).
 
-Nazwy pól, limity rozmiaru i maksymalna liczba plików zależą od modelu. Wszystkie te informacje zawiera `GET /v1/models/{model_id}`.
+Nazwy pól, limity rozmiaru i maksymalna liczba plików zależą od modelu. Wszystkie te informacje są dostępne w `GET /v1/models/{model_id}`.
 
-Modele określają również, które dane wejściowe mogą występować razem. Pominięcie pola wymaganego przez inne pole zwraca `error.code: "run.input_role_dependency"`, a katalog opisuje te wymagania w `role_dependencies`. Wysłanie kombinacji nieobsługiwanej przez model zwraca `error.code: "run.input_role_conflict"`. Zobacz sekcję [Modele](/pl/guides/models#operations).
+Modele ograniczają również kombinacje wejść, które można przesłać razem. Pominięcie pola wymaganego przez inne pole zwraca `error.code: "run.input_role_dependency"`, a wymagania są podane w katalogu w polu `role_dependencies`. Wysłanie kombinacji nieobsługiwanej przez model zwraca `error.code: "run.input_role_conflict"`. Zobacz sekcję [Modele](/pl/guides/models#operations).
 
 ## Status
 
-Gdy uruchomienie jest aktywne, korzystaj z uproszczonego punktu końcowego statusu. Zwraca on `status`, `progress`, `queue_position` i `error`, ale nie plik.
+Gdy uruchomienie jest aktywne, korzystaj z lekkiego punktu końcowego statusu. Zwraca on `status`, `progress`, `queue_position` i `error`, ale nie zawiera pliku.
 
-Sprawdzaj status mniej więcej raz na sekundę i zakończ odpytywanie, gdy `status` przyjmie wartość `completed`, `failed` lub `canceled`.
+Sprawdzaj status mniej więcej raz na sekundę. Zakończ odpytywanie, gdy `status` przyjmie wartość `completed`, `failed` lub `canceled`.
 
 ```bash
 curl https://api.protoface.com/v1/runs/run_.../status \
@@ -155,13 +155,13 @@ curl https://api.protoface.com/v1/runs/run_... \
 }
 ```
 
-`outputs` zawiera kompletny wynik. Każdy wpis ma pole `modality` oraz `type` o wartości `asset`, `text` lub `data`; wartość znajduje się w odpowiadającym mu polu `file`, `text` lub `data`. Wpisy z plikami zawierają `asset_id`, którego można użyć w kolejnym uruchomieniu.
+`outputs` zawiera pełny wynik. Każdy element ma pole `modality` oraz pole `type` o wartości `asset`, `text` lub `data`; wartość znajduje się w odpowiadającym mu polu `file`, `text` lub `data`. Elementy zawierające pliki mają pole `asset_id`, którego można użyć w kolejnym uruchomieniu.
 
-Pojedynczy plik danego rodzaju jest również kopiowany do pola `image`, `video` lub `audio`, aby ułatwić dostęp. Wyniki wieloczęściowe, tekst i dane strukturalne są dostępne wyłącznie w `outputs`.
+Jeśli dla danej modalności zwrócono jeden plik, jest on też dostępny w polu `image`, `video` lub `audio`, co ułatwia jego pobranie. Wyniki wieloczęściowe, tekst i dane strukturalne są dostępne wyłącznie w `outputs`.
 
-`credits` zawiera wartości `reserved` i `charged` dla wersji `pricing_version` ustawionej podczas tworzenia uruchomienia. Czas od `created_at` do `started_at` to czas oczekiwania w kolejce, a od `started_at` do `completed_at` — czas generowania.
+`credits` zawiera wartości `reserved` i `charged` rozliczone według pola `pricing_version` ustawionego podczas tworzenia uruchomienia. Czas od `created_at` do `started_at` to czas oczekiwania w kolejce, a od `started_at` do `completed_at` — czas generowania.
 
-Nieudane uruchomienie zachowuje `error.code` i `error.message`. W przypadku nieobciążonego uruchomienia `charged` ma wartość `0`, a `reserved` pozostaje równe pierwotnej rezerwacji.
+W przypadku nieudanego uruchomienia zachowane są `error.code` i `error.message`. Nierozliczone uruchomienie zwraca `charged` o wartości `0`, a `reserved` pozostawia na pierwotnym poziomie rezerwacji.
 
 ## Anulowanie
 
@@ -172,22 +172,22 @@ curl -X POST https://api.protoface.com/v1/runs/run_.../cancel \
   -H "Authorization: Bearer $PROTOFACE_API_KEY"
 ```
 
-Anulowanie przed rozpoczęciem pracy zwalnia rezerwację i ustawia `charged` na `0`. Anulowanie po rozpoczęciu pracy powoduje naliczenie zarezerwowanej kwoty. Dla uruchomienia, które już się zakończyło, zwracany jest błąd `409` z `error.code: "run.not_cancelable"`.
+Anulowanie przed rozpoczęciem pracy zwalnia rezerwację i zwraca `charged` o wartości `0`. Anulowanie po rozpoczęciu pracy powoduje obciążenie zarezerwowaną kwotą. Próba anulowania uruchomienia, które już się zakończyło, zwraca `409` z `error.code: "run.not_cancelable"`.
 
-## Lista uruchomień i zdarzeń
+## Lista uruchomień i zdarzenia
 
-Listy są sortowane od najnowszych i stronicowane za pomocą `limit` oraz `starting_after`, które przyjmuje identyfikator uruchomienia. Pola `has_more` i `next_cursor` sygnalizują kolejną stronę.
+Listy są sortowane od najnowszych i stronicowane za pomocą `limit` oraz `starting_after`, które przyjmuje identyfikator uruchomienia. Wartości `has_more` i `next_cursor` sygnalizują kolejną stronę.
 
 ```bash
 curl "https://api.protoface.com/v1/runs?limit=20" \
   -H "Authorization: Bearer $PROTOFACE_API_KEY"
 ```
 
-`/events` zwraca uporządkowaną historię jednego uruchomienia. Przydaje się do szczegółowego śledzenia postępów i debugowania.
+`/events` zwraca uporządkowaną historię jednego uruchomienia, przydatną do szczegółowego śledzenia postępów i debugowania.
 
 ```bash
 curl https://api.protoface.com/v1/runs/run_.../events \
   -H "Authorization: Bearer $PROTOFACE_API_KEY"
 ```
 
-Zdarzenia są uporządkowane według `sequence`. Zdarzenia końcowe (`run.completed`, `run.failed`, `run.canceled`) zawierają `credits_charged` w polu `data`, dlatego ten punkt końcowy służy do uzgadniania rozliczeń.
+Zdarzenia są uporządkowane według `sequence`. Zdarzenia końcowe (`run.completed`, `run.failed`, `run.canceled`) zawierają `credits_charged` w polu `data`, dzięki czemu ten punkt końcowy służy do uzgadniania rozliczeń.

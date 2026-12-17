@@ -1,13 +1,9 @@
 ---
 title: "Uso"
-description: "Consulta el gasto de la cuenta por día, operación y canal."
+description: "Consulta el gasto en medios y Realtime, además de los tokens de entrada, tokens en caché, tokens de salida y costos exactos de LLM."
 ---
 
-`GET /v1/usage` devuelve los totales de la cuenta para un mes o un
-rango personalizado, y solo cuenta el trabajo liquidado. Los datos tienen
-retraso respecto a las sesiones activas, así que no los uses para controlar
-sesiones en tiempo real. Para consultar una sesión en curso, lee `usage`
-en el objeto de la sesión.
+`GET /v1/usage` devuelve los totales de créditos liquidados de la cuenta para un mes o un intervalo personalizado; solo cuenta el trabajo liquidado. Los datos tienen retraso respecto a las sesiones activas, así que no los uses para controlar sesiones en tiempo real. Para una sesión en curso, consulta `usage` en el objeto de sesión.
 
 ## Mes actual
 
@@ -16,24 +12,22 @@ curl "https://api.protoface.com/v1/usage?period=current_month" \
   -H "Authorization: Bearer $PROTOFACE_API_KEY"
 ```
 
-`period` acepta `current_month` o `previous_month` y no se puede combinar
-con `period_start` y `period_end`.
+`period` acepta `current_month` o `previous_month` y no se puede combinar con `period_start` y `period_end`.
 
 | Campo | Significado |
 | --- | --- |
 | `period_start` / `period_end` | Intervalo que abarcan los totales |
 | `credits_charged` | Créditos liquidados durante el intervalo |
 | `by_operation` | Créditos por operación facturable, como `video.general` |
-| `by_billing_surface` | Créditos desglosados por canal, como `api` y `studio` |
+| `by_billing_surface` | Créditos desglosados por superficie, como `api` y `studio` |
 | `daily_credits_by_billing_surface` | El mismo desglose, por día natural |
 | `by_quality` | Créditos por nivel de calidad |
 | `recent_charges` | Cargos individuales que componen los totales |
-| `billable_seconds` / `sessions` | Duración y número de sesiones Realtime |
-| `by_speech_billing_mode` | Créditos Realtime desglosados por modalidad de facturación de voz |
-| `by_embed` | Créditos Realtime por inserción |
+| `billable_seconds` / `sessions` | Duración y cantidad de sesiones de Realtime |
+| `by_speech_billing_mode` | Créditos de Realtime desglosados por modalidad de facturación de voz |
+| `by_embed` | Créditos de Realtime por inserción |
 
-Los intervalos diarios usan UTC, a menos que pases `time_zone` con un nombre
-IANA, como `America/Los_Angeles`.
+Los intervalos diarios usan UTC, salvo que indiques `time_zone` con un nombre IANA, como `America/Los_Angeles`.
 
 ## Intervalo personalizado
 
@@ -42,5 +36,26 @@ curl "https://api.protoface.com/v1/usage?period_start=2026-06-01T00:00:00Z&perio
   -H "Authorization: Bearer $PROTOFACE_API_KEY"
 ```
 
-Ambos límites deben estar en formato ISO-8601 UTC. `period_start` es
-inclusivo y `period_end` es exclusivo.
+Ambos límites usan el formato ISO-8601 UTC; `period_start` es inclusivo y `period_end`, exclusivo.
+
+## Uso de LLM {#llm-usage}
+
+Consulta el uso de tokens y los costos de LLM mediante `GET /v1/usage/llm` en la API de la cuenta, en `api.protoface.com`. Una clave con permisos limitados necesita `runs:read`.
+El [panel de uso](https://app.protoface.com/usage) muestra los mismos desgloses de tokens, modelos y gasto.
+
+```bash
+curl "https://api.protoface.com/v1/usage/llm?period=current_month" \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+| Campo | Significado |
+| --- | --- |
+| `summary` | Cantidad de solicitudes, tokens de entrada, de entrada en caché, de salida y totales, y costos |
+| `daily` / `models` / `daily_models` | Totales por día, modelo y ambos criterios combinados |
+| `unsettled` | Uso actual aún no contabilizado en el libro mayor de créditos, independientemente del período seleccionado |
+| `recent_calls` | ID de solicitudes, ID de modelos, cantidad de tokens, costos, estado y tiempos |
+| `next_cursor` | Cursor para la página siguiente de solicitudes recientes |
+
+`prompt_tokens` incluye los tokens de entrada en caché. `output_tokens` incluye los tokens de razonamiento. `cost_micros` es el costo registrado en millonésimas de dólar estadounidense: divídelo entre 1,000,000 para obtener USD. `cache_savings_micros` usa tarifas minoristas históricas; `cache_savings_missing_requests` cuenta las llamadas cuyas tarifas no se registraron. No se incluyen los prompts ni las respuestas.
+
+Los períodos se basan en `recorded_at`, mientras que `request_started_at` indica la hora de inicio real cuando está disponible. Para fijar un intervalo, proporciona `period_start` y `period_end` en lugar de `period`. Fija esos límites a partir de la primera respuesta antes de usar `recent_cursor` para avanzar con `next_cursor` y mantén el mismo filtro `model_id`. `recent_limit` acepta valores de 1–100. Los intervalos explícitos pueden abarcar hasta 366 días; `time_zone` controla los intervalos diarios.

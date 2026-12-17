@@ -1,6 +1,6 @@
 ---
 title: "Protoface API"
-description: "通过一个 API 使用价格低廉的生成式 AI 模型和实时头像。"
+description: "以实惠价格使用前沿大语言模型、生成式媒体和实时数字人。"
 ---
 
 <div
@@ -14,17 +14,19 @@ description: "通过一个 API 使用价格低廉的生成式 AI 模型和实时
 >
   <img
     src="/images/home/studio-video-still.webp"
-    alt="Protoface 生成的视频画面"
+    alt="Protoface 生成的视频截图"
     style={{ display: "block", height: "auto", margin: 0, width: "100%" }}
   />
 </div>
 
-Protoface 是一个高性价比的生成式媒体推理平台，通过一个 API 密钥即可使用领先的视频、图像、语音、音乐、3D 资产和实时头像模型。现已推出价格最低的
-[Seedance 2.5 API](/zh/guides/generate-video)。
+**一流 AI，经济实惠。**
 
-## 推理
+Protoface 为前沿大语言模型、生成式媒体和实时数字人提供低成本 API。为编码智能体提供动力，生成视频、图像、音频和 3D 资源，或为语音智能体添加实时数字人——全部只需一个 API 密钥。
+按使用量付费，无需订阅。
 
-生成视频只需调用一次来启动任务，再调用一次获取结果。在下面的示例中，Seedance 2.5 会生成一段 8 秒、720p 且音画同步的视频。
+## 媒体推理
+
+生成视频只需一次调用启动任务，再调用一次获取结果。在下面的示例中，Seedance 2.5 会生成一段 8 秒、720p 且音画同步的视频。
 
 ```bash
 curl -X POST https://api.protoface.com/v1/run/bytedance/seedance-2.5 \
@@ -40,7 +42,7 @@ curl -X POST https://api.protoface.com/v1/run/bytedance/seedance-2.5 \
   }'
 ```
 
-请求会立即返回一个运行 ID；任务完成后，`GET /v1/runs/{id}` 会返回文件。
+请求会立即返回运行 ID。任务完成后，`GET /v1/runs/{id}` 会返回文件。
 
 ```json
 {
@@ -54,31 +56,49 @@ curl -X POST https://api.protoface.com/v1/run/bytedance/seedance-2.5 \
 }
 ```
 
-所有模型都遵循这一模式。只有请求正文会变化，你可以根据模型的[目录条目](/zh/guides/models)构建请求正文。[MiniMax H3 推理快速入门](/zh/guides/model-inference)演示了完整流程，并提供了单独的[图像转视频示例](/zh/guides/image-to-video)。
+所有媒体模型都遵循此模式。只有请求正文会变化，你可以根据模型的[目录条目](/zh/guides/models)构建请求正文。[媒体快速入门](/zh/guides/model-inference)展示了完整流程，并提供单独的[图像转视频示例](/zh/guides/image-to-video)。
+
+## 大语言模型推理
+
+使用 DeepSeek V4.1 Flash 1214、Kimi K3.1 Pro、GLM 5.3 和 GLM 5.3 Flash 生成文本。你可以在应用或编码智能体中使用兼容 OpenAI 的 SDK、Anthropic Messages 或 OpenAI Responses。
+
+```bash
+curl https://llm.protoface.com/v1/chat/completions \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "deepseek/deepseek-v4.1-flash-1214",
+    "messages": [{"role": "user", "content": "Explain a database index in two sentences."}],
+    "max_tokens": 256,
+    "reasoning_effort": "none"
+  }'
+```
+
+响应包含答案文本和令牌用量。设置 `stream: true` 即可在生成文本时接收内容。[大语言模型快速入门](/zh/guides/llm-inference)介绍了 SDK 示例、流式传输和编码智能体配置。
 
 ## 实时
 
-Protoface Realtime 可为语音智能体添加实时人脸，并由智能体已生成的音频驱动。它支持多种语言和任意流水线，无论是语音到语音，还是将 STT、LLM 和 TTS 分开处理。你可以使用 LiveKit 或 Pipecat 插件、其他受支持的平台，或 REST API。[实时快速入门](/zh/quickstart)将为 LiveKit 智能体添加实时头像。
+Protoface Realtime 为语音智能体添加实时数字人，并由智能体已有的音频驱动。它支持多种语言和任意处理管线，无论采用语音到语音，还是分别使用 STT、LLM 和 TTS。你可以使用 LiveKit 或 Pipecat 插件、其他受支持的平台，或 REST API。[实时快速入门](/zh/quickstart)将为 LiveKit 智能体添加实时数字人。
 
 ## 后续步骤
 
 <Columns cols={2}>
-  <Card title="推理快速入门" href="/zh/guides/model-inference" icon="rocket">
+  <Card title="媒体快速入门" href="/zh/guides/model-inference" icon="rocket">
     使用 curl、Python 或 JavaScript 生成 MiniMax H3 视频。
   </Card>
-  <Card title="模型目录" href="/zh/guides/models" icon="layers">
-    浏览所有模型并查看其输入规范。
+  <Card title="媒体模型" href="/zh/guides/models" icon="layers">
+    浏览媒体模型并查看其输入规范。
   </Card>
   <Card title="实时快速入门" href="/zh/quickstart" icon="radio">
-    运行带有实时头像的 LiveKit 智能体。
+    运行带有实时数字人的 LiveKit 智能体。
   </Card>
   <Card title="其他集成" href="/zh/guides/more-integrations" icon="blocks">
-    Pipecat、Agora、Vapi 等平台的入门指南。
+    查看 Pipecat、Agora、Vapi 等平台的入门指南。
   </Card>
-  <Card title="头像" href="/zh/guides/avatars" icon="user-round">
-    为实时会话创建和管理头像。
+  <Card title="大语言模型快速入门" href="/zh/guides/llm-inference" icon="message-square">
+    生成文本、流式接收响应并连接编码智能体。
   </Card>
   <Card title="错误" href="/zh/reference/errors" icon="triangle-alert">
-    稳定的错误代码、速率限制和重试机制。
+    了解稳定的错误代码、速率限制和重试机制。
   </Card>
 </Columns>

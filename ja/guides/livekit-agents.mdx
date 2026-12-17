@@ -1,13 +1,13 @@
 ---
 title: "LiveKit Agents"
-description: "LiveKit AgentsアプリでProtofaceのアバタープラグインを使用する方法を紹介します。"
+description: "LiveKit AgentsアプリでProtofaceアバタープラグインを使用する方法を説明します。"
 ---
 
-音声エージェントがLiveKit Agents上で動作している場合、`livekit-plugins-protoface`を使うと、アバターをすばやく追加できます。Protofaceセッションを開始してアバターを参加者としてルームに参加させ、エージェントの音声をアバターにストリーミングします。
+音声エージェントをLiveKit Agentsで実行している場合、`livekit-plugins-protoface`を使うと、最も手早くアバターを追加できます。Protofaceセッションを開始し、アバターを参加者としてルームに参加させてから、エージェントの音声をストリーミングします。
 
-プラグインはLiveKitが保守・公開しており、[docs.livekit.io](https://docs.livekit.io/agents/models/avatar/plugins/protoface/)でドキュメントを提供しています。
+このプラグインはLiveKitがメンテナンスおよび公開しており、[docs.livekit.io](https://docs.livekit.io/agents/models/avatar/plugins/protoface/)でドキュメントを確認できます。
 
-LiveKitを使用していない場合も、Protofaceはさらに多くのプラットフォームやSDKで利用できます。[その他のインテグレーション](/ja/guides/more-integrations)をご覧ください。
+LiveKitを使用していない場合も、Protofaceはさらに多くのプラットフォームやSDKに対応しています。[その他のインテグレーション](/ja/guides/more-integrations)を参照してください。
 
 ## インストール
 
@@ -35,21 +35,21 @@ await session.start(
 
 ## トークンの取り扱い
 
-`AvatarSession.start(...)`は、LiveKitのAPIキーとシークレットを使ってエージェントプロセス内で有効期間の短いルームトークンを生成し、`worker_token`としてProtofaceに渡します。シークレットがエージェントプロセスの外部に出ることはありません。
+`AvatarSession.start(...)`は、LiveKitのAPIキーとシークレットを使ってエージェントのプロセス内で有効期間の短いルームトークンを発行し、それを`worker_token`としてProtofaceに渡します。シークレットがエージェントのプロセス外に出ることはありません。
 
 ## 設定
 
-エージェントの環境に次の変数を設定します。
+エージェントの環境で以下を設定します。
 
 | 変数 | 必須 | 用途 |
 | --- | --- | --- |
 | `PROTOFACE_API_KEY` | はい | Protofaceへの呼び出しを認証します。 |
 | `PROTOFACE_API_URL` | いいえ | `https://api.protoface.com`を上書きします。 |
 | `LIVEKIT_URL` | はい | アバターが参加するLiveKitサーバーです。 |
-| `LIVEKIT_API_KEY` | はい | アバターのルームトークンをローカルで生成するために使用します。 |
-| `LIVEKIT_API_SECRET` | はい | アバターのルームトークンをローカルで生成するために使用します。クライアントに公開しないでください。 |
+| `LIVEKIT_API_KEY` | はい | アバター用ルームトークンの発行にローカルで使用します。 |
+| `LIVEKIT_API_SECRET` | はい | アバター用ルームトークンの発行にローカルで使用します。クライアントに公開しないでください。 |
 
-または、値を直接渡します。
+または、直接渡すこともできます。
 
 ```python
 avatar = protoface.AvatarSession(
@@ -70,23 +70,24 @@ await avatar.start(
 
 | オプション | 用途 |
 | --- | --- |
-| `avatar_id` | 描画するアバターです。ダッシュボードまたは`/v1/avatars`からIDを指定します。 |
-| `api_key` | Protoface APIキーです。デフォルトは`PROTOFACE_API_KEY`です。 |
-| `api_url` | Protoface APIのベースURLです。デフォルトは`PROTOFACE_API_URL`または`https://api.protoface.com`です。 |
-| `avatar_participant_identity` | アバター参加者に使用するLiveKitのIDです。 |
-| `avatar_participant_name` | アバター参加者に表示するLiveKitの名前です。 |
-| `max_duration_seconds` | Protofaceセッションの任意の最大時間です。 |
-| `conn_options` | LiveKit Agentsの接続タイムアウトと再試行のオプションです。 |
+| `avatar_id` | レンダリングするアバターです。ダッシュボードまたは`/v1/avatars`からIDを指定します。 |
+| `api_key` | Protoface APIキーです。デフォルトでは`PROTOFACE_API_KEY`を使用します。 |
+| `api_url` | Protoface APIのベースURLです。デフォルトでは`PROTOFACE_API_URL`または`https://api.protoface.com`を使用します。 |
+| `avatar_participant_identity` | アバター参加者のLiveKit IDです。 |
+| `avatar_participant_name` | アバター参加者のLiveKit表示名です。 |
+| `max_duration_seconds` | Protofaceセッションの任意の上限時間です。 |
+| `conn_options` | LiveKit Agentsの接続タイムアウトおよび再試行オプションです。 |
 
 ## セッション
 
-`avatar.start(...)`はProtofaceセッションを作成し、その`sess_...` IDを`avatar.session_id`に設定します。セッションは`queued`、`starting`、`running`の順に進行します。最初のフレームがルームに届くと`first_frame_at`が設定され、`protoface-avatar-agent`参加者がルームに音声と動画を配信します。
+`avatar.start(...)`はProtofaceセッションを作成し、その`sess_...` IDを`avatar.session_id`に設定します。セッションは`queued`、`starting`、`running`の順に状態が遷移します。最初のフレームがルームに届くと`first_frame_at`が設定され、`protoface-avatar-agent`参加者が音声と動画をルームに配信します。
 
 ```bash
 curl https://api.protoface.com/v1/sessions/sess_... \
   -H "Authorization: Bearer $PROTOFACE_API_KEY"
 ```
 
-セッションは`await avatar.aclose()`または`POST /v1/sessions/{id}/end`で終了します。また、受信音声がない状態で`idle_timeout_seconds`が経過した場合や、プランの時間上限に達した場合も終了します。アイドル時間のデフォルトは30秒です。タイマーは訪問者が話すのをやめた時点ではなく、エージェントが送信する音声に基づいて動作します。
+`await avatar.aclose()`または`POST /v1/sessions/{id}/end`を実行するとセッションが終了します。また、受信音声がない状態で`idle_timeout_seconds`を超えた場合や、プランの利用時間上限に達した場合にも終了します。アイドルタイムアウトのデフォルトは30秒で、タイマーは訪問者が話すのをやめた時点ではなく、エージェントが送信する音声に基づいて動作します。
 
-課金時間は分単位で切り上げられ、`usage.billable_seconds`はリアルタイムで更新されず、事後に確定します。[クレジットと制限](/ja/reference/quotas)で上限を確認できます。
+課金時間は分単位で切り上げられ、`usage.billable_seconds`はリアルタイムで更新されるのではなく、事後に確定します。
+[クレジットと上限](/ja/reference/quotas)では、利用上限について説明しています。

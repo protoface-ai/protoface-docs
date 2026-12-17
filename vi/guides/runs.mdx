@@ -1,23 +1,23 @@
 ---
 title: "Lượt chạy"
-description: "Gửi yêu cầu, theo dõi trạng thái, lấy kết quả và hủy một tác vụ tạo nội dung."
+description: "Gửi yêu cầu, theo dõi trạng thái, truy xuất kết quả và hủy một lượt tạo nội dung."
 ---
 
-Một lượt chạy là một yêu cầu suy luận mô hình. Khi gửi yêu cầu, hệ thống giữ trước số credit tương ứng trong số dư của bạn và trả về ID lượt chạy ngay lập tức. Khi lượt chạy hoàn tất, ID đó chứa tệp đã tạo.
+Một lượt chạy là một yêu cầu suy luận mô hình. Khi gửi yêu cầu, hệ thống giữ trước tín dụng trong số dư của bạn và trả về ngay một ID lượt chạy. Khi lượt chạy hoàn tất, ID đó liên kết với tệp đã tạo.
 
 ## Vòng đời
 
 | Trạng thái | Ý nghĩa |
 | --- | --- |
-| `queued` | Đã tiếp nhận, đang chờ bắt đầu |
+| `queued` | Đã chấp nhận, đang chờ bắt đầu |
 | `running` | Đang tạo nội dung |
-| `completed` | Đã có kết quả đầu ra |
-| `failed` | Tạo nội dung thất bại và khoản giữ trước đã được hoàn lại |
+| `completed` | Đầu ra đã sẵn sàng |
+| `failed` | Tạo nội dung thất bại và khoản tín dụng giữ trước đã được hoàn lại |
 | `canceled` | Người gọi đã hủy |
 
 ## Tạo nội dung
 
-Gửi phần thân JSON phẳng đến `POST /v1/run/{model_id}`. [Mục trong danh mục](/vi/guides/models) của mô hình xác định các trường mà phần thân chấp nhận.
+Gửi phần thân JSON phẳng đến `POST /v1/run/{model_id}`. [Mục trong danh mục mô hình](/vi/guides/models) xác định các trường mà phần thân chấp nhận.
 
 ```bash
 curl -X POST https://api.protoface.com/v1/run/minimax/minimax-h3 \
@@ -32,7 +32,7 @@ curl -X POST https://api.protoface.com/v1/run/minimax/minimax-h3 \
   }'
 ```
 
-Phản hồi `202` chứa ID lượt chạy, URL để theo dõi trạng thái và lấy kết quả, cùng ước tính số credit.
+Phản hồi `202` chứa ID lượt chạy, URL để theo dõi trạng thái và truy xuất kết quả, cùng ước tính tín dụng.
 
 ```json
 {
@@ -64,13 +64,13 @@ Phản hồi `202` chứa ID lượt chạy, URL để theo dõi trạng thái v
 }
 ```
 
-`maximum_reserved_credits` là khoản giữ trước trong số dư của bạn, còn `lines` liệt kê chi tiết khoản này theo từng đơn vị tính. `queue_position` sẽ là `null` khi lượt chạy bắt đầu. [Credit và giới hạn](/vi/reference/quotas) giải thích cách quyết toán.
+`maximum_reserved_credits` là khoản giữ trước trong số dư của bạn, còn `lines` phân tách khoản này theo từng bộ tính phí. `queue_position` trở thành `null` khi lượt chạy bắt đầu. [Tín dụng và giới hạn](/vi/reference/quotas) giải thích cách quyết toán.
 
-`metadata` nhận JSON tùy ý và `external_id` nhận chuỗi; cả hai đều giúp liên kết lượt chạy với một bản ghi trong cơ sở dữ liệu của bạn. Các khóa bắt đầu bằng `protoface_` được dành riêng và sẽ trả về `error.code: "run.metadata_reserved"`.
+`metadata` nhận JSON tùy ý và `external_id` nhận chuỗi; cả hai đều liên kết lượt chạy với một bản ghi trong cơ sở dữ liệu của bạn. Các khóa bắt đầu bằng `protoface_` được dành riêng và trả về `error.code: "run.metadata_reserved"`.
 
 ### Thao tác
 
-Mô hình chỉ có một thao tác sẽ dùng thao tác đó theo mặc định. Mô hình có nhiều thao tác yêu cầu có trường `operation` trong yêu cầu; nếu thiếu, hệ thống trả về `error.code: "run.operation_required"`. Nếu chỉ định thao tác mà mô hình không hỗ trợ, hệ thống trả về `error.code: "run.operation_unsupported"`.
+Mô hình có một thao tác sẽ dùng thao tác đó theo mặc định. Mô hình có nhiều thao tác yêu cầu trường `operation` trong yêu cầu; nếu bỏ qua, phản hồi sẽ có `error.code: "run.operation_required"`. Nếu chỉ định thao tác mà mô hình không có, phản hồi sẽ có `error.code: "run.operation_unsupported"`.
 
 ## Tính lũy đẳng {#idempotency}
 
@@ -80,32 +80,32 @@ Khóa có thể là bất kỳ chuỗi duy nhất nào dài tối đa 255 ký t�
 
 ## Đầu vào đa phương tiện
 
-Mô hình chấp nhận hình ảnh, video hoặc âm thanh có thể nhận:
+Các mô hình chấp nhận hình ảnh, video hoặc âm thanh có thể nhận:
 
 - ID `asset_...` được trả về từ `POST /v1/assets` hoặc từ một lượt chạy trước đó.
 - URL công khai.
 - URI dữ liệu.
 
-Dùng URL hoặc URI dữ liệu cho đầu vào chỉ dùng một lần. Dùng ID tài sản để tái sử dụng nội dung đa phương tiện giữa các lượt chạy. [Tài sản](/vi/guides/assets) hướng dẫn cách tải lên và tái sử dụng chúng.
+Dùng URL hoặc URI dữ liệu cho đầu vào dùng một lần. Dùng ID tài sản để tái sử dụng nội dung đa phương tiện giữa các lượt chạy. [Tài sản](/vi/guides/assets) hướng dẫn cách tải lên và tái sử dụng chúng.
 
-Tên trường, giới hạn kích thước và số lượng tệp tối đa tùy thuộc vào mô hình. `GET /v1/models/{model_id}` cung cấp cả ba thông tin này.
+Tên trường, giới hạn kích thước và số lượng tệp tối đa tùy theo mô hình. `GET /v1/models/{model_id}` cung cấp cả ba thông tin này.
 
-Mô hình cũng quy định những đầu vào nào có thể được gửi cùng nhau. Nếu bỏ qua trường bắt buộc bởi một trường khác, hệ thống trả về `error.code: "run.input_role_dependency"`; danh mục mô hình nêu các yêu cầu này trong `role_dependencies`. Nếu gửi kết hợp đầu vào mà mô hình từ chối, hệ thống trả về `error.code: "run.input_role_conflict"`. Xem [Mô hình](/vi/guides/models#operations).
+Mô hình cũng giới hạn những đầu vào nào có thể được gửi cùng nhau. Bỏ qua một trường mà trường khác yêu cầu sẽ trả về `error.code: "run.input_role_dependency"`; danh mục mô hình nêu các yêu cầu đó trong `role_dependencies`. Gửi tổ hợp mà mô hình từ chối sẽ trả về `error.code: "run.input_role_conflict"`. Xem [Mô hình](/vi/guides/models#operations).
 
 ## Trạng thái
 
-Dùng endpoint trạng thái gọn nhẹ trong khi lượt chạy đang hoạt động. Endpoint này trả về `status`, `progress`, `queue_position` và `error`, nhưng không trả về tệp.
+Dùng điểm cuối trạng thái nhẹ trong khi lượt chạy đang hoạt động. Điểm cuối trả về `status`, `progress`, `queue_position` và `error`, nhưng không trả về tệp.
 
-Thăm dò khoảng một lần mỗi giây và dừng khi `status` chuyển thành `completed`, `failed` hoặc `canceled`.
+Thăm dò khoảng một lần mỗi giây và dừng khi `status` đạt `completed`, `failed` hoặc `canceled`.
 
 ```bash
 curl https://api.protoface.com/v1/runs/run_.../status \
   -H "Authorization: Bearer $PROTOFACE_API_KEY"
 ```
 
-## Lấy kết quả
+## Truy xuất kết quả
 
-Lấy toàn bộ đối tượng sau khi lượt chạy hoàn tất:
+Tải toàn bộ đối tượng sau khi lượt chạy hoàn tất:
 
 ```bash
 curl https://api.protoface.com/v1/runs/run_... \
@@ -155,11 +155,11 @@ curl https://api.protoface.com/v1/runs/run_... \
 }
 ```
 
-`outputs` là kết quả đầy đủ. Mỗi mục có `modality` và `type` là `asset`, `text` hoặc `data`, cùng giá trị trong trường tương ứng `file`, `text` hoặc `data`. Các mục tệp có `asset_id` để dùng làm đầu vào cho lượt chạy tiếp theo.
+`outputs` là kết quả đầy đủ. Mỗi mục có `modality` và `type` là `asset`, `text` hoặc `data`, với giá trị nằm trong trường tương ứng là `file`, `text` hoặc `data`. Các mục tệp có `asset_id` để dùng làm đầu vào cho lượt chạy tiếp theo.
 
 Một tệp duy nhất thuộc một phương thức cũng được sao chép vào `image`, `video` hoặc `audio` để tiện truy cập. Kết quả gồm nhiều phần, văn bản và dữ liệu có cấu trúc chỉ xuất hiện trong `outputs`.
 
-`credits` ghi lại số `reserved` và `charged` theo `pricing_version` được thiết lập khi tạo lượt chạy. Khoảng thời gian từ `created_at` đến `started_at` là thời gian chờ trong hàng đợi; từ `started_at` đến `completed_at` là thời gian tạo nội dung.
+`credits` ghi lại `reserved` và `charged` theo `pricing_version` được đặt khi tạo lượt chạy. Khoảng thời gian từ `created_at` đến `started_at` là thời gian chờ trong hàng đợi; từ `started_at` đến `completed_at` là thời gian tạo nội dung.
 
 Lượt chạy thất bại vẫn giữ `error.code` và `error.message`. Lượt chạy không bị tính phí báo `charged` là `0` và giữ `reserved` ở mức khoản giữ trước ban đầu.
 
@@ -172,11 +172,11 @@ curl -X POST https://api.protoface.com/v1/runs/run_.../cancel \
   -H "Authorization: Bearer $PROTOFACE_API_KEY"
 ```
 
-Nếu hủy trước khi công việc bắt đầu, khoản giữ trước được giải phóng và `charged` có giá trị `0`. Nếu hủy sau khi công việc bắt đầu, hệ thống tính phí bằng số tiền đã giữ trước. Lượt chạy đã hoàn tất trả về `409` cùng `error.code: "run.not_cancelable"`.
+Hủy trước khi công việc bắt đầu sẽ giải phóng khoản giữ trước và báo `charged` là `0`. Hủy sau khi công việc bắt đầu sẽ tính phí bằng số tiền đã giữ trước. Lượt chạy đã hoàn tất trả về `409` cùng `error.code: "run.not_cancelable"`.
 
 ## Liệt kê lượt chạy và sự kiện
 
-Danh sách được sắp xếp theo thứ tự mới nhất trước và phân trang bằng `limit` cùng `starting_after`, trong đó `starting_after` nhận ID lượt chạy. `has_more` và `next_cursor` cho biết còn trang tiếp theo.
+Danh sách được sắp xếp mới nhất trước và phân trang bằng `limit` và `starting_after`, nhận ID lượt chạy. `has_more` và `next_cursor` cho biết có trang tiếp theo.
 
 ```bash
 curl "https://api.protoface.com/v1/runs?limit=20" \
@@ -190,4 +190,4 @@ curl https://api.protoface.com/v1/runs/run_.../events \
   -H "Authorization: Bearer $PROTOFACE_API_KEY"
 ```
 
-Sự kiện được sắp xếp theo `sequence`. Các sự kiện kết thúc (`run.completed`, `run.failed`, `run.canceled`) chứa `credits_charged` trong `data`; vì vậy, đây là endpoint dùng để đối soát hóa đơn.
+Các sự kiện được sắp xếp theo `sequence`. Sự kiện kết thúc (`run.completed`, `run.failed`, `run.canceled`) chứa `credits_charged` trong `data`; do đó, đây là điểm cuối dùng để đối soát hóa đơn.

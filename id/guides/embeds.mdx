@@ -3,40 +3,31 @@ title: "Sematan"
 description: "Bagikan tautan, iframe, dan UI kustom untuk percakapan langsung."
 ---
 
-Sematan memungkinkan pengunjung berbicara dengan avatar siap pakai, baik kustom maupun standar. Protoface
-mengelola percakapan, jadi Anda tidak perlu membuat agen atau menaruh kunci API di
-halaman—cukup ID sematan publik.
+Sematan memungkinkan pengunjung berbicara dengan avatar siap pakai, baik kustom maupun bawaan. Protoface menghosting percakapan, jadi Anda tidak perlu membuat agen atau menaruh kunci API di halaman, cukup ID sematan publik.
 
 Ketiga opsi menggunakan pengaturan, kredit, dan batas yang sama.
 
 | Opsi | Fungsinya |
 | --- | --- |
-| Tautan berbagi | Membuka halaman yang di-host oleh Protoface dan dapat Anda kirim kepada siapa saja. |
+| Tautan berbagi | Membuka halaman yang dihosting Protoface dan dapat Anda kirim kepada siapa saja. |
 | Sematan iframe | Menampilkan avatar di halaman situs Anda. |
 | UI kustom | Membungkus percakapan dalam antarmuka Anda sendiri dengan `protoface-client`. |
 
-## Sematan default
+## Sematan Default
 
-Setiap avatar siap pakai memiliki sematan default yang diaktifkan di semua origin sampai
-Anda membatasinya.
+Setiap avatar siap pakai memiliki sematan default yang aktif di semua origin hingga dibatasi.
 
 1. Buka **Avatars** di [dasbor](https://app.protoface.com).
 2. Pilih avatar siap pakai, lalu **Embed**.
-3. Temukan sematan default di bawah **Current Embed**.
+3. Temukan sematan default di **Current Embed**.
 
-Panel ini mengatur intro, penempatan, batas percakapan, dan pembatasan domain.
-Suara dan instruksi berada di avatar, pada **Avatar
-Settings**, dan berlaku di mana pun avatar digunakan.
+Panel tersebut mengatur intro, penempatan, batas percakapan, dan pembatasan domain. Suara dan instruksi diatur pada avatar di **Avatar Settings** dan berlaku di semua tempat avatar digunakan.
 
-## Sematan tambahan
+## Sematan Tambahan
 
-**New Embed** membuat konfigurasi kedua untuk situs, lingkungan, atau kampanye
-lain. Sematan ini mulai dalam keadaan aktif, dengan pembatasan domain
-nonaktif.
+**New Embed** membuat konfigurasi kedua untuk situs, lingkungan, atau kampanye lain. Sematan ini dimulai dalam keadaan aktif, dengan pembatasan domain dinonaktifkan.
 
-Untuk membatasinya, buka **Advanced Options**, aktifkan **Domain
-Restrictions**, lalu tambahkan origin di **Allowed Website Origins**. Sebuah
-origin terdiri dari skema, host, dan port opsional. Path, string kueri,ragmen, dan wildcard tidak diterima.
+Untuk membatasinya, buka **Advanced Options**, aktifkan **Domain Restrictions**, lalu tambahkan origin di **Allowed Website Origins**. Origin terdiri dari skema, host, dan port opsional. Path, string kueri, fragmen, dan wildcard tidak diterima.
 
 | Diterima | Ditolak |
 | --- | --- |
@@ -44,18 +35,15 @@ origin terdiri dari skema, host, dan port opsional. Path, string kueri,ragmen, 
 | `https://app.acme.com` | `https://acme.com/*` |
 | `http://localhost:3000` | `*.acme.com` |
 
-Satu origin per baris. Setiap domain dan subdomain diperlakukan terpisah, jadi
-`https://acme.com` tidak mengizinkan `https://www.acme.com`.
+Satu origin per baris. Setiap domain dan subdomain harus ditambahkan secara terpisah, jadi `https://acme.com` tidak mengizinkan `https://www.acme.com`.
 
-Jika pembatasan nonaktif, sematan berfungsi di situs mana pun—praktis saat
-pengujian. Batasi sematan produksi ke origin yang benar-benar Anda gunakan.
+Jika pembatasan dinonaktifkan, sematan berfungsi di situs web mana pun, sehingga praktis saat pengujian. Batasi sematan produksi hanya ke origin yang benar-benar Anda gunakan.
 
-## Tautan berbagi
+## Tautan Berbagi
 
-Tautan berbagi di panel Embed membuka halaman yang di-host oleh Protoface. Tidak ada
-apa pun yang ditambahkan ke situs Anda.
+Tautan berbagi di panel Embed membuka halaman yang dihosting Protoface. Tidak ada yang ditambahkan ke situs Anda.
 
-## Sematan iframe
+## Sematan Iframe
 
 Salin **Embed Code** dari panel:
 
@@ -64,12 +52,9 @@ Salin **Embed Code** dari panel:
 <script src="https://app.protoface.com/embed-widget.js" async></script>
 ```
 
-Atur **Placement** sebelum menyalin. Penempatan disimpan pada sematan, sehingga
-berlaku di mana pun Anda menggunakan ID tersebut. **Inline** mengikuti alur dokumen. Empat
-opsi penempatan di sudut tetap terlihat saat pengunjung menggulir halaman.
+Atur **Placement** sebelum menyalin. Penempatan disimpan pada sematan, sehingga berlaku di mana pun Anda menggunakan ID tersebut. **Inline** mengikuti alur dokumen. Empat penempatan sudut tetap terlihat saat pengunjung menggulir halaman.
 
-Sematan inline mengisi lebar yang tersedia, dan cuplikannya menyertakan
-rasio aspek yang diambil dari potret. Anda dapat mengubah keduanya dengan CSS.
+Sematan inline memenuhi lebar yang tersedia, dan cuplikan kode menyertakan rasio aspek yang diambil dari potret. Anda dapat mengubah salah satunya dengan CSS.
 
 ```css
 protoface-avatar {
@@ -78,12 +63,9 @@ protoface-avatar {
 }
 ```
 
-### Peristiwa sematan
+### Peristiwa Sematan
 
-Elemen `<protoface-avatar>` mengirimkan peristiwa browser seiring
-berlangsungnya percakapan. Anda dapat menggunakannya untuk memperbarui halaman
-sendiri. Peristiwa ini melaporkan status, bukan mengendalikannya; sematan tetap
-berfungsi baik Anda mendengarkan peristiwa maupun tidak.
+Elemen `<protoface-avatar>` mengirimkan peristiwa browser seiring berlangsungnya percakapan, yang dapat Anda gunakan untuk memperbarui halaman sendiri. Peristiwa tersebut melaporkan status dan tidak mengontrolnya; sematan tetap berfungsi meskipun Anda tidak mendengarkan peristiwa.
 
 ```html
 <p id="avatar-status">Ready to talk</p>
@@ -102,63 +84,51 @@ berfungsi baik Anda mendengarkan peristiwa maupun tidak.
 </script>
 ```
 
-Dengarkan peristiwa pada elemen atau elemen induk. `detail` berisi payload.
+Dengarkan peristiwa pada elemen atau induknya. `detail` memuat payload.
 
-| Peristiwa | Waktu | `detail` yang berguna |
+| Peristiwa | Kapan | `detail` yang berguna |
 | --- | --- | --- |
 | `protoface-avatar:config-loaded` | Pengaturan selesai dimuat | `enabled`, `avatarName`, `placement` |
 | `protoface-avatar:consent-changed` | Kotak centang persetujuan berubah | `checked` |
 | `protoface-avatar:conversation-started` | Percakapan dibuat | `room`, `expiresAt` |
-| `protoface-avatar:live` | Percakapan tersambung | `room` |
-| `protoface-avatar:transcript` | Pengunjung atau avatar berbicara (dapat terjadi lebih dari sekali) | `role`, `content`, `final` |
+| `protoface-avatar:live` | Percakapan terhubung | `room` |
+| `protoface-avatar:transcript` | Pengunjung atau avatar berbicara (dapat terpicu lebih dari sekali) | `role`, `content`, `final` |
 | `protoface-avatar:ended` | Percakapan berakhir | `reason`, `failed` |
 | `protoface-avatar:error` | Sematan tidak dapat menyelesaikan tindakan | `code`, `message` |
 | `protoface-avatar:closed` | Pengunjung menyembunyikan sematan sudut | `reason` |
 | `protoface-avatar:reopened` | Pengunjung membuka kembali sematan sudut | tidak ada |
 
-Pada transkrip, `role` bernilai `user` atau `agent`, dan `final` bernilai `true`
-setelah bagian transkrip tersebut selesai. `room` mengidentifikasi
-percakapan tertentu.
+Pada transkrip, `role` bernilai `user` atau `agent`, dan `final` bernilai `true` setelah bagian transkrip tersebut selesai. `room` mengidentifikasi percakapan individual.
 
-## UI kustom
+## UI Kustom
 
-Dengan `protoface-client`, Anda mengatur persetujuan, kontrol, penempatan,
-transkrip, error, dan status dalam tata letak Anda sendiri. Mulai dari
-[quickstart percakapan](https://github.com/protoface-ai/protoface-quickstart-conversations)
-lalu ganti dengan ID publik dari panel Embed.
+Dengan `protoface-client`, Anda mengelola persetujuan, kontrol, penempatan, transkrip, error, dan status dalam tata letak sendiri. Mulai dari [panduan memulai percakapan](https://github.com/protoface-ai/protoface-quickstart-conversations), lalu ganti dengan ID publik dari panel Embed.
 
-Frontend hanya memerlukan ID tersebut. Pengaturan sematan dan batas akun
-tetap berlaku di sisi server.
+Frontend tidak memerlukan apa pun selain ID tersebut. Pengaturan sematan dan batas akun tetap berlaku di sisi server.
 
-## Tampilan bagi pengunjung
+## Tampilan bagi Pengunjung
 
-Iframe dan tautan berbagi menampilkan potret dan intro, lalu meminta persetujuan serta
-akses mikrofon. UI kustom menampilkan langkah yang sama dengan desainnya sendiri.
-Pengunjung dapat mengakhiri percakapan kapan saja, dan UI yang di-host menjelaskan
-jika sematan dinonaktifkan, batas habis, atau layanan mengalami gangguan.
+Iframe dan tautan berbagi menampilkan potret dan intro, lalu meminta persetujuan dan akses mikrofon. UI kustom menyajikan langkah yang sama dengan desainnya sendiri. Pengunjung dapat mengakhiri percakapan kapan saja, dan UI yang dihosting menjelaskan jika sematan dinonaktifkan, batasnya habis, atau terjadi gangguan layanan.
 
-Protoface menyediakan infrastruktur avatar. Anda bertanggung jawab untuk memberikan
-pengungkapan AI yang sesuai kepada pengunjung, memperoleh persetujuan yang diwajibkan, dan
-mematuhi hukum yang berlaku saat membagikan atau menyematkan avatar.
+Protoface menyediakan infrastruktur avatar. Anda bertanggung jawab untuk memberikan pemberitahuan AI yang sesuai kepada pengunjung, memperoleh persetujuan yang diwajibkan, dan mematuhi hukum yang berlaku saat membagikan atau menyematkan avatar.
 
-## Akses dan batas
+## Akses dan Batas
 
-Setiap percakapan menggunakan kredit pemilik sematan dan dihitung dalam
-batas sesi serentak miliknya.
+Setiap percakapan menggunakan kredit pemilik sematan dan dihitung dalam batas sesi bersamaan miliknya.
 
 | Kontrol | Dampak |
 | --- | --- |
-| Deactivate | Menghentikan percakapan baru, tetapi mempertahankan pengaturan |
-| Regenerate Link | Membuat ID publik baru sehingga sematan iframe, UI kustom, dan tautan berbagi yang ada tidak lagi berfungsi |
+| Deactivate | Menghentikan percakapan baru, pengaturan tetap tersimpan |
+| Regenerate Link | Membuat ID publik baru sehingga sematan iframe, UI kustom, dan tautan berbagi yang sudah ada tidak lagi berfungsi |
 | Starts per Hour | Membatasi jumlah percakapan baru pada sematan |
-| Active per Visitor | Membatasi jumlah percakapan serentak per pengunjung |
-| Max Seconds | Mengakhiri percakapan setelah waktu yang ditentukan, hingga 3,600 detik |
+| Active per Visitor | Membatasi jumlah percakapan bersamaan per pengunjung |
+| Max Seconds | Mengakhiri percakapan setelah waktu yang ditetapkan, maksimal 3,600 detik |
 
-## Pemecahan masalah
+## Pemecahan Masalah
 
 | Gejala | Periksa |
 | --- | --- |
-| Avatar tidak muncul | Sematan aktif. Jika pembatasan domain diaktifkan, origin halaman tercantum di **Allowed Website Origins**. |
-| Avatar tidak dapat mendengar pengunjung | Izin mikrofon browser untuk origin ini, lalu muat ulang halaman. |
-| Percakapan tidak dimulai | **Starts per Hour**, **Active per Visitor**, dan saldo kredit akun. |
-| Tautan lama menghasilkan 404 | ID publik telah dibuat ulang. Buka **Avatars**, pilih **Embed**, lalu salin tautan berbagi atau kode sematan yang terbaru. |
+| Avatar tidak muncul | Pastikan sematan aktif. Jika pembatasan domain diaktifkan, pastikan origin halaman tercantum di **Allowed Website Origins**. |
+| Avatar tidak dapat mendengar pengunjung | Periksa izin mikrofon browser untuk origin ini, lalu muat ulang halaman. |
+| Percakapan tidak dimulai | Periksa **Starts per Hour**, **Active per Visitor**, dan saldo kredit akun. |
+| Tautan lama menampilkan 404 | ID publik telah dibuat ulang. Buka **Avatars**, pilih **Embed**, lalu salin tautan berbagi atau kode sematan terbaru. |

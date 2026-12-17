@@ -3,14 +3,14 @@ title: "Assets"
 description: "Laden Sie eine Datei einmal hoch und verwenden Sie sie für beliebig viele Generierungen wieder."
 ---
 
-Ein Asset ist eine Datei, die Sie einmal hochladen und anschließend bei jeder Generierung über ihre `asset_...`-ID übergeben können.
+Ein Asset ist eine Datei, die Sie einmal hochladen und anschließend über ihre `asset_...`-ID an beliebige Generierungen übergeben.
 
-Abgeschlossene Runs geben für jede Dateiausgabe eine `asset_id` zurück. So können Sie Generierungen verketten, ohne das Ergebnis vorher herunterzuladen.
+Abgeschlossene Runs enthalten für jede Dateiausgabe eine `asset_id`. So können Sie Generierungen verketten, ohne das Ergebnis zuvor herunterladen zu müssen.
 
 ## Hochladen
 
 `POST /v1/assets` erwartet `multipart/form-data` mit `file` und `modality`.
-Uploads sind auf 100 MB begrenzt und akzeptieren Bilder, Audio, Video, JSON und binäre Modellartefakte. `schema_uri` und `duration_ms` sind optionale Formularfelder.
+Uploads sind auf 100 MB begrenzt und unterstützen Bilder, Audio, Video, JSON sowie binäre Modellartefakte. `schema_uri` und `duration_ms` sind optionale Formularfelder.
 
 ```bash
 curl -X POST https://api.protoface.com/v1/assets \
@@ -51,11 +51,11 @@ curl -X POST https://api.protoface.com/v1/run/minimax/minimax-h3 \
 
 Die Feldnamen unterscheiden sich je nach Modell. `GET /v1/models/{model_id}` listet sie auf.
 
-Uploads können aus drei Gründen fehlschlagen. Eine leere Datei führt zu `error.code: "asset.empty"`. Eine Datei, die die Größenbegrenzung überschreitet, führt zu `error.code: "asset.too_large"`. Ein Medientyp, den Protoface nicht unterstützt, führt zu `error.code: "asset.media_type_unsupported"`.
+Uploads können aus drei Gründen fehlschlagen. Eine leere Datei gibt `error.code: "asset.empty"` zurück. Eine Datei, die das Größenlimit überschreitet, gibt `error.code: "asset.too_large"` zurück. Ein Medientyp, den Protoface nicht unterstützt, gibt `error.code: "asset.media_type_unsupported"` zurück.
 
 ## Assets verwalten
 
-Assets werden wie Runs mit `limit` und `starting_after` paginiert. Rufen Sie ein Asset ab, um es zu prüfen, laden Sie die Rohdaten über `/content` herunter oder löschen Sie es. Nach dem Löschen ist das Asset für zukünftige Runs nicht mehr verfügbar; historische Datensätze bleiben erhalten.
+Assets werden wie Runs mit `limit` und `starting_after` paginiert. Sie können ein Asset abrufen, um es zu prüfen, die Rohdaten unter `/content` abrufen oder es löschen. Nach dem Löschen steht das Asset für zukünftige Runs nicht mehr zur Verfügung; historische Datensätze bleiben erhalten.
 
 ```bash
 curl "https://api.protoface.com/v1/assets?limit=20" \

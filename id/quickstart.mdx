@@ -1,6 +1,6 @@
 ---
-title: "Panduan cepat realtime"
-sidebarTitle: "Panduan cepat"
+title: "Panduan Cepat Realtime"
+sidebarTitle: "Panduan Cepat Realtime"
 description: "Tambahkan avatar langsung ke agen LiveKit."
 ---
 
@@ -20,13 +20,17 @@ description: "Tambahkan avatar langsung ke agen LiveKit."
   />
 </div>
 
-Protoface Realtime mengubah audio agen menjadi video avatar langsung. Contoh ini menggunakan Gemini Live, dan alur avatar yang sama berlaku untuk agen yang dibuat dari komponen STT, LLM, dan TTS terpisah. Untuk contoh lainnya yang dapat Anda kloning dan jalankan, lihat [repositori panduan cepat](https://github.com/protoface-ai/protoface-quickstart).
+Protoface Realtime mengubah audio agen menjadi video avatar langsung. Contoh ini menggunakan Gemini Live, dan alur avatar yang sama dapat diterapkan pada agen yang dibuat dari komponen STT, LLM, dan TTS terpisah. Untuk contoh lain yang dapat Anda kloning dan jalankan, lihat
+[repositori panduan cepat](https://github.com/protoface-ai/protoface-quickstart).
 
 ## Prasyarat
 
-- Kunci API Protoface dari [app.protoface.com](https://app.protoface.com), yang dibahas dalam [Autentikasi](/id/guides/authentication).
-- Proyek LiveKit dengan `LIVEKIT_URL`, `LIVEKIT_API_KEY`, dan `LIVEKIT_API_SECRET`.
-- Kunci API Google Gemini untuk model realtime contoh, yang ditetapkan sebagai `GOOGLE_API_KEY`.
+- Kunci API Protoface dari [app.protoface.com](https://app.protoface.com),
+  yang dibahas dalam [Autentikasi](/id/guides/authentication).
+- Proyek LiveKit dengan `LIVEKIT_URL`, `LIVEKIT_API_KEY`, dan
+  `LIVEKIT_API_SECRET`.
+- Kunci API Google Gemini untuk model realtime dalam contoh ini, ditetapkan sebagai
+  `GOOGLE_API_KEY`.
 
 ## 1. Instal
 
@@ -36,7 +40,7 @@ source .venv/bin/activate
 pip install livekit-plugins-protoface livekit-plugins-google python-dotenv
 ```
 
-## 2. Atur variabel lingkungan
+## 2. Tetapkan Variabel Lingkungan
 
 Buat file `.env`:
 
@@ -51,7 +55,7 @@ PROTOFACE_AVATAR_ID="av_stock_001"
 GOOGLE_API_KEY="..."
 ```
 
-## 3. Tambahkan avatar
+## 3. Tambahkan Avatar
 
 Buat `agent.py`:
 
@@ -108,28 +112,33 @@ if __name__ == "__main__":
     cli.run_app(server)
 ```
 
-## 4. Jalankan agen
+## 4. Jalankan Agen
 
 ```bash
 python agent.py start
 ```
 
-Buka [Agents Playground](https://agents-playground.livekit.io), hubungkan ke proyek LiveKit Anda, masuk ke ruang, lalu bicara dengan agen.
+Buka [Agents Playground](https://agents-playground.livekit.io), hubungkan
+ke proyek LiveKit Anda, bergabunglah ke ruang, lalu berbicaralah dengan agen.
 
-## Hasil yang diharapkan
+## Hasil yang Diharapkan
 
 - Peserta `protoface-avatar-agent` bergabung ke ruang LiveKit yang sama.
 - Avatar memublikasikan audio dan video.
-- `avatar.session_id` berisi ID `sess_...`, yang melewati status `queued`, `starting`, dan `running` sebelum bingkai pertama muncul.
-- Sesi berakhir saat agen berhenti, atau ketika `await avatar.aclose()` dipanggil.
+- `avatar.session_id` berisi ID `sess_...`, yang berpindah melalui status
+  `queued`, `starting`, dan `running` sebelum bingkai pertama muncul.
+- Sesi berakhir saat agen berhenti, atau saat `await avatar.aclose()` dipanggil.
 
-## Pemecahan masalah
+## Pemecahan Masalah
 
-| Gejala | Periksa |
+| Gejala | Yang perlu diperiksa |
 | --- | --- |
 | `Protoface API key is required` | Tetapkan `PROTOFACE_API_KEY` atau teruskan `api_key` ke `AvatarSession`. |
-| `livekit_url, livekit_api_key, and livekit_api_secret must be set` | Tetapkan tiga variabel `LIVEKIT_*` atau teruskan ke `avatar.start(...)`. |
+| `livekit_url, livekit_api_key, and livekit_api_secret must be set` | Tetapkan ketiga variabel `LIVEKIT_*` atau teruskan nilainya ke `avatar.start(...)`. |
 | Peserta avatar tidak muncul | Pastikan agen terhubung ke ruang LiveKit yang sama dengan Playground. |
-| Avatar bergabung tetapi tidak bersuara | Pastikan agen dapat menghasilkan ucapan dan peserta avatar bergabung ke ruang yang sama. |
+| Avatar bergabung tetapi tidak mengeluarkan suara | Pastikan agen dapat menghasilkan ucapan dan peserta avatar bergabung ke ruang yang sama. |
 
-[LiveKit Agents](/id/guides/livekit-agents) membahas opsi plugin, siklus hidup sesi, dan endpoint REST yang mendasarinya. [Avatar](/id/guides/avatars) menunjukkan cara mengganti avatar bawaan dengan avatar Anda sendiri.
+[LiveKit Agents](/id/guides/livekit-agents) membahas opsi plugin, siklus hidup
+sesi, dan endpoint REST yang mendasarinya.
+[Avatars](/id/guides/avatars) menunjukkan cara mengganti avatar bawaan dengan
+avatar Anda sendiri.

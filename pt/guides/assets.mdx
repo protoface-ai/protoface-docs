@@ -1,16 +1,16 @@
 ---
-title: "Ativos"
-description: "Envie um arquivo uma vez e reutilize-o em várias gerações."
+title: "Assets"
+description: "Faça upload de um arquivo uma vez e reutilize-o em várias gerações."
 ---
 
-Um ativo é um arquivo que você envia uma vez e depois fornece a qualquer geração usando seu ID `asset_...`.
+Um asset é um arquivo que você envia uma vez e depois inclui em qualquer geração usando seu ID `asset_...`.
 
-As execuções concluídas retornam um `asset_id` para cada arquivo de saída, então encadear uma geração à seguinte nunca exige baixar o resultado antes.
+As execuções concluídas retornam um `asset_id` para cada arquivo de saída. Assim, você pode encadear uma geração à próxima sem precisar baixar o resultado primeiro.
 
-## Enviar
+## Fazer upload
 
 `POST /v1/assets` recebe `multipart/form-data` com `file` e `modality`.
-Os envios têm limite de 100 MB e aceitam imagens, áudio, vídeo, JSON e artefatos binários de modelos. `schema_uri` e `duration_ms` são campos opcionais do formulário.
+Os uploads têm limite de 100 MB e aceitam imagens, áudio, vídeo, JSON e artefatos binários de modelos. `schema_uri` e `duration_ms` são campos de formulário opcionais.
 
 ```bash
 curl -X POST https://api.protoface.com/v1/assets \
@@ -19,7 +19,7 @@ curl -X POST https://api.protoface.com/v1/assets \
   -F "modality=image"
 ```
 
-Em caso de sucesso, retorna `201` e o ID.
+Em caso de sucesso, a resposta inclui `201` e o ID.
 
 ```json
 {
@@ -32,9 +32,9 @@ Em caso de sucesso, retorna `201` e o ID.
 }
 ```
 
-Uma execução aceita o ID quando `status` estiver como `ready`.
+Uma execução aceita o ID assim que `status` indicar `ready`.
 
-O ID vai no campo que o modelo usa para essa entrada. No exemplo abaixo, MiniMax H3 chama esse campo de `first_frame`.
+O ID deve ser informado no campo que o modelo usa para essa entrada. No exemplo abaixo, MiniMax H3 chama esse campo de `first_frame`.
 
 ```bash
 curl -X POST https://api.protoface.com/v1/run/minimax/minimax-h3 \
@@ -49,13 +49,13 @@ curl -X POST https://api.protoface.com/v1/run/minimax/minimax-h3 \
   }'
 ```
 
-Os nomes dos campos variam conforme o modelo. `GET /v1/models/{model_id}` os lista.
+Os nomes dos campos variam conforme o modelo. `GET /v1/models/{model_id}` lista os campos.
 
-Os envios falham por três motivos. Um arquivo vazio retorna `error.code: "asset.empty"`. Um arquivo acima do limite de tamanho retorna `error.code: "asset.too_large"`. Um tipo de mídia não compatível com Protoface retorna `error.code: "asset.media_type_unsupported"`.
+Os uploads podem falhar por três motivos. Um arquivo vazio retorna `error.code: "asset.empty"`. Um arquivo que excede o limite de tamanho retorna `error.code: "asset.too_large"`. Um tipo de mídia que o Protoface não processa retorna `error.code: "asset.media_type_unsupported"`.
 
-## Gerenciar ativos
+## Gerenciar assets
 
-Os ativos são paginados como as execuções, com `limit` e `starting_after`. Recupere um para inspecioná-lo, obtenha os bytes brutos de `/content` ou exclua-o. A exclusão torna o ativo indisponível para execuções futuras e mantém intactos os registros históricos.
+Os assets usam paginação como as execuções, com `limit` e `starting_after`. Recupere um asset para inspecioná-lo, obtenha os bytes brutos em `/content` ou exclua-o. A exclusão torna o asset indisponível para execuções futuras e mantém intactos os registros históricos.
 
 ```bash
 curl "https://api.protoface.com/v1/assets?limit=20" \

@@ -1,6 +1,6 @@
 ---
 title: "Realtime-Schnellstart"
-sidebarTitle: "Schnellstart"
+sidebarTitle: "Realtime-Schnellstart"
 description: "Füge einem LiveKit-Agenten einen Live-Avatar hinzu."
 ---
 
@@ -20,17 +20,13 @@ description: "Füge einem LiveKit-Agenten einen Live-Avatar hinzu."
   />
 </div>
 
-Protoface Realtime wandelt die Audiodaten eines Agenten in Live-Avatarvideos um. Dieses Beispiel verwendet Gemini Live. Derselbe Avatar-Ablauf gilt auch für Agenten, die aus separaten STT-, LLM- und TTS-Komponenten bestehen. Weitere Beispiele zum Klonen und Ausführen findest du im
-[Quickstart-Repository](https://github.com/protoface-ai/protoface-quickstart).
+Protoface Realtime wandelt die Audioausgabe eines Agenten in Live-Avatarvideo um. Dieses Beispiel verwendet Gemini Live. Derselbe Avatar-Ablauf gilt auch für Agenten, die aus separaten STT-, LLM- und TTS-Komponenten bestehen. Weitere Beispiele zum Klonen und Ausführen findest du im [Quickstart-Repository](https://github.com/protoface-ai/protoface-quickstart).
 
 ## Voraussetzungen
 
-- Einen Protoface-API-Schlüssel von [app.protoface.com](https://app.protoface.com),
-  beschrieben unter [Authentifizierung](/de/guides/authentication).
-- Ein LiveKit-Projekt mit `LIVEKIT_URL`, `LIVEKIT_API_KEY` und
-  `LIVEKIT_API_SECRET`.
-- Einen Google-Gemini-API-Schlüssel für das Realtime-Beispielmodell, festgelegt als
-  `GOOGLE_API_KEY`.
+- Einen Protoface-API-Schlüssel von [app.protoface.com](https://app.protoface.com), beschrieben unter [Authentifizierung](/de/guides/authentication).
+- Ein LiveKit-Projekt mit `LIVEKIT_URL`, `LIVEKIT_API_KEY` und `LIVEKIT_API_SECRET`.
+- Einen Google-Gemini-API-Schlüssel für das Realtime-Modell des Beispiels, festgelegt als `GOOGLE_API_KEY`.
 
 ## 1. Installieren
 
@@ -118,15 +114,13 @@ if __name__ == "__main__":
 python agent.py start
 ```
 
-Öffne [Agents Playground](https://agents-playground.livekit.io), verbinde
- dich mit deinem LiveKit-Projekt, tritt dem Raum bei und sprich mit dem Agenten.
+Öffne [Agents Playground](https://agents-playground.livekit.io), verbinde dich mit deinem LiveKit-Projekt, tritt dem Raum bei und sprich mit dem Agenten.
 
 ## Erwartetes Ergebnis
 
 - Ein Teilnehmer namens `protoface-avatar-agent` tritt demselben LiveKit-Raum bei.
 - Der Avatar veröffentlicht Audio und Video.
-- `avatar.session_id` enthält die ID `sess_...`. Der Sitzungsstatus durchläuft vor dem ersten Frame die Zustände
-  `queued`, `starting` und `running`.
+- `avatar.session_id` enthält die ID `sess_...`. Die Sitzung durchläuft vor dem ersten Frame die Zustände `queued`, `starting` und `running`.
 - Die Sitzung endet, wenn der Agent stoppt, oder bei `await avatar.aclose()`.
 
 ## Fehlerbehebung
@@ -134,11 +128,8 @@ python agent.py start
 | Symptom | Prüfen |
 | --- | --- |
 | `Protoface API key is required` | Lege `PROTOFACE_API_KEY` fest oder übergib `api_key` an `AvatarSession`. |
-| `livekit_url, livekit_api_key, and livekit_api_secret must be set` | Lege die drei Variablen `LIVEKIT_*` fest oder übergib sie an `avatar.start(...)`. |
+| `livekit_url, livekit_api_key, and livekit_api_secret must be set` | Lege die drei `LIVEKIT_*`-Variablen fest oder übergib sie an `avatar.start(...)`. |
 | Es erscheint kein Avatar-Teilnehmer | Prüfe, ob der Agent mit demselben LiveKit-Raum wie das Playground verbunden ist. |
 | Der Avatar tritt bei, bleibt aber stumm | Prüfe, ob der Agent Sprache erzeugen kann und der Avatar-Teilnehmer demselben Raum beigetreten ist. |
 
-[LiveKit Agents](/de/guides/livekit-agents) beschreibt Plugin-Optionen, den
-Sitzungslebenszyklus und die zugrunde liegenden REST-Endpunkte.
-[Avatare](/de/guides/avatars) zeigt, wie du den Standard-Avatar durch
-einen eigenen ersetzt.
+[LiveKit Agents](/de/guides/livekit-agents) beschreibt Plugin-Optionen, den Sitzungslebenszyklus und die zugrunde liegenden REST-Endpunkte. Unter [Avatare](/de/guides/avatars) erfährst du, wie du den Standard-Avatar durch einen eigenen ersetzt.

@@ -1,6 +1,6 @@
 ---
 title: "Protoface API"
-description: "動画、画像、音声、音楽、3Dアセット、リアルタイムアバター向けの生成AIモデルを、単一のAPIキーで利用できます。"
+description: "最先端のLLM、生成メディア、リアルタイムアバターを手頃な価格で利用できます。"
 ---
 
 <div
@@ -14,16 +14,18 @@ description: "動画、画像、音声、音楽、3Dアセット、リアルタ�
 >
   <img
     src="/images/home/studio-video-still.webp"
-    alt="Protofaceで生成した動画の静止画"
+    alt="Protofaceで生成された動画の静止画"
     style={{ display: "block", height: "auto", margin: 0, width: "100%" }}
   />
 </div>
 
-Protofaceは、動画、画像、音声、音楽、3Dアセット、リアルタイムアバター向けの最先端モデルを、単一のAPIキーで利用できる、費用対効果に優れた生成メディア推論プラットフォームです。最安の[Seedance 2.5 API](/ja/guides/generate-video)もご利用いただけます。
+**最先端のAIを、手頃な価格で。**
 
-## 推論
+Protofaceは、最先端のLLM、生成メディア、リアルタイムアバター向けの低コストAPIを提供します。コーディングエージェントの強化、動画・画像・音声・3Dアセットの生成、音声エージェントへのライブアバターの追加を、すべて1つのAPIキーで実現できます。従量課金制で、必須のサブスクリプションはありません。
 
-動画の生成には、開始するための呼び出しと、結果を取得するための呼び出しがそれぞれ1回必要です。以下の例では、Seedance 2.5が音声と同期した720pの動画を8秒間生成します。
+## メディア推論
+
+動画の生成には、開始時の呼び出しと結果取得の呼び出しが1回ずつ必要です。以下の例では、Seedance 2.5が音声と同期した720pの動画を8秒間生成します。
 
 ```bash
 curl -X POST https://api.protoface.com/v1/run/bytedance/seedance-2.5 \
@@ -39,7 +41,7 @@ curl -X POST https://api.protoface.com/v1/run/bytedance/seedance-2.5 \
   }'
 ```
 
-リクエストはすぐにrun IDを返します。runが完了すると、`GET /v1/runs/{id}`でファイルを取得できます。
+リクエストはすぐにrun IDを返し、runの完了後に`GET /v1/runs/{id}`からファイルを取得できます。
 
 ```json
 {
@@ -53,20 +55,38 @@ curl -X POST https://api.protoface.com/v1/run/bytedance/seedance-2.5 \
 }
 ```
 
-すべてのモデルでこのパターンを使用します。変更するのはbodyだけで、モデルの[カタログエントリ](/ja/guides/models)をもとに作成します。[MiniMax H3推論クイックスタート](/ja/guides/model-inference)では一連の処理を実行でき、[画像から動画への変換例](/ja/guides/image-to-video)も別途用意されています。
+すべてのメディアモデルでこのパターンを使用します。変更するのはリクエスト本文だけで、モデルの[カタログエントリ](/ja/guides/models)をもとに作成します。[メディアクイックスタート](/ja/guides/model-inference)では一連の処理を実行でき、[画像から動画を生成する例](/ja/guides/image-to-video)も別途用意されています。
+
+## LLM推論
+
+DeepSeek V4.1 Flash 1214、Kimi K3.1 Pro、GLM 5.3、GLM 5.3 Flashを使ってテキストを生成できます。アプリやコーディングエージェントから、OpenAI互換SDK、Anthropic Messages、OpenAI Responsesを利用できます。
+
+```bash
+curl https://llm.protoface.com/v1/chat/completions \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "deepseek/deepseek-v4.1-flash-1214",
+    "messages": [{"role": "user", "content": "Explain a database index in two sentences."}],
+    "max_tokens": 256,
+    "reasoning_effort": "none"
+  }'
+```
+
+レスポンスには回答テキストとトークン使用量が含まれます。`stream: true`を設定すると、生成されたテキストを逐次受信できます。[LLMクイックスタート](/ja/guides/llm-inference)では、SDKの例、ストリーミング、コーディングエージェントの設定について説明します。
 
 ## リアルタイム
 
-Protoface Realtimeは、音声エージェントが生成する音声に合わせて、リアルタイムの顔映像を追加します。音声から音声への処理にも、STT、LLM、TTSを個別に使用する処理にも対応し、あらゆる言語とパイプラインで動作します。LiveKitまたはPipecatのプラグイン、その他の対応プラットフォーム、あるいはREST APIを使用できます。[リアルタイムクイックスタート](/ja/quickstart)では、LiveKitエージェントにライブアバターを追加します。
+Protoface Realtimeは、音声エージェントがすでに生成している音声をもとに、リアルタイムの顔映像を追加します。言語を問わず、音声から音声への処理でも、STT、LLM、TTSを分けた処理でも、あらゆるパイプラインで動作します。LiveKitまたはPipecatのプラグイン、その他の対応プラットフォーム、あるいはREST APIを使用できます。[リアルタイムクイックスタート](/ja/quickstart)では、LiveKitエージェントにライブアバターを追加します。
 
 ## 次のステップ
 
 <Columns cols={2}>
-  <Card title="推論クイックスタート" href="/ja/guides/model-inference" icon="rocket">
-    curl、Python、またはJavaScriptでMiniMax H3の動画を生成します。
+  <Card title="メディアクイックスタート" href="/ja/guides/model-inference" icon="rocket">
+    curl、Python、JavaScriptを使ってMiniMax H3の動画を生成します。
   </Card>
-  <Card title="モデルカタログ" href="/ja/guides/models" icon="layers">
-    すべてのモデルを確認し、入力仕様を参照できます。
+  <Card title="メディアモデル" href="/ja/guides/models" icon="layers">
+    メディアモデルを確認し、それぞれの入力仕様を参照します。
   </Card>
   <Card title="リアルタイムクイックスタート" href="/ja/quickstart" icon="radio">
     ライブアバター付きのLiveKitエージェントを実行します。
@@ -74,10 +94,10 @@ Protoface Realtimeは、音声エージェントが生成する音声に合わ�
   <Card title="その他のインテグレーション" href="/ja/guides/more-integrations" icon="blocks">
     Pipecat、Agora、Vapiなどのスターターを利用できます。
   </Card>
-  <Card title="アバター" href="/ja/guides/avatars" icon="user-round">
-    リアルタイムセッション用のアバターを作成、管理します。
+  <Card title="LLMクイックスタート" href="/ja/guides/llm-inference" icon="message-square">
+    テキストを生成し、レスポンスをストリーミングして、コーディングエージェントを接続します。
   </Card>
   <Card title="エラー" href="/ja/reference/errors" icon="triangle-alert">
-    安定したエラーコード、レート制限、再試行について確認できます。
+    安定したエラーコード、レート制限、リトライについて確認します。
   </Card>
 </Columns>

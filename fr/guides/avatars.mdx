@@ -4,14 +4,13 @@ sidebarTitle: "Vue d’ensemble"
 description: "Créez, répertoriez et utilisez des avatars dans des sessions en temps réel."
 ---
 
-Chaque session en temps réel utilise un avatar. Commencez avec l’avatar standard
-`av_stock_001` pendant que vous vérifiez la création de sessions et le routage des médias,
+Chaque session en temps réel utilise un avatar. Commencez par l’avatar standard
+`av_stock_001` pendant que vous validez la création de session et le routage des médias,
 puis passez à un avatar personnalisé créé depuis le tableau de bord ou l’API.
 
-La création est asynchrone. Vous téléversez un portrait PNG ou JPEG, et
-l’avatar doit atteindre `status: "ready"` avant qu’une session puisse l’utiliser.
+La création est asynchrone. Vous téléversez un portrait PNG ou JPEG, et l’avatar doit atteindre `status: "ready"` avant qu’une session puisse l’utiliser.
 [Images sources](/fr/guides/avatar-source-images) présente des exemples de portraits
-qui aboutissent et d’autres qui échouent.
+qui permettent de créer un avatar et de ceux qui échouent.
 
 ## Créer un avatar {#create-an-avatar}
 
@@ -22,9 +21,7 @@ curl -X POST https://api.protoface.com/v1/avatars \
   -F "name=Demo Avatar"
 ```
 
-Le portrait doit montrer un visage ou un sujet ressemblant à un visage, clairement visible et de face.
-Évitez les occultations importantes, les cadrages extrêmes, les éclairages agressifs et
-les visages multiples. Une création dont le statut est `"failed"` indique la raison dans `failure_reason`.
+Le portrait doit montrer un visage ou un sujet assimilable à un visage, clairement visible et de face. Évitez les occultations importantes, les cadrages extrêmes, les éclairages crus et les visages multiples. Si la création échoue (`"failed"`), la raison est indiquée dans `failure_reason`.
 
 ## Répertorier les avatars
 
@@ -40,11 +37,11 @@ curl https://api.protoface.com/v1/avatars/av_... \
   -H "Authorization: Bearer $PROTOFACE_API_KEY"
 ```
 
-Interrogez cet endpoint jusqu’à ce que `status` passe à `ready` ou `failed`.
+Interrogez ce point de terminaison jusqu’à ce que `status` atteigne `ready` ou `failed`.
 
 ## Utiliser un avatar
 
-Transmettez l’identifiant d’un avatar prêt au plug-in LiveKit :
+Transmettez l’identifiant d’un avatar prêt à l’emploi au plug-in LiveKit :
 
 ```python
 from livekit.plugins import protoface
@@ -59,7 +56,7 @@ L’avatar démarre avant la session de l’agent. Une fois en cours d’exécut
 [LiveKit Agents](/fr/guides/livekit-agents) présente le plug-in en détail.
 
 Sans le plug-in, transmettez l’identifiant de l’avatar à `POST /v1/sessions` dans le champ
-`avatar_id`. La structure de la requête figure dans la [référence de l’API](/api-reference).
+`avatar_id`. La structure de la requête est indiquée dans la [référence de l’API](/api-reference).
 
 ## Supprimer un avatar
 
@@ -68,5 +65,4 @@ curl -X DELETE https://api.protoface.com/v1/avatars/av_... \
   -H "Authorization: Bearer $PROTOFACE_API_KEY"
 ```
 
-La suppression d’un avatar personnalisé efface son image source et ses ressources générées. Les anciens
-enregistrements de sessions et d’utilisation sont conservés. Les avatars standard ne peuvent pas être supprimés.
+La suppression d’un avatar personnalisé efface son image source et ses ressources générées. Les enregistrements des sessions passées et de leur utilisation sont conservés. Les avatars standard ne peuvent pas être supprimés.

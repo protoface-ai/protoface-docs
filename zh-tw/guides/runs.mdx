@@ -1,18 +1,18 @@
 ---
-title: "執行作業"
-description: "提交、輪詢、擷取及取消生成作業，並檢視其狀態與結果。"
+title: "Runs"
+description: "提交、輪詢、擷取及取消生成作業，並了解其狀態與計費方式。"
 ---
 
-Run 是一次模型推論請求。提交後會從您的餘額預留點數，並立即傳回 run ID。Run 完成後，該 ID 會包含已完成的檔案。
+Run 是一次模型推論請求。提交請求會從您的餘額預留點數，並立即傳回 run ID。作業完成後，您可以透過該 ID 取得完成的檔案。
 
 ## 生命週期
 
 | 狀態 | 說明 |
 | --- | --- |
-| `queued` | 已接受，等待開始 |
+| `queued` | 已受理，等待開始 |
 | `running` | 正在生成 |
 | `completed` | 輸出已就緒 |
-| `failed` | 生成失敗，已釋放預留點數 |
+| `failed` | 生成失敗，預留點數已退回 |
 | `canceled` | 已由呼叫端取消 |
 
 ## 生成
@@ -32,7 +32,7 @@ curl -X POST https://api.protoface.com/v1/run/minimax/minimax-h3 \
   }'
 ```
 
-`202` 回應包含 run ID、用於輪詢和擷取的 URL，以及點數估算值。
+`202` 回應會傳回 run ID、用於輪詢和擷取的 URL，以及點數估算值。
 
 ```json
 {
@@ -64,19 +64,19 @@ curl -X POST https://api.protoface.com/v1/run/minimax/minimax-h3 \
 }
 ```
 
-`maximum_reserved_credits` 是從餘額中預留的點數，`lines` 則按計量項目列出明細。Run 開始後，`queue_position` 會變為 `null`。[點數與限制](/zh-tw/reference/quotas)說明結算方式。
+`maximum_reserved_credits` 是從您的餘額中保留的點數，而 `lines` 會按計量項目列出明細。作業開始後，`queue_position` 會變成 `null`。[點數與限制](/zh-tw/reference/quotas)說明結算方式。
 
-`metadata` 可接受任意 JSON，`external_id` 可接受字串；兩者都可用來將 run 對應至您自有資料庫中的記錄。以 `protoface_` 開頭的鍵為保留鍵，使用時會傳回 `error.code: "run.metadata_reserved"`。
+`metadata` 可接受任意 JSON，`external_id` 可接受字串；兩者都可用來將 run 對應回您自己的資料庫記錄。以 `protoface_` 開頭的索引鍵為保留字，使用時會傳回 `error.code: "run.metadata_reserved"`。
 
-### 作業
+### 操作
 
-只有一個作業的模型會預設使用該作業。具有多個作業的模型則要求在請求中指定 `operation`；若省略，會傳回 `error.code: "run.operation_required"`。指定模型不支援的作業名稱會傳回 `error.code: "run.operation_unsupported"`。
+只有一種操作的模型會預設使用該操作。具有多種操作的模型要求請求中包含 `operation`；省略時會傳回 `error.code: "run.operation_required"`。指定模型不支援的操作名稱時，會傳回 `error.code: "run.operation_unsupported"`。
 
 ## 冪等性 {#idempotency}
 
-若請求可能重試，請使用 `Idempotency-Key`。使用相同主體重複使用同一個鍵，會傳回原始 run。若主體不同，則會傳回 `409` 和 `error.type: "conflict"`。
+若請求可能會重試，請使用 `Idempotency-Key`。以相同主體重用此索引鍵會傳回原本的 run；以不同主體重用則會傳回 `409` 和 `error.type: "conflict"`。
 
-此鍵可以是任何不超過 255 個字元的唯一字串，Protoface 會保留 24 小時。
+索引鍵可以是任何不超過 255 個字元的唯一字串，Protoface 會記住它 24 小時。
 
 ## 媒體輸入
 
@@ -84,19 +84,19 @@ curl -X POST https://api.protoface.com/v1/run/minimax/minimax-h3 \
 
 - `POST /v1/assets` 或先前的 run 傳回的 `asset_...` ID。
 - 公開 URL。
-- Data URI。
+- 資料 URI。
 
-一次性輸入請使用 URL 或 Data URI。若要在多個 run 中重複使用媒體，請使用資產 ID。[資產](/zh-tw/guides/assets)說明如何上傳及重複使用資產。
+單次輸入請使用 URL 或資料 URI。若要在多個 run 中重用媒體，請使用資產 ID。[資產](/zh-tw/guides/assets)說明如何上傳及重用資產。
 
-欄位名稱、大小限制和檔案數量上限會因模型而異。`GET /v1/models/{model_id}` 會提供這三項資訊。
+欄位名稱、大小限制及檔案數量上限會因模型而異。`GET /v1/models/{model_id}` 會提供這三項資訊。
 
-模型也會限制哪些輸入可以一併傳送。若省略其他欄位所要求的欄位，會傳回 `error.code: "run.input_role_dependency"`；目錄會在 `role_dependencies` 中列出這些要求。若傳送模型不接受的組合，會傳回 `error.code: "run.input_role_conflict"`。請參閱[模型](/zh-tw/guides/models#operations)。
+模型也會限制哪些輸入可以一併傳送。若省略其他欄位所需的欄位，會傳回 `error.code: "run.input_role_dependency"`，目錄會在 `role_dependencies` 中列出這些需求。若傳送模型不接受的組合，則會傳回 `error.code: "run.input_role_conflict"`。請參閱[模型](/zh-tw/guides/models#operations)。
 
 ## 狀態
 
-Run 執行期間，請使用輕量級狀態端點。它會傳回 `status`、`progress`、`queue_position` 和 `error`，但不會傳回檔案。
+run 執行期間，請使用輕量狀態端點。它會傳回 `status`、`progress`、`queue_position` 和 `error`，但不會傳回檔案。
 
-大約每秒輪詢一次，並在 `status` 變為 `completed`、`failed` 或 `canceled` 時停止。
+大約每秒輪詢一次，並在 `status` 變成 `completed`、`failed` 或 `canceled` 時停止。
 
 ```bash
 curl https://api.protoface.com/v1/runs/run_.../status \
@@ -105,7 +105,7 @@ curl https://api.protoface.com/v1/runs/run_.../status \
 
 ## 擷取結果
 
-Run 完成後，擷取完整物件：
+run 完成後，擷取完整物件：
 
 ```bash
 curl https://api.protoface.com/v1/runs/run_... \
@@ -155,39 +155,39 @@ curl https://api.protoface.com/v1/runs/run_... \
 }
 ```
 
-`outputs` 是完整結果。每個項目都有 `modality` 和 `type`，其值為 `asset`、`text` 或 `data`，並將值放在對應的 `file`、`text` 或 `data` 欄位。檔案項目會包含可用於串接至下一個 run 的 `asset_id`。
+`outputs` 是完整結果。每個項目都包含 `modality`，以及值為 `asset`、`text` 或 `data` 的 `type`；值則位於相應的 `file`、`text` 或 `data` 欄位。檔案項目會帶有 `asset_id`，可用於串接下一個 run。
 
-若某個模態只有一個檔案，也會將其複製到 `image`、`video` 或 `audio`，方便快速存取。多部分結果、文字和結構化資料則只會出現在 `outputs` 中。
+同一 `modality` 的單一檔案也會複製到 `image`、`video` 或 `audio` 欄位，方便快速存取。多部分結果、文字及結構化資料只會出現在 `outputs` 中。
 
-`credits` 會根據建立時設定的 `pricing_version` 記錄 `reserved` 和 `charged`。`created_at` 至 `started_at` 是排隊時間，`started_at` 至 `completed_at` 則是生成時間。
+`credits` 會記錄依建立時設定的 `pricing_version` 預留及扣除的點數（`reserved` 和 `charged`）。從 `created_at` 到 `started_at` 是佇列等待時間，從 `started_at` 到 `completed_at` 則是生成時間。
 
-失敗的 run 會保留 `error.code` 和 `error.message`。未扣點的 run 會將 `charged` 設為 `0`，並讓 `reserved` 維持原本的預留值。
+失敗的 run 會保留 `error.code` 和 `error.message`。未扣點的 run 會將 `charged` 設為 `0`，並保留原始預留額度於 `reserved`。
 
 ## 取消
 
-排隊中和執行中的 run 都可以取消。
+排隊中及執行中的 run 都可以取消。
 
 ```bash
 curl -X POST https://api.protoface.com/v1/runs/run_.../cancel \
   -H "Authorization: Bearer $PROTOFACE_API_KEY"
 ```
 
-在工作開始前取消會釋放預留點數，並將 `charged` 設為 `0`。開始後取消則會扣除預留的點數。已完成的 run 會傳回 `409` 和 `error.code: "run.not_cancelable"`。
+若在工作開始前取消，預留額度會退回，且 `charged` 會設為 `0`。若在工作開始後取消，則會扣除預留金額。已完成的 run 會傳回 `409` 和 `error.code: "run.not_cancelable"`。
 
-## 列出 runs 和事件
+## 列出 Runs 和事件
 
-清單會依時間由新到舊排序，並使用 `limit` 和 `starting_after` 分頁；`starting_after` 接受 run ID。`has_more` 和 `next_cursor` 會指出是否還有下一頁。
+清單會依最新項目優先排序，並使用 `limit` 和 `starting_after` 分頁；`starting_after` 接受 run ID。`has_more` 和 `next_cursor` 表示是否還有下一頁。
 
 ```bash
 curl "https://api.protoface.com/v1/runs?limit=20" \
   -H "Authorization: Bearer $PROTOFACE_API_KEY"
 ```
 
-`/events` 會傳回單一 run 的依序排列歷程，適合查看詳細進度和進行偵錯。
+`/events` 會傳回單一 run 的排序歷程，適合用來檢視詳細進度及進行偵錯。
 
 ```bash
 curl https://api.protoface.com/v1/runs/run_.../events \
   -H "Authorization: Bearer $PROTOFACE_API_KEY"
 ```
 
-事件依 `sequence` 排序。終止事件（`run.completed`、`run.failed`、`run.canceled`）會在 `data` 中帶有 `credits_charged`，因此可透過此端點核對帳單。
+事件依 `sequence` 排序。終止事件（`run.completed`、`run.failed`、`run.canceled`）會在 `data` 中帶有 `credits_charged`，因此可使用此端點核對帳單。

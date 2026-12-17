@@ -1,34 +1,43 @@
 ---
 title: "Zgodność"
-description: "Kontrola przechowywania i usuwania danych w planach Enterprise."
+description: "Zasady przechowywania danych LLM, firmowe mechanizmy usuwania multimediów i prywatność dźwięku w Realtime."
 ---
 
-<Info>
-  Wszystkie informacje na tej stronie dotyczą wyłącznie kont Enterprise.
-</Info>
+## API multimediów
 
-## Niestandardowy okres przechowywania danych
+Mechanizmy kontroli przechowywania i usuwania multimediów są dostępne dla kont firmowych.
+
+### Niestandardowy okres przechowywania danych
 
 W panelu otwórz **Settings → Enterprise** i ustaw **Data retention
-period (days)**. Określa to liczbę dni, przez które dane wywołań modeli są
-przechowywane dla nowych żądań API. Wyczyść tę wartość, aby wyłączyć automatyczne usuwanie.
+period (days)**. Określa to liczbę dni, przez które dane wywołań modeli
+są przechowywane dla nowych uruchomień multimediów. Wyczyść tę wartość, aby wyłączyć automatyczne usuwanie.
 
-### Realtime
+### Usuwanie zawartości uruchomienia
 
-Te ustawienia przechowywania danych wywołań modeli nie dotyczą Realtime API.
-
-## Usuwanie danych bez okresu przechowywania
-
-[Deletion API](/api-reference/runs/delete-a-runs-content)
-umożliwia usunięcie promptów, treści żądania i wygenerowanych zasobów danego uruchomienia.
+[API usuwania](/api-reference/runs/delete-a-runs-content)
+umożliwia usunięcie promptów, treści żądań i wygenerowanych zasobów danego uruchomienia.
 Pobierz potrzebne wyniki, a następnie zażądaj usunięcia zaraz po zakończeniu generowania,
 aby ograniczyć czas przechowywania treści wywołań modeli. Sprawdź potwierdzenie usunięcia,
-aby upewnić się, że proces został zakończony. Zasoby wejściowe przechowywane lub udostępniane
-osobno mogą wymagać oddzielnego usunięcia.
+aby upewnić się, że proces został zakończony. Oddzielnie przechowywane lub udostępnione zasoby wejściowe
+mogą wymagać osobnego usunięcia.
 
-Rejestry rozliczeń i audytu usunięć pozostają po usunięciu treści uruchomienia.
+Rejestry rozliczeń i audytu usunięć pozostają po usunięciu zawartości uruchomienia.
 
-### Realtime
+## API LLM
 
-Konwersacje zintegrowane z naszym Realtime API nie przechowują dźwięku klientów
+Prompty i odpowiedzi LLM nie są przechowywane. Dotyczy to wszystkich kont
+i interfejsów Chat Completions, Responses oraz Messages. Historię rozmowy przechowuj
+po stronie klienta. Odpowiedzi są bezstanowe; przesyłaj pełne dane wejściowe przy
+każdej turze i używaj `store: false`.
+
+Liczby tokenów, koszty, identyfikatory żądań i czasy są przechowywane na potrzeby rozliczeń i
+raportowania użycia. [Szybki start z LLM](/pl/guides/llm-inference) omawia żądania,
+a sekcja [Użycie](/pl/guides/usage#llm-usage) opisuje rejestrowane metadane.
+
+## Realtime
+
+Mechanizmy kontroli przechowywania danych wywołań modeli multimedialnych nie dotyczą API Realtime.
+
+Rozmowy zintegrowane z naszym API Realtime nie przechowują dźwięku klientów
 ani nie wykorzystują go do trenowania.

@@ -1,33 +1,30 @@
 ---
-title: "Credits und Limits"
-description: "Erfahren Sie mehr über Credit-Reservierungen, Parallelitätsgrenzen und Sitzungsbeschränkungen."
+title: "Guthaben und Limits"
+description: "Erfahren Sie mehr über Token-Abrechnung, Guthabenreservierungen, Parallelität und Ratenlimits für die Media API, LLM API und Realtime."
 ---
 
-Die API-Nutzung wird in Credits abgerechnet, wobei jeder Credit $0.01 wert ist. Die Preise pro Modell finden Sie unter
+Die API-Nutzung wird in Guthaben abgerechnet, wobei ein Guthaben $0.01 wert ist. Die Preise pro Modell finden Sie unter
 [protoface.com/pricing](https://www.protoface.com/pricing).
 
-`GET /v1/billing/plans` gibt die veröffentlichten Tariflimits zurück und
-`GET /v1/billing/quota` zeigt, wo Ihr Konto im Verhältnis dazu steht.
-`balance_credits` ist Ihr verfügbares Guthaben, und `can_start_session`
-berücksichtigt dieses sowie Ihre Parallelität.
+Diese Seite behandelt die Media API, LLM API und Realtime. Für jeden Bereich gelten eigene
+Parallelitäts- und Ratenlimits.
 
-## Modellinferenz
+Unter `api.protoface.com` gibt `GET /v1/billing/plans` die veröffentlichten Realtime-Planlimits zurück. `GET /v1/billing/quota` gibt Ihr Guthaben und Ihr Sitzungskontingent zurück. `balance_credits` ist Ihr verfügbares Gesamtguthaben, und `can_start_session`
+berücksichtigt sowohl dieses Guthaben als auch Ihre Realtime-Parallelität.
 
-Bei einer Generierung wird `credit_estimate.maximum_reserved_credits` vorab von Ihrem
-Guthaben reserviert. Für einen abgeschlossenen Durchlauf wird dieser Betrag berechnet; bei einem
-fehlgeschlagenen Durchlauf wird er wieder freigegeben.
+## Media API
 
-Wenn Sie abbrechen, bevor der Durchlauf startet, wird die Reservierung freigegeben. Wenn Sie abbrechen, nachdem
-er gestartet ist, wird der gesamte reservierte Betrag berechnet. Für eine Anfrage, die Protoface
-vollständig ablehnt, wird nichts reserviert.
+Bei einer Generierung wird `credit_estimate.maximum_reserved_credits` vorab von Ihrem Guthaben reserviert. Für einen abgeschlossenen Lauf wird dieser Betrag abgebucht, bei einem fehlgeschlagenen Lauf wird die Reservierung freigegeben.
+
+Wenn Sie abbrechen, bevor der Lauf startet, wird die Reservierung freigegeben. Wenn Sie nach dem Start abbrechen, wird der gesamte reservierte Betrag abgebucht. Für eine Anfrage, die Protoface direkt ablehnt,
+wird nichts reserviert.
 
 ### Parallelität
 
-Die Parallelität ist die maximale Anzahl an Jobs, die gleichzeitig laufen
-können. Ihr aktiver Betrag für Monthly Top Up bestimmt Ihre Parallelität.
-Zusätzliche Jobs werden in eine Warteschlange gestellt, bis ein laufender Job abgeschlossen ist.
+Die Parallelität bezeichnet die maximale Anzahl von Aufträgen, die gleichzeitig ausgeführt werden können. Ihr aktiver Betrag für Monthly Top Up bestimmt Ihre Parallelität.
+Zusätzliche Aufträge werden in eine Warteschlange gestellt, bis ein laufender Auftrag abgeschlossen ist.
 
-| Betrag für Monthly Top Up | Parallelität |
+| Monthly Top Up-Betrag | Parallelität |
 | --- | --- |
 | Deaktiviert, ohne qualifizierende Zahlung | 1 |
 | Deaktiviert, mit qualifizierender Zahlung | 3 |
@@ -37,68 +34,78 @@ Zusätzliche Jobs werden in eine Warteschlange gestellt, bis ein laufender Job a
 | \$2,000–\$2,999.99 | 40 |
 | \$3,000 | 50 |
 
-Ohne aktives Monthly Top Up gilt ein nicht erstatteter Credit-Kauf oder eine bezahlte Rechnung aus den letzten 30 Tagen
-als qualifizierende Zahlung, ebenso eine bezahlte Rechnung,
-die den aktuellen Abrechnungszeitraum abdeckt.
+Ohne aktives Monthly Top Up gilt eine Zahlung als qualifizierend, wenn es sich um einen nicht erstatteten Guthabenkauf oder eine bezahlte Rechnung aus den letzten 30 Tagen handelt oder um eine bezahlte Rechnung für den aktuellen Abrechnungszeitraum.
 
-Nicht-Enterprise-Nutzer können maximal **5,000 laufende Anfragen**
-haben (Warteschlange und Ausführung zusammen). Enterprise-Limits werden separat vereinbart.
-Wenn das Limit für laufende Anfragen erreicht ist, wird `429` mit
+Nicht-Enterprise-Nutzer können maximal **5,000 laufende Anfragen** haben (Warteschlange und Ausführung zusammen). Enterprise-Limits werden separat vereinbart.
+Wenn das Limit für laufende Anfragen erreicht wird, wird `429` mit
 `error.code: "run.concurrency_exceeded"` zurückgegeben.
 
-Für die Übermittlung von Durchläufen gilt außerdem ein Limit von 60 pro Minute und Schlüssel.
-Bei Überschreitung wird `429` mit `error.code: "run.rate_limited"` zurückgegeben.
+Das Einreichen von Läufen ist zusätzlich auf 60 pro Minute und Schlüssel begrenzt. Bei Überschreitung wird `429` mit `error.code: "run.rate_limited"` zurückgegeben.
 
 Benötigen Sie höhere Limits? [Kontaktieren Sie uns](https://protoface.com/enterprise?utm_source=docs&utm_medium=referral&utm_campaign=enterprise&utm_content=reference-quotas).
 
+## LLM API {#llm-inference}
+
+Die Nutzung der LLM API wird nach Eingabe-, Cache-Eingabe- und Ausgabetokens abgerechnet. Die aktuellen Preise finden Sie im LLM-Modellkatalog unter `https://llm.protoface.com/v1/models`
+und auf der Seite [Modellpreise](https://protoface.com/pricing). Reasoning-Tokens zählen als Ausgabetokens. Die Nutzung wird auf Bruchteile eines Cents genau erfasst und
+mit demselben Guthaben verrechnet; Restbeträge unter einem Cent werden übertragen.
+
+Schließen Sie eine Guthabenaufladung oder eine bezahlte Plan-Zahlung ab, um den Zugriff auf die LLM API freizuschalten.
+Anfragen reservieren ausreichend Guthaben für die geschätzte Eingabe und das angeforderte Ausgabelimit. Legen Sie `max_tokens` oder `max_output_tokens` fest, um die Größe der einzelnen Gesprächsrunde zu begrenzen.
+Auch unterbrochene Antworten können Tokenkosten verursachen.
+
+Die Kontolimits der LLM API sind von den Limits für Media-Läufe getrennt. Alle API-Schlüssel eines Kontos nutzen dieselben Limits:
+
+| Monthly Top Up | Gleichzeitige Anfragen | Anfragen/Min. | Spitzenanfragen/s |
+| --- | --- | --- | --- |
+| Unter \$500 oder deaktiviert | 60 | 3,600 | 100 |
+| \$500–\$1,999.99 | 80 | 4,800 | 140 |
+| \$2,000 oder mehr | 160 | 9,600 | 280 |
+
+Enterprise-Limits werden separat vereinbart. Bei Erreichen eines Limits wird `429` mit
+`org_concurrency_exceeded` oder `org_rate_limit_exceeded` zurückgegeben.
+
+`context_length` und `max_output_tokens` legen die Tokenlimits jedes Modells fest. Eine Anfrage, die diese Limits überschreitet, wird abgelehnt. Weitere Informationen finden Sie im
+[LLM-Schnellstart](/de/guides/llm-inference) und unter
+[LLM-Fehlercodes](/de/reference/errors#llm-error-codes).
+
 ## Realtime-Sitzungen
 
-Ihr Tarif legt fest, wie lange jede Sitzung dauert und — außer bei Scale —
-wie viele Sitzungen Sie gleichzeitig ausführen können. Jede Sitzungsantwort enthält die
-effektiven Limits für diese Sitzung.
+Ihr Plan legt die Dauer jeder Sitzung fest und – außer beim Scale-Plan –
+auch, wie viele Sitzungen Sie gleichzeitig ausführen können. Jede Sitzungsantwort enthält die für diese Sitzung geltenden Limits.
 
-| Tarif | Gleichzeitige Sitzungen | Maximale Sitzungsdauer |
+| Plan | Gleichzeitige Sitzungen | Maximale Sitzungsdauer |
 | --- | --- | --- |
 | Free | 1 | 2 Minuten |
 | Starter | 2 | 10 Minuten |
 | Launch | 10 | 20 Minuten |
 | Scale | Unbegrenzt* | 60 Minuten |
 
-*Unbegrenzt bedeutet, dass es keine künstliche Obergrenze für gleichzeitige Sitzungen gibt. Ramp- und
-technische Systemlimits gelten weiterhin; unbegrenzt bedeutet nicht,
-dass eine bestimmte Parallelität garantiert ist.
+*Unbegrenzt bedeutet, dass es keine künstliche Obergrenze für gleichzeitige Sitzungen gibt. Ramp- und technische Systemlimits gelten weiterhin; unbegrenzt bedeutet nicht, dass Parallelität garantiert ist.
 
-Bei Tarifen mit Begrenzung führt eine Überschreitung der Parallelität zu `429` mit
+Bei Plänen mit Obergrenze führt eine Überschreitung der Parallelität zu `429` mit
 `error.type: "quota_exceeded"` und `error.code: "concurrent_sessions"`.
 
-Sitzungsstarts unterliegen bei allen Tarifen einer Ramp-Ratenbegrenzung, um Missbrauch zu verhindern (siehe
-„Erstellungsratenlimit“ unten). Diese wirkt sich nur auf die Hochfahrgeschwindigkeit aus, nicht auf Ihr
-Gesamtbudget für gleichzeitige Sitzungen. Wenn in der Produktion häufig Ramp-Limits erreicht werden,
+Sitzungsstarts unterliegen bei allen Plänen Ramp-Ratenlimits, um Missbrauch zu verhindern (siehe das Erstellungsratenlimit unten). Dies wirkt sich nur auf die Hochlaufgeschwindigkeit aus, nicht auf Ihr Gesamtkontingent für gleichzeitige Sitzungen. Wenn in der Produktion häufig Ramp-Limits erreicht werden,
 [kontaktieren Sie uns](https://protoface.com/enterprise?utm_source=docs&utm_medium=referral&utm_campaign=enterprise&utm_content=reference-quotas), um höhere Ramp-Limits zu besprechen.
 
 | Limit | Standardwert |
 | --- | --- |
-| Leerlauf-Timeout | 30 Sekunden ohne eingehendes Audio; einstellbar von 1 bis 600 |
+| Leerlauf-Timeout | 30 Sekunden ohne eingehendes Audio, einstellbar von 1 bis 600 |
 | Metadatengröße | 8 KB |
 | Erstellungsratenlimit | 4 Anfragen pro Minute und Organisation |
 | Idempotenzfenster | 24 Stunden |
 
-Wenn Sie `max_duration_seconds` senden, wendet Protoface den niedrigeren Wert aus Ihrer
-Anfrage und Ihrem Tariflimit an.
+Wenn Sie `max_duration_seconds` senden, wendet Protoface den niedrigeren Wert aus Ihrer Anfrage und dem Planlimit an.
 
-Teilen Sie für eine frühzeitige Kapazitätsplanung die täglich aktiven Nutzer durch 250, um die
-Anzahl gleichzeitiger Sitzungen zu schätzen.
+Für eine erste Kapazitätsplanung können Sie die täglich aktiven Nutzer durch 250 teilen, um die Anzahl gleichzeitiger Sitzungen abzuschätzen.
 
-## Realtime-Credits
+## Realtime-Guthaben
 
-Die Sitzungsdauer wird auf die nächste volle Minute aufgerundet und mit einem Credit pro Minute berechnet.
-Wenn Ihr Guthaben aufgebraucht ist, wird bei der Sitzungserstellung `402` mit
-`error.code: "insufficient_credit_balance"` zurückgegeben. Nicht verbrauchte monatliche Gratis-Credits
-werden nicht übertragen. Gekaufte Credits werden ohne Ablaufdatum übertragen.
+Die Sitzungsdauer wird auf die nächste Minute aufgerundet und mit einem Guthaben pro Minute berechnet.
+Ist Ihr Guthaben aufgebraucht, gibt die Sitzungserstellung `402` mit
+`error.code: "insufficient_credit_balance"` zurück. Nicht genutztes monatliches Gratisguthaben wird nicht übertragen. Gekauftes Guthaben wird ohne Ablaufdatum übertragen.
 
 ## Metadatenschlüssel
 
-`metadata` ist JSON, das dem Kunden gehört und zwei reservierte Bereiche enthält. Sitzungsschlüssel,
-die mit `_avatar.` beginnen, werden von Protoface verwaltet und sind für die
-Nutzung auf Anweisung des Supports reserviert. Schlüssel für Modellläufe, die mit `protoface_` beginnen,
-werden abgelehnt.
+`metadata` ist ein kundeneigenes JSON-Objekt mit zwei reservierten Schlüsselbereichen. Sitzungsschlüssel, die mit `_avatar.` beginnen, werden von Protoface verwaltet und sind für die vom Support angewiesene Verwendung reserviert. Schlüssel für Modellläufe, die mit `protoface_` beginnen, werden abgelehnt.

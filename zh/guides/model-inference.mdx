@@ -1,10 +1,10 @@
 ---
-title: "推理快速入门"
-sidebarTitle: "快速入门"
+title: "媒体快速入门"
+sidebarTitle: "媒体快速入门"
 description: "使用 curl、Python 或 JavaScript 生成你的第一个视频。"
 ---
 
-在 [控制台](https://app.protoface.com) 中创建密钥。受限密钥需要 `runs:write` 权限才能提交任务，并需要 `runs:read` 权限才能获取结果。[身份验证](/zh/guides/authentication)介绍了如何撤销密钥，以及密钥的安全存放方式。
+在[控制台](https://app.protoface.com)中创建密钥。受限密钥需要 `runs:write` 权限才能提交任务，并需要 `runs:read` 权限才能获取结果。[身份验证](/zh/guides/authentication)介绍了如何撤销密钥以及如何妥善保存密钥。
 
 ```bash
 export PROTOFACE_API_KEY="sk_live_..."
@@ -12,7 +12,7 @@ export PROTOFACE_API_KEY="sk_live_..."
 
 ## 生成视频
 
-向 `/v1/run/{model_id}` 提交提示词和模型参数。下面的示例使用 MiniMax H3，它需要指定时长（秒）、画质档位和宽高比，并会生成带声音的视频。
+向 `/v1/run/{model_id}` 提交提示词和模型参数。下面的示例使用 MiniMax H3，它需要指定时长（秒）、质量级别和宽高比。生成的视频带有声音。
 
 <CodeGroup>
 
@@ -76,7 +76,7 @@ const { id: runId } = await created.json();
 
 </CodeGroup>
 
-响应状态为 `202`，并包含一个运行 ID。生成任务会在后台继续执行。
+响应状态为 `202`，并包含一个 run ID。生成任务会在后台继续执行。
 
 ```json
 {
@@ -95,13 +95,13 @@ const { id: runId } = await created.json();
 }
 ```
 
-`credit_estimate` 是从余额中暂时预留的额度。如果任务未生成任何输出，这部分额度会退还。费率会变动，因此应读取响应中的估算值，而不要将上面的数值硬编码。
+`credit_estimate` 是从余额中预留的额度；如果任务未生成任何输出，预留额度会退还。费率会变化，因此请读取响应中的估算值，不要将上方的数字硬编码。
 
-`Idempotency-Key` 可以是你指定的任意字符串。重复发送相同的值会返回同一个 `202`，而不会重复生成。
+`Idempotency-Key` 可以是你选择的任意字符串。重复发送相同的值会返回相同的 `202`，而不会重复生成。
 
 ## 等待文件生成
 
-每秒左右轮询一次 `status_url`，直到 `status` 变为 `completed`、`failed` 或 `canceled`。该接口会报告任务状态，但不包含文件。
+每秒左右轮询一次 `status_url`，直到 `status` 变为 `completed`、`failed` 或 `canceled`。该接口只报告状态，不会返回文件。
 
 ```bash
 curl https://api.protoface.com/v1/runs/run_.../status \
@@ -119,7 +119,7 @@ curl https://api.protoface.com/v1/runs/run_.../status \
 }
 ```
 
-任务耗时取决于模型、请求的时长和当前负载。等待期间，`queue_position` 会显示排在该任务前面的任务数。任务开始后，`progress` 会持续跟踪进度，直至完成。任务完成后，获取运行结果：
+任务耗时取决于模型、所请求的时长和当前负载。等待期间，`queue_position` 会显示排在该任务之前的任务数。任务开始后，`progress` 会跟踪其进度，直至完成。任务完成后获取 run：
 
 ```bash
 curl https://api.protoface.com/v1/runs/run_... \
@@ -152,7 +152,7 @@ curl https://api.protoface.com/v1/runs/run_... \
 
 ## 完整流程
 
-curl 示例使用 [jq](https://jqlang.github.io/jq/) 从每个响应中读取字段。
+curl 版本使用 [jq](https://jqlang.github.io/jq/) 从每个响应中读取字段。
 
 <CodeGroup>
 
@@ -270,8 +270,8 @@ console.log(body.video.url);
 
 </CodeGroup>
 
-不同模型之间只有请求正文会变化。字段名称、默认值和取值范围请参阅模型的[目录条目](/zh/guides/models)。[运行任务](/zh/guides/runs)介绍了运行 API 的其他内容。
+不同模型之间只有请求正文会变化。字段名称、默认值和取值范围请参阅模型的[目录条目](/zh/guides/models)。[Runs](/zh/guides/runs)介绍了其余的 run API。
 
 ## 失败处理
 
-生成失败时，状态负载和运行结果中都会包含 `error`。请根据 `error.code` 分支处理。超过并发限制时会返回 `429` 和 `run.concurrency_exceeded`。余额不足时会返回 `402` 和 `insufficient_credit_balance`。[错误](/zh/reference/errors)列出了其他错误。
+生成失败时，状态载荷和 run 中都会包含 `error`。请根据 `error.code` 进行分支处理。超过并发限制时会返回 `429` 和 `run.concurrency_exceeded`。余额不足时会返回 `402` 和 `insufficient_credit_balance`。[错误](/zh/reference/errors)列出了其余错误。

@@ -1,9 +1,9 @@
 ---
 title: "Animowanie obrazu"
-description: "Użyj obrazu statycznego jako klatki początkowej generowanego klipu."
+description: "Użyj nieruchomego obrazu jako pierwszej klatki generowanego klipu."
 ---
 
-Model wideo może rozpocząć generowanie od dostarczonego obrazu statycznego. Obraz należy przekazać w polu używanym przez dany model jako klatkę początkową — w postaci publicznego adresu URL, URI danych lub identyfikatora `asset_...`. W poniższym przykładzie MiniMax H3 używa pola `first_frame`.
+Model wideo może rozpocząć generowanie od dostarczonego przez Ciebie nieruchomego obrazu. Obraz umieszcza się w polu używanym przez dany model jako pierwsza klatka; można podać publiczny adres URL, URI danych lub identyfikator `asset_...`. W poniższym przykładzie MiniMax H3 używa pola `first_frame`.
 
 ```bash
 curl -X POST https://api.protoface.com/v1/run/minimax/minimax-h3 \
@@ -18,10 +18,10 @@ curl -X POST https://api.protoface.com/v1/run/minimax/minimax-h3 \
   }'
 ```
 
-Po zakończeniu uruchomienia klip będzie dostępny pod `video.url`.
+Po zakończeniu uruchomienia klip jest dostępny pod `video.url`.
 
-Obraz statyczny z przewodnika [Generowanie obrazu](/pl/guides/generate-image) ma już wartość `asset_id` w polu `outputs` tego uruchomienia. Przekaż ją bezpośrednio do kolejnego uruchomienia zamiast pobierać plik.
+Nieruchomy obraz z przewodnika [Generowanie obrazu](/pl/guides/generate-image) ma już identyfikator `asset_id` w polu `outputs` tego uruchomienia. Przekaż go bezpośrednio do następnego uruchomienia, zamiast pobierać plik.
 
-Modele ograniczają kombinacje obsługiwanych danych wejściowych. W MiniMax H3 pole `last_frame` wymaga `first_frame`, a jego samodzielne wysłanie zwraca `error.code: "run.input_role_dependency"`. Żadnej z tych klatek nie można łączyć z `reference`, `reference_video` ani `audio`; wysłanie ich razem zwraca `error.code: "run.input_role_conflict"`.
+Modele ograniczają kombinacje danych wejściowych. W MiniMax H3 pole `last_frame` wymaga `first_frame`, a wysłanie go bez tego pola zwraca `error.code: "run.input_role_dependency"`. Żadna z tych klatek nie może być łączona z `reference`, `reference_video` ani `audio`; wysłanie ich razem zwraca `error.code: "run.input_role_conflict"`.
 
-Wiele modeli udostępnia animowanie jako osobną operację `video.animate`, która przyjmuje obraz w polu `image` i wymaga pola `operation`. Sprawdź [wpis w katalogu](/pl/guides/models#operations) dotyczący używanego modelu.
+Wiele modeli udostępnia animowanie jako osobną operację `video.animate`, która przyjmuje nieruchomy obraz w polu `image` i wymaga pola `operation`. Sprawdź [wpis w katalogu](/pl/guides/models#operations) modelu, którego używasz.

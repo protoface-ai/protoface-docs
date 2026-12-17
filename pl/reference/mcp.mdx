@@ -1,27 +1,23 @@
 ---
 title: "Serwer MCP"
-description: "Generuj multimedia z Codex, Claude Code lub Cursor za pomocą hostowanego zdalnego MCP albo lokalnego serwera stdio."
+description: "Generuj multimedia z Codex, Claude Code lub Cursor za pomocą zdalnego MCP hostowanego przez Protoface albo lokalnego serwera stdio."
 ---
 
-Protoface udostępnia serwer MCP dla API do generowania multimediów na dwa sposoby:
+Protoface udostępnia serwer MCP dla API generowania multimediów na dwa sposoby:
 
-- **Hostowany zdalny MCP (`https://api.protoface.com/mcp`)** — Streamable HTTP,
-  bez lokalnej instalacji. Narzędzia tylko do odczytu służące do przeglądania katalogu i cen działają bez klucza API; aby uruchamiać generowanie i korzystać z narzędzi konta,
-  przekaż `Authorization: Bearer sk_live_…`.
-- **Lokalny MCP stdio (`uvx protoface-mcp@latest`)** — działa na Twoim komputerze
-  (Python 3.10+) i udostępnia narzędzia `upload_asset` oraz `download_asset` do pracy z plikami na dysku.
+- **Zdalny MCP hostowany przez Protoface (`https://api.protoface.com/mcp`)** — Streamable HTTP, bez lokalnej instalacji. Narzędzia tylko do odczytu służące do wyszukiwania modeli i cen działają bez klucza API; przekaż `Authorization: Bearer sk_live_…`, aby uruchamiać generowanie i korzystać z narzędzi konta.
+- **Lokalny MCP stdio (`uvx protoface-mcp@latest`)** — działa na Twoim komputerze (Python 3.10+) i dodaje narzędzia `upload_asset` oraz `download_asset` do pracy z lokalnym dyskiem.
 
-Oba warianty obsługują modele, uruchomienia, ceny i limit konta. Sesje Realtime
-oraz awatary są obsługiwane przez osobne API i nie są uwzględnione.
+Oba warianty obsługują modele multimedialne, uruchomienia, ceny i limit konta. Aby uruchomić agenta programistycznego na modelu językowym Protoface, połącz go z API LLM za pomocą instrukcji [Szybki start LLM](/pl/guides/llm-inference#connect-a-coding-agent).
+Sesje Realtime i awatary korzystają z własnych interfejsów API.
 
-## Hostowany zdalny MCP (bez lokalnej instalacji)
+## Zdalny MCP hostowany przez Protoface (bez lokalnej instalacji)
 
-Użyj hostowanego endpointu Streamable HTTP `https://api.protoface.com/mcp`
-(karta serwera: `https://api.protoface.com/.well-known/mcp/server-card.json`).
+Korzystaj z hostowanego punktu końcowego Streamable HTTP pod adresem `https://api.protoface.com/mcp` (karta wykrywania: `https://api.protoface.com/.well-known/mcp/server-card.json`).
 Narzędzia tylko do odczytu (`list_models`, `get_model`, `get_pricing`,
 `list_billing_plans`, `get_status`) działają bez klucza API.
 
-Aby wysyłać żądania generowania albo odczytywać limit i wykorzystanie konta, pobierz klucz z
+Aby przesyłać zadania lub odczytywać limity i wykorzystanie konta, pobierz klucz z
 [panelu](https://app.protoface.com) i wyeksportuj pełny sekret wyświetlony podczas
 jego tworzenia (nie krótki identyfikator z listy kluczy):
 
@@ -57,18 +53,17 @@ codex mcp add protoface --url https://api.protoface.com/mcp \
 
 </CodeGroup>
 
-Pomiń opcję `--header` / `--bearer-token-env-var` / `headers`, jeśli chcesz
-korzystać wyłącznie z nieuwierzytelnionego przeglądania katalogu modeli i cen.
+Pomiń opcję `--header` / `--bearer-token-env-var` / `headers`, jeśli chcesz korzystać wyłącznie z nieuwierzytelnionego wyszukiwania katalogu modeli i cen.
 
 ## Lokalny MCP stdio (`uvx protoface-mcp@latest`)
 
-Użyj lokalnego serwera stdio, jeśli agent ma przesyłać lokalne pliki
-(`upload_asset`) lub zapisywać wygenerowane multimedia bezpośrednio na dysku (`download_asset`).
+Użyj lokalnego serwera stdio, jeśli chcesz, aby agent przesyłał pliki lokalne
+(`upload_asset`) lub zapisywał wygenerowane multimedia bezpośrednio na dysku (`download_asset`).
 Wymaga [uv](https://docs.astral.sh/uv/) (Python 3.10+). `PROTOFACE_API_KEY`
-jest opcjonalny dla narzędzi tylko do odczytu (`list_models`, `get_model`,
-`list_billing_plans`, `get_status`), a wymagany do uruchomień, zasobów i limitu.
+jest opcjonalny do wyszukiwania tylko do odczytu (`list_models`, `get_model`,
+`list_billing_plans`, `get_status`) i wymagany do uruchomień, zasobów oraz limitu.
 
-Wklej poniższy tekst do agenta, aby zainstalować serwer automatycznie:
+Wklej ten fragment do agenta, aby zainstalować serwer automatycznie:
 
 ```text
 Install the Protoface MCP server. It is a stdio server: the command is
@@ -77,7 +72,7 @@ which is already set in my shell. Register it under the name "protoface"
 at user scope, then call its list_models tool to confirm it works.
 ```
 
-Możesz też uruchomić jedno polecenie:
+Możesz też uruchomić jedną komendę:
 
 <CodeGroup>
 
@@ -104,28 +99,27 @@ claude mcp add --scope user --env PROTOFACE_API_KEY="$PROTOFACE_API_KEY" protofa
 
 </CodeGroup>
 
-`@latest` sprawdza dostępność najnowszej opublikowanej wersji przy każdym
-uruchomieniu serwera MCP. Jeśli konfiguracja już istnieje, zmień argument polecenia z
+`@latest` sprawdza dostępność najnowszej opublikowanej wersji przy każdym uruchomieniu serwera MCP.
+Jeśli konfiguracja już istnieje, zmień argument polecenia z
 `protoface-mcp` na `protoface-mcp@latest`, a następnie uruchom ponownie połączenie MCP.
 
-Uruchom ponownie agenta, a następnie zapytaj:
+Uruchom agenta ponownie, a następnie zapytaj:
 
 ```text
 List the Protoface models and my credit balance.
 ```
 
-## Dodawanie skill
+## Dodawanie umiejętności
 
-Serwer udostępnia narzędzia. Towarzyszący mu skill (`protoface-media`) podpowiada
-agentowi dokładną kolejność ich wywoływania w Codex, Claude Code, Cursor i innych klientach Agent Skills.
+Serwer udostępnia narzędzia. Towarzysząca mu umiejętność (`protoface-media`) informuje agenta o dokładnej kolejności wywoływania narzędzi w Codex, Claude Code, Cursor i innych klientach Agent Skills.
 
-Zainstaluj go jednym poleceniem z repozytorium [`protoface-ai/agent-skills`](https://github.com/protoface-ai/agent-skills):
+Zainstaluj ją jedną komendą z repozytorium [`protoface-ai/agent-skills`](https://github.com/protoface-ai/agent-skills):
 
 ```bash
 npx skills add protoface-ai/agent-skills
 ```
 
-Możesz też ręcznie zapisać plik `SKILL.md` w ścieżce właściwej dla Twojego klienta:
+Możesz też ręcznie zapisać plik `SKILL.md` w ścieżce właściwej dla danego klienta:
 
 | Klient | Ścieżka |
 | --- | --- |
@@ -216,29 +210,28 @@ How many credits do I have left, and what did I spend this month?
 
 | Grupa | Narzędzia | Uwierzytelnianie | Transport |
 | --- | --- | --- | --- |
-| Modele i ceny | `list_models`, `get_model`, `get_pricing` (hostowany) | Opcjonalne | Hostowany i lokalny |
+| Modele i ceny | `list_models`, `get_model`, `get_pricing` (hostowany MCP) | Opcjonalne | Hostowany i lokalny |
 | Uruchomienia | `submit_run`, `get_run_status`, `get_run`, `cancel_run`, `list_runs`, `list_run_events` | Wymagane | Hostowany i lokalny |
 | Zasoby | `upload_asset`, `list_assets`, `get_asset`, `download_asset`, `delete_asset` | Wymagane | Tylko lokalny stdio |
-| Konto | `list_billing_plans`, `get_status` (uwierzytelnianie opcjonalne); `get_quota_limits`, `get_usage_summary` (wymagane) | Różne | Hostowany i lokalny |
+| Konto | `list_billing_plans`, `get_status` (uwierzytelnianie opcjonalne); `get_quota_limits`, `get_usage_summary` (wymagane) | Mieszane | Hostowany i lokalny |
 
-Każde narzędzie odpowiada jednemu endpointowi w [dokumentacji API](/api-reference/index).
-`submit_run` rezerwuje szacowaną liczbę kredytów po przyjęciu uruchomienia. Anulowanie
-po rozpoczęciu uruchomienia nie zwraca kredytów za wykonaną pracę.
-Maksymalny rozmiar przesyłanego pliku to 100 MB.
+Każde narzędzie odpowiada jednemu punktowi końcowemu w [dokumentacji API](/api-reference/index).
+`submit_run` blokuje szacowaną liczbę kredytów po zaakceptowaniu uruchomienia. Anulowanie, które nastąpi po rozpoczęciu uruchomienia, nie zwraca kredytów za wykonaną pracę.
+Rozmiar przesyłanego pliku nie może przekraczać 100 MB.
 
 ## Rozwiązywanie problemów
 
 | Objaw | Rozwiązanie |
 | --- | --- |
 | `PROTOFACE_API_KEY is not set` | Wyeksportuj klucz w powłoce, z której uruchamiasz agenta, a następnie uruchom go ponownie. Narzędzia tylko do odczytu nadal działają bez klucza. |
-| `[missing_authorization]` | Klient nie wysłał poprawnego nagłówka `Authorization: Bearer sk_live_…`. W przypadku hostowanego MCP sprawdź skonfigurowany nagłówek; w przypadku lokalnego stdio wyeksportuj pełny klucz w powłoce uruchamiającej agenta (i zaktualizuj zapisane ustawienie `--env`), a następnie uruchom go ponownie. Zobacz [Uwierzytelnianie](/pl/guides/authentication#troubleshoot-authentication). |
+| `[missing_authorization]` | Klient nie wysłał poprawnego nagłówka `Authorization: Bearer sk_live_…`. W przypadku hostowanego MCP sprawdź skonfigurowany nagłówek; w przypadku lokalnego stdio wyeksportuj pełny klucz w powłoce uruchamiającej agenta (i zaktualizuj wszystkie zapisane konfiguracje `--env`), a następnie uruchom agenta ponownie. Zobacz [Uwierzytelnianie](/pl/guides/authentication#troubleshoot-authentication). |
 | `[api_key.unknown]` | Token przeszedł analizę nagłówka, ale nie pasuje do żadnego klucza. Sprawdź zapisany pełny sekret i wartość klucza w konfiguracji MCP. |
 | `[api_key.revoked]` | Klucz został unieważniony. Skonfiguruj aktywny klucz z [panelu](https://app.protoface.com), a następnie uruchom agenta ponownie. |
 | `[api_key.expired]` | Skonfiguruj niewygasły klucz, a następnie uruchom agenta ponownie. |
-| `[api_key.environment]` | Użyj klucza z panelu razem z `https://api.protoface.com`. Sprawdź, czy nie ustawiono nadpisania `PROTOFACE_BASE_URL`. |
-| `[org.suspended]` | Konto zostało zawieszone. |
+| `[api_key.environment]` | Użyj klucza z panelu dla `https://api.protoface.com`. Sprawdź, czy nie ustawiono nadpisania `PROTOFACE_BASE_URL`. |
+| `[org.suspended]` | Konto jest zawieszone. |
 | `[api_key.scope_required]` | Klucz wymaga zakresów `runs:read` i `runs:write`. Zobacz [Uwierzytelnianie](/pl/guides/authentication). |
-| `[model.not_found]` | Wywołaj `list_models`; identyfikatory muszą być dokładne, a katalog może się zmieniać. |
-| `[connection_error]` | Wystąpił problem z siecią między Twoim komputerem a API. Sprawdź [status](https://status.protoface.com). |
-| Uruchomienie pozostaje w stanie `queued` | `queue_position` wskazuje liczbę uruchomień przed tym uruchomieniem. Kontynuuj odpytywanie; nie wysyłaj żądania ponownie. |
-| Inny `[code]` | Kody błędów uwierzytelniania znajdziesz w sekcji [Kody uwierzytelniania](/pl/reference/errors#authentication-codes), a pozostałe udokumentowane kody w sekcji [Błędy](/pl/reference/errors). |
+| `[model.not_found]` | Wywołaj `list_models`; identyfikatory muszą dokładnie odpowiadać wartościom w katalogu, który ulega zmianom. |
+| `[connection_error]` | Problem z siecią między Twoim komputerem a API. Sprawdź [status](https://status.protoface.com). |
+| Uruchomienie pozostaje w stanie `queued` | `queue_position` określa liczbę uruchomień przed nim. Nadal odpytuj o status; nie przesyłaj ponownie. |
+| Inny `[code]` | Zobacz [Kody uwierzytelniania](/pl/reference/errors#authentication-codes), aby poznać błędy uwierzytelniania, oraz [Błędy](/pl/reference/errors), aby sprawdzić pozostałe udokumentowane kody. |

@@ -1,9 +1,9 @@
 ---
-title: "Menganimasikan gambar"
+title: "Animasikan Gambar"
 description: "Gunakan gambar diam sebagai bingkai pembuka klip yang dihasilkan."
 ---
 
-Model video dapat memulai klip dari gambar diam yang Anda berikan. Gambar tersebut dimasukkan ke kolom yang digunakan model untuk bingkai pembuka, dalam bentuk URL publik, URI data, atau ID `asset_...`. Pada contoh di bawah, MiniMax H3 menyebut kolom tersebut `first_frame`.
+Model video dapat memulai dari gambar diam yang Anda berikan. Gambar tersebut dimasukkan ke kolom yang digunakan model untuk bingkai pembuka, sebagai URL publik, URI data, atau ID `asset_...`. Pada contoh di bawah, MiniMax H3 menyebut kolom itu `first_frame`.
 
 ```bash
 curl -X POST https://api.protoface.com/v1/run/minimax/minimax-h3 \
@@ -20,8 +20,8 @@ curl -X POST https://api.protoface.com/v1/run/minimax/minimax-h3 \
 
 Klip tersedia di `video.url` setelah proses selesai.
 
-Gambar diam dari [Buat gambar](/id/guides/generate-image) sudah memiliki `asset_id` di `outputs` proses tersebut. Teruskan ID itu langsung ke proses berikutnya tanpa mengunduh file.
+Gambar diam dari [Buat gambar](/id/guides/generate-image) sudah memiliki `asset_id` di `outputs` proses tersebut. Teruskan langsung ke proses berikutnya tanpa mengunduh berkas.
 
-Model membatasi kombinasi input yang dapat digunakan. Pada MiniMax H3, `last_frame` memerlukan `first_frame`. Jika dikirim sendiri, input tersebut menghasilkan `error.code: "run.input_role_dependency"`. Kedua bingkai ini tidak dapat digabungkan dengan `reference`, `reference_video`, atau `audio`. Jika dikirim bersamaan, hasilnya adalah `error.code: "run.input_role_conflict"`.
+Model memiliki batasan tentang input yang dapat digabungkan. Pada MiniMax H3, `last_frame` memerlukan `first_frame`, dan jika dikirim sendiri akan menghasilkan `error.code: "run.input_role_dependency"`. Kedua bingkai tersebut tidak dapat digabungkan dengan `reference`, `reference_video`, atau `audio`. Jika dikirim bersama, hasilnya adalah `error.code: "run.input_role_conflict"`.
 
-Banyak model menyediakan animasi sebagai operasi terpisah, `video.animate`, yang menerima gambar diam melalui `image` dan mewajibkan `operation`. Periksa [entri katalog](/id/guides/models#operations) untuk model yang Anda gunakan.
+Banyak model menyediakan animasi sebagai operasi terpisah, `video.animate`, yang menerima gambar diam melalui `image` dan mewajibkan `operation`. Periksa [entri katalog](/id/guides/models#operations) model yang Anda gunakan.

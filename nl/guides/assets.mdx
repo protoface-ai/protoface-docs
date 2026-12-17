@@ -1,16 +1,16 @@
 ---
 title: "Assets"
-description: "Upload een bestand één keer en gebruik het opnieuw voor meerdere generaties."
+description: "Upload een bestand één keer en hergebruik het voor meerdere generaties."
 ---
 
-Een asset is een bestand dat je één keer uploadt en vervolgens bij elke generatie doorgeeft met de ID `asset_...`.
+Een asset is een bestand dat je één keer uploadt en vervolgens bij elke generatie meegeeft met de `asset_...`-ID.
 
-Voltooide runs retourneren voor elke bestandsuitvoer een `asset_id`, zodat je de ene generatie direct aan de volgende kunt koppelen zonder het resultaat eerst te downloaden.
+Voltooide runs retourneren voor elk bestandsresultaat een `asset_id`, zodat je het resultaat niet eerst hoeft te downloaden voordat je het in een volgende generatie gebruikt.
 
 ## Uploaden
 
 `POST /v1/assets` accepteert `multipart/form-data` met `file` en `modality`.
-Uploads zijn maximaal 100 MB groot en accepteren afbeeldingen, audio, video, JSON en binaire modelartefacten. `schema_uri` en `duration_ms` zijn optionele formuliervelden.
+Uploads zijn maximaal 100 MB en accepteren afbeeldingen, audio, video, JSON en binaire modelartefacten. `schema_uri` en `duration_ms` zijn optionele formuliervelden.
 
 ```bash
 curl -X POST https://api.protoface.com/v1/assets \
@@ -19,7 +19,7 @@ curl -X POST https://api.protoface.com/v1/assets \
   -F "modality=image"
 ```
 
-Bij succes retourneert de API `201` en de ID.
+Bij succes wordt `201` en de ID geretourneerd.
 
 ```json
 {
@@ -49,13 +49,13 @@ curl -X POST https://api.protoface.com/v1/run/minimax/minimax-h3 \
   }'
 ```
 
-Veldnamen verschillen per model. `GET /v1/models/{model_id}` geeft een overzicht.
+Veldnamen verschillen per model. `GET /v1/models/{model_id}` geeft een lijst ervan.
 
-Uploads mislukken om drie redenen. Een leeg bestand retourneert `error.code: "asset.empty"`. Een bestand dat de maximale grootte overschrijdt, retourneert `error.code: "asset.too_large"`. Een mediatype dat Protoface niet verwerkt, retourneert `error.code: "asset.media_type_unsupported"`.
+Uploads mislukken om drie redenen. Een leeg bestand retourneert `error.code: "asset.empty"`. Een bestand dat de maximale grootte overschrijdt, retourneert `error.code: "asset.too_large"`. Een mediatype dat Protoface niet ondersteunt, retourneert `error.code: "asset.media_type_unsupported"`.
 
 ## Assets beheren
 
-Assets worden gepagineerd zoals runs, met `limit` en `starting_after`. Haal een asset op om deze te bekijken, download onbewerkte bytes via `/content` of verwijder de asset. Na verwijdering is de asset niet meer beschikbaar voor toekomstige runs; historische records blijven intact.
+Assets worden gepagineerd zoals runs, met `limit` en `starting_after`. Haal een asset op om deze te bekijken, download de onbewerkte bytes via `/content` of verwijder de asset. Na verwijdering is de asset niet meer beschikbaar voor toekomstige runs; historische records blijven intact.
 
 ```bash
 curl "https://api.protoface.com/v1/assets?limit=20" \

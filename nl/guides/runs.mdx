@@ -1,17 +1,15 @@
 ---
 title: "Runs"
-description: "Dien een generatie in, controleer de status, haal het resultaat op en annuleer de run."
+description: "Verzend, controleer, haal op en annuleer een generatie."
 ---
 
-Een run is één modelinferentieverzoek. Bij het indienen worden credits
-op je saldo gereserveerd en ontvang je direct een run-ID. Zodra de run
-is voltooid, verwijst die ID naar het voltooide bestand.
+Een run is één inferentieverzoek aan een model. Bij het indienen ervan worden credits op je saldo gereserveerd en krijg je direct een run-ID. Zodra de run is voltooid, verwijst die ID naar het voltooide bestand.
 
 ## Levenscyclus
 
 | Status | Betekenis |
 | --- | --- |
-| `queued` | Geaccepteerd, wacht op de start |
+| `queued` | Geaccepteerd, wacht om te starten |
 | `running` | Generatie bezig |
 | `completed` | Uitvoer is gereed |
 | `failed` | Generatie mislukt en de reservering is vrijgegeven |
@@ -19,8 +17,7 @@ is voltooid, verwijst die ID naar het voltooide bestand.
 
 ## Genereren
 
-Verstuur een platte JSON-body naar `POST /v1/run/{model_id}`. De
-[catalogusvermelding](/nl/guides/models) van het model bepaalt welke velden de body accepteert.
+Verstuur een vlakke JSON-body naar `POST /v1/run/{model_id}`. De [catalogusvermelding](/nl/guides/models) van het model beschrijft welke velden de body accepteert.
 
 ```bash
 curl -X POST https://api.protoface.com/v1/run/minimax/minimax-h3 \
@@ -35,8 +32,7 @@ curl -X POST https://api.protoface.com/v1/run/minimax/minimax-h3 \
   }'
 ```
 
-De `202` bevat de run-ID, de URL's voor statuscontrole en ophalen, en een
-schatting van het aantal credits.
+De `202` bevat de run-ID, de URL's voor het controleren van de status en het ophalen van het resultaat, en een schatting van de credits.
 
 ```json
 {
@@ -68,59 +64,39 @@ schatting van het aantal credits.
 }
 ```
 
-`maximum_reserved_credits` is het bedrag dat op je saldo wordt vastgezet, en
-`lines` specificeert dit per meter. `queue_position` wordt `null` zodra de
-run start. [Credits en limieten](/nl/reference/quotas) beschrijft de afrekening.
+`maximum_reserved_credits` is het bedrag dat op je saldo wordt vastgehouden, en `lines` specificeert dit per meter. `queue_position` wordt `null` zodra de run start. [Credits en limieten](/nl/reference/quotas) beschrijft de afrekening.
 
-`metadata` accepteert willekeurige JSON en `external_id` een tekenreeks. Beide
-koppelen een run aan een record in je eigen database. Sleutels die beginnen
-met `protoface_` zijn gereserveerd en geven
-`error.code: "run.metadata_reserved"` terug.
+`metadata` accepteert willekeurige JSON en `external_id` accepteert een tekenreeks. Beide koppelen een run aan een record in je eigen database. Sleutels die beginnen met `protoface_` zijn gereserveerd en leveren `error.code: "run.metadata_reserved"` op.
 
 ### Bewerking
 
-Een model met één bewerking gebruikt die standaard. Voor een model met meerdere
-bewerkingen moet je `operation` in het verzoek opgeven; als je dit weglaat, wordt
-`error.code: "run.operation_required"` teruggegeven. Een bewerking opgeven die
-het model niet heeft, geeft `error.code: "run.operation_unsupported"` terug.
+Een model met één bewerking gebruikt die standaard. Bij een model met meerdere bewerkingen moet je `operation` meesturen in het verzoek; als je dit weglaat, krijg je `error.code: "run.operation_required"`. Als je een bewerking opgeeft die het model niet heeft, krijg je `error.code: "run.operation_unsupported"`.
 
 ## Idempotentie {#idempotency}
 
-Gebruik `Idempotency-Key` wanneer een verzoek opnieuw kan worden verstuurd. Als je
-de sleutel opnieuw gebruikt met dezelfde body, wordt de oorspronkelijke run
-teruggegeven. Bij hergebruik met een andere body wordt `409` en
-`error.type: "conflict"` teruggegeven.
+Gebruik een `Idempotency-Key` wanneer een verzoek opnieuw kan worden verzonden. Als je dezelfde sleutel opnieuw gebruikt met dezelfde body, krijg je de oorspronkelijke run terug. Gebruik je de sleutel opnieuw met een andere body, dan krijg je `409` en `error.type: "conflict"`.
 
-De sleutel mag elke unieke tekenreeks van maximaal 255 tekens zijn. Protoface
-onthoudt deze 24 uur.
+De sleutel mag elke unieke tekenreeks van maximaal 255 tekens zijn. Protoface onthoudt de sleutel 24 uur.
 
 ## Mediainvoer
 
 Modellen die afbeeldingen, video of audio accepteren, kunnen het volgende ontvangen:
 
-- Een `asset_...`-ID van `POST /v1/assets` of een eerdere run.
+- Een `asset_...`-ID die is geretourneerd door `POST /v1/assets` of een eerdere run.
 - Een openbare URL.
 - Een data-URI.
 
-Gebruik een URL of data-URI voor eenmalige invoer. Gebruik een asset-ID om media
-in meerdere runs te hergebruiken. [Assets](/nl/guides/assets) beschrijft hoe je ze uploadt en hergebruikt.
+Gebruik een URL of data-URI voor een eenmalige invoer. Gebruik een asset-ID om media in meerdere runs te hergebruiken. [Assets](/nl/guides/assets) beschrijft hoe je ze uploadt en hergebruikt.
 
-Veldnamen, limieten voor de bestandsgrootte en het maximumaantal bestanden verschillen per model.
-`GET /v1/models/{model_id}` bevat alle drie.
+Veldnamen, groottelimieten en het maximumaantal bestanden verschillen per model. `GET /v1/models/{model_id}` bevat deze drie gegevens.
 
-Modellen beperken ook welke invoerwaarden samen mogen worden verstuurd. Als je een veld weglaat dat
-vereist is door een ander veld, wordt `error.code: "run.input_role_dependency"` teruggegeven.
-De catalogus vermeldt deze vereisten onder `role_dependencies`. Als je een combinatie verstuurt
-die het model niet accepteert, wordt `error.code: "run.input_role_conflict"` teruggegeven. Zie
-[Modellen](/nl/guides/models#operations).
+Modellen bepalen ook welke invoer samen mag worden verstuurd. Als je een veld weglaat dat een ander veld vereist, krijg je `error.code: "run.input_role_dependency"`. De catalogus vermeldt deze vereisten bij `role_dependencies`. Als je een combinatie verstuurt die het model weigert, krijg je `error.code: "run.input_role_conflict"`. Zie [Modellen](/nl/guides/models#operations).
 
 ## Status
 
-Gebruik het lichte statusendpoint zolang de run actief is. Het retourneert
-`status`, `progress`, `queue_position` en `error`, maar niet het bestand.
+Gebruik het lichte statusendpoint zolang de run actief is. Het retourneert `status`, `progress`, `queue_position` en `error`, maar niet het bestand.
 
-Controleer ongeveer één keer per seconde en stop zodra `status` de waarde `completed`,
-`failed` of `canceled` heeft.
+Controleer ongeveer één keer per seconde en stop zodra `status` de waarde `completed`, `failed` of `canceled` heeft.
 
 ```bash
 curl https://api.protoface.com/v1/runs/run_.../status \
@@ -179,20 +155,13 @@ curl https://api.protoface.com/v1/runs/run_... \
 }
 ```
 
-`outputs` bevat het volledige resultaat. Elke vermelding heeft een `modality` en een
-`type` met de waarde `asset`, `text` of `data`. De waarde staat in het bijbehorende
-veld `file`, `text` of `data`. Bestandsvermeldingen bevatten een `asset_id` om door te geven aan de volgende run.
+`outputs` is het volledige resultaat. Elke invoer bevat een `modality` en een `type` met de waarde `asset`, `text` of `data`. De waarde staat in het bijbehorende veld `file`, `text` of `data`. Bestandsinvoer bevat een `asset_id` die je kunt doorgeven aan de volgende run.
 
-Eén bestand van een bepaalde modality wordt ook als snelkoppeling gekopieerd naar `image`, `video`
-of `audio`. Resultaten met meerdere onderdelen, tekst en gestructureerde gegevens
-staan alleen in `outputs`.
+Een enkel bestand van een bepaalde modaliteit wordt ook gekopieerd naar `image`, `video` of `audio` als snelkoppeling. Resultaten met meerdere delen, tekst en gestructureerde gegevens staan alleen in `outputs`.
 
-`credits` registreert `reserved` en `charged` volgens de `pricing_version`
-die bij het aanmaken is ingesteld. De tijd tussen `created_at` en `started_at` is de wachttijd; de tijd tussen
-`started_at` en `completed_at` is de generatietijd.
+`credits` registreert `reserved` en `charged` volgens de `pricing_version` die bij het aanmaken is ingesteld. De tijd van `created_at` tot `started_at` is wachttijd; de tijd van `started_at` tot `completed_at` is de generatieduur.
 
-Bij een mislukte run blijven `error.code` en `error.message` behouden. Voor een run waarvoor geen kosten zijn gerekend,
-heeft `charged` de waarde `0` en blijft `reserved` gelijk aan de oorspronkelijke reservering.
+Bij een mislukte run blijven `error.code` en `error.message` behouden. Bij een run waarvoor geen kosten zijn berekend, is `charged` gelijk aan `0` en blijft `reserved` op het oorspronkelijke reserveringsbedrag staan.
 
 ## Annuleren
 
@@ -203,29 +172,22 @@ curl -X POST https://api.protoface.com/v1/runs/run_.../cancel \
   -H "Authorization: Bearer $PROTOFACE_API_KEY"
 ```
 
-Als je annuleert voordat het werk begint, wordt de reservering vrijgegeven en heeft `charged` de waarde
-`0`. Annuleren nadat het werk is begonnen, brengt het gereserveerde bedrag in rekening. Voor een run die
-al is voltooid, wordt `409` met
-`error.code: "run.not_cancelable"` teruggegeven.
+Als je annuleert voordat het werk begint, wordt de reservering vrijgegeven en is `charged` gelijk aan `0`. Annuleer je nadat het werk is begonnen, dan wordt het gereserveerde bedrag in rekening gebracht. Een run die al is voltooid, retourneert `409` met `error.code: "run.not_cancelable"`.
 
-## Runs en gebeurtenissen opvragen
+## Runs en gebeurtenissen weergeven
 
-Lijsten tonen de nieuwste runs eerst en gebruiken `limit` en `starting_after` voor paginering.
-`starting_after` verwacht een run-ID. `has_more` en `next_cursor` geven aan dat er nog een pagina is.
+Lijsten worden van nieuw naar oud weergegeven en gepagineerd met `limit` en `starting_after`, dat een run-ID accepteert. `has_more` en `next_cursor` geven aan dat er nog een pagina is.
 
 ```bash
 curl "https://api.protoface.com/v1/runs?limit=20" \
   -H "Authorization: Bearer $PROTOFACE_API_KEY"
 ```
 
-`/events` retourneert de geordende geschiedenis van één run. Deze is handig voor gedetailleerde voortgangscontrole
-en foutopsporing.
+`/events` retourneert de geordende geschiedenis van één run. Dit is handig om de voortgang in detail te volgen en fouten op te sporen.
 
 ```bash
 curl https://api.protoface.com/v1/runs/run_.../events \
   -H "Authorization: Bearer $PROTOFACE_API_KEY"
 ```
 
-Gebeurtenissen zijn geordend op `sequence`. Terminale gebeurtenissen (`run.completed`,
-`run.failed`, `run.canceled`) bevatten `credits_charged` in `data`.
-Daarom is dit het endpoint om de facturering mee te controleren.
+Gebeurtenissen zijn geordend op `sequence`. Terminale gebeurtenissen (`run.completed`, `run.failed`, `run.canceled`) bevatten `credits_charged` in `data`. Gebruik dit endpoint om de facturering af te stemmen.

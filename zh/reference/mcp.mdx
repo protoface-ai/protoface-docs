@@ -5,16 +5,19 @@ description: "通过托管远程 MCP 或本地 stdio，从 Codex、Claude Code �
 
 Protoface 通过两种方式为媒体生成 API 提供 MCP 服务器：
 
-- **托管远程 MCP (`https://api.protoface.com/mcp`)** — Streamable HTTP，无需本地安装。只读发现和定价工具无需 API 密钥；运行生成任务和使用账户工具时，请传入 `Authorization: Bearer sk_live_…`。
+- **托管远程 MCP (`https://api.protoface.com/mcp`)** — 使用 Streamable HTTP，无需本地安装。只读发现和定价工具无需 API 密钥；运行生成任务和使用账户工具时，请传入 `Authorization: Bearer sk_live_…`。
 - **本地 stdio MCP (`uvx protoface-mcp@latest`)** — 在你的计算机上运行（Python 3.10+），并提供本地磁盘 `upload_asset` 和 `download_asset` 工具。
 
-两种方式都支持模型、运行任务、定价和账户配额。Realtime 会话和头像属于独立 API，不在此范围内。
+两种方式均支持媒体模型、运行任务、定价和账户配额。若要让编程代理使用 Protoface 语言模型，请按照 [LLM 快速入门](/zh/guides/llm-inference#connect-a-coding-agent) 将其连接到 LLM API。
+实时会话和头像使用各自独立的 API。
 
 ## 托管远程 MCP（无需本地安装）
 
-使用托管的 Streamable-HTTP 端点 `https://api.protoface.com/mcp`（发现卡片位于 `https://api.protoface.com/.well-known/mcp/server-card.json`）。只读工具（`list_models`、`get_model`、`get_pricing`、`list_billing_plans`、`get_status`）无需 API 密钥即可使用。
+使用托管的 Streamable HTTP 端点 `https://api.protoface.com/mcp`
+（发现卡片位于 `https://api.protoface.com/.well-known/mcp/server-card.json`）。只读工具（`list_models`、`get_model`、`get_pricing`、
+`list_billing_plans`、`get_status`）无需 API 密钥即可使用。
 
-如需提交运行任务或读取账户配额与用量，请从[控制台](https://app.protoface.com)获取密钥，并导出创建时显示的完整密钥（而不是密钥列表中的短标识符）：
+若要提交运行任务或读取账户配额和用量，请从[控制台](https://app.protoface.com)获取密钥，并导出创建时显示的完整密钥（而非密钥列表中的短标识符）：
 
 ```bash
 export PROTOFACE_API_KEY="sk_live_..."
@@ -48,13 +51,14 @@ codex mcp add protoface --url https://api.protoface.com/mcp \
 
 </CodeGroup>
 
-如果只需要免身份验证的模型目录和定价发现功能，请省略 `--header` / `--bearer-token-env-var` / `headers` 选项。
+如果只需要未经身份验证的模型目录和定价发现，请省略 `--header` / `--bearer-token-env-var` / `headers` 选项。
 
-## 本地 stdio MCP (`uvx protoface-mcp@latest`)
+## 本地 Stdio MCP (`uvx protoface-mcp@latest`)
 
-如果你希望智能体上传本地文件（`upload_asset`），或将生成的媒体直接保存到磁盘（`download_asset`），请使用本地 stdio 服务器。需要安装 [uv](https://docs.astral.sh/uv/)（Python 3.10+）。只读发现工具（`list_models`、`get_model`、`list_billing_plans`、`get_status`）可选配 `PROTOFACE_API_KEY`；运行任务、资产操作和配额查询则必须配置此密钥。
+如果需要代理上传本地文件（`upload_asset`）或将生成的媒体直接保存到磁盘（`download_asset`），请使用本地 stdio 服务器。需要安装 [uv](https://docs.astral.sh/uv/)（Python 3.10+）。只读发现（`list_models`、`get_model`、
+`list_billing_plans`、`get_status`）可选配置 `PROTOFACE_API_KEY`；运行任务、资产和配额操作则必须配置该变量。
 
-将以下内容粘贴到智能体中即可自动安装：
+将以下内容粘贴到代理中即可自动安装：
 
 ```text
 Install the Protoface MCP server. It is a stdio server: the command is
@@ -90,25 +94,25 @@ claude mcp add --scope user --env PROTOFACE_API_KEY="$PROTOFACE_API_KEY" protofa
 
 </CodeGroup>
 
-每次 MCP 服务器启动时，`@latest` 都会检查最新发布版本。若要更新现有配置，请将命令参数从 `protoface-mcp` 改为 `protoface-mcp@latest`，然后重启 MCP 连接。
+每次 MCP 服务器启动时，`@latest` 都会检查是否有最新发布版本。若要更新现有配置，请将命令参数从 `protoface-mcp` 改为 `protoface-mcp@latest`，然后重启 MCP 连接。
 
-重启智能体，然后询问：
+重启代理，然后输入：
 
 ```text
 List the Protoface models and my credit balance.
 ```
 
-## 添加技能
+## 添加 Skill
 
-服务器提供工具。配套技能（`protoface-media`）会告诉智能体如何按准确顺序调用这些工具，可用于 Codex、Claude Code、Cursor 和其他 Agent Skills 客户端。
+服务器提供工具。配套的 skill（`protoface-media`）会告诉代理在 Codex、Claude Code、Cursor 和其他 Agent Skills 客户端中调用这些工具的确切顺序。
 
-从 [`protoface-ai/agent-skills`](https://github.com/protoface-ai/agent-skills) 一条命令即可安装：
+运行一条命令即可从 [`protoface-ai/agent-skills`](https://github.com/protoface-ai/agent-skills) 安装：
 
 ```bash
 npx skills add protoface-ai/agent-skills
 ```
 
-也可以手动将 `SKILL.md` 保存到对应客户端的路径：
+也可以根据客户端将 `SKILL.md` 手动保存到对应路径：
 
 | 客户端 | 路径 |
 | --- | --- |
@@ -173,7 +177,7 @@ Media generation only. Realtime sessions, avatars, and embeds are separate
 APIs; send the user to https://docs.protoface.com rather than improvising.
 ```
 
-## 示例提示
+## 示例提示词
 
 ```text
 Compare Seedance 2.5, Kling 4, and Wan 3.0 720p prices on Protoface.
@@ -199,26 +203,28 @@ How many credits do I have left, and what did I spend this month?
 
 | 分组 | 工具 | 身份验证 | 传输方式 |
 | --- | --- | --- | --- |
-| 模型与定价 | `list_models`、`get_model`、`get_pricing`（托管） | 可选 | 托管和本地 |
+| 模型和定价 | `list_models`、`get_model`、`get_pricing`（托管） | 可选 | 托管和本地 |
 | 运行任务 | `submit_run`、`get_run_status`、`get_run`、`cancel_run`、`list_runs`、`list_run_events` | 必需 | 托管和本地 |
 | 资产 | `upload_asset`、`list_assets`、`get_asset`、`download_asset`、`delete_asset` | 必需 | 仅本地 stdio |
-| 账户 | `list_billing_plans`、`get_status`（身份验证可选）；`get_quota_limits`、`get_usage_summary`（必须身份验证） | 混合 | 托管和本地 |
+| 账户 | `list_billing_plans`、`get_status`（身份验证可选）；`get_quota_limits`、`get_usage_summary`（必须验证） | 混合 | 托管和本地 |
 
-每个工具都对应[API 参考](/api-reference/index)中的一个端点。`submit_run` 会在运行任务被接受时占用预估额度。如果取消请求到达时任务已经开始，则已完成的工作不会退还额度。每个文件的上传上限为 100 MB。
+每个工具都对应 [API 参考](/api-reference/index)中的一个端点。
+`submit_run` 会在运行任务被接受时预留预计额度。如果取消请求在任务开始后才生效，已完成工作的额度不会退还。
+每个文件的上传上限为 100 MB。
 
 ## 故障排除
 
 | 症状 | 解决方法 |
 | --- | --- |
-| `PROTOFACE_API_KEY is not set` | 在启动智能体的 shell 中导出密钥，然后重启智能体。只读发现工具无需密钥即可使用。 |
-| `[missing_authorization]` | 客户端未发送格式可解析的 `Authorization: Bearer sk_live_…` 标头。对于托管 MCP，请检查配置的标头；对于本地 stdio，请在启动智能体的 shell 中导出完整密钥（并更新已保存的 `--env` 注册），然后重启。请参阅[身份验证](/zh/guides/authentication#troubleshoot-authentication)。 |
-| `[api_key.unknown]` | 令牌通过了标头解析，但未匹配到任何密钥。请检查保存的完整密钥，以及 MCP 配置中的密钥值。 |
-| `[api_key.revoked]` | 此密钥已撤销。请从[控制台](https://app.protoface.com)配置有效密钥，然后重启智能体。 |
-| `[api_key.expired]` | 请配置尚未过期的密钥，然后重启智能体。 |
-| `[api_key.environment]` | 对于 `https://api.protoface.com`，请使用控制台密钥。检查是否覆盖了 `PROTOFACE_BASE_URL`。 |
+| `PROTOFACE_API_KEY is not set` | 在启动代理的 shell 中导出密钥，然后重启代理。只读发现工具无需密钥即可使用。 |
+| `[missing_authorization]` | 客户端未发送可解析的 `Authorization: Bearer sk_live_…` 标头。使用托管 MCP 时，检查配置的标头；使用本地 stdio 时，在启动代理的 shell 中导出完整密钥（并更新任何已保存的 `--env` 注册），然后重启。请参阅[身份验证](/zh/guides/authentication#troubleshoot-authentication)。 |
+| `[api_key.unknown]` | 令牌通过了标头解析，但找不到匹配的密钥。检查保存的完整密钥以及 MCP 配置中的密钥值。 |
+| `[api_key.revoked]` | 此密钥已撤销。请从[控制台](https://app.protoface.com)配置有效密钥，然后重启代理。 |
+| `[api_key.expired]` | 配置尚未过期的密钥，然后重启代理。 |
+| `[api_key.environment]` | 使用适用于 `https://api.protoface.com` 的控制台密钥。检查是否覆盖了 `PROTOFACE_BASE_URL`。 |
 | `[org.suspended]` | 账户已暂停。 |
 | `[api_key.scope_required]` | 密钥需要 `runs:read` 和 `runs:write` 权限。请参阅[身份验证](/zh/guides/authentication)。 |
-| `[model.not_found]` | 调用 `list_models`；模型 ID 区分精确值，且目录会变化。 |
-| `[connection_error]` | 你的计算机与 API 之间存在网络问题。请检查[服务状态](https://status.protoface.com)。 |
-| 运行任务一直处于 `queued` 状态 | `queue_position` 表示排在该任务之前的运行任务数量。请继续轮询，不要重新提交。 |
-| 其他 `[code]` | 身份验证失败请参阅[身份验证代码](/zh/reference/errors#authentication-codes)，其他已记录的代码请参阅[错误](/zh/reference/errors)。 |
+| `[model.not_found]` | 调用 `list_models`；ID 必须完全匹配，且模型目录会发生变化。 |
+| `[connection_error]` | 你的计算机与 API 之间存在网络问题。请查看[状态页](https://status.protoface.com)。 |
+| 运行任务一直处于 `queued` 状态 | `queue_position` 表示排在该任务前面的运行任务数。继续轮询，不要重新提交。 |
+| 其他 `[code]` | 身份验证失败请参阅[身份验证代码](/zh/reference/errors#authentication-codes)，其他已记录代码请参阅[错误](/zh/reference/errors)。 |

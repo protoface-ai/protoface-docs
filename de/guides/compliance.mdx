@@ -1,31 +1,43 @@
 ---
 title: "Compliance"
-description: "Steuern Sie die Aufbewahrung und Löschung von Unternehmensdaten."
+description: "Aufbewahrung von LLM-Daten, Löschkontrollen für Unternehmensmedien und Datenschutz für Realtime-Audio."
 ---
 
-<Info>
-  Alle Angaben auf dieser Seite gelten ausschließlich für Unternehmenskonten.
-</Info>
+## Media API
 
-## Benutzerdefinierte Datenaufbewahrung
+Aufbewahrungs- und Löschkontrollen für Medien sind für Enterprise-Konten verfügbar.
 
-Öffnen Sie im Dashboard **Einstellungen → Enterprise** und legen Sie den **Aufbewahrungszeitraum für Daten (Tage)** fest. Damit bestimmen Sie, wie viele Tage die Daten von Modellaufrufen für neue API-Ausführungen gespeichert werden. Löschen Sie den Wert, um die automatische Löschung zu deaktivieren.
+### Benutzerdefinierte Datenaufbewahrung
 
-### Realtime
+Öffnen Sie im Dashboard **Settings → Enterprise** und legen Sie den **Aufbewahrungszeitraum
+für Daten (Tage)** fest. Damit bestimmen Sie, wie viele Tage Daten zu Modellaufrufen für neue Medienläufe
+aufbewahrt werden. Löschen Sie den Wert, um die automatische Löschung zu deaktivieren.
 
-Diese Einstellungen zur Aufbewahrung von Modellaufrufen gelten nicht für die Realtime API.
-
-## Keine Datenaufbewahrung
+### Löschen von Laufdaten
 
 Mit der [Lösch-API](/api-reference/runs/delete-a-runs-content)
-können Sie die Prompts, Anfrageinhalte und generierten Assets eines Runs löschen.
-Rufen Sie die benötigten Ausgaben ab und beantragen Sie anschließend die Löschung,
-sobald die Generierung abgeschlossen ist, um die Aufbewahrung von Modellaufrufinhalten
-zu minimieren. Prüfen Sie die Löschbestätigung, um den Abschluss zu bestätigen. Separat
-gespeicherte oder geteilte Eingabe-Assets müssen gegebenenfalls separat gelöscht werden.
+können Sie Prompts, Anforderungsinhalte und generierte Assets eines Laufs löschen.
+Rufen Sie die benötigten Ausgaben ab und beantragen Sie die Löschung, sobald die Generierung
+abgeschlossen ist, um die Aufbewahrung von Modellaufrufdaten zu minimieren. Prüfen Sie den Löschbeleg,
+um den Abschluss zu bestätigen. Separat gespeicherte oder freigegebene Eingabe-Assets
+müssen gegebenenfalls separat gelöscht werden.
 
-Abrechnungs- und Löschungsprüfprotokolle bleiben nach dem Löschen der Run-Inhalte erhalten.
+Abrechnungs- und Löschprüfdatensätze bleiben nach dem Löschen der Laufdaten erhalten.
 
-### Realtime
+## LLM API
 
-Konversationen, die in unsere Realtime API integriert sind, speichern keine Kunden-Audiodaten und verwenden Kunden-Audiodaten nicht für das Training.
+LLM-Prompts und -Antworten werden nicht aufbewahrt. Das gilt für alle Konten
+sowie für Chat Completions, Responses und Messages. Speichern Sie den Gesprächsverlauf
+in Ihrem Client. Responses sind zustandslos; senden Sie bei jedem Zugabe die vollständige Eingabe
+und verwenden Sie `store: false`.
+
+Tokenanzahlen, Kosten, Anforderungs-IDs und Zeitangaben werden für Abrechnung und
+Nutzungsberichte aufbewahrt. Der [LLM-Schnellstart](/de/guides/llm-inference) behandelt Anfragen,
+und [Nutzung](/de/guides/usage#llm-usage) beschreibt die erfassten Metadaten.
+
+## Realtime
+
+Die Aufbewahrungskontrollen für Medien-Modellaufrufe gelten nicht für die Realtime API.
+
+Bei Unterhaltungen, die in unsere Realtime API integriert sind, werden keine Kunden-Audiodaten
+aufbewahrt oder zum Trainieren verwendet.

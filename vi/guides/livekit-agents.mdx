@@ -1,11 +1,11 @@
 ---
 title: "LiveKit Agents"
-description: "Tích hợp plugin avatar của Protoface vào ứng dụng LiveKit Agents."
+description: "Sử dụng plugin avatar Protoface trong ứng dụng LiveKit Agents."
 ---
 
-Nếu tác nhân thoại của bạn chạy trên LiveKit Agents, `livekit-plugins-protoface` là cách nhanh nhất để thêm avatar. Plugin khởi tạo một phiên Protoface và tham gia phòng với avatar dưới dạng một participant, sau đó truyền âm thanh của tác nhân đến đó.
+Nếu tác nhân giọng nói của bạn chạy trên LiveKit Agents, `livekit-plugins-protoface` là cách nhanh nhất để thêm avatar. Plugin khởi chạy một phiên Protoface và tham gia phòng của bạn với tư cách người tham gia avatar, sau đó truyền âm thanh của tác nhân đến avatar.
 
-LiveKit duy trì và phát hành plugin này, đồng thời hướng dẫn sử dụng tại [docs.livekit.io](https://docs.livekit.io/agents/models/avatar/plugins/protoface/).
+LiveKit duy trì và phát hành plugin, đồng thời cung cấp tài liệu tại [docs.livekit.io](https://docs.livekit.io/agents/models/avatar/plugins/protoface/).
 
 Nếu không dùng LiveKit, Protoface hỗ trợ nhiều nền tảng và SDK khác. Xem [Các tích hợp khác](/vi/guides/more-integrations).
 
@@ -17,7 +17,7 @@ pip install livekit-plugins-protoface
 
 ## Cách sử dụng cơ bản
 
-Tạo một `AvatarSession` và khởi chạy phiên trước `session.start(...)`:
+Tạo `AvatarSession` và khởi chạy trước `session.start(...)`:
 
 ```python
 from livekit.plugins import protoface
@@ -31,23 +31,23 @@ await session.start(
 )
 ```
 
-Sau khi khởi chạy, plugin định tuyến âm thanh của tác nhân qua LiveKit DataStream có địa chỉ là participant avatar.
+Sau khi khởi chạy, plugin định tuyến âm thanh của tác nhân qua LiveKit DataStream được gửi đến người tham gia avatar.
 
 ## Xử lý token
 
-`AvatarSession.start(...)` tạo token phòng có thời hạn ngắn trong tiến trình tác nhân bằng API key và secret LiveKit, sau đó truyền token đó cho Protoface dưới dạng `worker_token`. Secret của bạn không bao giờ rời khỏi tiến trình tác nhân.
+`AvatarSession.start(...)` tạo token phòng có thời hạn ngắn trong tiến trình tác nhân từ khóa API và bí mật LiveKit, rồi chuyển token đó cho Protoface dưới dạng `worker_token`. Bí mật của bạn không bao giờ rời khỏi tiến trình tác nhân.
 
 ## Cấu hình
 
 Đặt các biến này trong môi trường của tác nhân.
 
-| Biến | Bắt buộc | Mục đích sử dụng |
+| Biến | Bắt buộc | Dùng để |
 | --- | --- | --- |
 | `PROTOFACE_API_KEY` | có | Xác thực các lệnh gọi đến Protoface. |
 | `PROTOFACE_API_URL` | không | Ghi đè `https://api.protoface.com`. |
 | `LIVEKIT_URL` | có | Máy chủ LiveKit mà avatar tham gia. |
 | `LIVEKIT_API_KEY` | có | Dùng cục bộ để tạo token phòng cho avatar. |
-| `LIVEKIT_API_SECRET` | có | Dùng cục bộ để tạo token phòng cho avatar. Không cung cấp secret này cho client. |
+| `LIVEKIT_API_SECRET` | có | Dùng cục bộ để tạo token phòng cho avatar. Không để lộ biến này cho ứng dụng khách. |
 
 Hoặc truyền trực tiếp các biến:
 
@@ -70,24 +70,24 @@ await avatar.start(
 
 | Tùy chọn | Mục đích |
 | --- | --- |
-| `avatar_id` | Avatar cần hiển thị. Dùng ID từ dashboard hoặc `/v1/avatars`. |
-| `api_key` | API key của Protoface. Mặc định là `PROTOFACE_API_KEY`. |
-| `api_url` | URL cơ sở API của Protoface. Mặc định là `PROTOFACE_API_URL` hoặc `https://api.protoface.com`. |
-| `avatar_participant_identity` | Danh tính LiveKit của participant avatar. |
-| `avatar_participant_name` | Tên hiển thị trên LiveKit của participant avatar. |
+| `avatar_id` | Avatar cần kết xuất. Dùng ID từ trang tổng quan hoặc `/v1/avatars`. |
+| `api_key` | Khóa API Protoface. Mặc định là `PROTOFACE_API_KEY`. |
+| `api_url` | URL cơ sở của Protoface API. Mặc định là `PROTOFACE_API_URL` hoặc `https://api.protoface.com`. |
+| `avatar_participant_identity` | Danh tính LiveKit của người tham gia avatar. |
+| `avatar_participant_name` | Tên hiển thị LiveKit của người tham gia avatar. |
 | `max_duration_seconds` | Giới hạn thời lượng tối đa tùy chọn cho phiên Protoface. |
 | `conn_options` | Tùy chọn thời gian chờ kết nối và thử lại của LiveKit Agents. |
 
 ## Phiên
 
-`avatar.start(...)` tạo một phiên Protoface và gán ID `sess_...` của phiên vào `avatar.session_id`. Phiên chuyển qua các trạng thái `queued`, `starting` và `running`. `first_frame_at` được thiết lập khi khung hình đầu tiên đến phòng, và participant `protoface-avatar-agent` phát âm thanh cùng video vào phòng.
+`avatar.start(...)` tạo một phiên Protoface và đặt ID `sess_...` của phiên vào `avatar.session_id`. Phiên lần lượt chuyển qua các trạng thái `queued`, `starting` và `running`. `first_frame_at` được đặt khi khung hình đầu tiên đến phòng, còn người tham gia `protoface-avatar-agent` phát âm thanh và video vào phòng.
 
 ```bash
 curl https://api.protoface.com/v1/sessions/sess_... \
   -H "Authorization: Bearer $PROTOFACE_API_KEY"
 ```
 
-Phiên kết thúc khi gọi `await avatar.aclose()` hoặc `POST /v1/sessions/{id}/end`, sau `idle_timeout_seconds` mà không có âm thanh đầu vào, hoặc khi đạt giới hạn thời lượng của gói. Mặc định thời gian chờ nhàn rỗi là 30 giây; bộ đếm thời gian dựa trên âm thanh tác nhân gửi đi, không dựa trên thời điểm khách ngừng nói.
+Phiên kết thúc khi gọi `await avatar.aclose()` hoặc `POST /v1/sessions/{id}/end`, sau `idle_timeout_seconds` không có âm thanh đầu vào hoặc khi đạt giới hạn thời lượng của gói. Giá trị mặc định của thời gian chờ khi không hoạt động là 30 giây; bộ đếm thời gian dựa trên âm thanh tác nhân gửi đi, chứ không phải thời điểm khách truy cập ngừng nói.
 
-Phí được làm tròn lên theo phút, còn `usage.billable_seconds` được chốt sau đó thay vì cập nhật liên tục.
-[Hạn mức và giới hạn](/vi/reference/quotas) trình bày các mức giới hạn.
+Hệ thống làm tròn phí đến phút gần nhất và `usage.billable_seconds` được chốt sau đó, không cập nhật liên tục.
+[Giới hạn và hạn mức](/vi/reference/quotas) trình bày các mức giới hạn.

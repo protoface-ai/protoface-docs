@@ -40,64 +40,73 @@ export const Shot = ({ src, alt, verdict, good }) => {
   );
 };
 
-Awatar powstaje na podstawie pojedynczego nieruchomego obrazu: może przedstawiać prawdziwą osobę, animowaną lub wygenerowaną postać, maskotkę albo obiekt syntetyczny. O powodzeniu decyduje nie realizm, lecz to, czy wykrywanie twarzy pozwala rozpoznać komplet jej cech.
+Awatar powstaje na podstawie pojedynczego nieruchomego obrazu: może to być
+prawdziwa osoba, animowana lub wygenerowana postać, maskotka albo coś
+syntetycznego. O powodzeniu tworzenia nie decyduje realizm, lecz to, czy
+wykrywanie twarzy potrafi rozpoznać komplet jej cech.
 
 ## Wymagania
 
-Prześlij plik PNG lub JPEG spełniający wszystkie poniższe warunki.
+Prześlij plik PNG lub JPEG spełniający wszystkie poniższe wymagania.
 
-- Jedna twarz w kadrze, bez innych elementów odwracających uwagę.
-- Twarz lub struktura przypominająca twarz skierowana bezpośrednio do kamery, z widocznymi obojgiem oczu.
-- Wyraźny nos lub grzbiet nosa oraz widoczne usta, podbródek, policzki i czoło.
-- Twarz wystarczająco duża, by można było ją ocenić, z wolnym miejscem wokół głowy, tak by nic nie było ucięte.
+- Jedna twarz w kadrze, bez innych elementów odciągających uwagę.
+- Twarz lub struktura przypominająca twarz skierowana wprost do aparatu,
+  z widocznymi obojgiem oczu.
+- Wyraźny nos lub grzbiet nosa oraz widoczne usta, podbródek, policzki i
+  czoło.
+- Twarz wystarczająco duża, by można ją było dokładnie obejrzeć, z
+  marginesem wokół głowy, tak aby nic nie było ucięte.
 - Równomierne oświetlenie twarzy.
-- Czysty obraz bez interfejsu, naklejek, tekstu ani znaku wodnego nałożonego na zdjęcie.
+- Czysty obraz, bez interfejsu, naklejek, tekstu ani znaku wodnego.
 
-Stylizowane postacie, maskotki i obiekty syntetyczne muszą spełniać te same warunki: dwoje oczu, okolica nosa, usta, podbródek lub szczęka oraz głowa blisko środka kadru.
+Stylizowane, maskotkowe i syntetyczne postacie podlegają tym samym
+wymaganiom: dwoje oczu, okolica nosa, usta, podbródek lub szczęka oraz
+głowa blisko środka kadru.
 
-## Co działa
+## Co się sprawdza
 
 <Columns cols={2}>
   <Frame caption="Wyraźna, wyśrodkowana twarz">
     <Shot
       good={true}
-      verdict="Dobrze"
+      verdict="Dobre"
       src="/images/avatar-source-guide/good.webp"
-      alt="Wyśrodkowany portret prawdziwej osoby zwróconej przodem do kamery, równomierne oświetlenie"
+      alt="Wyśrodkowany portret prawdziwej osoby patrzącej przed siebie, z równomiernym oświetleniem"
     />
   </Frame>
 
   <Frame caption="Wyraźna, stylizowana twarz">
     <Shot
       good={true}
-      verdict="Dobrze"
+      verdict="Dobre"
       src="/images/avatar-source-guide/good-animated.png"
-      alt="Wyśrodkowana animowana postać zwrócona przodem do kamery, z widocznymi oczami, nosem, ustami, podbródkiem i czołem"
+      alt="Wyśrodkowana animowana postać patrząca przed siebie, z widocznymi oczami, nosem, ustami, podbródkiem i czołem"
     />
   </Frame>
 
-  <Frame caption="Wyraźne rysy twarzy">
+  <Frame caption="Wyraźne cechy twarzy">
     <Shot
       good={true}
-      verdict="Dobrze"
+      verdict="Dobre"
       src="/images/avatar-source-guide/good-animal.png"
-      alt="Wyśrodkowana maskotka zwrócona przodem do kamery, z wyraźną strukturą przypominającą twarz"
+      alt="Wyśrodkowana maskotka patrząca przed siebie, z wyraźną strukturą przypominającą twarz"
     />
   </Frame>
 
-  <Frame caption="Wyraźna, syntetyczna twarz">
+  <Frame caption="Wyraźna twarz syntetyczna">
     <Shot
       good={true}
-      verdict="Dobrze"
+      verdict="Dobre"
       src="/images/avatar-source-guide/good-synthetic.png"
-      alt="Wyśrodkowana syntetyczna postać zwrócona przodem do kamery, z wyraźnymi oczami, nosem, ustami, podbródkiem i czołem"
+      alt="Wyśrodkowana syntetyczna postać patrząca przed siebie, z wyraźnymi oczami, nosem, ustami, podbródkiem i czołem"
     />
   </Frame>
 </Columns>
 
-## Co nie działa
+## Co się nie sprawdza
 
-Każdy z poniższych przykładów ukrywa twarz w inny sposób. Wystarczy jeden z tych problemów, by uniemożliwić utworzenie awatara.
+Każdy z poniższych przykładów w inny sposób zasłania twarz. Wystarczy
+jeden taki problem, aby uniemożliwić utworzenie awatara.
 
 <Columns cols={2}>
   <Frame caption="Twarz ucięta lub zasłonięta">
@@ -105,16 +114,16 @@ Każdy z poniższych przykładów ukrywa twarz w inny sposób. Wystarczy jeden z
       good={false}
       verdict="Unikaj"
       src="/images/avatar-source-guide/bad-cropped.webp"
-      alt="Przycięty portret z częściowo zasłoniętą twarzą"
+      alt="Ucięty portret z częściowo zasłoniętą twarzą"
     />
   </Frame>
 
-  <Frame caption="Twarz odwrócona od kamery">
+  <Frame caption="Twarz odwrócona">
     <Shot
       good={false}
       verdict="Unikaj"
       src="/images/avatar-source-guide/bad-side-profile.jpg"
-      alt="Portret z profilu, na którym twarz jest odwrócona od kamery"
+      alt="Portret z profilu, na którym twarz jest odwrócona"
     />
   </Frame>
 
@@ -123,25 +132,25 @@ Każdy z poniższych przykładów ukrywa twarz w inny sposób. Wystarczy jeden z
       good={false}
       verdict="Unikaj"
       src="/images/avatar-source-guide/bad-harsh-lighting.jpg"
-      alt="Portret z ostrym światłem padającym od tyłu i głębokimi cieniami na twarzy"
+      alt="Portret z ostrym światłem z tyłu i głębokimi cieniami na twarzy"
     />
   </Frame>
 
-  <Frame caption="Twarz zbyt mała, by rozpoznać rysy">
+  <Frame caption="Twarz zbyt mała, by ją rozpoznać">
     <Shot
       good={false}
       verdict="Unikaj"
       src="/images/avatar-source-guide/bad-animal-full-body.png"
-      alt="Widok całej sylwetki zwierzęcia z boku, bez wyraźnej twarzy skierowanej przodem do kamery"
+      alt="Widok całego zwierzęcia z boku, bez wyraźnej twarzy skierowanej do przodu"
     />
   </Frame>
 
-  <Frame caption="Brak typowych rysów twarzy">
+  <Frame caption="Brak typowych cech twarzy">
     <Shot
       good={false}
       verdict="Unikaj"
       src="/images/avatar-source-guide/bad-screen-face.png"
-      alt="Syntetyczna postać z twarzą na ekranie, bez wyraźnego nosa, ust, podbródka ani czoła"
+      alt="Postać syntetyczna z ekranem zamiast twarzy, bez wyraźnego nosa, ust, podbródka ani czoła"
     />
   </Frame>
 
@@ -150,35 +159,63 @@ Każdy z poniższych przykładów ukrywa twarz w inny sposób. Wystarczy jeden z
       good={false}
       verdict="Unikaj"
       src="/images/avatar-source-guide/bad-animated-multiple.png"
-      alt="Obraz animowany z wieloma twarzami, częściowo uciętymi twarzami i zasłoniętymi rysami"
+      alt="Animowany obraz z wieloma twarzami, uciętymi twarzami i zasłoniętymi cechami twarzy"
     />
   </Frame>
 </Columns>
 
 ## W zależności od rodzaju postaci
 
-Wymagania wyglądają nieco inaczej w przypadku różnych rodzajów postaci.
+Poszczególne rodzaje postaci spełniają te wymagania na różne sposoby.
 
 ### Prawdziwe osoby
 
-Użyj portretu obejmującego głowę i ramiona. Osoba powinna znajdować się pośrodku i patrzeć przed siebie. Oczy, nos, usta, podbródek i czoło muszą być widoczne. Najlepiej sprawdzi się neutralny wyraz twarzy lub lekki uśmiech. Unikaj okularów przeciwsłonecznych, masek, dłoni na twarzy, włosów zasłaniających oczy, mocnego światła padającego od tyłu, rozmycia spowodowanego ruchem i ciasnego kadrowania.
+Użyj portretu obejmującego głowę i ramiona, na którym osoba znajduje się
+pośrodku i patrzy przed siebie. Oczy, nos, usta, podbródek i czoło powinny
+być widoczne. Najlepiej sprawdzi się neutralny wyraz twarzy lub lekki
+uśmiech. Unikaj okularów przeciwsłonecznych, masek, dłoni na twarzy,
+włosów opadających na oczy, mocnego światła z tyłu, rozmycia ruchu i
+ciasnych kadrów.
 
 ### Postacie animowane lub wygenerowane
 
-Postacie animowane i wygenerowane przez AI dobrze się sprawdzają, jeśli są skomponowane jak na zdjęciu portretowym. Użyj jednej postaci, zwróconej przodem do kamery i wyśrodkowanej, z wyraźnymi oczami, nosem, ustami, podbródkiem i czołem oraz symetrycznym kształtem głowy. Unikaj scen akcji, zdjęć tłumu, częściowo widocznych twarzy, dramatycznych kątów kamery i rekwizytów zasłaniających twarz.
+Postacie animowane i wygenerowane przez AI dobrze się sprawdzają, gdy są
+skomponowane jak zdjęcie portretowe. Użyj jednej postaci, skierowanej
+przodem i wyśrodkowanej, z wyraźnymi oczami, nosem, ustami, podbródkiem,
+czołem i symetrycznym kształtem głowy. Unikaj scen akcji, ujęć tłumu,
+częściowo widocznych twarzy, dramatycznych kątów kamery i rekwizytów
+zasłaniających twarz.
 
-### Zwierzęta lub maskotki
+### Postacie zwierzęce lub maskotki
 
-Awatary zwierząt i maskotek najlepiej sprawdzają się jako portrety maskotek o ludzkich cechach, a nie zwykłe zdjęcia zwierząt domowych. Użyj postaci zwróconej przodem do kamery, z dużymi, widocznymi oczami, wyśrodkowanym pyskiem lub nosem, wyraźnymi ustami, policzkami, podbródkiem lub szczęką oraz kadrem obejmującym głowę i ramiona. Unikaj zdjęć całej sylwetki zwierzęcia, ujęć z boku, małych twarzy, zagraconego tła na zewnątrz i zwierząt trzymających zabawki w pysku.
+Awatary zwierzęce i maskotki najlepiej sprawdzają się jako portrety
+maskotek o ludzkich cechach, a nie zwykłe zdjęcia zwierząt domowych. Użyj
+postaci skierowanej przodem, z dużymi, widocznymi oczami, wyśrodkowanym
+pyskiem lub nosem, wyraźnymi ustami i policzkami, zarysem podbródka lub
+szczęki oraz kadrem obejmującym głowę i ramiona. Unikaj zdjęć całych
+zwierząt, ujęć z boku, małych twarzy, zagraconego tła na zewnątrz i
+zwierząt trzymających zabawki w pysku.
 
 ### Postacie syntetyczne
 
-Postacie syntetyczne najlepiej sprawdzają się z układem twarzy przypominającym twarz człowieka lub maskotki. Wybierz postać z dwojgiem widocznych oczu, grzbietem nosa lub kształtem przypominającym nos, ustami, podbródkiem, czołem i symetryczną głową. Unikaj twarzy widocznych wyłącznie na ekranie, czarnych wizjerów, hełmów bez widocznych rysów twarzy, odblaskowych masek i abstrakcyjnych głów.
+Postacie syntetyczne najlepiej sprawdzają się z układem twarzy podobnym do
+ludzkiego lub maskotkowego. Użyj postaci z dwojgiem widocznych oczu,
+grzbietem nosa lub kształtem przypominającym nos, ustami, podbródkiem,
+czołem i symetryczną głową. Unikaj twarzy będących wyłącznie ekranem,
+czarnych wizjerów, hełmów bez widocznej struktury twarzy, odblaskowych
+masek i abstrakcyjnych głów.
 
-## Jeśli utworzenie awatara się nie powiedzie
+## Jeśli tworzenie się nie powiedzie
 
-Awatar ze `status: "failed"` zawiera przyczynę w polu `failure_reason`. Jeśli twarz nie została wykryta, zwykle pomaga wyraźniejsze ujęcie źródłowe, na którym postać jest zwrócona przodem do kamery i ma bardziej widoczne rysy twarzy — nie zmiana postaci.
+Awatar ze `status: "failed"` zawiera przyczynę w `failure_reason`.
+Jeśli nie wykryto twarzy, zwykle pomaga wyraźniejsze zdjęcie źródłowe z
+postacią skierowaną przodem i bardziej widocznymi cechami twarzy, a nie
+zmiana postaci.
 
-W przypadku stylizowanych postaci, maskotek i postaci syntetycznych zadbaj, by każda kolejna próba bardziej przypominała portret: widoczne oczy, okolica nosa, usta, podbródek i czoło, bez elementów zasłaniających twarz lub odwracających od niej uwagę.
+W przypadku stylizowanych, maskotkowych i syntetycznych postaci każda
+kolejna próba powinna bardziej przypominać portret: widoczne oczy, okolica
+nosa, usta, podbródek i czoło, bez elementów zasłaniających twarz lub
+odciągających od niej uwagę.
 
-Gdy obraz spełnia wymagania, prześlij go, korzystając z instrukcji [Tworzenie awatara](/pl/guides/avatars#create-an-avatar).
+Gdy obraz spełnia wymagania, prześlij go za pomocą funkcji
+[Utwórz awatara](/pl/guides/avatars#create-an-avatar).

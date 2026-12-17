@@ -1,20 +1,16 @@
 ---
-title: "モデル"
-description: "すべてのモデルのフィールド、操作、リクエストスキーマについて説明します。"
+title: "メディアモデル"
+description: "動画、画像、音声、3D生成モデルの一覧、料金、操作、リクエストスキーマを確認できます。"
 ---
 
 import SupportedModels from '/snippets/ja/supported-models.mdx';
 
-`GET /v1/models` は、すべてのモデルの最新の仕様です。操作、
-リクエストスキーマ、受け付けるメディアと返されるメディア、料金、利用可否を確認できます。
-モデルの追加や廃止に伴って内容が変わるため、固定リストを使わず、実行時に取得してください。モデルの `id` は `publisher/model` 形式で、
-`POST /v1/run/{model_id}` のパスにも使われます。
+`GET https://api.protoface.com/v1/models` は、メディアモデルとテキスト生成モデルの公開カタログです。メディアモデルのエントリには、操作、リクエストスキーマ、受け付けるメディアと返されるメディア、料金、利用可否が記載されています。
+モデルの追加や廃止に伴って内容が変わるため、固定リストを保持せず、実行時に取得してください。モデルの `id` は `publisher/model` 形式です。`POST /v1/run/{model_id}` ではメディアモデルの ID を使用します。
 
-`GET /v1/models`、`GET /v1/models/{model_id}`、`GET /v1/pricing.json`、
-`GET /v1/pricing.csv` は公開エンドポイントで、APIキーは不要です。
-4つのエンドポイントはいずれも `gzip` 圧縮（`--compressed`）と
-`ETag` 条件付きリクエスト（`304 Not Modified`）に対応しています。`/v1/models` に
-`Authorization: Bearer $PROTOFACE_API_KEY` ヘッダーを渡すのは任意です。指定した場合はキーが検証されます。
+`GET /v1/models`、`GET /v1/models/{model_id}`、`GET /v1/pricing.json`、および `GET /v1/pricing.csv` は公開エンドポイントで、API キーは不要です。4つすべてで `gzip` 圧縮（`--compressed`）と `ETag` 条件付きリクエスト（`304 Not Modified`）をサポートしています。`/v1/models` に `Authorization: Bearer $PROTOFACE_API_KEY` ヘッダーを渡すのは任意です。指定した場合はキーが検証されます。
+
+テキスト生成モデルのエントリには `serving_api: "llm_gateway"` があり、`endpoints`、`context_length`、`max_output_tokens`、`capabilities`、`zdr`、`us_only` の各フィールドが公開されています。メディア実行エンドポイントではなく、LLM エンドポイントを使用してください。これらのエントリのみを取得するには、`https://api.protoface.com/v1/models?serving_api=llm_gateway` をリクエストします。LLM ホストでは、ライブカタログも `https://llm.protoface.com/v1/models` で提供しています。[LLM クイックスタート](/ja/guides/llm-inference#choose-a-model)では、モデル ID、トークン上限、機能について説明しています。
 
 ## モデル一覧
 
@@ -22,33 +18,31 @@ import SupportedModels from '/snippets/ja/supported-models.mdx';
 curl --compressed https://api.protoface.com/v1/models
 ```
 
-`data` 内の各オブジェクトが、1つのモデルの仕様を表します。
+`data` 内の各オブジェクトは、1つのモデルの契約を表します。メディアモデルのエントリでは、次のフィールドが使われます。
 
 | フィールド | 意味 |
 | --- | --- |
 | `id` | `POST /v1/run/{model_id}` に指定する値 |
-| `owner` | 公開元。IDの前半部分でもあります |
+| `owner` | パブリッシャー。モデル ID の前半部分でもあります |
 | `display_name` / `description` | 人が読める名称と概要 |
-| `family` | 同じモデルのリビジョンをまとめる識別子 |
-| `aliases` | このモデルに解決される別のID |
-| `tags` | `video`、`generation`、`self-hosted` などの自由形式のラベル |
+| `family` | 同じモデルのリビジョンをまとめたもの |
+| `aliases` | このモデルに解決される別の ID |
+| `tags` | `video`、`generation`、`self-hosted` などの自由形式ラベル |
 | `operations` | 入力ロールとパラメーター名を含む各操作 |
-| `request_schemas` | モデルが公開している場合の、操作ごとのJSON Schema |
+| `request_schemas` | モデルが公開している場合の、操作ごとの JSON Schema |
 | `input_modalities` / `output_modalities` | 受け付けるメディアと返されるメディア |
 | `execution_modes` | モデルの実行方法 |
-| `execution_targets` | `shared`、または容量を予約できる場合の `dedicated` |
+| `execution_targets` | `shared`、または容量を予約できる場合は `dedicated` |
 | `pricing` | モデルの課金方式。[課金単位](#metering)で詳しく説明します |
 | `available` | モデルが実行リクエストを受け付けているかどうか |
-| `revision` / `contract_revision` | モデルのバージョンと仕様のバージョン |
-| `output_quality_descriptions` | モデルが提供する品質ティアの説明 |
+| `revision` / `contract_revision` | モデルのバージョンと契約のバージョン |
+| `output_quality_descriptions` | モデルが提供する場合の、品質ティアに関する説明 |
 
-`available` が `false` のモデルは、クレジットを予約する前に実行を拒否し、
-`error.code: "model.not_available"` を返します。
+`available` が `false` のモデルは、クレジットを確保する前に実行リクエストを拒否し、`error.code: "model.not_available"` を返します。
 
-## 出力形式でモデルを絞り込む
+## 生成されるメディアで絞り込む
 
-`output_modalities` の値 `video`、`image`、`audio`、
-`model.3d` で絞り込みます。
+`output_modalities` で絞り込みます。値には `text`、`video`、`image`、`audio`、`model.3d` があります。
 
 ```bash
 curl -s --compressed https://api.protoface.com/v1/models \
@@ -57,18 +51,17 @@ curl -s --compressed https://api.protoface.com/v1/models \
 
 複数の種類のファイルを返すモデルは、該当する複数のフィルターに一致します。
 
-## 単一モデルの取得
+## 単一モデルを取得する
 
 ```bash
 curl --compressed https://api.protoface.com/v1/models/minimax/minimax-h3
 ```
 
-単一モデルの取得では、一覧のエントリーと同じフィールドが返されます。
-リクエストの仕様は `operations` と `request_schemas` で定義されます。
+単一モデルの取得では、一覧エントリと同じフィールドが返されます。リクエストの定義には `operations` と `request_schemas` を使用します。
 
 ### 操作 {#operations}
 
-`operations` は操作名をキーにしたオブジェクトです。各操作では、メディア入力をロールとして定義し、パラメーター名とロール間の依存関係も指定します。
+`operations` は操作名をキーとするオブジェクトです。各操作では、メディア入力のロール、パラメーター名、ロール間の依存関係を定義します。
 
 ```json
 {
@@ -89,13 +82,13 @@ curl --compressed https://api.protoface.com/v1/models/minimax/minimax-h3
 }
 ```
 
-`role_dependencies` に違反すると、`error.code: "run.input_role_dependency"` が返されます。この例では、`last_frame` に `first_frame` が必要です。モデルが受け付けない組み合わせを指定すると、該当フィールドを示す `error.code: "run.input_role_conflict"` が返されます。
+`role_dependencies` に違反すると、`error.code: "run.input_role_dependency"` が返されます。この例では、`last_frame` に `first_frame` が必要です。モデルが受け付けない組み合わせを指定すると、該当するフィールド名を含む `error.code: "run.input_role_conflict"` が返されます。
 
-複数の操作を持つモデルでは、すべてのリクエストで `operation` を指定する必要があります。省略すると、有効な操作名とともに `error.code: "run.operation_required"` が返されます。
+複数の操作があるモデルでは、すべてのリクエストに `operation` が必要です。省略すると、有効な操作名とともに `error.code: "run.operation_required"` が返されます。
 
 ### リクエストスキーマ {#request-schemas}
 
-`request_schemas` には、各操作のJSON Schemaが格納されます。型、列挙値、既定値、範囲が定義されています。`additionalProperties` は `false` のため、認識されないフィールドは無視されず、拒否されます。
+`request_schemas` には、型、列挙値、デフォルト値、境界値を含む、操作ごとの JSON Schema が格納されます。`additionalProperties` は `false` のため、認識されないフィールドは無視されず、拒否されます。
 
 ```json
 {
@@ -115,25 +108,24 @@ curl --compressed https://api.protoface.com/v1/models/minimax/minimax-h3
 }
 ```
 
-範囲と列挙値はモデルごとに設定されます。範囲外の値を指定すると、該当フィールドを示す `error.code: "run.parameter_invalid"` が返されます。
+境界値と列挙値はモデルごとに設定されており、範囲外の値を指定すると、該当するフィールド名とともに `error.code: "run.parameter_invalid"` が返されます。
 
 ## 課金単位 {#metering}
 
-`pricing` はモデルの課金方式を示すもので、料金そのものではありません。`meter` は、出力時間に応じて課金する `output_seconds`、または呼び出しごとの定額課金を示す `request` です。
+`pricing` はモデルの課金方式を示すもので、料金そのものではありません。`meter` は、出力の長さに応じて課金する `output_seconds`、または呼び出しごとに定額となる `request` のいずれかです。
 
-時間単位で課金するモデルの一部には、`rounding` と、要求した時間または実際に提供された時間のどちらを課金対象とするかを示す `duration_basis` もあります。リクエスト単位で課金するモデルには `minimum_credits` が設定されています。
+時間ベースで課金するモデルの一部には、`rounding` と、要求した時間と実際に出力された時間のどちらを課金対象とするかを示す `duration_basis` も含まれます。リクエスト単位で課金するモデルには `minimum_credits` が含まれます。
 
-[クレジットと制限](/ja/reference/quotas)では、実行で実際に請求される内容を説明しています。
+[クレジットと上限](/ja/reference/quotas)では、実行時に請求される金額について説明しています。
 
 ## 機械可読な料金フィード {#pricing-feeds}
 
-APIキーなしで、公開されているすべてのモデルについて正規化されたUSD料金表を取得できます（1クレジットあたり$0.01、プラットフォーム手数料0%、サブスクリプション不要の従量課金制）。
+API キーなしで、公開されているすべてのモデルの正規化済み USD 料金表を取得できます（クレジットあたり $0.01、プラットフォーム手数料 0%、サブスクリプション不要の従量課金制）。
 
 - **JSON:** `GET https://api.protoface.com/v1/pricing.json`
 - **CSV (RFC-4180):** `GET https://api.protoface.com/v1/pricing.csv`
 
-どちらのフィードも、`modality`（`video`、`image`、`audio`、
-`model.3d`）、`owner`、`model_id` の各クエリフィルターを任意で指定できます。また、`gzip` 圧縮と `ETag` 条件付きリクエスト（`304 Not Modified`）に対応しています。
+どちらのフィードも、任意の `modality`（`text`、`video`、`image`、`audio`、`model.3d`）、`owner`、`model_id` クエリフィルターを受け付け、`gzip` 圧縮と `ETag` 条件付きリクエスト（`304 Not Modified`）をサポートしています。テキストの料金行では、入力、キャッシュ済み入力、出力の料金単位に `unit: "million_tokens"` を使用します。[LLM の料金](/ja/guides/llm-inference#choose-a-model)を参照してください。
 
 ```bash
 # Full rate card in JSON or CSV (no API key required)
@@ -147,6 +139,6 @@ curl "https://api.protoface.com/v1/pricing.csv?model_id=bytedance/seedance-2.5"
 
 ## 対応モデル
 
-以下の表に、種類別の対応推論モデルを示します。最新のモデルについては、[protoface.com/models](https://protoface.com/models?utm_source=docs&utm_medium=referral&utm_campaign=models&utm_content=guides-models)をご覧ください。
+以下の表に、種類ごとの対応推論モデルを示します。最新のモデルは[protoface.com/models](https://protoface.com/models?utm_source=docs&utm_medium=referral&utm_campaign=models&utm_content=guides-models)で確認できます。
 
 <SupportedModels />

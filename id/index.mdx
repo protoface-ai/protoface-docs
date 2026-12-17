@@ -1,6 +1,6 @@
 ---
 title: "Protoface API"
-description: "Model AI generatif dan avatar real-time termurah tersedia melalui satu API."
+description: "LLM terdepan, media generatif, dan avatar real-time dengan harga hemat."
 ---
 
 <div
@@ -14,19 +14,22 @@ description: "Model AI generatif dan avatar real-time termurah tersedia melalui 
 >
   <img
     src="/images/home/studio-video-still.webp"
-    alt="Cuplikan dari video yang dihasilkan Protoface"
+    alt="Cuplikan dari video Protoface yang dihasilkan"
     style={{ display: "block", height: "auto", margin: 0, width: "100%" }}
   />
 </div>
 
-Protoface adalah platform inferensi media generatif yang hemat biaya, dengan
-model terdepan untuk video, gambar, ucapan, musik, aset 3D, dan avatar real-time
-melalui satu kunci API. Kini tersedia API [Seedance 2.5 termurah](/id/guides/generate-video).
+**AI kelas utama. Harga hemat.**
 
-## Inferensi
+Protoface menyediakan API berbiaya rendah untuk LLM terdepan, media generatif, dan
+avatar real-time. Dukung agen pemrograman, buat video, gambar, audio, dan
+aset 3D, atau tambahkan avatar langsung ke agen suara Anda—semuanya dengan satu kunci API.
+Bayar sesuai pemakaian, tanpa langganan wajib.
 
-Untuk membuat video, cukup lakukan satu panggilan untuk memulainya dan satu panggilan untuk mengambil
-hasilnya. Pada contoh di bawah, Seedance 2.5 menghasilkan video berdurasi delapan detik
+## Inferensi Media
+
+Untuk membuat video, cukup lakukan satu panggilan untuk memulainya dan satu lagi untuk mengambil
+hasilnya. Pada contoh di bawah, Seedance 2.5 membuat video berdurasi delapan detik
 beresolusi 720p dengan audio tersinkronisasi.
 
 ```bash
@@ -43,7 +46,7 @@ curl -X POST https://api.protoface.com/v1/run/bytedance/seedance-2.5 \
   }'
 ```
 
-Permintaan langsung mengembalikan ID run, dan `GET /v1/runs/{id}` menyediakan
+Permintaan langsung mengembalikan ID run, dan `GET /v1/runs/{id}` menyertakan
 file setelah run selesai.
 
 ```json
@@ -58,38 +61,58 @@ file setelah run selesai.
 }
 ```
 
-Semua model mengikuti pola ini. Hanya isi permintaannya yang berbeda, dan Anda menyusunnya
-berdasarkan [entri katalog](/id/guides/models) model. [Panduan memulai inferensi MiniMax H3](/id/guides/model-inference)
-menjalankan seluruh rangkaian, dengan [contoh gambar ke video](/id/guides/image-to-video) terpisah.
+Semua model media mengikuti pola ini. Hanya body yang berubah, dan Anda menyusunnya
+dari [entri katalog](/id/guides/models) model. [Panduan Cepat Media](/id/guides/model-inference)
+menjalankan seluruh rangkaian, dengan [contoh gambar-ke-video](/id/guides/image-to-video) terpisah.
+
+## Inferensi LLM
+
+Buat teks dengan DeepSeek V4.1 Flash 1214, Kimi K3.1 Pro, GLM 5.3, dan
+GLM 5.3 Flash. Gunakan SDK yang kompatibel dengan OpenAI, Anthropic Messages, atau OpenAI
+Responses dari aplikasi atau agen pemrograman Anda.
+
+```bash
+curl https://llm.protoface.com/v1/chat/completions \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "deepseek/deepseek-v4.1-flash-1214",
+    "messages": [{"role": "user", "content": "Explain a database index in two sentences."}],
+    "max_tokens": 256,
+    "reasoning_effort": "none"
+  }'
+```
+
+Respons berisi teks jawaban dan penggunaan token. Atur `stream: true` untuk
+menerima teks saat dihasilkan. [Panduan Cepat LLM](/id/guides/llm-inference)
+mencakup contoh SDK, streaming, dan penyiapan agen pemrograman.
 
 ## Real-time
 
 Protoface Realtime menambahkan wajah real-time ke agen suara Anda, yang digerakkan oleh
-audio yang sudah dihasilkannya. Layanan ini mendukung berbagai bahasa dan semua
-pipeline, baik speech-to-speech maupun STT, LLM, dan TTS yang terpisah. Gunakan
-plugin LiveKit atau Pipecat, platform lain yang didukung, atau REST API.
-[Panduan memulai real-time](/id/quickstart) menambahkan avatar langsung ke agen
-LiveKit.
+audio yang sudah dihasilkannya. Fitur ini mendukung berbagai bahasa dan pipeline,
+baik speech-to-speech maupun STT, LLM, dan TTS yang terpisah. Gunakan plugin LiveKit atau Pipecat, platform lain yang didukung, atau REST API.
+[Panduan Cepat Realtime](/id/quickstart) menambahkan avatar langsung ke agen LiveKit.
 
-## Langkah selanjutnya
+## Langkah Berikutnya
 
 <Columns cols={2}>
-  <Card title="Panduan memulai inferensi" href="/id/guides/model-inference" icon="rocket">
+  <Card title="Panduan Cepat Media" href="/id/guides/model-inference" icon="rocket">
     Buat video MiniMax H3 dengan curl, Python, atau JavaScript.
   </Card>
-  <Card title="Katalog model" href="/id/guides/models" icon="layers">
-    Telusuri semua model dan baca ketentuan inputnya.
+  <Card title="Model Media" href="/id/guides/models" icon="layers">
+    Jelajahi model media dan baca kontrak inputnya.
   </Card>
-  <Card title="Panduan memulai real-time" href="/id/quickstart" icon="radio">
+  <Card title="Panduan Cepat Realtime" href="/id/quickstart" icon="radio">
     Jalankan agen LiveKit dengan avatar langsung.
   </Card>
-  <Card title="Integrasi lainnya" href="/id/guides/more-integrations" icon="blocks">
+  <Card title="Integrasi Lain" href="/id/guides/more-integrations" icon="blocks">
     Panduan awal untuk Pipecat, Agora, Vapi, dan lainnya.
   </Card>
-  <Card title="Avatar" href="/id/guides/avatars" icon="user-round">
-    Buat dan kelola avatar untuk sesi real-time.
+  <Card title="Panduan Cepat LLM" href="/id/guides/llm-inference" icon="message-square">
+    Buat teks, streaming respons, dan hubungkan agen pemrograman.
   </Card>
-  <Card title="Error" href="/id/reference/errors" icon="triangle-alert">
-    Kode error stabil, batas laju, dan percobaan ulang.
+  <Card title="Kesalahan" href="/id/reference/errors" icon="triangle-alert">
+    Kode kesalahan stabil, batas laju, dan percobaan ulang.
   </Card>
 </Columns>

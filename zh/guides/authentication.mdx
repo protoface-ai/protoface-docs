@@ -1,43 +1,51 @@
 ---
 title: "身份验证"
-description: "了解 API 密钥、作用域，以及如何安全存储密钥。"
+description: "了解 API 密钥、作用域以及密钥的安全存放方式。"
 ---
 
-大多数请求都需要通过 Bearer 令牌发送 API 密钥。在 [控制台](https://app.protoface.com) 中创建的密钥是用于 `https://api.protoface.com` 的生产密钥，无需激活或切换环境即可使用。一个密钥可用于媒体生成和实时会话。
+大多数请求都需要通过 Bearer 令牌发送 API 密钥。在[控制台](https://app.protoface.com)中创建的密钥是生产密钥，可用于 `https://api.protoface.com` 和 `https://llm.protoface.com`。同一个密钥可用于媒体生成、LLM 推理和 Realtime 会话。
 
-创建密钥时，完整密钥只会显示一次。请立即保存。此后，密钥列表只会显示 `sk_live_` 加上末尾四个字符，例如 `sk_live_ABCD`。这个短标识符无法用于身份验证。`sk_live_` 是唯一的客户 API 密钥前缀；它并不表示请求已成功通过身份验证。
+创建密钥时会显示一次完整密钥，请当时保存。之后，密钥列表只会显示 `sk_live_` 加上末尾四个字符，例如 `sk_live_ABCD`。此短标识符不能用于身份验证。`sk_live_` 是唯一的客户 API 密钥前缀；它并不表示请求已成功通过身份验证。
 
 ```http
 Authorization: Bearer sk_live_...
 ```
 
-公共元数据端点（`GET /v1/status`、`GET /v1/billing/plans`、`GET /v1/models`、`GET /v1/models/{model_id}`、`GET /v1/pricing.json`、`GET /v1/pricing.csv`、`POST /v1/verify`，以及 `POST /mcp` 上的只读工具）无需密钥。
-其他大多数 `/v1` 调用使用上面的 Bearer 标头；[Agora](#agora) 使用 `X-API-Key`。请将完整密钥保存在环境变量中。在示例中，将 `sk_live_...` 替换为完整密钥。
+公共元数据端点（`GET /v1/status`、`GET /v1/billing/plans`、`GET /v1/models`、`GET /v1/models/{model_id}`、`GET /v1/pricing.json`、`GET /v1/pricing.csv`、`POST /v1/verify`，以及 `POST /mcp` 上的只读工具）不需要密钥。
+其他大多数 `/v1` 调用都使用上面的 Bearer 标头；[Agora](#agora) 使用 `X-API-Key`。请将完整密钥保存在环境变量中。在示例中，请用该密钥替换 `sk_live_...`。
 
 ```bash
 export PROTOFACE_API_KEY="sk_live_..."
 ```
 
+## LLM 身份验证
+
+LLM 请求在 `https://llm.protoface.com` 上使用 `Authorization: Bearer $PROTOFACE_API_KEY`。Anthropic SDK 也可以通过 `x-api-key` 发送同一个密钥。OpenAI SDK 的基础 URL 使用 `https://llm.protoface.com/v1`，Anthropic SDK 的基础 URL 使用 `https://llm.protoface.com`。
+
+LLM 模型发现（`GET /v1/models`、`GET /v1/models/{model_id}` 和 `GET /codex/models`）是公开的。提供密钥后，系统会验证密钥并应用其作用域。推理始终需要有效密钥和足够的信用额度。完成一次信用额度充值或付费方案付款，即可解锁 LLM API 访问权限。`402` 表示账单错误；LLM 身份验证失败会返回 `401`，并带有 `error.code: "invalid_api_key"`。
+
+[LLM 快速入门](/zh/guides/llm-inference)包含各 API 格式的请求示例。
+
 ## 测试密钥
 
-`GET /v1/billing/quota` 需要有效密钥，并会返回 `200` 及当前的额度余额和限制；Free 套餐也适用。计费调用的额度不足会返回 `402`，而不是身份验证错误。
+`GET /v1/billing/quota` 需要有效密钥，并会返回 `200` 以及当前信用额度余额和限额；免费方案也适用。计费调用的信用额度不足时会返回 `402`，而不是身份验证错误。
 
 ```bash
 curl https://api.protoface.com/v1/billing/quota \
   -H "Authorization: Bearer $PROTOFACE_API_KEY"
 ```
 
-不带标头直接调用 `GET https://api.protoface.com/v1/billing/quota` 会返回 `401`，并包含 `error.code: "missing_authorization"`。向 `GET /v1/models` 传入 `Authorization` 标头也会验证密钥；如果标头格式错误或密钥未知，则返回 `401`。而不带标头直接调用 `GET /v1/models` 则会返回公共目录。
+不带标头直接调用 `GET https://api.protoface.com/v1/billing/quota` 会返回 `401`，并带有 `error.code: "missing_authorization"`。向 `GET /v1/models` 传入 `Authorization` 标头也会验证密钥；如果标头格式错误或密钥未知，则返回 `401`。不带标头直接调用 `GET /v1/models` 则会返回公开目录。
 
 ## Agora {#agora}
 
-Agora Generic Avatar 端点 `POST /v1/agora/session/start` 和 `DELETE /v1/agora/session/stop` 使用相同的完整 API 密钥，但需要通过不同的标头发送：
+Agora Generic Avatar 端点 `POST /v1/agora/session/start` 和 `DELETE /v1/agora/session/stop` 使用同一个完整 API 密钥，但放在不同的标头中：
 
 ```http
 X-API-Key: sk_live_...
 ```
 
-将密钥直接作为标头值发送，不要加 `Bearer` 方案。即使存在 Authorization 标头，缺少 `X-API-Key` 或其值为空也会返回 `401`，并包含 `error.code: "missing_api_key"`。
+将密钥直接作为标头值发送，不要加上 `Bearer` 方案。即使存在 Authorization 标头，缺少或为空的 `X-API-Key` 也会返回 `401`，并带有 `error.code: "missing_api_key"`。
 
 ## 排查身份验证问题 {#troubleshoot-authentication}
 
@@ -45,30 +53,30 @@ X-API-Key: sk_live_...
 
 | `error.code` | HTTP | 检查内容 |
 | --- | --- | --- |
-| `missing_authorization` | 401 | Bearer 标头缺失或格式错误。请确认请求确实发送了 `Authorization: Bearer`，后接完整密钥，而不是控制台中的短标识符或占位符。系统尚未查询该密钥。 |
-| `missing_api_key` | 401 | Agora 调用未提供 `X-API-Key` 值。请在该标头中发送完整密钥。 |
+| `missing_authorization` | 401 | Bearer 标头缺失或格式错误。请确认请求实际发送了 `Authorization: Bearer`，后面跟着完整密钥，而不是控制台中的短标识符或占位符。系统尚未查找该密钥。 |
+| `missing_api_key` | 401 | Agora 调用缺少 `X-API-Key` 值。请在该标头中发送完整密钥。 |
 | `api_key.unknown` | 401 | 提供的 API 密钥与任何密钥都不匹配。请检查保存的完整密钥，以及此端点要求的标头。 |
-| `api_key.revoked` | 401 | 密钥已撤销。请使用有效密钥。 |
-| `api_key.expired` | 401 | 密钥已过期。请使用尚未过期的密钥。 |
-| `api_key.environment` | 401 | 密钥所属环境与主机不匹配。请将来自 `app.protoface.com` 的密钥用于 `api.protoface.com`。 |
-| `org.suspended` | 403 | 账户已暂停。 |
+| `api_key.revoked` | 401 | 此密钥已撤销。请使用有效密钥。 |
+| `api_key.expired` | 401 | 此密钥已过期。请使用未过期的密钥。 |
+| `api_key.environment` | 401 | 此密钥所属环境与主机不匹配。请将来自 `app.protoface.com` 的密钥用于 `api.protoface.com`。 |
+| `org.suspended` | 403 | 此账户已暂停。 |
 | `api_key.scope_required` | 403 | 密钥有效，但缺少此调用所需的作用域。请参阅[作用域](#scopes)。 |
 
-如果请求仍然缺少标头或标头格式错误，轮换密钥无法解决 `missing_authorization`。请检查发出调用的进程所发送的请求，包括代理或重定向是否移除了标头。在本地检查时，请对密钥进行脱敏；不要与支持团队分享密钥或未脱敏的请求。如需帮助，请提供 `request_id`。
+如果请求仍发送缺失或格式错误的标头，轮换密钥也无法解决 `missing_authorization`。请检查发起调用的进程所发送的请求，包括代理或重定向是否移除了标头。可在本地检查请求，但请先遮盖密钥；不要向支持团队分享密钥或未遮盖的请求。如需帮助，请提供 `request_id`。
 
-[身份验证错误码](/zh/reference/errors#authentication-codes)列出了精确的解析条件。`error.message` 会提供易读的上下文，但措辞可能会变化。
+[身份验证错误代码](/zh/reference/errors#authentication-codes)列出了准确的解析条件。`error.message` 提供易读的上下文，但其措辞可能会变化。
 
 ## 作用域 {#scopes}
 
-密钥可以不受限制，访问整个 API；也可以仅限于指定的作用域。生成媒体需要以下两个作用域，因为创建运行和读取其结果是两项独立权限。
+密钥可以不受限制，从而访问整个 API；也可以限制为指定作用域。媒体生成需要以下两个作用域。LLM 推理使用 `runs:write`；经过身份验证的 LLM 模型发现、令牌计数和 LLM 使用情况查询使用 `runs:read`。
 
-| 作用域 | 权限 |
+| 作用域 | 访问权限 |
 | --- | --- |
-| `runs:write` | 创建和取消运行 |
-| `runs:read` | 列出运行、轮询状态、获取结果 |
+| `runs:write` | 创建和取消媒体运行；生成 LLM 响应 |
+| `runs:read` | 列出媒体运行、轮询状态、获取结果；读取 LLM 模型和使用情况、计算令牌数 |
 
-密钥有效但缺少所需作用域时，会返回 `403`，并包含 `error.code: "api_key.scope_required"`。
+密钥有效但缺少所需作用域时，媒体 API 会返回 `403`，并带有 `error.code: "api_key.scope_required"`；LLM API 则会返回 `403`，并带有 `error.code: "permission_denied"`。
 
 ## 浏览器和嵌入
 
-请将 API 密钥保存在服务器端。发送到浏览器的任何内容都可被读取。[嵌入](/zh/guides/embeds)允许访客直接访问头像，使用不包含账户访问权限的公开嵌入 ID（`emb_...`）。
+请将 API 密钥保留在服务器端。发送到浏览器的任何内容都可被读取。[嵌入](/zh/guides/embeds)允许访客直接访问头像；它使用不包含账户访问权限的公开嵌入 ID（`emb_...`）。

@@ -5,16 +5,25 @@ description: "Tạo nội dung đa phương tiện từ Codex, Claude Code hoặ
 
 Protoface cung cấp máy chủ MCP cho API tạo nội dung đa phương tiện theo hai cách:
 
-- **MCP từ xa được lưu trữ (`https://api.protoface.com/mcp`)** — HTTP có thể truyền luồng, không cần cài đặt cục bộ. Các công cụ khám phá chỉ đọc và xem giá hoạt động mà không cần khóa API; truyền `Authorization: Bearer sk_live_…` để chạy tác vụ tạo nội dung và dùng các công cụ tài khoản.
-- **MCP stdio cục bộ (`uvx protoface-mcp@latest`)** — chạy trên máy của bạn (Python 3.10+) và bổ sung các công cụ `upload_asset` và `download_asset` để thao tác với ổ đĩa cục bộ.
+- **MCP từ xa được lưu trữ (`https://api.protoface.com/mcp`)** — Streamable HTTP,
+  không cần cài đặt cục bộ. Các công cụ khám phá chỉ đọc và định giá hoạt động mà không cần khóa API; để chạy tác vụ tạo nội dung và dùng các công cụ tài khoản, hãy truyền
+  `Authorization: Bearer sk_live_…`.
+- **MCP stdio cục bộ (`uvx protoface-mcp@latest`)** — chạy trên máy của bạn
+  (Python 3.10+) và bổ sung các công cụ `upload_asset` và `download_asset` để thao tác với ổ đĩa cục bộ.
 
-Cả hai đều hỗ trợ mô hình, tác vụ chạy, giá và hạn mức tài khoản. Các phiên Realtime và avatar là những API riêng, không nằm trong phạm vi này.
+Cả hai đều hỗ trợ mô hình đa phương tiện, tác vụ, định giá và hạn mức tài khoản. Để chạy tác nhân lập trình trên mô hình ngôn ngữ Protoface, hãy kết nối tác nhân với LLM API bằng
+[Hướng dẫn nhanh LLM](/vi/guides/llm-inference#connect-a-coding-agent).
+Các phiên Realtime và avatar sử dụng API riêng.
 
-## MCP từ xa được lưu trữ (không cần cài đặt cục bộ)
+## MCP từ xa được lưu trữ (Không cần cài đặt cục bộ)
 
-Dùng điểm cuối Streamable-HTTP được lưu trữ tại `https://api.protoface.com/mcp` (thẻ khám phá tại `https://api.protoface.com/.well-known/mcp/server-card.json`). Các công cụ chỉ đọc (`list_models`, `get_model`, `get_pricing`, `list_billing_plans`, `get_status`) hoạt động mà không cần khóa API.
+Dùng điểm cuối Streamable HTTP được lưu trữ tại `https://api.protoface.com/mcp`
+(thẻ khám phá tại `https://api.protoface.com/.well-known/mcp/server-card.json`).
+Các công cụ chỉ đọc (`list_models`, `get_model`, `get_pricing`,
+`list_billing_plans`, `get_status`) hoạt động mà không cần khóa API.
 
-Để gửi tác vụ chạy hoặc đọc hạn mức và mức sử dụng tài khoản, hãy lấy khóa từ [bảng điều khiển](https://app.protoface.com) rồi xuất toàn bộ khóa bí mật được hiển thị khi tạo (không phải mã định danh ngắn trong danh sách khóa):
+Để gửi tác vụ hoặc đọc hạn mức và mức sử dụng tài khoản, hãy lấy khóa từ
+[bảng điều khiển](https://app.protoface.com) và xuất toàn bộ khóa bí mật được hiển thị khi tạo (không phải mã định danh ngắn trong danh sách khóa):
 
 ```bash
 export PROTOFACE_API_KEY="sk_live_..."
@@ -48,13 +57,17 @@ codex mcp add protoface --url https://api.protoface.com/mcp \
 
 </CodeGroup>
 
-Bỏ tùy chọn `--header` / `--bearer-token-env-var` / `headers` nếu bạn chỉ cần khám phá danh mục mô hình và giá mà không xác thực.
+Bỏ qua tùy chọn `--header` / `--bearer-token-env-var` / `headers` nếu bạn chỉ cần khám phá danh mục mô hình và giá mà không cần xác thực.
 
 ## MCP stdio cục bộ (`uvx protoface-mcp@latest`)
 
-Dùng máy chủ stdio cục bộ khi bạn muốn tác nhân tải tệp cục bộ lên (`upload_asset`) hoặc lưu nội dung đa phương tiện đã tạo trực tiếp vào ổ đĩa (`download_asset`). Yêu cầu [uv](https://docs.astral.sh/uv/) (Python 3.10+). `PROTOFACE_API_KEY` là tùy chọn để khám phá chỉ đọc (`list_models`, `get_model`, `list_billing_plans`, `get_status`) và bắt buộc khi chạy tác vụ, thao tác với tài sản và xem hạn mức.
+Dùng máy chủ stdio cục bộ khi bạn muốn tác nhân tải tệp cục bộ lên
+(`upload_asset`) hoặc lưu nội dung đa phương tiện đã tạo trực tiếp vào ổ đĩa (`download_asset`).
+Cần có [uv](https://docs.astral.sh/uv/) (Python 3.10+). `PROTOFACE_API_KEY`
+là tùy chọn cho khám phá chỉ đọc (`list_models`, `get_model`,
+`list_billing_plans`, `get_status`) và bắt buộc khi chạy tác vụ, xử lý tài sản và truy vấn hạn mức.
 
-Dán đoạn này vào tác nhân để tự động cài đặt:
+Dán nội dung này vào tác nhân để tự động cài đặt:
 
 ```text
 Install the Protoface MCP server. It is a stdio server: the command is
@@ -90,17 +103,18 @@ claude mcp add --scope user --env PROTOFACE_API_KEY="$PROTOFACE_API_KEY" protofa
 
 </CodeGroup>
 
-`@latest` kiểm tra phiên bản mới nhất đã phát hành mỗi khi máy chủ MCP khởi động. Với thiết lập hiện có, hãy đổi đối số lệnh từ `protoface-mcp` thành `protoface-mcp@latest`, rồi khởi động lại kết nối MCP.
+`@latest` kiểm tra phiên bản mới nhất đã phát hành mỗi khi máy chủ MCP khởi động. Với thiết lập hiện có, hãy đổi đối số lệnh từ
+`protoface-mcp` thành `protoface-mcp@latest`, sau đó khởi động lại kết nối MCP.
 
-Khởi động lại tác nhân, rồi hỏi:
+Khởi động lại tác nhân, rồi yêu cầu:
 
 ```text
 List the Protoface models and my credit balance.
 ```
 
-## Thêm skill
+## Thêm Skill
 
-Máy chủ cung cấp các công cụ. Skill đi kèm (`protoface-media`) hướng dẫn tác nhân thứ tự gọi chính xác các công cụ này trong Codex, Claude Code, Cursor và những ứng dụng khách Agent Skills khác.
+Máy chủ cung cấp các công cụ. Skill đi kèm (`protoface-media`) hướng dẫn tác nhân thứ tự chính xác để gọi chúng trên Codex, Claude Code, Cursor và các ứng dụng khách Agent Skills khác.
 
 Cài đặt bằng một lệnh từ [`protoface-ai/agent-skills`](https://github.com/protoface-ai/agent-skills):
 
@@ -108,7 +122,7 @@ Cài đặt bằng một lệnh từ [`protoface-ai/agent-skills`](https://githu
 npx skills add protoface-ai/agent-skills
 ```
 
-Hoặc lưu `SKILL.md` theo cách thủ công vào đường dẫn tương ứng với ứng dụng khách của bạn:
+Hoặc lưu `SKILL.md` thủ công vào đường dẫn tương ứng với ứng dụng khách của bạn:
 
 | Ứng dụng khách | Đường dẫn |
 | --- | --- |
@@ -173,7 +187,7 @@ Media generation only. Realtime sessions, avatars, and embeds are separate
 APIs; send the user to https://docs.protoface.com rather than improvising.
 ```
 
-## Ví dụ câu lệnh
+## Ví dụ lời nhắc
 
 ```text
 Compare Seedance 2.5, Kling 4, and Wan 3.0 720p prices on Protoface.
@@ -199,28 +213,28 @@ How many credits do I have left, and what did I spend this month?
 
 | Nhóm | Công cụ | Xác thực | Giao thức truyền tải |
 | --- | --- | --- | --- |
-| Mô hình và giá | `list_models`, `get_model`, `get_pricing` (máy chủ lưu trữ) | Không bắt buộc | Máy chủ lưu trữ và cục bộ |
-| Tác vụ chạy | `submit_run`, `get_run_status`, `get_run`, `cancel_run`, `list_runs`, `list_run_events` | Bắt buộc | Máy chủ lưu trữ và cục bộ |
+| Mô hình và giá | `list_models`, `get_model`, `get_pricing` (hosted) | Tùy chọn | Hosted và cục bộ |
+| Tác vụ | `submit_run`, `get_run_status`, `get_run`, `cancel_run`, `list_runs`, `list_run_events` | Bắt buộc | Hosted và cục bộ |
 | Tài sản | `upload_asset`, `list_assets`, `get_asset`, `download_asset`, `delete_asset` | Bắt buộc | Chỉ stdio cục bộ |
-| Tài khoản | `list_billing_plans`, `get_status` (xác thực tùy chọn); `get_quota_limits`, `get_usage_summary` (bắt buộc) | Tùy trường hợp | Máy chủ lưu trữ và cục bộ |
+| Tài khoản | `list_billing_plans`, `get_status` (xác thực tùy chọn); `get_quota_limits`, `get_usage_summary` (bắt buộc) | Kết hợp | Hosted và cục bộ |
 
-Mỗi công cụ tương ứng với một điểm cuối trong [Tài liệu tham khảo API](/api-reference/index). `submit_run` giữ lại số tín dụng ước tính khi tác vụ được chấp nhận. Nếu yêu cầu hủy đến sau khi tác vụ đã bắt đầu, phần công việc đã thực hiện sẽ không được hoàn tín dụng.
-
-Mỗi tệp tải lên bị giới hạn ở 100 MB.
+Mỗi công cụ tương ứng với một điểm cuối trong [Tài liệu tham khảo API](/api-reference/index).
+`submit_run` giữ khoản tín dụng ước tính khi tác vụ được chấp nhận. Nếu yêu cầu hủy đến sau khi tác vụ bắt đầu, phần công việc đã thực hiện sẽ không được hoàn tín dụng.
+Dung lượng tải lên tối đa là 100 MB mỗi tệp.
 
 ## Khắc phục sự cố
 
 | Triệu chứng | Cách khắc phục |
 | --- | --- |
-| `PROTOFACE_API_KEY is not set` | Xuất khóa trong shell khởi chạy tác nhân, rồi khởi động lại tác nhân. Các công cụ khám phá chỉ đọc vẫn hoạt động mà không cần khóa. |
-| `[missing_authorization]` | Ứng dụng khách không gửi được tiêu đề `Authorization: Bearer sk_live_…` có định dạng phân tích được. Với MCP từ xa được lưu trữ, hãy kiểm tra tiêu đề đã cấu hình; với stdio cục bộ, hãy xuất toàn bộ khóa trong shell khởi chạy tác nhân (và cập nhật mọi đăng ký `--env` đã lưu), rồi khởi động lại. Xem [Xác thực](/vi/guides/authentication#troubleshoot-authentication). |
-| `[api_key.unknown]` | Token đã vượt qua bước phân tích tiêu đề nhưng không khớp với khóa nào. Kiểm tra toàn bộ khóa bí mật đã lưu và giá trị khóa trong cấu hình MCP. |
+| `PROTOFACE_API_KEY is not set` | Xuất khóa trong shell dùng để khởi chạy tác nhân, rồi khởi động lại. Các công cụ khám phá chỉ đọc vẫn hoạt động mà không cần khóa. |
+| `[missing_authorization]` | Ứng dụng khách không gửi tiêu đề `Authorization: Bearer sk_live_…` có định dạng hợp lệ. Với MCP được lưu trữ, hãy kiểm tra tiêu đề đã cấu hình; với stdio cục bộ, hãy xuất toàn bộ khóa trong shell dùng để khởi chạy tác nhân (và cập nhật mọi đăng ký `--env` đã lưu), rồi khởi động lại. Xem [Xác thực](/vi/guides/authentication#troubleshoot-authentication). |
+| `[api_key.unknown]` | Mã thông báo vượt qua bước phân tích tiêu đề nhưng không khớp với khóa nào. Kiểm tra toàn bộ khóa bí mật đã lưu và giá trị khóa trong cấu hình MCP. |
 | `[api_key.revoked]` | Khóa đã bị thu hồi. Cấu hình khóa đang hoạt động từ [bảng điều khiển](https://app.protoface.com), rồi khởi động lại tác nhân. |
 | `[api_key.expired]` | Cấu hình khóa chưa hết hạn, rồi khởi động lại tác nhân. |
 | `[api_key.environment]` | Dùng khóa từ bảng điều khiển với `https://api.protoface.com`. Kiểm tra mọi giá trị ghi đè `PROTOFACE_BASE_URL`. |
-| `[org.suspended]` | Tài khoản đã bị tạm ngưng. |
+| `[org.suspended]` | Tài khoản bị đình chỉ. |
 | `[api_key.scope_required]` | Khóa cần có `runs:read` và `runs:write`. Xem [Xác thực](/vi/guides/authentication). |
 | `[model.not_found]` | Gọi `list_models`; ID phải khớp chính xác và danh mục có thể thay đổi. |
-| `[connection_error]` | Sự cố mạng giữa máy của bạn và API. Kiểm tra [trạng thái](https://status.protoface.com). |
-| Tác vụ vẫn ở trạng thái `queued` | `queue_position` cho biết số tác vụ đang xếp trước nó. Tiếp tục thăm dò trạng thái; không gửi lại. |
-| `[code]` khác | Xem [Mã xác thực](/vi/reference/errors#authentication-codes) để biết lỗi xác thực và [Lỗi](/vi/reference/errors) để xem các mã lỗi khác đã được tài liệu hóa. |
+| `[connection_error]` | Có sự cố mạng giữa máy của bạn và API. Kiểm tra [trạng thái](https://status.protoface.com). |
+| Tác vụ vẫn ở trạng thái `queued` | `queue_position` đếm số tác vụ đang chờ phía trước. Tiếp tục thăm dò trạng thái; không gửi lại. |
+| `[code]` khác | Xem [Mã xác thực](/vi/reference/errors#authentication-codes) để biết lỗi xác thực và [Lỗi](/vi/reference/errors) để biết các mã lỗi khác đã được ghi lại. |

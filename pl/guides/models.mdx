@@ -1,22 +1,20 @@
 ---
-title: "Modele"
-description: "Pola, operacje i schematy żądań dla wszystkich modeli."
+title: "Modele multimedialne"
+description: "Poznaj modele multimedialne, ich ceny, operacje i schematy żądań dla generowania wideo, obrazów, dźwięku i modeli 3D."
 ---
 
 import SupportedModels from '/snippets/pl/supported-models.mdx';
 
-`GET /v1/models` to aktualny kontrakt każdego modelu: operacje,
-schematy żądań, akceptowane i zwracane media, ceny oraz dostępność.
-Zmienia się wraz z dodawaniem i wycofywaniem modeli, dlatego pobieraj go
-w czasie działania zamiast przypinać stałą listę. `id` modelu ma postać
-`publisher/model` i jest też ścieżką dla `POST /v1/run/{model_id}`.
+`GET https://api.protoface.com/v1/models` to publiczny katalog modeli multimedialnych i modeli generujących tekst. Wpisy dotyczące multimediów opisują operacje, schematy żądań, akceptowane i zwracane multimedia, ceny oraz dostępność.
+Katalog zmienia się wraz z dodawaniem i wycofywaniem modeli, dlatego pobieraj go w czasie działania zamiast przypinać stałą listę. Wartość `id` modelu ma postać `publisher/model`. Używaj identyfikatorów modeli multimedialnych w `POST /v1/run/{model_id}`.
 
-`GET /v1/models`, `GET /v1/models/{model_id}`, `GET /v1/pricing.json`
-oraz `GET /v1/pricing.csv` to publiczne endpointy — nie wymagają klucza
-API. Wszystkie obsługują kompresję `gzip` (`--compressed`) oraz żądania
-warunkowe `ETag` (`304 Not Modified`). Przekazanie nagłówka
-`Authorization: Bearer $PROTOFACE_API_KEY` do `/v1/models` jest
-opcjonalne; jeśli go podasz, klucz zostanie zweryfikowany.
+`GET /v1/models`, `GET /v1/models/{model_id}`, `GET /v1/pricing.json` i `GET /v1/pricing.csv` to publiczne endpointy — nie wymagają klucza API.
+Wszystkie cztery obsługują kompresję `gzip` (`--compressed`) oraz żądania warunkowe `ETag` (`304 Not Modified`). Przekazanie nagłówka `Authorization: Bearer $PROTOFACE_API_KEY` do `/v1/models` jest opcjonalne; jeśli go podasz, klucz zostanie zweryfikowany.
+
+Wpisy dotyczące generowania tekstu mają `serving_api: "llm_gateway"` i udostępniają pola `endpoints`, `context_length`, `max_output_tokens`, `capabilities`, `zdr` oraz `us_only`. Korzystaj z ich endpointów LLM, a nie z endpointu uruchamiania modeli multimedialnych. Aby pobrać tylko te wpisy, wyślij żądanie pod adres
+`https://api.protoface.com/v1/models?serving_api=llm_gateway`.
+Host LLM udostępnia również bieżący katalog pod adresem `https://llm.protoface.com/v1/models`.
+[Przewodnik szybkiego startu LLM](/pl/guides/llm-inference#choose-a-model) wyjaśnia identyfikatory modeli, limity tokenów i możliwości.
 
 ## Wyświetlanie modeli
 
@@ -24,42 +22,38 @@ opcjonalne; jeśli go podasz, klucz zostanie zweryfikowany.
 curl --compressed https://api.protoface.com/v1/models
 ```
 
-Każdy obiekt w `data` opisuje kontrakt jednego modelu.
+Każdy obiekt w `data` to specyfikacja jednego modelu. W przypadku modeli multimedialnych:
 
 | Pole | Znaczenie |
 | --- | --- |
 | `id` | Wartość używana w `POST /v1/run/{model_id}` |
-| `owner` | Wydawca, który jest też pierwszą częścią identyfikatora |
-| `display_name` / `description` | Czytelna dla człowieka nazwa i opis |
+| `owner` | Wydawca, który jest również pierwszą częścią identyfikatora |
+| `display_name` / `description` | Czytelna dla człowieka nazwa i podsumowanie |
 | `family` | Grupuje wersje tego samego modelu |
-| `aliases` | Inne identyfikatory, które wskazują na ten model |
+| `aliases` | Inne identyfikatory wskazujące ten model |
 | `tags` | Dowolne etykiety, takie jak `video`, `generation`, `self-hosted` |
-| `operations` | Każda operacja wraz z rolami wejściowymi i nazwami parametrów |
+| `operations` | Operacje wraz z rolami wejściowymi i nazwami parametrów |
 | `request_schemas` | Schemat JSON Schema dla każdej operacji, jeśli model go udostępnia |
-| `input_modalities` / `output_modalities` | Akceptowane i zwracane media |
+| `input_modalities` / `output_modalities` | Akceptowane i zwracane multimedia |
 | `execution_modes` | Sposób działania modelu |
-| `execution_targets` | `shared` albo `dedicated`, gdy można zarezerwować zasoby |
+| `execution_targets` | `shared` lub `dedicated`, jeśli można zarezerwować zasoby |
 | `pricing` | Sposób naliczania opłat przez model, opisany w sekcji [Naliczanie opłat](#metering) |
-| `available` | Informuje, czy model przyjmuje żądania uruchomienia |
-| `revision` / `contract_revision` | Wersja modelu i wersja kontraktu |
-| `output_quality_descriptions` | Opisy poziomów jakości, jeśli model je udostępnia |
+| `available` | Informacja, czy model przyjmuje żądania uruchomienia |
+| `revision` / `contract_revision` | Wersja modelu i wersja specyfikacji |
+| `output_quality_descriptions` | Informacje o poziomach jakości, jeśli model je udostępnia |
 
-Model z wartością `false` w polu `available` odrzuca żądania
-uruchomienia, zanim zostaną zarezerwowane kredyty. Zwraca wtedy
-`error.code: "model.not_available"`.
+Model z wartością `available` ustawioną na `false` odrzuca żądania uruchomienia przed zarezerwowaniem kredytów i zwraca `error.code: "model.not_available"`.
 
 ## Filtrowanie według rodzaju generowanych danych
 
-Filtruj według `output_modalities`, którego wartości to `video`, `image`,
-`audio` i `model.3d`.
+Filtruj według `output_modalities`, którego wartości obejmują `text`, `video`, `image`, `audio` i `model.3d`.
 
 ```bash
 curl -s --compressed https://api.protoface.com/v1/models \
   | jq -r '.data[] | select(.output_modalities | contains(["video"])) | .id'
 ```
 
-Model zwracający więcej niż jeden rodzaj pliku pasuje do więcej niż
-jednego z tych filtrów.
+Model zwracający więcej niż jeden rodzaj pliku pasuje do więcej niż jednego z tych filtrów.
 
 ## Pobieranie pojedynczego modelu
 
@@ -68,13 +62,11 @@ curl --compressed https://api.protoface.com/v1/models/minimax/minimax-h3
 ```
 
 Pobranie pojedynczego modelu zwraca te same pola co jego wpis na liście.
-Żądanie definiują `operations` i `request_schemas`.
+`operations` i `request_schemas` definiują żądanie.
 
 ### Operacje {#operations}
 
-`operations` jest mapą, której kluczami są nazwy operacji. Każdy wpis
-określa role wejściowych mediów, nazwy parametrów i zależności między
-rolami.
+`operations` jest obiektem, którego kluczami są nazwy operacji. Każda operacja deklaruje role wejściowe dla multimediów, nazwy parametrów i ewentualne zależności między rolami.
 
 ```json
 {
@@ -95,22 +87,13 @@ rolami.
 }
 ```
 
-Naruszenie `role_dependencies` zwraca
-`error.code: "run.input_role_dependency"`. W tym przykładzie
-`last_frame` wymaga `first_frame`. Kombinacja, której model nie
-akceptuje, zwraca `error.code: "run.input_role_conflict"` wraz z nazwami
-powiązanych pól.
+Naruszenie `role_dependencies` zwraca `error.code: "run.input_role_dependency"`. W tym przykładzie `last_frame` wymaga `first_frame`. Kombinacja, której model nie akceptuje, zwraca `error.code: "run.input_role_conflict"` i wskazuje powiązane pola.
 
-Jeśli model ma kilka operacji, każde żądanie musi zawierać `operation`.
-Pominięcie tego pola zwraca `error.code: "run.operation_required"` oraz
-listę prawidłowych nazw.
+Model z kilkoma operacjami wymaga pola `operation` w każdym żądaniu. Jego pominięcie zwraca `error.code: "run.operation_required"` wraz z listą prawidłowych nazw.
 
 ### Schematy żądań {#request-schemas}
 
-`request_schemas` zawiera schemat JSON Schema dla każdej operacji,
-obejmujący typy, wartości wyliczeniowe, wartości domyślne i ograniczenia.
-`additionalProperties` ma wartość `false`, więc nierozpoznane pole
-zostanie odrzucone, a nie zignorowane.
+`request_schemas` zawiera JSON Schema dla każdej operacji, w tym typy, wartości wyliczeniowe, wartości domyślne i ograniczenia. `additionalProperties` ma wartość `false`, więc nieznane pole zostanie odrzucone, a nie zignorowane.
 
 ```json
 {
@@ -130,36 +113,24 @@ zostanie odrzucone, a nie zignorowane.
 }
 ```
 
-Ograniczenia i wartości wyliczeniowe są określane dla każdego modelu.
-Wartość spoza dozwolonego zakresu zwraca
-`error.code: "run.parameter_invalid"` wraz z nazwą pola.
+Ograniczenia i wartości wyliczeniowe są określane dla poszczególnych modeli. Wartość spoza dozwolonego zakresu zwraca `error.code: "run.parameter_invalid"` i wskazuje pole.
 
 ## Naliczanie opłat {#metering}
 
-`pricing` opisuje sposób naliczania opłat przez model, a nie ich wysokość.
-`meter` przyjmuje wartość `output_seconds`, co oznacza naliczanie opłat za
-czas trwania wyniku, albo `request`, co oznacza stały koszt każdego
-wywołania.
+`pricing` opisuje sposób naliczania opłat przez model, a nie ich wysokość. `meter` ma wartość `output_seconds`, gdy opłata jest naliczana za czas trwania wygenerowanego materiału, lub `request`, gdy każde wywołanie ma stały koszt.
 
-Niektóre modele rozliczane za czas mają też pola `rounding` i
-`duration_basis`, które określa, czy liczony jest żądany, czy dostarczony
-czas trwania. Modele rozliczane za żądanie mają pole `minimum_credits`.
+Niektóre modele rozliczane za czas trwania mają również pola `rounding` i `duration_basis`, które określa, czy rozliczany jest zamówiony, czy dostarczony czas trwania. Modele rozliczane za żądanie mają pole `minimum_credits`.
 
-Informacje o faktycznych opłatach za uruchomienie zawiera strona
-[Kredyty i limity](/pl/reference/quotas).
+Sekcja [Kredyty i limity](/pl/reference/quotas) opisuje faktyczny koszt uruchomienia.
 
-## Maszynowo czytelne cenniki {#pricing-feeds}
+## Maszynowo czytelne kanały danych o cenach {#pricing-feeds}
 
-Pobierz ujednolicone cenniki w USD dla wszystkich publicznie dostępnych
-modeli bez klucza API ($0.01 za kredyt, 0% opłaty platformowej,
-rozliczenie na bieżąco, bez wymaganego abonamentu):
+Pobierz ujednolicone cenniki w USD dla wszystkich publicznie wymienionych modeli bez klucza API ($0.01 za kredyt, 0% opłaty platformowej, rozliczenie na bieżąco bez wymaganej subskrypcji):
 
 - **JSON:** `GET https://api.protoface.com/v1/pricing.json`
 - **CSV (RFC-4180):** `GET https://api.protoface.com/v1/pricing.csv`
 
-Oba pliki obsługują opcjonalne filtry zapytania `modality` (`video`,
-`image`, `audio`, `model.3d`), `owner` i `model_id`, a także kompresję
-`gzip` i żądania warunkowe `ETag` (`304 Not Modified`).
+Oba kanały obsługują opcjonalne filtry zapytania `modality` (`text`, `video`, `image`, `audio`, `model.3d`), `owner` i `model_id`, a także kompresję `gzip` oraz żądania warunkowe `ETag` (`304 Not Modified`). Wiersze cennika tekstowego używają `unit: "million_tokens"` dla cen tokenów wejściowych, buforowanych tokenów wejściowych i tokenów wyjściowych. Zobacz [Cennik LLM](/pl/guides/llm-inference#choose-a-model).
 
 ```bash
 # Full rate card in JSON or CSV (no API key required)
@@ -173,8 +144,6 @@ curl "https://api.protoface.com/v1/pricing.csv?model_id=bytedance/seedance-2.5"
 
 ## Obsługiwane modele
 
-Poniższa tabela zawiera obsługiwane modele inferencyjne uporządkowane
-według typu. Aktualną listę modeli znajdziesz na stronie
-[protoface.com/models](https://protoface.com/models?utm_source=docs&utm_medium=referral&utm_campaign=models&utm_content=guides-models).
+Poniższa tabela zawiera obsługiwane modele do wnioskowania, pogrupowane według typu. Najnowsze modele znajdziesz na stronie [protoface.com/models](https://protoface.com/models?utm_source=docs&utm_medium=referral&utm_campaign=models&utm_content=guides-models).
 
 <SupportedModels />
