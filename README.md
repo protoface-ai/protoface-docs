@@ -6,7 +6,7 @@ The Protoface docs are live here: [docs.protoface.com](https://docs.protoface.co
 
 Protoface provides low-cost APIs for frontier LLMs, generative media, and realtime avatars. Power coding agents, generate video, images, audio, and 3D assets, or add a live avatar to your voice agent—all with one API key. Pay as you go, with no required subscription.
 
-Create a key in the [Developer dashboard](https://app.protoface.com/api-keys), then choose a quickstart:
+Create a key at [protoface.com](https://protoface.com/?utm_source=github&utm_medium=referral&utm_campaign=github_docs&utm_content=protoface-docs), then choose a quickstart:
 
 - [Media Quickstart](https://docs.protoface.com/guides/model-inference): generate video, images, audio, and 3D assets.
 - [LLM Quickstart](https://docs.protoface.com/guides/llm-inference): generate text, stream responses, and connect coding agents.

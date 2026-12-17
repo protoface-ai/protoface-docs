@@ -7,6 +7,72 @@ Run frontier language models at economy prices. The Protoface LLM API
 supports OpenAI Chat Completions, OpenAI Responses, and Anthropic Messages.
 Use it from your application or connect a coding agent.
 
+## Want to Power Your Coding Agent? {#connect-a-coding-agent}
+
+Copy this prompt into Claude Code, Codex CLI, OpenCode, Cursor, or
+Cline / Roo. Your agent handles the setup and asks which model you want.
+You can also choose a model and client on the
+[API Keys page](https://app.protoface.com/api-keys) to get a tailored prompt.
+
+The API examples below default to **DeepSeek V4.1 Flash 1214**. This prompt
+lets you choose from the live catalog instead.
+
+```text expandable wrap
+Configure my coding agent to use Protoface.
+
+Ask which client I use: Claude Code, Codex CLI, OpenCode, Cursor, or
+Cline / Roo. Inspect its installed version and existing configuration.
+
+Fetch the live model catalog from https://llm.protoface.com/v1/models.
+Show the compatible models with their names, IDs, and input/output prices.
+Ask which model I want. Offer DeepSeek V4.1 Flash 1214 as the default if
+it is in the catalog. Wait for my choice and use that exact model ID.
+Check that it supports the API format required by my client.
+
+Use an existing Protoface API key from the client's credentials or
+PROTOFACE_API_KEY without printing it. If none is configured, ask me to
+add a key from https://app.protoface.com/api-keys through the client's
+credential setting. Keep the key out of source control, logs, and replies.
+
+Do the setup yourself at the user level. Inspect before editing, merge
+with the existing configuration, and preserve unrelated settings.
+Do not ask me to edit files or run terminal commands.
+
+Use these connection settings:
+- OpenAI-compatible base URL: https://llm.protoface.com/v1
+- Anthropic base URL: https://llm.protoface.com
+- Claude Code: merge the environment settings in ~/.claude/settings.json.
+  Use ANTHROPIC_BASE_URL and ANTHROPIC_AUTH_TOKEN. Set ANTHROPIC_MODEL,
+  ANTHROPIC_DEFAULT_SONNET_MODEL, ANTHROPIC_DEFAULT_OPUS_MODEL,
+  ANTHROPIC_DEFAULT_HAIKU_MODEL, and CLAUDE_CODE_SUBAGENT_MODEL to my chosen
+  model. Remove a conflicting ANTHROPIC_API_KEY from this client's
+  environment if needed.
+- Codex CLI: merge a Protoface provider in ~/.codex/config.toml. Use
+  wire_api="responses", env_key="PROTOFACE_API_KEY", and
+  model_catalog_url="https://llm.protoface.com/codex/models". Set my chosen
+  model as the default and disable built-in web search. Keep the API key
+  in the launch environment, outside config.toml.
+- OpenCode: use its installed version's OpenAI-compatible provider
+  configuration, the Protoface base URL, and my chosen model as the
+  default. Load PROTOFACE_API_KEY through its credential/environment
+  mechanism and keep the key outside the provider JSON.
+- Cursor or Cline / Roo: use the installed client's supported custom
+  OpenAI-compatible provider settings and credential storage. If this
+  edition cannot use a custom provider, explain the specific limitation.
+
+Verify the connection with one small request asking the chosen model to
+reply with OK. Limit output to 64 tokens and disable reasoning where
+supported. Use Messages for Claude Code, stateless Responses with
+store=false for Codex CLI, and Chat Completions for the other clients.
+Confirm the response and token usage, then use the client's diagnostics
+to check that it selects Protoface and the chosen model.
+
+If authentication or billing blocks verification, report the exact error
+and ask for what is needed. Do not repeatedly retry or switch providers.
+Tell me which client and model are configured and whether a restart is
+needed. I can ask you to switch models later.
+```
+
 ## 1. Get an API Key
 
 Create a key in the [Developer dashboard](https://app.protoface.com/api-keys).
@@ -24,8 +90,9 @@ Keep the key on your server or in your coding agent's credential store.
 ## 2. Generate Text
 
 Send a request to `https://llm.protoface.com/v1/chat/completions`.
-The example uses **DeepSeek V4.1 Flash 1214** with reasoning disabled for a
-short response. Install `openai` with `pip install openai` for Python or
+These examples default to **DeepSeek V4.1 Flash 1214**, with reasoning
+disabled for a short response. Replace the model ID to use another model
+from the [catalog](#choose-a-model). Install `openai` with `pip install openai` for Python or
 `npm install openai` for JavaScript.
 
 <CodeGroup>
@@ -175,72 +242,6 @@ curl --fail-with-body https://llm.protoface.com/v1/messages \
 
 For the Anthropic SDK, use `https://llm.protoface.com` as the base URL.
 `max_tokens` is required. Text is returned in `content` text blocks.
-
-  </Tab>
-</Tabs>
-
-## Connect a Coding Agent
-
-Store your API key in `PROTOFACE_API_KEY`, then use the configuration for
-your client. Merge these settings into your existing configuration.
-
-<Tabs>
-  <Tab title="OpenCode">
-
-Add this provider to your OpenCode configuration:
-
-```json
-{
-  "$schema": "https://opencode.ai/config.json",
-  "provider": {
-    "protoface": {
-      "name": "Protoface",
-      "env": ["PROTOFACE_API_KEY"],
-      "npm": "@ai-sdk/openai-compatible",
-      "options": {"baseURL": "https://llm.protoface.com/v1"},
-      "models": {
-        "deepseek/deepseek-v4.1-flash-1214": {"name": "DeepSeek V4.1 Flash 1214"}
-      }
-    }
-  },
-  "model": "protoface/deepseek/deepseek-v4.1-flash-1214"
-}
-```
-
-  </Tab>
-  <Tab title="Codex CLI">
-
-Add this provider to `~/.codex/config.toml`:
-
-```toml
-model = "deepseek/deepseek-v4.1-flash-1214"
-model_provider = "protoface"
-web_search = "disabled"
-
-[model_providers.protoface]
-name = "Protoface"
-base_url = "https://llm.protoface.com/v1"
-env_key = "PROTOFACE_API_KEY"
-wire_api = "responses"
-model_catalog_url = "https://llm.protoface.com/codex/models"
-```
-
-  </Tab>
-  <Tab title="Claude Code">
-
-Set these variables in the shell that launches Claude Code:
-
-```bash
-export ANTHROPIC_BASE_URL="https://llm.protoface.com"
-export ANTHROPIC_AUTH_TOKEN="$PROTOFACE_API_KEY"
-export ANTHROPIC_MODEL="deepseek/deepseek-v4.1-flash-1214"
-export ANTHROPIC_DEFAULT_SONNET_MODEL="$ANTHROPIC_MODEL"
-export ANTHROPIC_DEFAULT_OPUS_MODEL="$ANTHROPIC_MODEL"
-export ANTHROPIC_DEFAULT_HAIKU_MODEL="$ANTHROPIC_MODEL"
-export CLAUDE_CODE_SUBAGENT_MODEL="$ANTHROPIC_MODEL"
-```
-
-Remove a conflicting `ANTHROPIC_API_KEY` from that client's environment.
 
   </Tab>
 </Tabs>
