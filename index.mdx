@@ -1,6 +1,6 @@
 ---
 title: "Protoface API"
-description: "The cheapest generative AI models and realtime avatars behind one API."
+description: "Frontier LLMs, generative media, and realtime avatars at economy prices."
 ---
 
 <div
@@ -19,12 +19,14 @@ description: "The cheapest generative AI models and realtime avatars behind one 
   />
 </div>
 
-Protoface is a cost-effective generative media inference platform, running
-frontier models for video, images, speech, music, 3D assets, and realtime
-avatars behind a single API key. Now with the cheapest
-[Seedance 2.5 API](/guides/generate-video).
+**First-class AI. Economy prices.**
 
-## Inference
+Protoface provides low-cost APIs for frontier LLMs, generative media, and
+realtime avatars. Power a coding agent, generate video, images, audio, and
+3D assets, or add a live avatar to your voice agent—all with one API key.
+Pay as you go, with no required subscription.
+
+## Media Inference
 
 Generating a video takes one call to start it and one to fetch the
 result. In the example below, Seedance 2.5 generates eight seconds of
@@ -59,10 +61,32 @@ the file once the run finishes.
 }
 ```
 
-Every model follows this pattern. Only the body changes, and you build it
+Every media model follows this pattern. Only the body changes, and you build it
 from the model's [catalog entry](/guides/models). The
-[MiniMax H3 inference quickstart](/guides/model-inference) runs the full
+[Media Quickstart](/guides/model-inference) runs the full
 sequence, with a separate [image-to-video example](/guides/image-to-video).
+
+## LLM Inference
+
+Generate text with DeepSeek V4.1 Flash 1214, Kimi K3.1 Pro, GLM 5.3, and
+GLM 5.3 Flash. Use OpenAI-compatible SDKs, Anthropic Messages, or OpenAI
+Responses from your app or coding agent.
+
+```bash
+curl https://llm.protoface.com/v1/chat/completions \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "deepseek/deepseek-v4.1-flash-1214",
+    "messages": [{"role": "user", "content": "Explain a database index in two sentences."}],
+    "max_tokens": 256,
+    "reasoning_effort": "none"
+  }'
+```
+
+The response contains answer text and token usage. Set `stream: true` to
+receive text as it is generated. [LLM Quickstart](/guides/llm-inference)
+covers SDK examples, streaming, and coding-agent setup.
 
 ## Realtime
 
@@ -70,26 +94,26 @@ Protoface Realtime adds a realtime face to your voice agent, driven by
 the audio it already produces. It works across languages and with any
 pipeline, whether speech-to-speech or separate STT, LLM, and TTS. Use the
 LiveKit or Pipecat plugin, another supported platform, or the REST API.
-The [realtime quickstart](/quickstart) adds a live avatar to a LiveKit
+The [Realtime Quickstart](/quickstart) adds a live avatar to a LiveKit
 agent.
 
-## Next steps
+## Next Steps
 
 <Columns cols={2}>
-  <Card title="Inference quickstart" href="/guides/model-inference" icon="rocket">
+  <Card title="Media Quickstart" href="/guides/model-inference" icon="rocket">
     Generate a MiniMax H3 video with curl, Python, or JavaScript.
   </Card>
-  <Card title="Model catalog" href="/guides/models" icon="layers">
-    Browse every model and read its input contract.
+  <Card title="Media Models" href="/guides/models" icon="layers">
+    Browse media models and read their input contracts.
   </Card>
-  <Card title="Realtime quickstart" href="/quickstart" icon="radio">
+  <Card title="Realtime Quickstart" href="/quickstart" icon="radio">
     Run a LiveKit agent with a live avatar.
   </Card>
-  <Card title="Other integrations" href="/guides/more-integrations" icon="blocks">
+  <Card title="Other Integrations" href="/guides/more-integrations" icon="blocks">
     Starters for Pipecat, Agora, Vapi, and more.
   </Card>
-  <Card title="Avatars" href="/guides/avatars" icon="user-round">
-    Create and manage avatars for realtime sessions.
+  <Card title="LLM Quickstart" href="/guides/llm-inference" icon="message-square">
+    Generate text, stream responses, and connect a coding agent.
   </Card>
   <Card title="Errors" href="/reference/errors" icon="triangle-alert">
     Stable error codes, rate limits, and retries.

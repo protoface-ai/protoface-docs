@@ -1,17 +1,20 @@
 ---
-title: "Credits and limits"
-description: "Credit reservations, concurrency ceilings, and session limits."
+title: "Credits and Limits"
+description: "Token billing, credit reservations, concurrency, and rate limits for the Media API, LLM API, and Realtime."
 ---
 
 API usage is billed in credits worth $0.01 each. Per-model rates are on
 [protoface.com/pricing](https://www.protoface.com/pricing).
 
-`GET /v1/billing/plans` returns published plan limits and
-`GET /v1/billing/quota` returns where your account stands against them.
-`balance_credits` is your spendable total, and `can_start_session`
-accounts for that and your concurrency.
+This page covers the Media API, LLM API, and Realtime. Each has its own
+concurrency and rate limits.
 
-## Model inference
+On `api.protoface.com`, `GET /v1/billing/plans` returns published Realtime
+plan limits. `GET /v1/billing/quota` returns your credit balance and session
+quota. `balance_credits` is your spendable total, and `can_start_session`
+accounts for that and your Realtime concurrency.
+
+## Media API
 
 A generation reserves `credit_estimate.maximum_reserved_credits` against
 your balance up front. A completed run is charged that amount, and a
@@ -27,7 +30,7 @@ Concurrency is the maximum number of jobs that can be running
 simultaneously. Your active Monthly Top Up amount determines your concurrency.
 Additional jobs queue until a running job finishes.
 
-| Monthly Top Up amount | Concurrency |
+| Monthly Top Up Amount | Concurrency |
 | --- | --- |
 | Off, with no qualifying payment | 1 |
 | Off, with a qualifying payment | 3 |
@@ -51,13 +54,43 @@ exceeding that returns `429` with `error.code: "run.rate_limited"`.
 
 Need higher limits? [Contact us](https://protoface.com/enterprise?utm_source=docs&utm_medium=referral&utm_campaign=enterprise&utm_content=reference-quotas).
 
-## Realtime sessions
+## LLM API {#llm-inference}
+
+LLM usage is charged by input, cached-input, and output tokens. Current
+rates are in the LLM model catalog at `https://llm.protoface.com/v1/models`
+and on [Model Pricing](https://protoface.com/pricing). Reasoning tokens
+count as output tokens. Usage is tracked in fractions of a cent and
+settled against the same credit balance; sub-cent remainders carry forward.
+
+Complete one credit top-up or paid plan payment to unlock LLM API access.
+Requests reserve enough balance for the estimated input and requested
+output limit. Set `max_tokens` or `max_output_tokens` to bound each turn.
+Interrupted responses can still incur token charges.
+
+LLM account limits are separate from media run limits. All API keys in
+an account share these limits:
+
+| Monthly Top Up | Concurrent Requests | Requests/min | Burst Requests/s |
+| --- | --- | --- | --- |
+| Below \$500 or off | 60 | 3,600 | 100 |
+| \$500–\$1,999.99 | 80 | 4,800 | 140 |
+| \$2,000 or more | 160 | 9,600 | 280 |
+
+Enterprise limits are agreed separately. A full limit returns `429` with
+`org_concurrency_exceeded` or `org_rate_limit_exceeded`.
+
+Each model's `context_length` and `max_output_tokens` describe its token
+bounds. A request that exceeds them is rejected. See
+[LLM Quickstart](/guides/llm-inference) and
+[LLM Error Codes](/reference/errors#llm-error-codes).
+
+## Realtime Sessions
 
 Your plan sets how long each session lasts, and — except on Scale — how
 many sessions you can run at once. Every session response carries the
 effective limits for that session.
 
-| Plan | Concurrent sessions | Max session duration |
+| Plan | Concurrent Sessions | Max Session Duration |
 | --- | --- | --- |
 | Free | 1 | 2 minutes |
 | Starter | 2 | 10 minutes |
@@ -90,14 +123,14 @@ request and your plan limit.
 For early capacity planning, divide daily active users by 250 to estimate
 concurrent sessions.
 
-## Realtime credits
+## Realtime Credits
 
 Session time rounds up to the nearest minute, at one credit per minute.
 If your balance is empty, session creation returns `402` with
 `error.code: "insufficient_credit_balance"`. Free monthly credits do not
 roll over. Purchased credits roll over without expiry.
 
-## Metadata keys
+## Metadata Keys
 
 `metadata` is customer-owned JSON with two reservations. Session keys
 beginning with `_avatar.` are managed by Protoface and reserved for

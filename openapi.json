@@ -267,7 +267,7 @@
             "description": "Human-readable reason the build failed (e.g. `No face detected in source image.`). Only set while `status` is `failed`."
           },
           "id": {
-            "description": "Stable `av_\u2026` avatar id. Platform stock avatars use fixed ids such as `av_stock_001`; customer avatars use generated ids.",
+            "description": "Stable `av_…` avatar id. Platform stock avatars use fixed ids such as `av_stock_001`; customer avatars use generated ids.",
             "type": "string"
           },
           "is_demo": {
@@ -373,7 +373,7 @@
         "type": "object"
       },
       "AvatarStatus": {
-        "description": "Lifecycle of a custom avatar.\n\n`ready` \u2014 usable for sessions.\n`processing` \u2014 being fitted / converted.\n`failed` \u2014 fitting failed; will not be usable without re-upload.",
+        "description": "Lifecycle of a custom avatar.\n\n`ready` — usable for sessions.\n`processing` — being fitted / converted.\n`failed` — fitting failed; will not be usable without re-upload.",
         "enum": [
           "ready",
           "processing",
@@ -897,6 +897,565 @@
         "title": "LiveKitTransportConfig",
         "type": "object"
       },
+      "LlmDailyMetrics": {
+        "additionalProperties": false,
+        "properties": {
+          "cache_hit_percent": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Cached / total input; null without input tokens."
+          },
+          "cache_savings_micros": {
+            "description": "Known historical savings versus billing cached tokens as uncached. Excludes calls without a recorded tariff.",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "cache_savings_missing_requests": {
+            "description": "Cached calls whose tariff was not recorded; their savings are unknown.",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "cached_tokens": {
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "cost_micros": {
+            "description": "Exact recorded usage cost; 1,000,000 micros = $1.",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "date": {
+            "format": "date",
+            "type": "string"
+          },
+          "output_tokens": {
+            "description": "Billed output, including reasoning tokens.",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "prompt_tokens": {
+            "description": "Total input tokens, including cached input.",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "request_count": {
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "total_tokens": {
+            "description": "Input plus output; cached tokens are not added twice.",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "uncached_input_tokens": {
+            "minimum": 0.0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "request_count",
+          "prompt_tokens",
+          "cached_tokens",
+          "uncached_input_tokens",
+          "output_tokens",
+          "total_tokens",
+          "cost_micros",
+          "cache_hit_percent",
+          "cache_savings_micros",
+          "cache_savings_missing_requests",
+          "date"
+        ],
+        "title": "LlmDailyMetrics",
+        "type": "object"
+      },
+      "LlmDailyModelMetrics": {
+        "additionalProperties": false,
+        "properties": {
+          "cache_hit_percent": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Cached / total input; null without input tokens."
+          },
+          "cache_savings_micros": {
+            "description": "Known historical savings versus billing cached tokens as uncached. Excludes calls without a recorded tariff.",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "cache_savings_missing_requests": {
+            "description": "Cached calls whose tariff was not recorded; their savings are unknown.",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "cached_tokens": {
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "cost_micros": {
+            "description": "Exact recorded usage cost; 1,000,000 micros = $1.",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "date": {
+            "format": "date",
+            "type": "string"
+          },
+          "model_id": {
+            "type": "string"
+          },
+          "output_tokens": {
+            "description": "Billed output, including reasoning tokens.",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "prompt_tokens": {
+            "description": "Total input tokens, including cached input.",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "request_count": {
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "total_tokens": {
+            "description": "Input plus output; cached tokens are not added twice.",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "uncached_input_tokens": {
+            "minimum": 0.0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "request_count",
+          "prompt_tokens",
+          "cached_tokens",
+          "uncached_input_tokens",
+          "output_tokens",
+          "total_tokens",
+          "cost_micros",
+          "cache_hit_percent",
+          "cache_savings_micros",
+          "cache_savings_missing_requests",
+          "model_id",
+          "date"
+        ],
+        "title": "LlmDailyModelMetrics",
+        "type": "object"
+      },
+      "LlmMetrics": {
+        "additionalProperties": false,
+        "properties": {
+          "cache_hit_percent": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Cached / total input; null without input tokens."
+          },
+          "cache_savings_micros": {
+            "description": "Known historical savings versus billing cached tokens as uncached. Excludes calls without a recorded tariff.",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "cache_savings_missing_requests": {
+            "description": "Cached calls whose tariff was not recorded; their savings are unknown.",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "cached_tokens": {
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "cost_micros": {
+            "description": "Exact recorded usage cost; 1,000,000 micros = $1.",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "output_tokens": {
+            "description": "Billed output, including reasoning tokens.",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "prompt_tokens": {
+            "description": "Total input tokens, including cached input.",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "request_count": {
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "total_tokens": {
+            "description": "Input plus output; cached tokens are not added twice.",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "uncached_input_tokens": {
+            "minimum": 0.0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "request_count",
+          "prompt_tokens",
+          "cached_tokens",
+          "uncached_input_tokens",
+          "output_tokens",
+          "total_tokens",
+          "cost_micros",
+          "cache_hit_percent",
+          "cache_savings_micros",
+          "cache_savings_missing_requests"
+        ],
+        "title": "LlmMetrics",
+        "type": "object"
+      },
+      "LlmModelMetrics": {
+        "additionalProperties": false,
+        "properties": {
+          "cache_hit_percent": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Cached / total input; null without input tokens."
+          },
+          "cache_savings_micros": {
+            "description": "Known historical savings versus billing cached tokens as uncached. Excludes calls without a recorded tariff.",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "cache_savings_missing_requests": {
+            "description": "Cached calls whose tariff was not recorded; their savings are unknown.",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "cached_tokens": {
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "cost_micros": {
+            "description": "Exact recorded usage cost; 1,000,000 micros = $1.",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "model_id": {
+            "type": "string"
+          },
+          "output_tokens": {
+            "description": "Billed output, including reasoning tokens.",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "prompt_tokens": {
+            "description": "Total input tokens, including cached input.",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "request_count": {
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "total_tokens": {
+            "description": "Input plus output; cached tokens are not added twice.",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "uncached_input_tokens": {
+            "minimum": 0.0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "request_count",
+          "prompt_tokens",
+          "cached_tokens",
+          "uncached_input_tokens",
+          "output_tokens",
+          "total_tokens",
+          "cost_micros",
+          "cache_hit_percent",
+          "cache_savings_micros",
+          "cache_savings_missing_requests",
+          "model_id"
+        ],
+        "title": "LlmModelMetrics",
+        "type": "object"
+      },
+      "LlmRecentCall": {
+        "additionalProperties": false,
+        "properties": {
+          "cache_savings_micros": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "cached_tokens": {
+            "type": "integer"
+          },
+          "cost_micros": {
+            "type": "integer"
+          },
+          "duration_ms": {
+            "type": "integer"
+          },
+          "finish_reason": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "model_id": {
+            "type": "string"
+          },
+          "output_tokens": {
+            "type": "integer"
+          },
+          "pricing_snapshot": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LlmRetailSnapshot"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "prompt_tokens": {
+            "type": "integer"
+          },
+          "recorded_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "request_id": {
+            "type": "string"
+          },
+          "request_started_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Actual request start when recorded; legacy rows have null and can display recorded_at as a fallback."
+          },
+          "status_code": {
+            "type": "integer"
+          },
+          "ttft_ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "request_id",
+          "recorded_at",
+          "request_started_at",
+          "model_id",
+          "status_code",
+          "finish_reason",
+          "prompt_tokens",
+          "cached_tokens",
+          "output_tokens",
+          "cost_micros",
+          "cache_savings_micros",
+          "pricing_snapshot",
+          "ttft_ms",
+          "duration_ms"
+        ],
+        "title": "LlmRecentCall",
+        "type": "object"
+      },
+      "LlmRetailSnapshot": {
+        "properties": {
+          "cached_input_micros_per_m": {
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "input_micros_per_m": {
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "output_micros_per_m": {
+            "minimum": 0.0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "input_micros_per_m",
+          "cached_input_micros_per_m",
+          "output_micros_per_m"
+        ],
+        "title": "LlmRetailSnapshot",
+        "type": "object"
+      },
+      "LlmUnsettledBalance": {
+        "properties": {
+          "pending_whole_cents": {
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "subcent_remainder_micros": {
+            "exclusiveMaximum": 10000.0,
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "unsettled_micros": {
+            "description": "Current unposted usage, independent of the selected period. May exceed one cent while settlement is pending.",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "unsettled_micros",
+          "pending_whole_cents",
+          "subcent_remainder_micros",
+          "updated_at"
+        ],
+        "title": "LlmUnsettledBalance",
+        "type": "object"
+      },
+      "LlmUsageResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "cost_unit": {
+            "const": "micro_usd",
+            "default": "micro_usd",
+            "type": "string"
+          },
+          "currency": {
+            "const": "USD",
+            "default": "USD",
+            "type": "string"
+          },
+          "daily": {
+            "items": {
+              "$ref": "#/components/schemas/LlmDailyMetrics"
+            },
+            "type": "array"
+          },
+          "daily_models": {
+            "items": {
+              "$ref": "#/components/schemas/LlmDailyModelMetrics"
+            },
+            "type": "array"
+          },
+          "models": {
+            "items": {
+              "$ref": "#/components/schemas/LlmModelMetrics"
+            },
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "period_end": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "period_start": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "period_time_basis": {
+            "const": "recorded_at",
+            "default": "recorded_at",
+            "type": "string"
+          },
+          "recent_calls": {
+            "items": {
+              "$ref": "#/components/schemas/LlmRecentCall"
+            },
+            "type": "array"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/LlmMetrics"
+          },
+          "time_zone": {
+            "type": "string"
+          },
+          "unsettled": {
+            "$ref": "#/components/schemas/LlmUnsettledBalance"
+          }
+        },
+        "required": [
+          "period_start",
+          "period_end",
+          "time_zone",
+          "summary",
+          "daily",
+          "models",
+          "daily_models",
+          "unsettled",
+          "recent_calls",
+          "next_cursor"
+        ],
+        "title": "LlmUsageResponse",
+        "type": "object"
+      },
       "ModelList": {
         "properties": {
           "data": {
@@ -928,6 +1487,19 @@
           "available": {
             "type": "boolean"
           },
+          "capabilities": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "boolean"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "catalog_visibility": {
             "default": "listed",
             "description": "Presentation policy: api_only models remain callable and discoverable through the API, but are omitted from Studio and browsable marketing catalogs.",
@@ -937,6 +1509,16 @@
             ],
             "type": "string"
           },
+          "context_length": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "contract_revision": {
             "type": "string"
           },
@@ -945,6 +1527,19 @@
           },
           "display_name": {
             "type": "string"
+          },
+          "endpoints": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "execution_modes": {
             "items": {
@@ -969,6 +1564,16 @@
               "type": "string"
             },
             "type": "array"
+          },
+          "max_output_tokens": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "object": {
             "const": "model",
@@ -1029,11 +1634,42 @@
             "description": "Per-operation SHA-256 digests of request controls and validation rules. Pricing and descriptive copy do not affect these digests; a digest does not guarantee backwards compatibility.",
             "type": "object"
           },
+          "serving_api": {
+            "anyOf": [
+              {
+                "const": "llm_gateway",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "tags": {
             "items": {
               "type": "string"
             },
             "type": "array"
+          },
+          "us_only": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "zdr": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -1145,7 +1781,7 @@
       },
       "PipecatTransportConfig": {
         "additionalProperties": false,
-        "description": "Reserved \u2014 BYO Pipecat transport.\n\n`POST /v1/sessions` still rejects `transport.type=pipecat`; use\n`POST /v1/pipecat/sessions` for the Protoface Pipecat video service.",
+        "description": "Reserved — BYO Pipecat transport.\n\n`POST /v1/sessions` still rejects `transport.type=pipecat`; use\n`POST /v1/pipecat/sessions` for the Protoface Pipecat video service.",
         "properties": {
           "type": {
             "const": "pipecat",
@@ -1406,10 +2042,12 @@
             "type": "string"
           },
           "unit": {
+            "description": "Rate denominator. Text input, cached input and output rows use one million tokens; media keeps its existing units.",
             "enum": [
               "second",
               "job",
-              "character"
+              "character",
+              "million_tokens"
             ],
             "type": "string"
           },
@@ -2515,7 +3153,7 @@
       },
       "Session": {
         "additionalProperties": false,
-        "description": "Public session resource \u2014 what `GET /v1/sessions/{id}` returns.",
+        "description": "Public session resource — what `GET /v1/sessions/{id}` returns.",
         "examples": [
           {
             "avatar_id": "av_stock_001",
@@ -2602,7 +3240,7 @@
             "description": "Set on `session.first_frame`."
           },
           "id": {
-            "description": "`sess_\u2026` prefixed ULID.",
+            "description": "`sess_…` prefixed ULID.",
             "type": "string"
           },
           "idle_timeout_seconds": {
@@ -2717,7 +3355,7 @@
         ],
         "properties": {
           "avatar_id": {
-            "description": "Stable `av_\u2026` avatar id. Must reference a platform stock avatar or customer avatar the caller's API key can access.",
+            "description": "Stable `av_…` avatar id. Must reference a platform stock avatar or customer avatar the caller's API key can access.",
             "type": "string"
           },
           "idle_timeout_seconds": {
@@ -2879,7 +3517,7 @@
       },
       "SessionUsage": {
         "additionalProperties": false,
-        "description": "Live usage counters embedded in the Session resource.\n\nEventually-consistent \u2014 lags the latest worker heartbeat by up to\none interval. Canonical billing data lives in `UsageEvent`.",
+        "description": "Live usage counters embedded in the Session resource.\n\nEventually-consistent — lags the latest worker heartbeat by up to\none interval. Canonical billing data lives in `UsageEvent`.",
         "properties": {
           "billable_seconds": {
             "minimum": 0.0,
@@ -3286,7 +3924,7 @@
             "additionalProperties": {
               "type": "integer"
             },
-            "description": "`billable_seconds` per quality tier. Forward-compatible breakdown \u2014 additional `by_*` slices may appear over time.",
+            "description": "`billable_seconds` per quality tier. Forward-compatible breakdown — additional `by_*` slices may appear over time.",
             "propertyNames": {
               "$ref": "#/components/schemas/QualityTier"
             },
@@ -3394,7 +4032,7 @@
       },
       "WebSocketTransportConfig": {
         "additionalProperties": false,
-        "description": "Reserved \u2014 raw WebSocket transport. **Not yet available.**\n\nListed in the schema so existing clients keep parsing future responses,\nbut `POST /v1/sessions` rejects it today with\n`invalid_request` / `code=transport.unsupported`.",
+        "description": "Reserved — raw WebSocket transport. **Not yet available.**\n\nListed in the schema so existing clients keep parsing future responses,\nbut `POST /v1/sessions` rejects it today with\n`invalid_request` / `code=transport.unsupported`.",
         "properties": {
           "type": {
             "const": "websocket",
@@ -3408,22 +4046,22 @@
     },
     "securitySchemes": {
       "AgoraApiKey": {
-        "description": "Full Protoface API key for Agora Generic Avatar endpoints. Pass as `X-API-Key: sk_live_\u2026`. HTTP 401 `missing_api_key` means this header is absent or empty.",
+        "description": "Full Protoface API key for Agora Generic Avatar endpoints. Pass as `X-API-Key: sk_live_…`. HTTP 401 `missing_api_key` means this header is absent or empty.",
         "in": "header",
         "name": "X-API-Key",
         "type": "apiKey"
       },
       "ApiKey": {
         "bearerFormat": "sk_live_*",
-        "description": "Production API key created at https://app.protoface.com for https://api.protoface.com; no activation step or environment switch. Pass the full secret shown once at creation as `Authorization: Bearer sk_live_\u2026`, not the short dashboard identifier. HTTP 401 `missing_authorization` means the header did not parse; the key was not looked up. A token that passes parsing can return `api_key.unknown`, `api_key.revoked`, `api_key.expired`, or `api_key.environment`. See https://docs.protoface.com/reference/errors#authentication-codes.",
+        "description": "Production API key created at https://app.protoface.com for https://api.protoface.com; no activation step or environment switch. Pass the full secret shown once at creation as `Authorization: Bearer sk_live_…`, not the short dashboard identifier. HTTP 401 `missing_authorization` means the header did not parse; the key was not looked up. A token that passes parsing can return `api_key.unknown`, `api_key.revoked`, `api_key.expired`, or `api_key.environment`. See https://docs.protoface.com/reference/errors#authentication-codes.",
         "scheme": "bearer",
         "type": "http"
       }
     }
   },
   "info": {
-    "description": "Create realtime avatar sessions.\n\n### Authentication\nAll `/v1/*` endpoints except `GET /v1/status`, `GET /v1/billing/plans`,\n`GET /v1/models`, `GET /v1/models/{model_id}`, `GET /v1/pricing.json`,\n`GET /v1/pricing.csv`, and `POST /v1/verify`\nrequire an API key. Most use a Bearer header:\n\n```\nAuthorization: Bearer sk_live_...\n```\n\nAgora Generic Avatar endpoints `POST /v1/agora/session/start` and\n`DELETE /v1/agora/session/stop` use the same full secret in an `X-API-Key`\nheader:\n\n```\nX-API-Key: sk_live_...\n```\n\nA key created at https://app.protoface.com is a production key for\nhttps://api.protoface.com, ready to use without an activation step or an\nenvironment switch. `sk_live_` is the only customer API key prefix.\nThe full secret is shown once at creation. The dashboard key list later\nshows only `sk_live_` plus the last four characters; that identifier cannot\nauthenticate. Replace `sk_live_...` in examples with the full secret.\n\nTest with `GET /v1/models` and the Authorization header above. Your plan\nand credit balance do not gate this call. Insufficient credits on a\nbillable call return HTTP 402.\n\n### Idempotency\n`POST /v1/sessions` may include an `Idempotency-Key` header (any opaque string,\n<= 255 chars). Retries with the same key inside 24 hours return the first\nresponse. The header is optional.\n\n### Errors\nEvery non-2xx response is a JSON body of the form:\n\n```json\n{\n  \"error\": {\n    \"type\": \"invalid_request\",\n    \"code\": \"transport.unsupported\",\n    \"message\": \"transport.type=pipecat is not supported\",\n    \"param\": \"transport.type\",\n    \"request_id\": \"req_01HXY...\"\n  }\n}\n```\n\nSwitch on `error.code` (stable lower_snake_case or dotted), not `error.message`.\nThe message provides readable context, but its wording may change.\n\n| `error.code` | HTTP | When |\n| --- | --- | --- |\n| `missing_authorization` | 401 | On Bearer endpoints: Authorization header absent, scheme not Bearer (case-insensitive), token not prefixed with `sk_live_`, or fewer than 16 characters after the prefix. The key was not looked up. |\n| `missing_api_key` | 401 | The `X-API-Key` header is absent or empty on an Agora endpoint. |\n| `api_key.unknown` | 401 | The supplied API key matched no key. |\n| `api_key.revoked` | 401 | The key is revoked. |\n| `api_key.expired` | 401 | The key is past its expiry. |\n| `api_key.environment` | 401 | The key belongs to a different environment than this host. |\n| `org.suspended` | 403 | The account is suspended. |\n| `api_key.scope_required` | 403 | The key is valid but lacks a required scope. |\n\n`missing_authorization` is a header parse failure, not an account activation\nerror. Its message describes the expected `Authorization: Bearer sk_live_\u2026`\nheader. Rotating keys does not fix a request that still sends a missing or\nmalformed header. Check the outgoing header with the secret redacted; never\nsend the secret to support. Include `request_id` when asking for help.\nSee https://docs.protoface.com/guides/authentication and\nhttps://docs.protoface.com/reference/errors#authentication-codes.\n\n### Pagination\nList endpoints use cursor pagination:\n\n```\nGET /v1/sessions?limit=20&starting_after=sess_01HXY...\n```\n\nResponse shape:\n\n```json\n{\n  \"object\": \"list\",\n  \"data\": [...],\n  \"has_more\": true,\n  \"next_cursor\": \"sess_01HXY...\"\n}\n```\n",
-    "summary": "Protoface \u2014 realtime avatar API for developers.",
+    "description": "Generate media and create realtime avatar sessions. For text generation, use the LLM API at https://llm.protoface.com; see https://docs.protoface.com/guides/llm-inference.\n\n### Authentication\nAll `/v1/*` endpoints except `GET /v1/status`, `GET /v1/billing/plans`,\n`GET /v1/models`, `GET /v1/models/{model_id}`, `GET /v1/pricing.json`,\n`GET /v1/pricing.csv`, and `POST /v1/verify`\nrequire an API key. Most use a Bearer header:\n\n```\nAuthorization: Bearer sk_live_...\n```\n\nAgora Generic Avatar endpoints `POST /v1/agora/session/start` and\n`DELETE /v1/agora/session/stop` use the same full secret in an `X-API-Key`\nheader:\n\n```\nX-API-Key: sk_live_...\n```\n\nA key created at https://app.protoface.com is a production key for\nhttps://api.protoface.com, ready to use without an activation step or an\nenvironment switch. `sk_live_` is the only customer API key prefix.\nThe full secret is shown once at creation. The dashboard key list later\nshows only `sk_live_` plus the last four characters; that identifier cannot\nauthenticate. Replace `sk_live_...` in examples with the full secret.\n\nTest with `GET /v1/models` and the Authorization header above. Your plan\nand credit balance do not gate this call. Insufficient credits on a\nbillable call return HTTP 402.\n\n### Idempotency\n`POST /v1/sessions` may include an `Idempotency-Key` header (any opaque string,\n<= 255 chars). Retries with the same key inside 24 hours return the first\nresponse. The header is optional.\n\n### Errors\nEvery non-2xx response is a JSON body of the form:\n\n```json\n{\n  \"error\": {\n    \"type\": \"invalid_request\",\n    \"code\": \"transport.unsupported\",\n    \"message\": \"transport.type=pipecat is not supported\",\n    \"param\": \"transport.type\",\n    \"request_id\": \"req_01HXY...\"\n  }\n}\n```\n\nSwitch on `error.code` (stable lower_snake_case or dotted), not `error.message`.\nThe message provides readable context, but its wording may change.\n\n| `error.code` | HTTP | When |\n| --- | --- | --- |\n| `missing_authorization` | 401 | On Bearer endpoints: Authorization header absent, scheme not Bearer (case-insensitive), token not prefixed with `sk_live_`, or fewer than 16 characters after the prefix. The key was not looked up. |\n| `missing_api_key` | 401 | The `X-API-Key` header is absent or empty on an Agora endpoint. |\n| `api_key.unknown` | 401 | The supplied API key matched no key. |\n| `api_key.revoked` | 401 | The key is revoked. |\n| `api_key.expired` | 401 | The key is past its expiry. |\n| `api_key.environment` | 401 | The key belongs to a different environment than this host. |\n| `org.suspended` | 403 | The account is suspended. |\n| `api_key.scope_required` | 403 | The key is valid but lacks a required scope. |\n\n`missing_authorization` is a header parse failure, not an account activation\nerror. Its message describes the expected `Authorization: Bearer sk_live_…`\nheader. Rotating keys does not fix a request that still sends a missing or\nmalformed header. Check the outgoing header with the secret redacted; never\nsend the secret to support. Include `request_id` when asking for help.\nSee https://docs.protoface.com/guides/authentication and\nhttps://docs.protoface.com/reference/errors#authentication-codes.\n\n### Pagination\nList endpoints use cursor pagination:\n\n```\nGET /v1/sessions?limit=20&starting_after=sess_01HXY...\n```\n\nResponse shape:\n\n```json\n{\n  \"object\": \"list\",\n  \"data\": [...],\n  \"has_more\": true,\n  \"next_cursor\": \"sess_01HXY...\"\n}\n```\n",
+    "summary": "Protoface — realtime avatar API for developers.",
     "title": "Protoface API",
     "version": "0.1.0"
   },
@@ -3890,7 +4528,7 @@
             "ApiKey": []
           }
         ],
-        "summary": "List assets",
+        "summary": "List Assets",
         "tags": [
           "assets"
         ]
@@ -3935,7 +4573,7 @@
             "ApiKey": []
           }
         ],
-        "summary": "Upload an asset",
+        "summary": "Upload an Asset",
         "tags": [
           "assets"
         ]
@@ -3943,7 +4581,7 @@
     },
     "/v1/assets/{asset_id}": {
       "delete": {
-        "description": "Permanently delete an asset's stored content.\n\nThis is irreversible. Every stored version of the content is erased rather\nthan hidden, so the bytes cannot be recovered afterwards. The asset record\nis retained with a `deleted` status and its usage and billing history stay\nintact, but the content is no longer downloadable.\n\nDeleting an asset that is already deleted succeeds and does nothing.\n\nReturns `409` when work that is still in progress needs the content \u2014\neither as an input to it, or as the output it is still producing \u2014 or when\nthe content is shared with another resource, in which case delete that\nresource instead.",
+        "description": "Permanently delete an asset's stored content.\n\nThis is irreversible. Every stored version of the content is erased rather\nthan hidden, so the bytes cannot be recovered afterwards. The asset record\nis retained with a `deleted` status and its usage and billing history stay\nintact, but the content is no longer downloadable.\n\nDeleting an asset that is already deleted succeeds and does nothing.\n\nReturns `409` when work that is still in progress needs the content —\neither as an input to it, or as the output it is still producing — or when\nthe content is shared with another resource, in which case delete that\nresource instead.",
         "operationId": "delete_asset",
         "parameters": [
           {
@@ -3996,7 +4634,7 @@
             "ApiKey": []
           }
         ],
-        "summary": "Delete an asset",
+        "summary": "Delete an Asset",
         "tags": [
           "assets"
         ]
@@ -4041,7 +4679,7 @@
             "ApiKey": []
           }
         ],
-        "summary": "Retrieve an asset",
+        "summary": "Retrieve an Asset",
         "tags": [
           "assets"
         ]
@@ -4086,7 +4724,7 @@
             "ApiKey": []
           }
         ],
-        "summary": "Retrieve asset content",
+        "summary": "Retrieve Asset Content",
         "tags": [
           "assets"
         ]
@@ -4112,7 +4750,7 @@
             }
           },
           {
-            "description": "Pagination cursor \u2014 an `av_\u2026` id from a previous page.",
+            "description": "Pagination cursor — an `av_…` id from a previous page.",
             "in": "query",
             "name": "starting_after",
             "required": false,
@@ -4125,18 +4763,18 @@
                   "type": "null"
                 }
               ],
-              "description": "Pagination cursor \u2014 an `av_\u2026` id from a previous page.",
+              "description": "Pagination cursor — an `av_…` id from a previous page.",
               "title": "Starting After"
             }
           },
           {
-            "description": "Which avatars to return: `all` (default \u2014 platform stock plus your org's), `platform` (only built-in stock), or `org` (only your custom).",
+            "description": "Which avatars to return: `all` (default — platform stock plus your org's), `platform` (only built-in stock), or `org` (only your custom).",
             "in": "query",
             "name": "scope",
             "required": false,
             "schema": {
               "default": "all",
-              "description": "Which avatars to return: `all` (default \u2014 platform stock plus your org's), `platform` (only built-in stock), or `org` (only your custom).",
+              "description": "Which avatars to return: `all` (default — platform stock plus your org's), `platform` (only built-in stock), or `org` (only your custom).",
               "enum": [
                 "all",
                 "platform",
@@ -4202,7 +4840,7 @@
             "ApiKey": []
           }
         ],
-        "summary": "List avatars",
+        "summary": "List Avatars",
         "tags": [
           "avatars"
         ]
@@ -4267,7 +4905,7 @@
             "ApiKey": []
           }
         ],
-        "summary": "Create a custom avatar from an image",
+        "summary": "Create a Custom Avatar from an Image",
         "tags": [
           "avatars"
         ]
@@ -4279,12 +4917,12 @@
         "operationId": "delete_avatar",
         "parameters": [
           {
-            "description": "Stable `av_\u2026` avatar id.",
+            "description": "Stable `av_…` avatar id.",
             "in": "path",
             "name": "avatar_id",
             "required": true,
             "schema": {
-              "description": "Stable `av_\u2026` avatar id.",
+              "description": "Stable `av_…` avatar id.",
               "title": "Avatar Id",
               "type": "string"
             }
@@ -4340,7 +4978,7 @@
             "ApiKey": []
           }
         ],
-        "summary": "Delete an avatar",
+        "summary": "Delete an Avatar",
         "tags": [
           "avatars"
         ]
@@ -4350,12 +4988,12 @@
         "operationId": "get_avatar",
         "parameters": [
           {
-            "description": "Stable `av_\u2026` avatar id.",
+            "description": "Stable `av_…` avatar id.",
             "in": "path",
             "name": "avatar_id",
             "required": true,
             "schema": {
-              "description": "Stable `av_\u2026` avatar id.",
+              "description": "Stable `av_…` avatar id.",
               "title": "Avatar Id",
               "type": "string"
             }
@@ -4408,7 +5046,7 @@
             "ApiKey": []
           }
         ],
-        "summary": "Retrieve an avatar",
+        "summary": "Retrieve an Avatar",
         "tags": [
           "avatars"
         ]
@@ -4444,7 +5082,7 @@
             "description": "Request body or parameters failed validation."
           }
         },
-        "summary": "List billing plans",
+        "summary": "List Billing Plans",
         "tags": [
           "billing"
         ]
@@ -4491,7 +5129,7 @@
             "ApiKey": []
           }
         ],
-        "summary": "Get quota limits",
+        "summary": "Get Quota Limits",
         "tags": [
           "billing"
         ]
@@ -4499,8 +5137,29 @@
     },
     "/v1/models": {
       "get": {
-        "description": "Return the public generative-media model catalog, including operations, request schemas, pricing, and live availability. Unauthenticated; supplying an `Authorization: Bearer sk_live_\u2026` header validates the key and applies any account-scoped rollout visibility.",
+        "description": "Return the public media and text-generation model catalog, including operations, request schemas, pricing, and live availability. Unauthenticated; supplying an `Authorization: Bearer sk_live_…` header validates the key and applies any account-scoped rollout visibility.",
         "operationId": "list_models",
+        "parameters": [
+          {
+            "description": "Return only models served by the LLM gateway.",
+            "in": "query",
+            "name": "serving_api",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "const": "llm_gateway",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Return only models served by the LLM gateway.",
+              "title": "Serving Api"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "content": {
@@ -4523,7 +5182,7 @@
             "description": "Request body or parameters failed validation."
           }
         },
-        "summary": "List models",
+        "summary": "List Models",
         "tags": [
           "models"
         ]
@@ -4531,7 +5190,7 @@
     },
     "/v1/models/{model_id}": {
       "get": {
-        "description": "Return one model's public contract, request schemas, pricing, and live availability. Unauthenticated; supplying an `Authorization: Bearer sk_live_\u2026` header validates the key and applies any account-scoped rollout visibility.",
+        "description": "Return one model's public contract, request schemas, pricing, and live availability. Unauthenticated; supplying an `Authorization: Bearer sk_live_…` header validates the key and applies any account-scoped rollout visibility.",
         "operationId": "get_model",
         "parameters": [
           {
@@ -4566,7 +5225,7 @@
             "description": "Request body or parameters failed validation."
           }
         },
-        "summary": "Retrieve a model",
+        "summary": "Retrieve a Model",
         "tags": [
           "models"
         ]
@@ -4663,7 +5322,7 @@
             "ApiKey": []
           }
         ],
-        "summary": "Create a Pipecat avatar media session",
+        "summary": "Create a Pipecat Avatar Media Session",
         "tags": [
           "pipecat"
         ]
@@ -4675,7 +5334,7 @@
         "operationId": "get_pricing_csv",
         "parameters": [
           {
-            "description": "Optional output modality filter (e.g. `video`, `image`, `audio`, `model.3d`).",
+            "description": "Optional output modality filter (e.g. `text`, `video`, `image`, `audio`, `model.3d`).",
             "in": "query",
             "name": "modality",
             "required": false,
@@ -4688,7 +5347,7 @@
                   "type": "null"
                 }
               ],
-              "description": "Optional output modality filter (e.g. `video`, `image`, `audio`, `model.3d`).",
+              "description": "Optional output modality filter (e.g. `text`, `video`, `image`, `audio`, `model.3d`).",
               "title": "Modality"
             }
           },
@@ -4756,7 +5415,7 @@
             "description": "Request body or parameters failed validation."
           }
         },
-        "summary": "Public model pricing feed (CSV)",
+        "summary": "Public Model Pricing Feed (CSV)",
         "tags": [
           "pricing"
         ]
@@ -4768,7 +5427,7 @@
         "operationId": "get_pricing_json",
         "parameters": [
           {
-            "description": "Optional output modality filter (e.g. `video`, `image`, `audio`, `model.3d`).",
+            "description": "Optional output modality filter (e.g. `text`, `video`, `image`, `audio`, `model.3d`).",
             "in": "query",
             "name": "modality",
             "required": false,
@@ -4781,7 +5440,7 @@
                   "type": "null"
                 }
               ],
-              "description": "Optional output modality filter (e.g. `video`, `image`, `audio`, `model.3d`).",
+              "description": "Optional output modality filter (e.g. `text`, `video`, `image`, `audio`, `model.3d`).",
               "title": "Modality"
             }
           },
@@ -4844,7 +5503,7 @@
             "description": "Request body or parameters failed validation."
           }
         },
-        "summary": "Public model pricing feed (JSON)",
+        "summary": "Public Model Pricing Feed (JSON)",
         "tags": [
           "pricing"
         ]
@@ -4933,7 +5592,7 @@
                 }
               }
             },
-            "description": "Insufficient credits, or media API generation requires a first credit top-up or paid subscription payment (billing.api_payment_required). Existing paid entitlements, payment history and staff video-watermark waivers qualify. Realtime sessions and non-media operations are unaffected."
+            "description": "Insufficient credits, or media API generation requires a first credit top-up or paid subscription payment (billing.api_payment_required). Existing paid entitlements and payment history qualify. Realtime sessions and non-media operations are unaffected."
           },
           "403": {
             "content": {
@@ -4991,7 +5650,7 @@
             "ApiKey": []
           }
         ],
-        "summary": "Submit a run",
+        "summary": "Submit a Run",
         "tags": [
           "runs"
         ]
@@ -5098,7 +5757,7 @@
             "ApiKey": []
           }
         ],
-        "summary": "List runs",
+        "summary": "List Runs",
         "tags": [
           "runs"
         ]
@@ -5186,7 +5845,7 @@
             "ApiKey": []
           }
         ],
-        "summary": "Delete a run's content",
+        "summary": "Delete a Run's Content",
         "tags": [
           "runs"
         ]
@@ -5271,7 +5930,7 @@
             "ApiKey": []
           }
         ],
-        "summary": "Retrieve a run",
+        "summary": "Retrieve a Run",
         "tags": [
           "runs"
         ]
@@ -5367,7 +6026,7 @@
             "ApiKey": []
           }
         ],
-        "summary": "Cancel a run",
+        "summary": "Cancel a Run",
         "tags": [
           "runs"
         ]
@@ -5454,7 +6113,7 @@
             "ApiKey": []
           }
         ],
-        "summary": "Retrieve a run deletion receipt",
+        "summary": "Retrieve a Run Deletion Receipt",
         "tags": [
           "runs"
         ]
@@ -5570,7 +6229,7 @@
             "ApiKey": []
           }
         ],
-        "summary": "List run events",
+        "summary": "List Run Events",
         "tags": [
           "runs"
         ]
@@ -5657,7 +6316,7 @@
             "ApiKey": []
           }
         ],
-        "summary": "Poll run status",
+        "summary": "Poll Run Status",
         "tags": [
           "runs"
         ]
@@ -5760,7 +6419,7 @@
             }
           },
           {
-            "description": "Pagination cursor \u2014 a `sess_\u2026` id from a previous page.",
+            "description": "Pagination cursor — a `sess_…` id from a previous page.",
             "in": "query",
             "name": "starting_after",
             "required": false,
@@ -5773,7 +6432,7 @@
                   "type": "null"
                 }
               ],
-              "description": "Pagination cursor \u2014 a `sess_\u2026` id from a previous page.",
+              "description": "Pagination cursor — a `sess_…` id from a previous page.",
               "title": "Starting After"
             }
           }
@@ -5825,7 +6484,7 @@
             "ApiKey": []
           }
         ],
-        "summary": "List sessions",
+        "summary": "List Sessions",
         "tags": [
           "sessions"
         ]
@@ -5976,7 +6635,7 @@
             "ApiKey": []
           }
         ],
-        "summary": "Create a session",
+        "summary": "Create a Session",
         "tags": [
           "sessions"
         ]
@@ -5988,12 +6647,12 @@
         "operationId": "get_session",
         "parameters": [
           {
-            "description": "`sess_\u2026` prefixed ULID.",
+            "description": "`sess_…` prefixed ULID.",
             "in": "path",
             "name": "session_id",
             "required": true,
             "schema": {
-              "description": "`sess_\u2026` prefixed ULID.",
+              "description": "`sess_…` prefixed ULID.",
               "title": "Session Id",
               "type": "string"
             }
@@ -6046,7 +6705,7 @@
             "ApiKey": []
           }
         ],
-        "summary": "Retrieve a session",
+        "summary": "Retrieve a Session",
         "tags": [
           "sessions"
         ]
@@ -6058,12 +6717,12 @@
         "operationId": "end_session",
         "parameters": [
           {
-            "description": "`sess_\u2026` prefixed ULID.",
+            "description": "`sess_…` prefixed ULID.",
             "in": "path",
             "name": "session_id",
             "required": true,
             "schema": {
-              "description": "`sess_\u2026` prefixed ULID.",
+              "description": "`sess_…` prefixed ULID.",
               "title": "Session Id",
               "type": "string"
             }
@@ -6132,7 +6791,7 @@
             "ApiKey": []
           }
         ],
-        "summary": "End a session",
+        "summary": "End a Session",
         "tags": [
           "sessions"
         ]
@@ -6154,7 +6813,7 @@
             "description": "Successful Response"
           }
         },
-        "summary": "Platform status roll-up",
+        "summary": "Platform Status Roll-Up",
         "tags": [
           "platform"
         ]
@@ -6292,7 +6951,206 @@
             "ApiKey": []
           }
         ],
-        "summary": "Get usage summary",
+        "summary": "Get Usage Summary",
+        "tags": [
+          "usage"
+        ]
+      }
+    },
+    "/v1/usage/llm": {
+      "get": {
+        "description": "Return the calling organization's direct text usage, daily and model breakdowns, and a bounded metadata-only request ledger. Requires runs:read for scoped keys. Periods use recorded_at; request_started_at is available for newer calls. Costs are exact historical micro-USD, with cache savings calculated only from recorded retail tariffs. Current unsettled usage can exceed a cent while settlement is pending. For pagination, pin period_start and period_end from the first response.",
+        "operationId": "getLlmUsage",
+        "parameters": [
+          {
+            "description": "Convenience period; mutually exclusive with explicit bounds.",
+            "in": "query",
+            "name": "period",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "current_month",
+                    "previous_month"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Convenience period; mutually exclusive with explicit bounds.",
+              "title": "Period"
+            }
+          },
+          {
+            "description": "Inclusive recorded-at bound; pair with period_end.",
+            "in": "query",
+            "name": "period_start",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive recorded-at bound; pair with period_end.",
+              "title": "Period Start"
+            }
+          },
+          {
+            "description": "Exclusive recorded-at bound; maximum 366 days.",
+            "in": "query",
+            "name": "period_end",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Exclusive recorded-at bound; maximum 366 days.",
+              "title": "Period End"
+            }
+          },
+          {
+            "description": "IANA timezone for daily buckets; defaults to UTC.",
+            "in": "query",
+            "name": "time_zone",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "IANA timezone for daily buckets; defaults to UTC.",
+              "title": "Time Zone"
+            }
+          },
+          {
+            "description": "Exact historical public model ID.",
+            "in": "query",
+            "name": "model_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 160,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Exact historical public model ID.",
+              "title": "Model Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "recent_limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Recent Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Opaque cursor from the previous page; use the same explicit period and model filter.",
+            "in": "query",
+            "name": "recent_cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 1024,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Opaque cursor from the previous page; use the same explicit period and model filter.",
+              "title": "Recent Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LlmUsageResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            },
+            "description": "Request body or parameters failed validation."
+          }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ],
+        "summary": "Get Token-Level LLM Usage",
         "tags": [
           "usage"
         ]
@@ -6341,7 +7199,7 @@
           }
         },
         "security": [],
-        "summary": "Check embedded Content Credentials",
+        "summary": "Check Embedded Content Credentials",
         "tags": [
           "verification"
         ]
@@ -6380,7 +7238,7 @@
       "name": "usage"
     },
     {
-      "description": "Public platform metadata \u2014 currently just status. Unauthenticated. Internal load-balancer and task health probes exist on this host but are not part of the documented surface.",
+      "description": "Public platform metadata — currently just status. Unauthenticated. Internal load-balancer and task health probes exist on this host but are not part of the documented surface.",
       "name": "platform"
     },
     {

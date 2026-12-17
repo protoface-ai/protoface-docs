@@ -1,23 +1,19 @@
 ---
 title: "Compliance"
-description: "Enterprise data retention and deletion controls."
+description: "LLM data retention, enterprise media deletion controls, and Realtime audio privacy."
 ---
 
-<Info>
-  Everything on this page applies to enterprise accounts only.
-</Info>
+## Media API
 
-## Custom Data Retention
+Media retention and deletion controls are available to enterprise accounts.
+
+### Custom Data Retention
 
 In the dashboard, open **Settings → Enterprise** and set the **Data retention
 period (days)**. This controls the number of days that model-call data is
-retained for new API runs. Clear the value to turn off automatic deletion.
+retained for new media runs. Clear the value to turn off automatic deletion.
 
-### Realtime
-
-These model-call retention controls do not apply to the Realtime API.
-
-## Zero Data Retention
+### Run Content Deletion
 
 The [Deletion API](/api-reference/runs/delete-a-runs-content)
 lets you delete a run's prompts, request content, and generated assets.
@@ -28,7 +24,20 @@ may require their own deletion.
 
 Billing and deletion audit records remain after run content is deleted.
 
-### Realtime
+## LLM API
+
+LLM prompts and responses are not retained. This applies to all accounts
+and to Chat Completions, Responses, and Messages. Keep conversation
+history in your client. Responses are stateless; send the full input on
+each turn and use `store: false`.
+
+Token counts, costs, request IDs, and timing are retained for billing and
+usage reporting. [LLM Quickstart](/guides/llm-inference) covers requests,
+and [Usage](/guides/usage#llm-usage) describes the recorded metadata.
+
+## Realtime
+
+Media model-call retention controls do not apply to the Realtime API.
 
 Conversations integrated with our Realtime API do not retain customer audio
 or use customer audio for training.

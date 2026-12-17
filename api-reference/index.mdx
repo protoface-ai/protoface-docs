@@ -3,12 +3,23 @@ title: "API Reference"
 description: "Authentication, conventions, and endpoints for the Protoface REST API."
 ---
 
-Everything lives under `https://api.protoface.com/v1`. Media generation
-is `POST /v1/run/{model_id}` and `GET /v1/runs/{id}`. Live avatars start
-at `POST /v1/sessions`. Public model discovery and pricing feeds are
-available without an API key at `GET /v1/models`,
-`GET /v1/models/{model_id}`, `GET /v1/pricing.json`, and
-`GET /v1/pricing.csv` (see [Models](/guides/models)).
+One API key covers three services:
+
+| Service | Base URL | Main Endpoints |
+| --- | --- | --- |
+| Media Inference | `https://api.protoface.com/v1` | `POST /run/{model_id}`, `GET /runs/{run_id}` |
+| LLM Inference | `https://llm.protoface.com/v1` | `POST /chat/completions`, `POST /responses`, `POST /messages` |
+| Realtime | `https://api.protoface.com/v1` | `POST /sessions` |
+
+Media requests create asynchronous runs. LLM requests return text directly
+or stream it over Server-Sent Events. Both hosts expose `/v1/models`:
+the account API includes media and text-generation models, while the LLM
+host serves its live text-generation catalog.
+
+Public model discovery and pricing feeds are available without a key at
+`GET /v1/models`, `GET /v1/models/{model_id}`, `GET /v1/pricing.json`, and
+`GET /v1/pricing.csv`. See [Media Models](/guides/models) and
+[LLM Quickstart](/guides/llm-inference).
 
 Authenticate with a Protoface API key:
 
@@ -21,12 +32,11 @@ Agora Generic Avatar endpoints `POST /v1/agora/session/start` and
 secret. See [Agora authentication](/guides/authentication#agora).
 
 Create and manage keys in
-[app.protoface.com](https://app.protoface.com). One key covers inference
-and Realtime. A `401` with `error.code: "missing_authorization"` means
-the Authorization header did not parse; [Authentication](/guides/authentication)
-covers troubleshooting, the other auth codes, and scopes.
+[app.protoface.com](https://app.protoface.com/api-keys).
+[Authentication](/guides/authentication) covers headers, scopes, and
+troubleshooting for both API hosts.
 
-## Conventions
+## Media and Realtime Conventions
 
 - IDs are prefixed strings such as `run_...`, `sess_...`, `asset_...`,
   and `av_...`. Model IDs are the exception: `publisher/model`, which
@@ -39,3 +49,14 @@ covers troubleshooting, the other auth codes, and scopes.
 - `POST /v1/run/{model_id}` and `POST /v1/sessions` accept an
   `Idempotency-Key` for safe retries, reused only for an unchanged body.
   [Runs](/guides/runs#idempotency) covers the rules.
+
+## LLM Conventions
+
+- OpenAI SDKs use `https://llm.protoface.com/v1`; Anthropic SDKs use
+  `https://llm.protoface.com`.
+- Model IDs are shared across Chat Completions, Responses, and Messages.
+- Responses are stateless. Send complete conversation history and `store: false`.
+- The model catalog returns current token limits, capabilities, and USD rates
+  per million tokens.
+- Errors use the format for the selected API protocol. See
+  [LLM Error Codes](/reference/errors#llm-error-codes).

@@ -1,14 +1,14 @@
 ---
 title: "Usage"
-description: "Read account-level spend by day, operation, and surface."
+description: "Track media and Realtime spend, plus LLM input tokens, cached tokens, output tokens, and exact usage costs."
 ---
 
-`GET /v1/usage` returns account-level totals for a month or a custom
+`GET /v1/usage` returns settled account-level credit totals for a month or a custom
 range, counting only settled work. It lags active sessions, so do not use
 it for live session control. For a single running session, read `usage`
 on the session object instead.
 
-## Current month
+## Current Month
 
 ```bash
 curl "https://api.protoface.com/v1/usage?period=current_month" \
@@ -34,7 +34,7 @@ combined with `period_start` and `period_end`.
 Daily buckets are UTC unless you pass `time_zone` as an IANA name such as
 `America/Los_Angeles`.
 
-## Custom range
+## Custom Range
 
 ```bash
 curl "https://api.protoface.com/v1/usage?period_start=2026-06-01T00:00:00Z&period_end=2026-07-01T00:00:00Z" \
@@ -43,3 +43,36 @@ curl "https://api.protoface.com/v1/usage?period_start=2026-06-01T00:00:00Z&perio
 
 Both bounds are ISO-8601 UTC, with `period_start` inclusive and
 `period_end` exclusive.
+
+## LLM Usage {#llm-usage}
+
+Read LLM token usage and costs from `GET /v1/usage/llm` on the account
+API at `api.protoface.com`. A scoped key needs `runs:read`.
+The [Usage dashboard](https://app.protoface.com/usage) shows the same
+token, model, and spend breakdowns.
+
+```bash
+curl "https://api.protoface.com/v1/usage/llm?period=current_month" \
+  -H "Authorization: Bearer $PROTOFACE_API_KEY"
+```
+
+| Field | Meaning |
+| --- | --- |
+| `summary` | Request counts, input, cached-input, output, total tokens, and costs |
+| `daily` / `models` / `daily_models` | Totals by day, model, and both together |
+| `unsettled` | Current usage not yet posted to the credit ledger, independent of the selected period |
+| `recent_calls` | Request IDs, model IDs, token counts, costs, status, and timing |
+| `next_cursor` | Cursor for the next page of recent calls |
+
+`prompt_tokens` includes cached input. `output_tokens` includes reasoning
+tokens. `cost_micros` is the recorded cost in millionths of a US dollar:
+divide by 1,000,000 to obtain USD. `cache_savings_micros` uses historical
+retail rates; `cache_savings_missing_requests` counts calls whose rates
+were not recorded. Prompts and completions are not included.
+
+Periods use `recorded_at`, while `request_started_at` reports the actual
+start time when available. For a fixed window, supply both `period_start`
+and `period_end` instead of `period`. Pin those bounds from the first
+response before following `next_cursor` with `recent_cursor`, and keep
+the same `model_id` filter. `recent_limit` accepts 1–100. Explicit windows
+can span up to 366 days; `time_zone` controls daily buckets.

@@ -1,6 +1,6 @@
 ---
-title: "Inference quickstart"
-sidebarTitle: "Quickstart"
+title: "Media Quickstart"
+sidebarTitle: "Media Quickstart"
 description: "Generate your first video with curl, Python, or JavaScript."
 ---
 
@@ -13,7 +13,7 @@ keep keys.
 export PROTOFACE_API_KEY="sk_live_..."
 ```
 
-## Generate a video
+## Generate a Video
 
 Submit a prompt and the model's parameters to `/v1/run/{model_id}`. The
 example below uses MiniMax H3, which takes a length in seconds, a quality
@@ -108,7 +108,7 @@ rather than hard-coding the number above.
 `Idempotency-Key` is any string you choose, and sending the same one
 twice returns this same `202` instead of generating twice.
 
-## Wait for the file
+## Wait for the File
 
 Poll `status_url` about once a second until `status` reaches
 `completed`, `failed`, or `canceled`. It reports state without carrying
@@ -164,7 +164,7 @@ curl https://api.protoface.com/v1/runs/run_... \
 }
 ```
 
-## The whole sequence
+## The Whole Sequence
 
 The curl version uses [jq](https://jqlang.github.io/jq/) to read fields
 from each response.
