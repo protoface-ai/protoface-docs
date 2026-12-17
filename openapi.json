@@ -267,7 +267,7 @@
             "description": "Human-readable reason the build failed (e.g. `No face detected in source image.`). Only set while `status` is `failed`."
           },
           "id": {
-            "description": "Stable `av_…` avatar id. Platform stock avatars use fixed ids such as `av_stock_001`; customer avatars use generated ids.",
+            "description": "Stable `av_\u2026` avatar id. Platform stock avatars use fixed ids such as `av_stock_001`; customer avatars use generated ids.",
             "type": "string"
           },
           "is_demo": {
@@ -373,7 +373,7 @@
         "type": "object"
       },
       "AvatarStatus": {
-        "description": "Lifecycle of a custom avatar.\n\n`ready` — usable for sessions.\n`processing` — being fitted / converted.\n`failed` — fitting failed; will not be usable without re-upload.",
+        "description": "Lifecycle of a custom avatar.\n\n`ready` \u2014 usable for sessions.\n`processing` \u2014 being fitted / converted.\n`failed` \u2014 fitting failed; will not be usable without re-upload.",
         "enum": [
           "ready",
           "processing",
@@ -1781,7 +1781,7 @@
       },
       "PipecatTransportConfig": {
         "additionalProperties": false,
-        "description": "Reserved — BYO Pipecat transport.\n\n`POST /v1/sessions` still rejects `transport.type=pipecat`; use\n`POST /v1/pipecat/sessions` for the Protoface Pipecat video service.",
+        "description": "Reserved \u2014 BYO Pipecat transport.\n\n`POST /v1/sessions` still rejects `transport.type=pipecat`; use\n`POST /v1/pipecat/sessions` for the Protoface Pipecat video service.",
         "properties": {
           "type": {
             "const": "pipecat",
@@ -3153,7 +3153,7 @@
       },
       "Session": {
         "additionalProperties": false,
-        "description": "Public session resource — what `GET /v1/sessions/{id}` returns.",
+        "description": "Public session resource \u2014 what `GET /v1/sessions/{id}` returns.",
         "examples": [
           {
             "avatar_id": "av_stock_001",
@@ -3240,7 +3240,7 @@
             "description": "Set on `session.first_frame`."
           },
           "id": {
-            "description": "`sess_…` prefixed ULID.",
+            "description": "`sess_\u2026` prefixed ULID.",
             "type": "string"
           },
           "idle_timeout_seconds": {
@@ -3355,7 +3355,7 @@
         ],
         "properties": {
           "avatar_id": {
-            "description": "Stable `av_…` avatar id. Must reference a platform stock avatar or customer avatar the caller's API key can access.",
+            "description": "Stable `av_\u2026` avatar id. Must reference a platform stock avatar or customer avatar the caller's API key can access.",
             "type": "string"
           },
           "idle_timeout_seconds": {
@@ -3517,7 +3517,7 @@
       },
       "SessionUsage": {
         "additionalProperties": false,
-        "description": "Live usage counters embedded in the Session resource.\n\nEventually-consistent — lags the latest worker heartbeat by up to\none interval. Canonical billing data lives in `UsageEvent`.",
+        "description": "Live usage counters embedded in the Session resource.\n\nEventually-consistent \u2014 lags the latest worker heartbeat by up to\none interval. Canonical billing data lives in `UsageEvent`.",
         "properties": {
           "billable_seconds": {
             "minimum": 0.0,
@@ -3924,7 +3924,7 @@
             "additionalProperties": {
               "type": "integer"
             },
-            "description": "`billable_seconds` per quality tier. Forward-compatible breakdown — additional `by_*` slices may appear over time.",
+            "description": "`billable_seconds` per quality tier. Forward-compatible breakdown \u2014 additional `by_*` slices may appear over time.",
             "propertyNames": {
               "$ref": "#/components/schemas/QualityTier"
             },
@@ -4032,7 +4032,7 @@
       },
       "WebSocketTransportConfig": {
         "additionalProperties": false,
-        "description": "Reserved — raw WebSocket transport. **Not yet available.**\n\nListed in the schema so existing clients keep parsing future responses,\nbut `POST /v1/sessions` rejects it today with\n`invalid_request` / `code=transport.unsupported`.",
+        "description": "Reserved \u2014 raw WebSocket transport. **Not yet available.**\n\nListed in the schema so existing clients keep parsing future responses,\nbut `POST /v1/sessions` rejects it today with\n`invalid_request` / `code=transport.unsupported`.",
         "properties": {
           "type": {
             "const": "websocket",
@@ -4046,22 +4046,22 @@
     },
     "securitySchemes": {
       "AgoraApiKey": {
-        "description": "Full Protoface API key for Agora Generic Avatar endpoints. Pass as `X-API-Key: sk_live_…`. HTTP 401 `missing_api_key` means this header is absent or empty.",
+        "description": "Full Protoface API key for Agora Generic Avatar endpoints. Pass as `X-API-Key: sk_live_\u2026`. HTTP 401 `missing_api_key` means this header is absent or empty.",
         "in": "header",
         "name": "X-API-Key",
         "type": "apiKey"
       },
       "ApiKey": {
         "bearerFormat": "sk_live_*",
-        "description": "Production API key created at https://app.protoface.com for https://api.protoface.com; no activation step or environment switch. Pass the full secret shown once at creation as `Authorization: Bearer sk_live_…`, not the short dashboard identifier. HTTP 401 `missing_authorization` means the header did not parse; the key was not looked up. A token that passes parsing can return `api_key.unknown`, `api_key.revoked`, `api_key.expired`, or `api_key.environment`. See https://docs.protoface.com/reference/errors#authentication-codes.",
+        "description": "Production API key created at https://app.protoface.com for https://api.protoface.com; no activation step or environment switch. Pass the full secret shown once at creation as `Authorization: Bearer sk_live_\u2026`, not the short dashboard identifier. HTTP 401 `missing_authorization` means the header did not parse; the key was not looked up. A token that passes parsing can return `api_key.unknown`, `api_key.revoked`, `api_key.expired`, or `api_key.environment`. See https://docs.protoface.com/reference/errors#authentication-codes.",
         "scheme": "bearer",
         "type": "http"
       }
     }
   },
   "info": {
-    "description": "Generate media and create realtime avatar sessions. For text generation, use the LLM API at https://llm.protoface.com; see https://docs.protoface.com/guides/llm-inference.\n\n### Authentication\nAll `/v1/*` endpoints except `GET /v1/status`, `GET /v1/billing/plans`,\n`GET /v1/models`, `GET /v1/models/{model_id}`, `GET /v1/pricing.json`,\n`GET /v1/pricing.csv`, and `POST /v1/verify`\nrequire an API key. Most use a Bearer header:\n\n```\nAuthorization: Bearer sk_live_...\n```\n\nAgora Generic Avatar endpoints `POST /v1/agora/session/start` and\n`DELETE /v1/agora/session/stop` use the same full secret in an `X-API-Key`\nheader:\n\n```\nX-API-Key: sk_live_...\n```\n\nA key created at https://app.protoface.com is a production key for\nhttps://api.protoface.com, ready to use without an activation step or an\nenvironment switch. `sk_live_` is the only customer API key prefix.\nThe full secret is shown once at creation. The dashboard key list later\nshows only `sk_live_` plus the last four characters; that identifier cannot\nauthenticate. Replace `sk_live_...` in examples with the full secret.\n\nTest with `GET /v1/models` and the Authorization header above. Your plan\nand credit balance do not gate this call. Insufficient credits on a\nbillable call return HTTP 402.\n\n### Idempotency\n`POST /v1/sessions` may include an `Idempotency-Key` header (any opaque string,\n<= 255 chars). Retries with the same key inside 24 hours return the first\nresponse. The header is optional.\n\n### Errors\nEvery non-2xx response is a JSON body of the form:\n\n```json\n{\n  \"error\": {\n    \"type\": \"invalid_request\",\n    \"code\": \"transport.unsupported\",\n    \"message\": \"transport.type=pipecat is not supported\",\n    \"param\": \"transport.type\",\n    \"request_id\": \"req_01HXY...\"\n  }\n}\n```\n\nSwitch on `error.code` (stable lower_snake_case or dotted), not `error.message`.\nThe message provides readable context, but its wording may change.\n\n| `error.code` | HTTP | When |\n| --- | --- | --- |\n| `missing_authorization` | 401 | On Bearer endpoints: Authorization header absent, scheme not Bearer (case-insensitive), token not prefixed with `sk_live_`, or fewer than 16 characters after the prefix. The key was not looked up. |\n| `missing_api_key` | 401 | The `X-API-Key` header is absent or empty on an Agora endpoint. |\n| `api_key.unknown` | 401 | The supplied API key matched no key. |\n| `api_key.revoked` | 401 | The key is revoked. |\n| `api_key.expired` | 401 | The key is past its expiry. |\n| `api_key.environment` | 401 | The key belongs to a different environment than this host. |\n| `org.suspended` | 403 | The account is suspended. |\n| `api_key.scope_required` | 403 | The key is valid but lacks a required scope. |\n\n`missing_authorization` is a header parse failure, not an account activation\nerror. Its message describes the expected `Authorization: Bearer sk_live_…`\nheader. Rotating keys does not fix a request that still sends a missing or\nmalformed header. Check the outgoing header with the secret redacted; never\nsend the secret to support. Include `request_id` when asking for help.\nSee https://docs.protoface.com/guides/authentication and\nhttps://docs.protoface.com/reference/errors#authentication-codes.\n\n### Pagination\nList endpoints use cursor pagination:\n\n```\nGET /v1/sessions?limit=20&starting_after=sess_01HXY...\n```\n\nResponse shape:\n\n```json\n{\n  \"object\": \"list\",\n  \"data\": [...],\n  \"has_more\": true,\n  \"next_cursor\": \"sess_01HXY...\"\n}\n```\n",
-    "summary": "Protoface — realtime avatar API for developers.",
+    "description": "Create realtime avatar sessions.\n\n### Authentication\nAll `/v1/*` endpoints except `GET /v1/status`, `GET /v1/billing/plans`,\n`GET /v1/models`, `GET /v1/models/{model_id}`, `GET /v1/pricing.json`,\n`GET /v1/pricing.csv`, and `POST /v1/verify`\nrequire an API key. Most use a Bearer header:\n\n```\nAuthorization: Bearer sk_live_...\n```\n\nAgora Generic Avatar endpoints `POST /v1/agora/session/start` and\n`DELETE /v1/agora/session/stop` use the same full secret in an `X-API-Key`\nheader:\n\n```\nX-API-Key: sk_live_...\n```\n\nA key created at https://app.protoface.com is a production key for\nhttps://api.protoface.com, ready to use without an activation step or an\nenvironment switch. `sk_live_` is the only customer API key prefix.\nThe full secret is shown once at creation. The dashboard key list later\nshows only `sk_live_` plus the last four characters; that identifier cannot\nauthenticate. Replace `sk_live_...` in examples with the full secret.\n\nTest with `GET /v1/models` and the Authorization header above. Your plan\nand credit balance do not gate this call. Insufficient credits on a\nbillable call return HTTP 402.\n\n### Idempotency\n`POST /v1/sessions` may include an `Idempotency-Key` header (any opaque string,\n<= 255 chars). Retries with the same key inside 24 hours return the first\nresponse. The header is optional.\n\n### Errors\nEvery non-2xx response is a JSON body of the form:\n\n```json\n{\n  \"error\": {\n    \"type\": \"invalid_request\",\n    \"code\": \"transport.unsupported\",\n    \"message\": \"transport.type=pipecat is not supported\",\n    \"param\": \"transport.type\",\n    \"request_id\": \"req_01HXY...\"\n  }\n}\n```\n\nSwitch on `error.code` (stable lower_snake_case or dotted), not `error.message`.\nThe message provides readable context, but its wording may change.\n\n| `error.code` | HTTP | When |\n| --- | --- | --- |\n| `missing_authorization` | 401 | On Bearer endpoints: Authorization header absent, scheme not Bearer (case-insensitive), token not prefixed with `sk_live_`, or fewer than 16 characters after the prefix. The key was not looked up. |\n| `missing_api_key` | 401 | The `X-API-Key` header is absent or empty on an Agora endpoint. |\n| `api_key.unknown` | 401 | The supplied API key matched no key. |\n| `api_key.revoked` | 401 | The key is revoked. |\n| `api_key.expired` | 401 | The key is past its expiry. |\n| `api_key.environment` | 401 | The key belongs to a different environment than this host. |\n| `org.suspended` | 403 | The account is suspended. |\n| `api_key.scope_required` | 403 | The key is valid but lacks a required scope. |\n\n`missing_authorization` is a header parse failure, not an account activation\nerror. Its message describes the expected `Authorization: Bearer sk_live_\u2026`\nheader. Rotating keys does not fix a request that still sends a missing or\nmalformed header. Check the outgoing header with the secret redacted; never\nsend the secret to support. Include `request_id` when asking for help.\nSee https://docs.protoface.com/guides/authentication and\nhttps://docs.protoface.com/reference/errors#authentication-codes.\n\n### Pagination\nList endpoints use cursor pagination:\n\n```\nGET /v1/sessions?limit=20&starting_after=sess_01HXY...\n```\n\nResponse shape:\n\n```json\n{\n  \"object\": \"list\",\n  \"data\": [...],\n  \"has_more\": true,\n  \"next_cursor\": \"sess_01HXY...\"\n}\n```\n",
+    "summary": "Protoface \u2014 realtime avatar API for developers.",
     "title": "Protoface API",
     "version": "0.1.0"
   },
@@ -4528,7 +4528,7 @@
             "ApiKey": []
           }
         ],
-        "summary": "List Assets",
+        "summary": "List assets",
         "tags": [
           "assets"
         ]
@@ -4573,7 +4573,7 @@
             "ApiKey": []
           }
         ],
-        "summary": "Upload an Asset",
+        "summary": "Upload an asset",
         "tags": [
           "assets"
         ]
@@ -4581,7 +4581,7 @@
     },
     "/v1/assets/{asset_id}": {
       "delete": {
-        "description": "Permanently delete an asset's stored content.\n\nThis is irreversible. Every stored version of the content is erased rather\nthan hidden, so the bytes cannot be recovered afterwards. The asset record\nis retained with a `deleted` status and its usage and billing history stay\nintact, but the content is no longer downloadable.\n\nDeleting an asset that is already deleted succeeds and does nothing.\n\nReturns `409` when work that is still in progress needs the content —\neither as an input to it, or as the output it is still producing — or when\nthe content is shared with another resource, in which case delete that\nresource instead.",
+        "description": "Permanently delete an asset's stored content.\n\nThis is irreversible. Every stored version of the content is erased rather\nthan hidden, so the bytes cannot be recovered afterwards. The asset record\nis retained with a `deleted` status and its usage and billing history stay\nintact, but the content is no longer downloadable.\n\nDeleting an asset that is already deleted succeeds and does nothing.\n\nReturns `409` when work that is still in progress needs the content \u2014\neither as an input to it, or as the output it is still producing \u2014 or when\nthe content is shared with another resource, in which case delete that\nresource instead.",
         "operationId": "delete_asset",
         "parameters": [
           {
@@ -4634,7 +4634,7 @@
             "ApiKey": []
           }
         ],
-        "summary": "Delete an Asset",
+        "summary": "Delete an asset",
         "tags": [
           "assets"
         ]
@@ -4679,7 +4679,7 @@
             "ApiKey": []
           }
         ],
-        "summary": "Retrieve an Asset",
+        "summary": "Retrieve an asset",
         "tags": [
           "assets"
         ]
@@ -4724,7 +4724,7 @@
             "ApiKey": []
           }
         ],
-        "summary": "Retrieve Asset Content",
+        "summary": "Retrieve asset content",
         "tags": [
           "assets"
         ]
@@ -4750,7 +4750,7 @@
             }
           },
           {
-            "description": "Pagination cursor — an `av_…` id from a previous page.",
+            "description": "Pagination cursor \u2014 an `av_\u2026` id from a previous page.",
             "in": "query",
             "name": "starting_after",
             "required": false,
@@ -4763,18 +4763,18 @@
                   "type": "null"
                 }
               ],
-              "description": "Pagination cursor — an `av_…` id from a previous page.",
+              "description": "Pagination cursor \u2014 an `av_\u2026` id from a previous page.",
               "title": "Starting After"
             }
           },
           {
-            "description": "Which avatars to return: `all` (default — platform stock plus your org's), `platform` (only built-in stock), or `org` (only your custom).",
+            "description": "Which avatars to return: `all` (default \u2014 platform stock plus your org's), `platform` (only built-in stock), or `org` (only your custom).",
             "in": "query",
             "name": "scope",
             "required": false,
             "schema": {
               "default": "all",
-              "description": "Which avatars to return: `all` (default — platform stock plus your org's), `platform` (only built-in stock), or `org` (only your custom).",
+              "description": "Which avatars to return: `all` (default \u2014 platform stock plus your org's), `platform` (only built-in stock), or `org` (only your custom).",
               "enum": [
                 "all",
                 "platform",
@@ -4840,7 +4840,7 @@
             "ApiKey": []
           }
         ],
-        "summary": "List Avatars",
+        "summary": "List avatars",
         "tags": [
           "avatars"
         ]
@@ -4905,7 +4905,7 @@
             "ApiKey": []
           }
         ],
-        "summary": "Create a Custom Avatar from an Image",
+        "summary": "Create a custom avatar from an image",
         "tags": [
           "avatars"
         ]
@@ -4917,12 +4917,12 @@
         "operationId": "delete_avatar",
         "parameters": [
           {
-            "description": "Stable `av_…` avatar id.",
+            "description": "Stable `av_\u2026` avatar id.",
             "in": "path",
             "name": "avatar_id",
             "required": true,
             "schema": {
-              "description": "Stable `av_…` avatar id.",
+              "description": "Stable `av_\u2026` avatar id.",
               "title": "Avatar Id",
               "type": "string"
             }
@@ -4978,7 +4978,7 @@
             "ApiKey": []
           }
         ],
-        "summary": "Delete an Avatar",
+        "summary": "Delete an avatar",
         "tags": [
           "avatars"
         ]
@@ -4988,12 +4988,12 @@
         "operationId": "get_avatar",
         "parameters": [
           {
-            "description": "Stable `av_…` avatar id.",
+            "description": "Stable `av_\u2026` avatar id.",
             "in": "path",
             "name": "avatar_id",
             "required": true,
             "schema": {
-              "description": "Stable `av_…` avatar id.",
+              "description": "Stable `av_\u2026` avatar id.",
               "title": "Avatar Id",
               "type": "string"
             }
@@ -5046,7 +5046,7 @@
             "ApiKey": []
           }
         ],
-        "summary": "Retrieve an Avatar",
+        "summary": "Retrieve an avatar",
         "tags": [
           "avatars"
         ]
@@ -5082,7 +5082,7 @@
             "description": "Request body or parameters failed validation."
           }
         },
-        "summary": "List Billing Plans",
+        "summary": "List billing plans",
         "tags": [
           "billing"
         ]
@@ -5129,7 +5129,7 @@
             "ApiKey": []
           }
         ],
-        "summary": "Get Quota Limits",
+        "summary": "Get quota limits",
         "tags": [
           "billing"
         ]
@@ -5137,7 +5137,7 @@
     },
     "/v1/models": {
       "get": {
-        "description": "Return the public media and text-generation model catalog, including operations, request schemas, pricing, and live availability. Unauthenticated; supplying an `Authorization: Bearer sk_live_…` header validates the key and applies any account-scoped rollout visibility.",
+        "description": "Return the public media and text-generation model catalog, including operations, request schemas, pricing, and live availability. Unauthenticated; supplying an `Authorization: Bearer sk_live_\u2026` header validates the key and applies any account-scoped rollout visibility.",
         "operationId": "list_models",
         "parameters": [
           {
@@ -5182,7 +5182,7 @@
             "description": "Request body or parameters failed validation."
           }
         },
-        "summary": "List Models",
+        "summary": "List models",
         "tags": [
           "models"
         ]
@@ -5190,7 +5190,7 @@
     },
     "/v1/models/{model_id}": {
       "get": {
-        "description": "Return one model's public contract, request schemas, pricing, and live availability. Unauthenticated; supplying an `Authorization: Bearer sk_live_…` header validates the key and applies any account-scoped rollout visibility.",
+        "description": "Return one model's public contract, request schemas, pricing, and live availability. Unauthenticated; supplying an `Authorization: Bearer sk_live_\u2026` header validates the key and applies any account-scoped rollout visibility.",
         "operationId": "get_model",
         "parameters": [
           {
@@ -5225,7 +5225,7 @@
             "description": "Request body or parameters failed validation."
           }
         },
-        "summary": "Retrieve a Model",
+        "summary": "Retrieve a model",
         "tags": [
           "models"
         ]
@@ -5322,7 +5322,7 @@
             "ApiKey": []
           }
         ],
-        "summary": "Create a Pipecat Avatar Media Session",
+        "summary": "Create a Pipecat avatar media session",
         "tags": [
           "pipecat"
         ]
@@ -5415,7 +5415,7 @@
             "description": "Request body or parameters failed validation."
           }
         },
-        "summary": "Public Model Pricing Feed (CSV)",
+        "summary": "Public model pricing feed (CSV)",
         "tags": [
           "pricing"
         ]
@@ -5503,7 +5503,7 @@
             "description": "Request body or parameters failed validation."
           }
         },
-        "summary": "Public Model Pricing Feed (JSON)",
+        "summary": "Public model pricing feed (JSON)",
         "tags": [
           "pricing"
         ]
@@ -5592,7 +5592,7 @@
                 }
               }
             },
-            "description": "Insufficient credits, or media API generation requires a first credit top-up or paid subscription payment (billing.api_payment_required). Existing paid entitlements and payment history qualify. Realtime sessions and non-media operations are unaffected."
+            "description": "Insufficient credits, or media API generation requires a first credit top-up or paid subscription payment (billing.api_payment_required). Existing paid entitlements, payment history and staff video-watermark waivers qualify. Realtime sessions and non-media operations are unaffected."
           },
           "403": {
             "content": {
@@ -5650,7 +5650,7 @@
             "ApiKey": []
           }
         ],
-        "summary": "Submit a Run",
+        "summary": "Submit a run",
         "tags": [
           "runs"
         ]
@@ -5757,7 +5757,7 @@
             "ApiKey": []
           }
         ],
-        "summary": "List Runs",
+        "summary": "List runs",
         "tags": [
           "runs"
         ]
@@ -5845,7 +5845,7 @@
             "ApiKey": []
           }
         ],
-        "summary": "Delete a Run's Content",
+        "summary": "Delete a run's content",
         "tags": [
           "runs"
         ]
@@ -5930,7 +5930,7 @@
             "ApiKey": []
           }
         ],
-        "summary": "Retrieve a Run",
+        "summary": "Retrieve a run",
         "tags": [
           "runs"
         ]
@@ -6026,7 +6026,7 @@
             "ApiKey": []
           }
         ],
-        "summary": "Cancel a Run",
+        "summary": "Cancel a run",
         "tags": [
           "runs"
         ]
@@ -6113,7 +6113,7 @@
             "ApiKey": []
           }
         ],
-        "summary": "Retrieve a Run Deletion Receipt",
+        "summary": "Retrieve a run deletion receipt",
         "tags": [
           "runs"
         ]
@@ -6229,7 +6229,7 @@
             "ApiKey": []
           }
         ],
-        "summary": "List Run Events",
+        "summary": "List run events",
         "tags": [
           "runs"
         ]
@@ -6316,7 +6316,7 @@
             "ApiKey": []
           }
         ],
-        "summary": "Poll Run Status",
+        "summary": "Poll run status",
         "tags": [
           "runs"
         ]
@@ -6419,7 +6419,7 @@
             }
           },
           {
-            "description": "Pagination cursor — a `sess_…` id from a previous page.",
+            "description": "Pagination cursor \u2014 a `sess_\u2026` id from a previous page.",
             "in": "query",
             "name": "starting_after",
             "required": false,
@@ -6432,7 +6432,7 @@
                   "type": "null"
                 }
               ],
-              "description": "Pagination cursor — a `sess_…` id from a previous page.",
+              "description": "Pagination cursor \u2014 a `sess_\u2026` id from a previous page.",
               "title": "Starting After"
             }
           }
@@ -6484,7 +6484,7 @@
             "ApiKey": []
           }
         ],
-        "summary": "List Sessions",
+        "summary": "List sessions",
         "tags": [
           "sessions"
         ]
@@ -6635,7 +6635,7 @@
             "ApiKey": []
           }
         ],
-        "summary": "Create a Session",
+        "summary": "Create a session",
         "tags": [
           "sessions"
         ]
@@ -6647,12 +6647,12 @@
         "operationId": "get_session",
         "parameters": [
           {
-            "description": "`sess_…` prefixed ULID.",
+            "description": "`sess_\u2026` prefixed ULID.",
             "in": "path",
             "name": "session_id",
             "required": true,
             "schema": {
-              "description": "`sess_…` prefixed ULID.",
+              "description": "`sess_\u2026` prefixed ULID.",
               "title": "Session Id",
               "type": "string"
             }
@@ -6705,7 +6705,7 @@
             "ApiKey": []
           }
         ],
-        "summary": "Retrieve a Session",
+        "summary": "Retrieve a session",
         "tags": [
           "sessions"
         ]
@@ -6717,12 +6717,12 @@
         "operationId": "end_session",
         "parameters": [
           {
-            "description": "`sess_…` prefixed ULID.",
+            "description": "`sess_\u2026` prefixed ULID.",
             "in": "path",
             "name": "session_id",
             "required": true,
             "schema": {
-              "description": "`sess_…` prefixed ULID.",
+              "description": "`sess_\u2026` prefixed ULID.",
               "title": "Session Id",
               "type": "string"
             }
@@ -6791,7 +6791,7 @@
             "ApiKey": []
           }
         ],
-        "summary": "End a Session",
+        "summary": "End a session",
         "tags": [
           "sessions"
         ]
@@ -6813,7 +6813,7 @@
             "description": "Successful Response"
           }
         },
-        "summary": "Platform Status Roll-Up",
+        "summary": "Platform status roll-up",
         "tags": [
           "platform"
         ]
@@ -6951,7 +6951,7 @@
             "ApiKey": []
           }
         ],
-        "summary": "Get Usage Summary",
+        "summary": "Get usage summary",
         "tags": [
           "usage"
         ]
@@ -7150,7 +7150,7 @@
             "ApiKey": []
           }
         ],
-        "summary": "Get Token-Level LLM Usage",
+        "summary": "Get token-level LLM usage",
         "tags": [
           "usage"
         ]
@@ -7199,7 +7199,7 @@
           }
         },
         "security": [],
-        "summary": "Check Embedded Content Credentials",
+        "summary": "Check embedded Content Credentials",
         "tags": [
           "verification"
         ]
@@ -7238,7 +7238,7 @@
       "name": "usage"
     },
     {
-      "description": "Public platform metadata — currently just status. Unauthenticated. Internal load-balancer and task health probes exist on this host but are not part of the documented surface.",
+      "description": "Public platform metadata \u2014 currently just status. Unauthenticated. Internal load-balancer and task health probes exist on this host but are not part of the documented surface.",
       "name": "platform"
     },
     {
