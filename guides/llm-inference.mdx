@@ -9,10 +9,10 @@ Use it from your application or connect a coding agent.
 
 ## Want to Power Your Coding Agent? {#connect-a-coding-agent}
 
-Copy this prompt into Claude Code, Codex CLI, OpenCode, Cursor, or
-Cline / Roo. Your agent handles the setup and asks which model you want.
-You can also choose a model and client on the
-[API Keys page](https://app.protoface.com/api-keys) to get a tailored prompt.
+Copy this prompt into Claude Code, Codex CLI, OpenCode, Cursor,
+Cline / Roo, or something else. Your agent handles the setup and asks
+which model you want. The same prompt is available on the
+[API Keys page](https://app.protoface.com/api-keys).
 
 The API examples below default to **DeepSeek V4.1 Flash 1214**. This prompt
 lets you choose from the live catalog instead.
@@ -20,8 +20,9 @@ lets you choose from the live catalog instead.
 ```text expandable wrap
 Configure my coding agent to use Protoface.
 
-Ask which client I use: Claude Code, Codex CLI, OpenCode, Cursor, or
-Cline / Roo. Inspect its installed version and existing configuration.
+Ask which client I use: Claude Code, Codex CLI, OpenCode, Cursor,
+Cline / Roo, or something else. Inspect its installed version and
+existing configuration.
 
 Fetch the live model catalog from https://llm.protoface.com/v1/models.
 Show the compatible models with their names, IDs, and input/output prices.
@@ -38,9 +39,17 @@ Do the setup yourself at the user level. Inspect before editing, merge
 with the existing configuration, and preserve unrelated settings.
 Do not ask me to edit files or run terminal commands.
 
-Use these connection settings:
+Use your judgment. Treat the client-specific notes below as suggestions.
+Check the client's current documentation and supported settings. Use
+whatever configuration is up to date for the installed version, adapting
+these steps to my setup while keeping the Protoface endpoints and my
+chosen model.
+
+Connection settings:
 - OpenAI-compatible base URL: https://llm.protoface.com/v1
 - Anthropic base URL: https://llm.protoface.com
+
+Suggested client configuration:
 - Claude Code: merge the environment settings in ~/.claude/settings.json.
   Use ANTHROPIC_BASE_URL and ANTHROPIC_AUTH_TOKEN. Set ANTHROPIC_MODEL,
   ANTHROPIC_DEFAULT_SONNET_MODEL, ANTHROPIC_DEFAULT_OPUS_MODEL,
@@ -59,6 +68,9 @@ Use these connection settings:
 - Cursor or Cline / Roo: use the installed client's supported custom
   OpenAI-compatible provider settings and credential storage. If this
   edition cannot use a custom provider, explain the specific limitation.
+- Any other client: find its current custom-provider documentation and
+  configure the supported API format and credentials. Adapt the setup
+  to that client rather than assuming it works like the examples above.
 
 Verify the connection with one small request asking the chosen model to
 reply with OK. Limit output to 64 tokens and disable reasoning where
