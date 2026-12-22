@@ -199,18 +199,11 @@ capabilities, and prices in USD per million tokens. Discovery is public.
 curl https://llm.protoface.com/v1/models
 ```
 
-| Model | Model ID |
-| --- | --- |
-| DeepSeek V4.1 Flash 1214 | `deepseek/deepseek-v4.1-flash-1214` |
-| Kimi K3.1 Pro | `moonshotai/kimi-k3.1-pro` |
-| GLM 5.3 | `z-ai/glm-5.3` |
-| GLM 5.3 Flash | `z-ai/glm-5.3-flash` |
-
-Use the returned `context_length`, `max_output_tokens`, and capability
-fields when selecting a model. [Model Pricing](https://protoface.com/pricing)
-lists input, cached-input, and output rates.
-[Credits and Limits](/reference/quotas#llm-inference) explains billing and
-concurrency. [Usage](/guides/usage#llm-usage) shows token totals and spend.
+[LLM Models](/guides/llm-models) lists model IDs, input, cache-read, and output
+prices, context windows, and capabilities. Check the live catalog before
+selecting a model. [Credits and Limits](/reference/quotas#llm-inference)
+explains billing and concurrency. [Usage](/guides/usage#llm-usage) shows
+token totals and spend.
 
 ## Other API Formats
 

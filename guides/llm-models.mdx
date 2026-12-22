@@ -1,0 +1,37 @@
+---
+title: "LLM Models"
+description: "Compare Protoface LLM input, cache-read, and output prices, context windows, and capabilities for coding agents and intelligent apps."
+---
+
+import SupportedLlmModels from '/snippets/supported-llm-models.mdx';
+
+Power your coding agent and intelligent apps with frontier language models.
+Use the model IDs below with OpenAI Chat Completions, OpenAI Responses,
+or Anthropic Messages at `https://llm.protoface.com`.
+
+## Models and Pricing
+
+Prices are in USD per 1M tokens. Cache-read pricing applies to cached input;
+remaining input tokens use the input rate. Context and output limits are in tokens.
+The tables are generated from the same catalog that supplies the public API.
+
+<SupportedLlmModels />
+
+## Live Model Catalog
+
+Check the live catalog for models currently accepting requests and their
+current prices, limits, and capabilities. No API key is required.
+
+```bash
+curl https://llm.protoface.com/v1/models
+```
+
+The main API also exposes text models at
+[`GET /v1/models?serving_api=llm_gateway`](https://api.protoface.com/v1/models?serving_api=llm_gateway).
+Text requests use the LLM endpoints rather than the asynchronous media run endpoint.
+Context capacity includes input and output; leave room for the response.
+
+[LLM Quickstart](/guides/llm-inference) covers your first request and
+[connecting Claude Code, Codex, or OpenCode](/guides/llm-inference#connect-a-coding-agent).
+[Credits and Limits](/reference/quotas#llm-inference) explains billing and concurrency.
+[Usage](/guides/usage#llm-usage) shows token totals and spend.

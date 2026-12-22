@@ -118,7 +118,8 @@
           {
             "group": "LLM Inference",
             "pages": [
-              "guides/llm-inference"
+              "guides/llm-inference",
+              "guides/llm-models"
             ]
           },
           {

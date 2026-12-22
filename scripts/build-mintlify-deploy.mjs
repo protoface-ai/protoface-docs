@@ -21,6 +21,7 @@ import {
   MANIFEST_FILENAME,
   REPO_ROOT,
   SUPPORTED_MODELS_HEADERS,
+  SUPPORTED_LLM_TABLE_HEADERS,
   SUPPORTED_MODELS_TYPES,
   TARGET_LOCALES,
   extractTranslatablePages,
@@ -64,6 +65,49 @@ function escapeMdxTableCell(value) {
     )
     .replace(/[\r\n]+/g, " ")
     .trim();
+}
+
+/** Localize LLM headings and flags while preserving public identities and numbers. */
+export function localizeSupportedLlmModelsSnippet(enSnippetRaw, uiValueMap, locale) {
+  const translated = (key) => {
+    const value = uiValueMap[key];
+    if (typeof value !== "string" || !value.trim())
+      throw new Error(`Missing UI translation "${key}" for locale "${locale}"`);
+    return escapeMdxTableCell(value);
+  };
+  let table = -1;
+  const seen = new Set();
+  const rowCounts = [0, 0];
+  const lines = String(enSnippetRaw).replace(/\r\n/g, "\n").split("\n").map((line) => {
+    if (line === "## Model Capabilities")
+      return "## " + translated("supportedLlmModels.heading.capabilities");
+    const headerIndex = SUPPORTED_LLM_TABLE_HEADERS.findIndex(
+      (headers) => line === "| " + headers.join(" | ") + " |",
+    );
+    if (headerIndex !== -1) {
+      table = headerIndex;
+      seen.add(table);
+      return "| " + SUPPORTED_LLM_TABLE_HEADERS[table].map(
+        (header) => translated(`supportedLlmModels.header.${header}`),
+      ).join(" | ") + " |";
+    }
+    if (!line.startsWith("| ") || /^\|[\s|:-]+$/.test(line)) return line;
+    if (table === -1) throw new Error("LLM table row precedes its header");
+    const cells = line.split("|").slice(1, -1);
+    if (cells.length !== SUPPORTED_LLM_TABLE_HEADERS[table].length)
+      throw new Error("Unexpected LLM table column count");
+    const flagColumns = table === 0 ? [6] : [2, 3, 4, 5];
+    for (const column of flagColumns) {
+      const value = cells[column].trim();
+      if (!["Yes", "No"].includes(value)) throw new Error("Unexpected LLM capability value");
+      cells[column] = " " + translated(`supportedLlmModels.value.${value}`) + " ";
+    }
+    rowCounts[table] += 1;
+    return "|" + cells.join("|") + "|";
+  });
+  if (seen.size !== 2 || rowCounts.some((count) => count === 0))
+    throw new Error("Missing LLM pricing or capability table");
+  return lines.join("\n");
 }
 
 /**
@@ -484,6 +528,10 @@ export function buildMintlifyDeploy({
     ? fs.readFileSync(enSupportedModelsPath, "utf8")
     : null;
 
+  const enLlmModelsPath = path.join(resolvedDocsRoot, "snippets", "supported-llm-models.mdx");
+  const enLlmModelsRaw = fs.existsSync(enLlmModelsPath)
+    ? fs.readFileSync(enLlmModelsPath, "utf8") : null;
+
   const enPageCache = new Map();
   const getParsedEnPage = (relPath) => {
     if (!enPageCache.has(relPath)) {
@@ -548,6 +596,13 @@ export function buildMintlifyDeploy({
         "supported-models.mdx",
       );
       writeFileAtomic(snippetDest, localizedSnippet);
+      totalLocalizedSnippets += 1;
+    }
+    if (enLlmModelsRaw !== null) {
+      writeFileAtomic(
+        path.join(resolvedOutDir, "snippets", langDir, "supported-llm-models.mdx"),
+        localizeSupportedLlmModelsSnippet(enLlmModelsRaw, uiValueMap, locale),
+      );
       totalLocalizedSnippets += 1;
     }
   }
