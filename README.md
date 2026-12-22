@@ -27,9 +27,9 @@ mint dev
 
 The media, Realtime, and account API reference is generated from `openapi.json`. The LLM API reference uses `llm-openapi.json`, which describes the separate `llm.protoface.com` host.
 
-## Supported Models Table
+## Supported Models Tables
 
-The Models page includes a generated inference model table. Refresh it from
+The Media Models page includes a generated inference model table. Refresh it from
 the live catalog with an API key supplied through the environment:
 
 ```sh
@@ -52,6 +52,26 @@ audio, speech, or music operations. Text denotes subtitle or transcript output.
 Add provider marks
 under `images/providers/<owner>.png` as new providers join the catalog.
 
+### LLM Models
+
+The [LLM Models page](https://docs.protoface.com/guides/llm-models) has generated
+pricing, context, ZDR, output-limit, and capability tables. Refresh only those
+tables from the public text-model catalog, without an API key:
+
+```sh
+curl --fail --compressed 'https://api.protoface.com/v1/models?serving_api=llm_gateway' -o llm-models.json
+node scripts/sync-supported-models.mjs --llm-catalog llm-models.json
+node scripts/sync-supported-models.mjs --llm-catalog llm-models.json --check
+```
+
+Pass both `--catalog models.json` and `--llm-catalog llm-models.json` to refresh
+both pages in one invocation. The catalog sync workflow exports canonical public
+model declarations and opens an `automation/sync-openapi` pull request with both
+snippets. Merging that PR triggers the normal localized docs deployment.
+Model names, IDs, prices, and token limits stay unchanged in every language;
+only table headings and Yes/No labels are localized. No inference requests are
+made during catalog sync.
+
 ## Automated Localization
 
 `master` stays **100% English-only** (no generated translated `.mdx` files are committed to `master`). `openapi.json` and the `API Reference` tab stay canonical English; non-English locales link directly to `/api-reference` without duplicating OpenAPI endpoints.
@@ -61,7 +81,7 @@ On every push to `master` (or manual `workflow_dispatch`), `.github/workflows/de
 1. Restores the SHA-256 translation cache from the orphan `translations-cache` branch.
 2. Runs `node scripts/translate-docs.mjs` (default model `gpt-6-luna`, zero API calls for unchanged pages/UI labels).
 3. Checkpoints valid translations back to `translations-cache` even on partial failures so OpenAI spend is never lost.
-4. Assembles the full multilingual Mintlify site (`en` as default at `/` + 18 target locales + deterministically localized `snippets/{lang}/supported-models.mdx`) via `node scripts/build-mintlify-deploy.mjs`.
+4. Assembles the full multilingual Mintlify site (`en` as default at `/` + 18 target locales + deterministically localized Media and LLM model snippets) via `node scripts/build-mintlify-deploy.mjs`.
 5. Validates the assembled site with `npx mint@latest validate` and `npx mint@latest broken-links` before pushing to the `mintlify-deploy` branch.
 
 ### One-Time Setup

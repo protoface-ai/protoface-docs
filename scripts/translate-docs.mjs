@@ -196,6 +196,10 @@ const COMPACT_SCRIPT_LOCALES = new Set(["ja", "ko", "zh", "zh-TW"]);
 
 export const SUPPORTED_MODELS_HEADERS = ["Model", "Provider", "Type"];
 export const SUPPORTED_MODELS_TYPES = ["Image", "Video", "Audio", "Text", "3D"];
+export const SUPPORTED_LLM_TABLE_HEADERS = [
+  ["Model", "Provider", "Input", "Cache read", "Output", "Context", "ZDR"],
+  ["Model", "Max output", "Tools", "Vision", "Reasoning", "Structured outputs"],
+];
 
 const PAGE_RESPONSE_SCHEMA = {
   type: "object",
@@ -1333,8 +1337,8 @@ export function rewriteInternalLinks(mdxText, langDir, translatedPageKeys) {
  */
 export function rewriteSnippetImports(mdxText, langDir) {
   return String(mdxText ?? "").replace(
-    /(^import\s+[^\n]+\s+from\s+)(["'])\/snippets\/(?:[a-z]{2}(?:-[a-z]{2})?\/)?supported-models\.mdx\2/gm,
-    `$1$2/snippets/${langDir}/supported-models.mdx$2`,
+    /(^import\s+[^\n]+\s+from\s+)(["'])\/snippets\/(?:[a-z]{2}(?:-[a-z]{2})?\/)?(supported-(?:llm-)?models)\.mdx\2/gm,
+    `$1$2/snippets/${langDir}/$3.mdx$2`,
   );
 }
 
@@ -1437,6 +1441,12 @@ export function extractUiStrings(docsJson) {
   for (const typeName of SUPPORTED_MODELS_TYPES) {
     add(`supportedModels.type.${typeName}`, typeName);
   }
+
+  for (const header of new Set(SUPPORTED_LLM_TABLE_HEADERS.flat())) {
+    add(`supportedLlmModels.header.${header}`, header);
+  }
+  for (const value of ["Yes", "No"]) add(`supportedLlmModels.value.${value}`, value);
+  add("supportedLlmModels.heading.capabilities", "Model Capabilities");
 
   return ui;
 }
